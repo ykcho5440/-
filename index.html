@@ -7639,26 +7639,37 @@ const AFFIXES = {
   berserk: { name: '광폭', color: 0xff5a4a, css: '#ff6a5a' },
 };
 
-/* ---------- 1지역 필드 스폰 (몰이사냥 팩 3~5마리 · 링크 어그로) ---------- */
+/* ---------- 1지역 필드 스폰 (디아블로식 몰이사냥 팩 4~6마리 · 링크 어그로 · 총 ~72마리) ---------- */
 const R1_SPAWNS = [
-  // 성문 밖 초입 — 3마리 팩 (Lv1~2 구간)
-  { pack: 'p1', kind: 'orc', x: 4, z: 31, n: 3, r: 1.8 },
-  { pack: 'p2', kind: 'orc', x: -10, z: 27, n: 3, r: 2.0 },
-  { pack: 'p3', kind: 'orc', x: 9, z: 20, n: 3, r: 2.2 },
-  // 필드 중반 — 4마리 팩 (오크 전사 + 투사 혼성)
-  { pack: 'p4', kind: 'orc', x: 17, z: 8, n: 3, r: 2.8 },
+  // 성문 밖 초입 — 바로 보이는 오크 팩들 (Lv1~2 구간)
+  { pack: 'p1', kind: 'orc', x: 2, z: 32, n: 4, r: 2.2 },
+  { pack: 'p2', kind: 'orc', x: -10, z: 28, n: 4, r: 2.2 },
+  { pack: 'p3', kind: 'orc', x: 11, z: 22, n: 4, r: 2.4 },
+  { pack: 'p10', kind: 'orc', x: -2, z: 18, n: 4, r: 2.4 },
+  { pack: 'p11', kind: 'orc', x: -20, z: 22, n: 4, r: 2.6 },
+  { pack: 'p12', kind: 'orc', x: 24, z: 24, n: 4, r: 2.6 },
+  // 필드 중반 — 5마리 혼성 팩 (오크 전사 + 투사)
+  { pack: 'p4', kind: 'orc', x: 17, z: 8, n: 4, r: 2.8 },
   { pack: 'p4', kind: 'orc_brute', x: 19, z: 6, n: 1, r: 2.0 },
-  { pack: 'p5', kind: 'orc', x: -22, z: 4, n: 3, r: 2.8 },
+  { pack: 'p5', kind: 'orc', x: -22, z: 4, n: 4, r: 2.8 },
   { pack: 'p5', kind: 'orc_brute', x: -24, z: 2, n: 1, r: 2.0 },
-  { pack: 'p6', kind: 'orc', x: 24, z: -14, n: 2, r: 2.4 },
+  { pack: 'p13', kind: 'orc', x: 0, z: 2, n: 4, r: 2.8 },
+  { pack: 'p13', kind: 'orc_brute', x: 2, z: -1, n: 1, r: 2.0 },
+  { pack: 'p14', kind: 'orc', x: -38, z: 16, n: 4, r: 3.0 },
+  { pack: 'p15', kind: 'orc', x: 38, z: 8, n: 4, r: 3.0 },
+  { pack: 'p6', kind: 'orc', x: 24, z: -14, n: 3, r: 2.6 },
   { pack: 'p6', kind: 'orc_brute', x: 26, z: -17, n: 2, r: 2.4 },
-  { pack: 'p7', kind: 'orc', x: -28, z: -22, n: 2, r: 2.6 },
+  { pack: 'p7', kind: 'orc', x: -28, z: -22, n: 3, r: 2.6 },
   { pack: 'p7', kind: 'orc_brute', x: -25, z: -18, n: 2, r: 2.4 },
-  // 필드 깊숙이 — 중급 4마리 팩
-  { pack: 'p8', kind: 'orc', x: 10, z: -36, n: 2, r: 2.8 },
+  // 필드 깊숙이 — 중급 5마리 팩 & 외곽 순찰
+  { pack: 'p8', kind: 'orc', x: 10, z: -36, n: 3, r: 2.8 },
   { pack: 'p8', kind: 'orc_brute', x: 13, z: -39, n: 2, r: 2.6 },
-  { pack: 'p9', kind: 'orc', x: -14, z: -44, n: 2, r: 2.8 },
+  { pack: 'p9', kind: 'orc', x: -14, z: -44, n: 3, r: 2.8 },
   { pack: 'p9', kind: 'orc_brute', x: -17, z: -47, n: 2, r: 2.6 },
+  { pack: 'p16', kind: 'orc', x: 38, z: -24, n: 3, r: 2.8 },
+  { pack: 'p16', kind: 'orc_brute', x: 40, z: -27, n: 1, r: 2.2 },
+  { pack: 'p17', kind: 'orc', x: -40, z: -14, n: 3, r: 2.8 },
+  { pack: 'p17', kind: 'orc_brute', x: -42, z: -17, n: 1, r: 2.2 },
 ];
 const R1_CHAMPIONS = [
   { id: 'ch1', kind: 'orc', x: 34, z: -32, affixes: ['fire'], name: '화염의 오크 챔피언', respawn: [45, 60] },
