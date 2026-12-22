@@ -477,6 +477,7 @@ html,body{margin:0;height:100%;background:#05070a;overflow:hidden;user-select:no
 .q-bar,.a-bar{height:4px;border-radius:2px;background:#241d12;margin-top:4px;overflow:hidden}
 .q-bar i,.a-bar i{display:block;height:100%;background:linear-gradient(90deg,#c9872a,#ffd27a)}
 .q-fin{margin:6px 0;padding:8px;text-align:center;font-size:12px;font-weight:800;color:#ffe6a8;border:1px dashed #c79a44;border-radius:5px;background:rgba(255,180,70,.08)}
+.q-sub{margin:7px 0 4px;padding:3px 7px;font-size:11.5px;font-weight:800;color:#a9d8ff;border-left:3px solid #4a90c2;background:rgba(90,160,220,.08);border-radius:3px}
 
 /* 대장장 강화 */
 .enh-list{display:flex;flex-direction:column;gap:5px}
@@ -7181,8 +7182,11 @@ const G = {
   fleeReset: false,
   charChosen: false,
   saveT: 0, saveDirty: false,
-  debug: { invincible: false, autoAggro: false, noTrail: false },
+  debug: { invincible: false, autoAggro: false, noTrail: false, noRender: false },
   statsLog: { drops: 0, bigDrops: 0, gearDrops: 0, kills: 0, dps: 0 },
+  // 발열·배터리 절약 프로필 (applyPerfSettings 가 설정·렌더러·안개·거리 컬링에 반영)
+  perf: { gfx: 'mid', fpsCap: 60, dprCap: 1.35, shadows: true, shadowSize: 1024, fogMul: 1, farLod: 28, cullDist: 44, particleSkip: 0.15, glowMul: 0.92, minimapEvery: 2, emberMul: 0.75 },
+  _fogBase: 0.0128,
 };
 
 window.addEventListener('error', e => { G.errors.push(String(e.message || e.error || e)); });
@@ -7190,10 +7194,58 @@ window.addEventListener('unhandledrejection', e => { G.errors.push('unhandled: '
 
 let renderer, scene, camera;
 
+/* ---------- 발열·배터리 절약 프로필 (그래픽 모드 3종) ----------
+   low(절전): DPR 1.0 · 그림자 OFF · 안개/시야 거리 축소 · 파티클/발광 축소
+   mid(보통·기본): DPR 1.35 · 그림자 1024 · 파티클 약간 감소
+   high(고화질): DPR 1.75 · 그림자 2048(기본) · 파티클 100% */
+const PERF_PRESETS = {
+  low:  { dprCap: 1.00, shadows: false, shadowSize: 512,  fogMul: 1.35, farLod: 24, cullDist: 34, particleSkip: 0.50, glowMul: 0.70, minimapEvery: 4, emberMul: 0.35 },
+  mid:  { dprCap: 1.35, shadows: true,  shadowSize: 1024, fogMul: 1.00, farLod: 28, cullDist: 44, particleSkip: 0.15, glowMul: 0.92, minimapEvery: 2, emberMul: 0.75 },
+  high: { dprCap: 1.75, shadows: true,  shadowSize: 2048, fogMul: 1.00, farLod: 30, cullDist: 46, particleSkip: 0.00, glowMul: 1.00, minimapEvery: 2, emberMul: 1.00 },
+};
+function perfFogMul() { return (G.perf && G.perf.fogMul) || 1; }
+function perfDprCap() { return (G.perf && G.perf.dprCap) || 1.35; }
+function applyPerfSettings() {
+  const mode = (typeof S !== 'undefined' && S.settings && PERF_PRESETS[S.settings.gfxMode]) ? S.settings.gfxMode : 'mid';
+  const pr = PERF_PRESETS[mode];
+  const prevShadow = G.perf ? G.perf.shadows : null;
+  G.perf = Object.assign({ gfx: mode, fpsCap: (typeof S !== 'undefined' && S.settings && +S.settings.fpsCap === 30) ? 30 : 60 }, pr);
+  if (typeof renderer !== 'undefined' && renderer) {
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, pr.dprCap));
+    renderer.shadowMap.enabled = pr.shadows;
+    if (renderer.shadowMap.enabled) renderer.shadowMap.needsUpdate = true;
+  }
+  const moon = (G.world && G.world.moon) || null;
+  if (moon) {
+    moon.castShadow = pr.shadows;
+    const ms = moon.shadow.mapSize;
+    if (ms.x !== pr.shadowSize) {
+      ms.set(pr.shadowSize, pr.shadowSize);
+      if (moon.shadow.map) { moon.shadow.map.dispose(); moon.shadow.map = null; }
+    }
+  }
+  // 안개(시야 거리) — 지역 팔레트·소굴 밀도에 배율 적용
+  if (typeof scene !== 'undefined' && scene && scene.fog && G._fogBase) scene.fog.density = G._fogBase * pr.fogMul;
+  // 장식 불티(embers) 개수 조절
+  if (G.world && G.world.embers && G.world.embers.points) {
+    const em = G.world.embers;
+    em.points.geometry.setDrawRange(0, Math.max(0, Math.floor((em.max || em.count || 220) * pr.emberMul)));
+  }
+  // 그림자 ON/OFF 전환 시 셰이더 재컴파일
+  if (typeof scene !== 'undefined' && scene && prevShadow !== null && prevShadow !== pr.shadows) {
+    scene.traverse(o => {
+      if (!o.material) return;
+      if (Array.isArray(o.material)) o.material.forEach(m => { m.needsUpdate = true; });
+      else o.material.needsUpdate = true;
+    });
+  }
+  return G.perf;
+}
+
 function initRenderer() {
   const vp = $('#viewport');
   renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', alpha: false });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, perfDprCap()));
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -7211,7 +7263,7 @@ function initRenderer() {
 function resizeRenderer() {
   if (!renderer || !camera) return;
   const w = window.innerWidth, h = window.innerHeight;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, perfDprCap()));
   renderer.setSize(w, h);
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
@@ -8066,6 +8118,12 @@ const MOB_DEFS = {
   lair_orc: { name: '소굴 오크 전사', model: 'orc', scale: 2.0, hp: 756, dmg: 54, spd: 2.9, exp: 22, gold: [10, 16], tier: 0.7, tint: 0xffc8b8, aggroR: 7.8, atkRange: 2.55, atkCd: [1.1, 1.7], radius: 0.82, respawn: 0, lair: true, tags: ['orc'] },
   lair_berserk: { name: '피의 오크 광전사', model: 'orc', scale: 2.25, hp: 1064, dmg: 68, spd: 3.15, exp: 34, gold: [16, 26], tier: 0.95, tint: 0xffa48c, aggroR: 8.2, atkRange: 2.8, atkCd: [1.0, 1.55], radius: 0.95, respawn: 0, lair: true, tags: ['orc'] },
   lair_grom: { name: '피갑옷 족장 그롬', model: 'orc', scale: 2.6, hp: 18870, dmg: 317, spd: 3.1, exp: 2000, gold: [0, 0], tier: 2.8, tint: 0xff9a80, aggroR: 12, atkRange: 3.3, atkCd: [1.25, 1.9], radius: 1.35, boss: true, bossAoe: 4.0, respawn: 0, lair: true, runeAura: true, aura: 0xff3a2a, tags: ['lair_boss'] },
+  /* ---- 1지역 신규 몹 5종 (기존 7종 + 신규 5종 = 12종 · 외형/행동 차별화) ---- */
+  orc_shaman: { name: '오크 비전술사', model: 'orc_shaman', scale: 1.95, hp: 500, dmg: 52, spd: 2.6, exp: 18, gold: [9, 14], tier: 0.7, tint: 0xffffff, aggroR: 11, atkRange: 11, atkCd: [1.7, 2.4], radius: 0.6, respawn: 20, ranged: true, keepDist: 7.5, boltSpeed: 22, tags: ['orc', 'caster'] },
+  goblin_shaman: { name: '고블린 주술사', model: 'goblin_shaman', scale: 1.25, hp: 300, dmg: 38, spd: 3.4, exp: 12, gold: [5, 9], tier: 0.45, tint: 0xffffff, aggroR: 11, atkRange: 10.5, atkCd: [1.5, 2.2], radius: 0.45, respawn: 20, ranged: true, keepDist: 7.0, boltSpeed: 24, tags: ['goblin', 'caster'] },
+  skeleton_archer: { name: '해골 궁수', model: 'skeleton_archer', scale: 1.75, hp: 420, dmg: 44, spd: 3.0, exp: 13, gold: [6, 10], tier: 0.5, tint: 0xffffff, aggroR: 11.5, atkRange: 10.5, atkCd: [1.5, 2.1], radius: 0.5, respawn: 20, ranged: true, keepDist: 7.0, boltSpeed: 25, tags: ['skeleton', 'archer'] },
+  black_wolf: { name: '검은 갈기 늑대', model: 'black_wolf', scale: 1.7, hp: 640, dmg: 60, spd: 4.8, exp: 22, gold: [10, 15], tier: 0.85, tint: 0xffffff, aggroR: 11.5, atkRange: 2.4, atkCd: [0.75, 1.15], radius: 0.78, respawn: 20, charge: true, tags: ['wolf', 'beast'] },
+  forest_treant: { name: '숲의 나무정령', model: 'forest_treant', scale: 2.1, hp: 980, dmg: 72, spd: 2.1, exp: 30, gold: [14, 22], tier: 0.95, tint: 0xffffff, aggroR: 8.5, atkRange: 2.8, atkCd: [1.4, 2.0], radius: 0.9, respawn: 28, slam: true, slamR: 2.8, tags: ['treant'] },
 };
 const MOB_KINDS = Object.keys(MOB_DEFS);
 
@@ -8077,59 +8135,78 @@ const AFFIXES = {
   berserk: { name: '광폭', color: 0xff5a4a, css: '#ff6a5a' },
 };
 
-/* ---------- 1지역 필드 스폰 (220×220 확장 · 7종 몬스터 · 전 사분면 균등 분산 38팩 141마리) ----------
+/* ---------- 1지역 필드 스폰 (220×220 확장 · 12종 몬스터(신규 5종 포함) · 전 사분면 균등 분산 38팩 141마리 · 42be888 스폰 자리 유지) ----------
    · 남(성문 밖)→북 순 · 2~4마리 소팩으로 분산, 혼성 팩은 같은 중심 좌표에서 링 형태로 산개 생성
    · 팩 중심 간 최소 이격 ≥ 24m, 팩 산개 반경 r=2.9~3.9 (생성 시점부터 겹침 방지) */
 const R1_SPAWNS = [
-    { pack: 'p1', kind: 'orc_brute', x: 92.1, z: 36.1, n: 2, r: 3.3 },
     { pack: 'p1', kind: 'goblin', x: 92.1, z: 36.1, n: 1, r: 3.3 },
+    { pack: 'p1', kind: 'skeleton_archer', x: 92.1, z: 36.1, n: 2, r: 3.3 },
     { pack: 'p2', kind: 'goblin', x: 34.1, z: 35.7, n: 4, r: 3.6 },
     { pack: 'p3', kind: 'orc', x: 61.8, z: 35.7, n: 4, r: 3.6 },
-    { pack: 'p4', kind: 'goblin', x: -31.1, z: 34.3, n: 4, r: 3.6 },
+    { pack: 'p4', kind: 'goblin', x: -31.1, z: 34.3, n: 3, r: 3.6 },
+    { pack: 'p4', kind: 'goblin_shaman', x: -31.1, z: 34.3, n: 1, r: 3.6 },
     { pack: 'p5', kind: 'orc_brute', x: -0.5, z: 10.2, n: 2, r: 3.6 },
     { pack: 'p5', kind: 'skeleton', x: -0.5, z: 10.2, n: 2, r: 3.6 },
-    { pack: 'p6', kind: 'goblin', x: 88.9, z: 9.9, n: 4, r: 3.6 },
-    { pack: 'p7', kind: 'orc_brute', x: 64.1, z: 9.5, n: 2, r: 3.6 },
+    { pack: 'p6', kind: 'goblin', x: 88.9, z: 9.9, n: 3, r: 3.6 },
+    { pack: 'p6', kind: 'orc_shaman', x: 88.9, z: 9.9, n: 1, r: 3.6 },
     { pack: 'p7', kind: 'orc', x: 64.1, z: 9.5, n: 2, r: 3.6 },
-    { pack: 'p8', kind: 'goblin', x: -91.2, z: 6.5, n: 4, r: 3.6 },
+    { pack: 'p7', kind: 'orc_brute', x: 64.1, z: 9.5, n: 1, r: 3.6 },
+    { pack: 'p7', kind: 'goblin_shaman', x: 64.1, z: 9.5, n: 1, r: 3.6 },
+    { pack: 'p8', kind: 'goblin', x: -91.2, z: 6.5, n: 1, r: 3.6 },
+    { pack: 'p8', kind: 'orc_shaman', x: -91.2, z: 6.5, n: 3, r: 3.6 },
     { pack: 'p9', kind: 'goblin_archer', x: 26.8, z: 6.3, n: 2, r: 3.6 },
     { pack: 'p9', kind: 'wolf', x: 26.8, z: 6.3, n: 2, r: 3.6 },
     { pack: 'p10', kind: 'wolf', x: -30.9, z: 6.1, n: 4, r: 3.6 },
-    { pack: 'p11', kind: 'wolf', x: -64.1, z: 5.8, n: 4, r: 3.6 },
+    { pack: 'p11', kind: 'wolf', x: -64.1, z: 5.8, n: 1, r: 3.6 },
+    { pack: 'p11', kind: 'forest_treant', x: -64.1, z: 5.8, n: 3, r: 3.6 },
     { pack: 'p12', kind: 'orc', x: 29.2, z: -18, n: 4, r: 3.6 },
-    { pack: 'p13', kind: 'orc_brute', x: -90.9, z: -18.9, n: 2, r: 3.6 },
     { pack: 'p13', kind: 'goblin_archer', x: -90.9, z: -18.9, n: 2, r: 3.6 },
+    { pack: 'p13', kind: 'orc_brute', x: -90.9, z: -18.9, n: 1, r: 3.6 },
+    { pack: 'p13', kind: 'skeleton_archer', x: -90.9, z: -18.9, n: 1, r: 3.6 },
     { pack: 'p14', kind: 'goblin', x: -4.3, z: -21.5, n: 4, r: 3.6 },
-    { pack: 'p15', kind: 'skeleton', x: 91.2, z: -21.9, n: 4, r: 3.6 },
-    { pack: 'p16', kind: 'orc', x: 64.1, z: -22.6, n: 4, r: 3.6 },
-    { pack: 'p17', kind: 'wolf', x: -59.3, z: -24.5, n: 4, r: 3.6 },
-    { pack: 'p18', kind: 'orc', x: -34.5, z: -24.8, n: 4, r: 3.6 },
-    { pack: 'p19', kind: 'goblin', x: 32.9, z: -49, n: 4, r: 3.6 },
-    { pack: 'p20', kind: 'orc', x: 61.6, z: -50.4, n: 4, r: 3.6 },
+    { pack: 'p15', kind: 'skeleton', x: 91.2, z: -21.9, n: 3, r: 3.6 },
+    { pack: 'p15', kind: 'forest_treant', x: 91.2, z: -21.9, n: 1, r: 3.6 },
+    { pack: 'p16', kind: 'orc', x: 64.1, z: -22.6, n: 1, r: 3.6 },
+    { pack: 'p16', kind: 'black_wolf', x: 64.1, z: -22.6, n: 3, r: 3.6 },
+    { pack: 'p17', kind: 'wolf', x: -59.3, z: -24.5, n: 3, r: 3.6 },
+    { pack: 'p17', kind: 'black_wolf', x: -59.3, z: -24.5, n: 1, r: 3.6 },
+    { pack: 'p18', kind: 'orc', x: -34.5, z: -24.8, n: 3, r: 3.6 },
+    { pack: 'p18', kind: 'skeleton_archer', x: -34.5, z: -24.8, n: 1, r: 3.6 },
+    { pack: 'p19', kind: 'goblin', x: 32.9, z: -49, n: 3, r: 3.6 },
+    { pack: 'p19', kind: 'forest_treant', x: 32.9, z: -49, n: 1, r: 3.6 },
+    { pack: 'p20', kind: 'orc', x: 61.6, z: -50.4, n: 1, r: 3.6 },
+    { pack: 'p20', kind: 'black_wolf', x: 61.6, z: -50.4, n: 3, r: 3.6 },
     { pack: 'p21', kind: 'orc', x: -31.6, z: -51.2, n: 3, r: 3.3 },
-    { pack: 'p22', kind: 'wolf', x: -88.9, z: -51.6, n: 4, r: 3.6 },
+    { pack: 'p22', kind: 'wolf', x: -88.9, z: -51.6, n: 3, r: 3.6 },
+    { pack: 'p22', kind: 'black_wolf', x: -88.9, z: -51.6, n: 1, r: 3.6 },
     { pack: 'p23', kind: 'orc', x: -59.8, z: -52, n: 4, r: 3.6 },
-    { pack: 'p24', kind: 'goblin', x: 93.5, z: -52.7, n: 3, r: 3.3 },
-    { pack: 'p25', kind: 'wolf', x: -4.6, z: -80.1, n: 1, r: 2.9 },
+    { pack: 'p24', kind: 'goblin', x: 93.5, z: -52.7, n: 2, r: 3.3 },
+    { pack: 'p24', kind: 'orc_shaman', x: 93.5, z: -52.7, n: 1, r: 3.3 },
     { pack: 'p25', kind: 'orc', x: -4.6, z: -80.1, n: 1, r: 2.9 },
+    { pack: 'p25', kind: 'forest_treant', x: -4.6, z: -80.1, n: 1, r: 2.9 },
     { pack: 'p26', kind: 'goblin', x: 91.4, z: -80.3, n: 4, r: 3.6 },
-    { pack: 'p27', kind: 'orc', x: -95.6, z: -80.6, n: 4, r: 3.6 },
-    { pack: 'p28', kind: 'skeleton', x: 32.8, z: -81.4, n: 4, r: 3.6 },
-    { pack: 'p29', kind: 'wolf', x: -61.2, z: -83.2, n: 4, r: 3.6 },
-    { pack: 'p30', kind: 'golem', x: -32.1, z: -84.8, n: 1, r: 3.2 },
+    { pack: 'p27', kind: 'orc', x: -95.6, z: -80.6, n: 1, r: 3.6 },
+    { pack: 'p27', kind: 'goblin_shaman', x: -95.6, z: -80.6, n: 3, r: 3.6 },
+    { pack: 'p28', kind: 'skeleton', x: 32.8, z: -81.4, n: 1, r: 3.6 },
+    { pack: 'p28', kind: 'goblin_shaman', x: 32.8, z: -81.4, n: 3, r: 3.6 },
+    { pack: 'p29', kind: 'wolf', x: -61.2, z: -83.2, n: 2, r: 3.6 },
+    { pack: 'p29', kind: 'skeleton_archer', x: -61.2, z: -83.2, n: 2, r: 3.6 },
     { pack: 'p30', kind: 'goblin_archer', x: -32.1, z: -84.8, n: 1, r: 3.2 },
-    { pack: 'p31', kind: 'skeleton', x: 58.5, z: -85.3, n: 3, r: 3.3 },
+    { pack: 'p30', kind: 'golem', x: -32.1, z: -84.8, n: 1, r: 3.2 },
+    { pack: 'p31', kind: 'skeleton', x: 58.5, z: -85.3, n: 1, r: 3.3 },
+    { pack: 'p31', kind: 'skeleton_archer', x: 58.5, z: -85.3, n: 2, r: 3.3 },
     { pack: 'p32', kind: 'goblin_archer', x: -95.9, z: -112.7, n: 2, r: 3.6 },
     { pack: 'p32', kind: 'orc_brute', x: -95.9, z: -112.7, n: 2, r: 3.6 },
     { pack: 'p33', kind: 'wolf', x: 89.6, z: -112.8, n: 4, r: 3.6 },
     { pack: 'p34', kind: 'goblin_archer', x: 35.1, z: -113.4, n: 2, r: 3.6 },
     { pack: 'p34', kind: 'golem', x: 35.1, z: -113.4, n: 1, r: 3.6 },
-    { pack: 'p35', kind: 'goblin', x: -29.4, z: -113.5, n: 4, r: 3.6 },
+    { pack: 'p35', kind: 'goblin', x: -29.4, z: -113.5, n: 1, r: 3.6 },
+    { pack: 'p35', kind: 'orc_shaman', x: -29.4, z: -113.5, n: 3, r: 3.6 },
     { pack: 'p36', kind: 'skeleton', x: -65.3, z: -115.1, n: 4, r: 3.6 },
     { pack: 'p37', kind: 'golem', x: 1.9, z: -115.3, n: 2, r: 3.6 },
     { pack: 'p37', kind: 'orc', x: 1.9, z: -115.3, n: 1, r: 3.6 },
-    { pack: 'p38', kind: 'orc_brute', x: 60.5, z: -116.1, n: 2, r: 3.3 },
     { pack: 'p38', kind: 'goblin_archer', x: 60.5, z: -116.1, n: 1, r: 3.3 },
+    { pack: 'p38', kind: 'orc_brute', x: 60.5, z: -116.1, n: 2, r: 3.3 },
 ];
 const R1_CHAMPIONS = [
   { id: 'ch1', kind: 'orc', x: 64, z: -18, affixes: ['fire'], name: '화염의 오크 챔피언', respawn: [75, 90] },
@@ -8154,7 +8231,7 @@ const LAIR = {
   reward: { gold: 420, exp: 1200, stones: 10, gems: 4, protect: 1 },
 };
 
-/* ---------- 1지역 퀘스트 8종 (메인 5 + 반복 현상금 3) ---------- */
+/* ---------- 1지역 메인 퀘스트 5종 (반복 현상금 제거 · [토벌]은 02c_regions.js QUESTS_HUNT) ---------- */
 const QUESTS_MAIN = [
   { id: 'm1', title: '전초기지의 오크들을 처치하세요', type: 'kill', kinds: ['orc', 'orc_brute'], need: 8, rw: { gold: 140, exp: 260, stones: 4 }, hint: '성문 밖 푸른 숲의 오크 무리' },
   { id: 'm2', title: '보급 상자를 회수하세요', type: 'collect', key: 'supply', need: 3, rw: { gold: 160, exp: 320, stones: 4, potHp: 2 }, hint: '필드 곳곳의 황금 빛 보급 상자' },
@@ -8162,11 +8239,7 @@ const QUESTS_MAIN = [
   { id: 'm4', title: '장비를 +3까지 강화하세요', type: 'enhance', need: 3, rw: { gold: 220, exp: 300, stones: 8 }, hint: '전초기지 대장간 · 가방 툴팁 [강화]' },
   { id: 'm5', title: '피의 오크 소굴을 정화하세요', type: 'kill', kinds: ['lair_grom'], need: 1, rw: { gold: 420, exp: 1200, gems: 4, stones: 10, protect: 1, chest: 1 }, hint: '붉은 소굴 포탈 입구' },
 ];
-const QUESTS_BOUNTY = [
-  { id: 'b1', title: '오크 토벌', type: 'kill', kinds: ['orc', 'orc_brute'], need: 10, rw: { gold: 110, exp: 160, stones: 3 } },
-  { id: 'b2', title: '정찰대장 사냥', type: 'kill', kinds: ['scoutchief'], need: 1, rw: { gold: 260, exp: 420, stones: 5, potHp: 1 } },
-  { id: 'b3', title: '정예 오크 사냥', type: 'kill', kinds: ['champion'], need: 1, rw: { gold: 200, exp: 360, stones: 6 } },
-];
+/* 반복 현상금(QUESTS_BOUNTY)은 제거됨 → 신규 몹 1회성 [토벌] 퀘스트 QUESTS_HUNT(02c_regions.js)로 교체 */
 const SUPPLY_POS = [[18, 30], [-24, 16], [26, -8]];
 
 /* ---------- 특성 8종 · 업적 · 상점 · 강화 ---------- */
@@ -8230,7 +8303,7 @@ const S = {
   classId: 'paladin',
   hero: null, stats: null, traits: null,
   quest: null, ach: {}, bossKills: {}, lair: {},
-  settings: { sound: true, autoMount: true, autoPot: false, autoPotHp: 50, autoPotMp: 35, autoSalvage: false, autoSalvageGrade: 1, salvageGrades: [true, true, false, false], targetCam: true, camSens: 'normal' },
+  settings: { sound: true, autoMount: true, autoPot: false, autoPotHp: 50, autoPotMp: 35, autoSalvage: false, autoSalvageGrade: 1, salvageGrades: [true, true, false, false], targetCam: true, camSens: 'normal', gfxMode: 'mid', fpsCap: 60 },
 };
 
 function freshHeroState(classId, name) {
@@ -8246,7 +8319,7 @@ function freshHeroState(classId, name) {
     stats: { str: 5, agi: 5, vit: 5, ene: 5 },
     traits: { wep: 0, vit: 0, mana: 0, crit: 0, leech: 0, armor: 0, agi: 0, luck: 0 },
     equip: null, bag: null,
-    quest: { mainIdx: 0, mainProg: 0, bountyProg: { b1: 0, b2: 0, b3: 0 }, collected: {}, tracked: { type: 'main' } },
+    quest: { mainIdx: 0, mainProg: 0, hunt: {}, huntDone: {}, collected: {}, tracked: { type: 'main' } },
     ach: {}, bossKills: {}, lair: {},
   };
 }
@@ -8346,6 +8419,38 @@ const REGION_MODEL_SPECS = {
   lair_ashlord:    { style: 'golem', skin: 0x3a2a26, cloth: 0x1c0a08, glow: 0xffcf5a, scale: 1.45, weapon: 'blade', crown: true, magma: true },
   /* ---- 무한 균열 ---- */
   rift_herald:     { style: 'caster', skin: 0x9a8cff, cloth: 0x1c1640, glow: 0xd0b0ff, scale: 1.25, hood: true, staffOrb: true, crown: true },
+  /* ==== 2026-12 신규 몹 25종 모델 스펙 (1지역 5 + 2~6지역 각 4) ==== */
+  /* ---- 1지역 신규 5종 ---- */
+  orc_shaman: { style: 'caster', skin: 0x6a8a4a, cloth: 0x3a2a1a, glow: 0xffb040, scale: 0.95, hood: true, staffOrb: true },
+  goblin_shaman: { style: 'caster', skin: 0x6aa044, cloth: 0x4a3320, glow: 0xa0ff60, scale: 0.72, hood: true, staffOrb: true },
+  skeleton_archer: { style: 'humanoid', skin: 0xd9d4c0, cloth: 0x25202e, glow: 0xff5a3a, scale: 0.92, weapon: 'bow', thin: true },
+  black_wolf: { style: 'beast', skin: 0x1e1c22, cloth: 0x0e0d12, glow: 0xff4a2a, scale: 0.95, spikes: true },
+  forest_treant: { style: 'treant', skin: 0x4a3a22, cloth: 0x2e5a2a, glow: 0x9cff6a, scale: 1.05 },
+  /* ---- 2지역 신규 4종 ---- */
+  bark_brute: { style: 'brute', skin: 0x6a4a2a, cloth: 0x2e4a2a, glow: 0xa8ff7a, scale: 1.10, weapon: 'club' },
+  ruin_priest: { style: 'caster', skin: 0xbfe0b0, cloth: 0x2c4a36, glow: 0x9cff6a, scale: 0.95, hood: true, staffOrb: true },
+  glade_hawk: { style: 'winged', skin: 0x4a7a4a, cloth: 0x1f3a24, glow: 0xc8ff8a, scale: 0.95 },
+  ruin_scarab: { style: 'scorpion', skin: 0x7a8a4a, cloth: 0x2e3a1e, glow: 0xc8ff7a, scale: 0.90 },
+  /* ---- 3지역 신규 4종 ---- */
+  bone_knight: { style: 'humanoid', skin: 0xd0c8b8, cloth: 0x2a2236, glow: 0xc08cff, scale: 1.08, weapon: 'blade', armored: true },
+  tomb_bat: { style: 'winged', skin: 0x4a3a5a, cloth: 0x1c1424, glow: 0xd06a6a, scale: 0.78 },
+  plague_ghoul: { style: 'mummy', skin: 0x9a9a7a, cloth: 0x3a3a2a, glow: 0xa0e060, scale: 1.00 },
+  crypt_seer: { style: 'caster', skin: 0xa8a0b8, cloth: 0x2c2440, glow: 0xe0a0ff, scale: 0.95, hood: true, staffOrb: true },
+  /* ---- 4지역 신규 4종 ---- */
+  sand_assassin: { style: 'humanoid', skin: 0xb08652, cloth: 0x3a2412, glow: 0xffb04a, scale: 0.98, weapon: 'blade', thin: true },
+  dune_worm: { style: 'scorpion', skin: 0xb06a34, cloth: 0x4a2a14, glow: 0xffcf6a, scale: 1.15 },
+  sun_priest: { style: 'caster', skin: 0xd8a860, cloth: 0x8a4a20, glow: 0xffd86a, scale: 1.00, hood: true, staffOrb: true },
+  canyon_raptor: { style: 'beast', skin: 0xa85a2e, cloth: 0x4a2412, glow: 0xffc04a, scale: 0.95, spikes: true },
+  /* ---- 5지역 신규 4종 ---- */
+  frost_revenant: { style: 'humanoid', skin: 0xcfe0f0, cloth: 0x2a4a6a, glow: 0x9fe8ff, scale: 1.08, weapon: 'blade', armored: true },
+  ice_spider: { style: 'scorpion', skin: 0xa8d0ec, cloth: 0x3a5a78, glow: 0xd8f8ff, scale: 0.95 },
+  snow_harpy: { style: 'winged', skin: 0xdceaf6, cloth: 0x5a7a98, glow: 0xbfeaff, scale: 0.95 },
+  frost_boar: { style: 'beast', skin: 0x9ab0c4, cloth: 0x4a647e, glow: 0xcff4ff, scale: 1.10, spikes: true },
+  /* ---- 6지역 신규 4종 ---- */
+  magma_hound: { style: 'beast', skin: 0x8a2e1c, cloth: 0x3a140c, glow: 0xffa03a, scale: 1.00, spikes: true },
+  obsidian_golem: { style: 'golem', skin: 0x2e2624, cloth: 0x1a1210, glow: 0xff7a2a, scale: 1.15, weapon: 'club', magma: true },
+  ash_wyvern: { style: 'winged', skin: 0x6a2a1c, cloth: 0x2a1008, glow: 0xffb04a, scale: 1.10 },
+  lava_brute: { style: 'brute', skin: 0x9a3a22, cloth: 0x2a0e08, glow: 0xffb04a, scale: 1.12, weapon: 'blade', magma: true },
 };
 
 /* ---------- 신규 몹 정의 헬퍼 ---------- */
@@ -8409,137 +8514,196 @@ defRegMob('volcano_lord',   { reg: 6, name: '화산 군주', scale: 3.5, hp: 190
 defRegMob('lair_ashlord',   { reg: 6, name: '잿빛 군주', scale: 3.5, hp: 230000, dmg: 4100, spd: 3.1, tier: 3.1, boss: true, atkRange: 3.6, atkCd: [1.15, 1.75], slam: true, slamR: 5.0, bossAoe: 4.8, radius: 1.45, respawn: 0, lair: true, aura: 0xffcf5a, runeAura: true, elem: 'burn', tags: ['lair_boss'], exp: 15000, gold: [0, 0] });
 defRegMob('rift_herald',    { reg: 6, name: '균열의 전령', scale: 2.6, hp: 9000, dmg: 420, spd: 3.6, tier: 2.0, ranged: true, boltSpeed: 30, keepDist: 7.0, atkRange: 12.5, atkCd: [1.2, 1.8], radius: 0.8, tags: ['rift'] });
 
+/* ==== 신규 몹 20종 정의 (2~6지역 각 4종 · 근접/원거리/돌진/강타/속성/빠른형/튼튼형 차별화) ==== */
+/* 2지역 신규 4종 */
+defRegMob('bark_brute', { reg: 2, name: '수피 거인', scale: 2.5, hp: 1500, dmg: 86, spd: 2.4, tier: 1.05, atkRange: 2.9, slam: true, slamR: 3.2, atkCd: [1.4, 2.0], radius: 1.0, tags: ['treant', 'brute'] });
+defRegMob('ruin_priest', { reg: 2, name: '유적 사제', scale: 1.85, hp: 620, dmg: 66, spd: 2.8, tier: 0.9, ranged: true, boltSpeed: 24, keepDist: 7.5, atkRange: 11.5, atkCd: [1.6, 2.3], radius: 0.6, summon: { kind: 'moss_stalker', max: 1, cd: 12, n: 1 }, tags: ['caster'] });
+defRegMob('glade_hawk', { reg: 2, name: '숲의 매', scale: 1.7, hp: 520, dmg: 60, spd: 5.2, tier: 0.8, charge: true, atkRange: 2.2, atkCd: [0.75, 1.1], radius: 0.62, tags: ['winged'] });
+defRegMob('ruin_scarab', { reg: 2, name: '유적 풍뎅이', scale: 1.8, hp: 900, dmg: 70, spd: 3.8, tier: 0.85, charge: true, atkRange: 2.4, atkCd: [0.9, 1.3], radius: 0.72, elem: 'poison', tags: ['scorpion'] });
+/* 3지역 신규 4종 */
+defRegMob('bone_knight', { reg: 3, name: '저주받은 기사', scale: 2.15, hp: 1600, dmg: 96, spd: 3.2, tier: 1.1, atkRange: 2.8, slam: true, slamR: 2.9, atkCd: [1.2, 1.7], radius: 0.85, tags: ['knight'] });
+defRegMob('tomb_bat', { reg: 3, name: '무덤 박쥐', scale: 1.55, hp: 620, dmg: 76, spd: 5.4, tier: 0.8, charge: true, atkRange: 2.0, atkCd: [0.6, 0.95], radius: 0.55, tags: ['winged'] });
+defRegMob('plague_ghoul', { reg: 3, name: '역병 구울', scale: 2.0, hp: 980, dmg: 90, spd: 3.6, tier: 0.95, atkRange: 2.4, atkCd: [0.9, 1.3], radius: 0.75, tags: ['ghoul'] });
+defRegMob('crypt_seer', { reg: 3, name: '납골당 예언자', scale: 1.85, hp: 820, dmg: 90, spd: 2.9, tier: 1.0, ranged: true, boltSpeed: 26, keepDist: 8.0, atkRange: 12, atkCd: [1.5, 2.2], radius: 0.6, elem: 'frost', summon: { kind: 'tomb_bat', max: 2, cd: 11, n: 1 }, tags: ['caster'] });
+/* 4지역 신규 4종 */
+defRegMob('sand_assassin', { reg: 4, name: '모래 암살자', scale: 1.9, hp: 1750, dmg: 136, spd: 4.6, tier: 0.95, atkRange: 2.3, atkCd: [0.7, 1.05], radius: 0.7, tags: ['raider'] });
+defRegMob('dune_worm', { reg: 4, name: '모래 벌레', scale: 2.4, hp: 2400, dmg: 150, spd: 3.4, tier: 1.05, charge: true, atkRange: 2.6, atkCd: [0.95, 1.35], radius: 0.95, elem: 'poison', tags: ['scorpion'] });
+defRegMob('sun_priest', { reg: 4, name: '태양 신관', scale: 1.95, hp: 1650, dmg: 142, spd: 2.9, tier: 1.05, ranged: true, boltSpeed: 27, keepDist: 8.0, atkRange: 12.5, atkCd: [1.5, 2.1], radius: 0.62, tags: ['caster'] });
+defRegMob('canyon_raptor', { reg: 4, name: '협곡 랩터', scale: 1.85, hp: 1700, dmg: 138, spd: 5.2, tier: 1.0, charge: true, atkRange: 2.3, atkCd: [0.8, 1.15], radius: 0.72, tags: ['beast'] });
+/* 5지역 신규 4종 */
+defRegMob('frost_revenant', { reg: 5, name: '서리 망령', scale: 2.15, hp: 3600, dmg: 226, spd: 3.4, tier: 1.2, atkRange: 2.8, slam: true, slamR: 3.0, atkCd: [1.2, 1.7], radius: 0.85, elem: 'frost', tags: ['knight'] });
+defRegMob('ice_spider', { reg: 5, name: '얼음 거미', scale: 1.95, hp: 2600, dmg: 200, spd: 4.6, tier: 1.05, charge: true, atkRange: 2.4, atkCd: [0.85, 1.2], radius: 0.78, elem: 'frost', tags: ['scorpion'] });
+defRegMob('snow_harpy', { reg: 5, name: '설원 하피', scale: 1.95, hp: 2700, dmg: 210, spd: 5.2, tier: 1.05, charge: true, atkRange: 2.4, atkCd: [0.8, 1.15], radius: 0.7, elem: 'frost', tags: ['winged'] });
+defRegMob('frost_boar', { reg: 5, name: '서리 멧돼지', scale: 2.2, hp: 5200, dmg: 250, spd: 4.6, tier: 1.2, charge: true, atkRange: 2.5, atkCd: [0.95, 1.3], radius: 0.95, elem: 'frost', tags: ['beast'] });
+/* 6지역 신규 4종 */
+defRegMob('magma_hound', { reg: 6, name: '용암 사냥개', scale: 2.05, hp: 5000, dmg: 440, spd: 5.4, tier: 1.25, charge: true, atkRange: 2.4, atkCd: [0.75, 1.05], radius: 0.82, elem: 'burn', tags: ['beast'] });
+defRegMob('obsidian_golem', { reg: 6, name: '흑요석 골렘', scale: 2.75, hp: 12500, dmg: 470, spd: 2.2, tier: 1.45, atkRange: 3.2, slam: true, slamR: 3.9, atkCd: [1.7, 2.4], radius: 1.12, tags: ['golem'] });
+defRegMob('ash_wyvern', { reg: 6, name: '잿빛 비룡', scale: 2.35, hp: 6000, dmg: 430, spd: 5.0, tier: 1.3, charge: true, atkRange: 2.6, atkCd: [0.85, 1.2], radius: 0.9, elem: 'burn', tags: ['winged'] });
+defRegMob('lava_brute', { reg: 6, name: '용암 광전사', scale: 2.6, hp: 9000, dmg: 420, spd: 3.0, tier: 1.35, atkRange: 3.0, slam: true, slamR: 3.4, atkCd: [1.35, 1.9], radius: 1.05, elem: 'burn', tags: ['brute'] });
+
 /* ---------- 지역별 필드 스폰 · 정예 · 보스 ---------- */
 const REGION_SPAWNS = {
-  // 2지역 고대 유적 숲 — 14팩 42마리 · 4×4 구역 균등 분산(2~4마리 소팩, 혼성 팩은 링 산개)
   2: [
-    { pack: 'r2a', kind: 'vine_cultist', x: 81.6, z: 27.3, n: 1, r: 3.2 },
     { pack: 'r2a', kind: 'ruin_treant', x: 81.6, z: 27.3, n: 1, r: 3.2 },
-    { pack: 'r2b', kind: 'glade_wisp', x: -79.8, z: 25.1, n: 3, r: 3.6 },
+    { pack: 'r2a', kind: 'glade_hawk', x: 81.6, z: 27.3, n: 1, r: 3.2 },
+    { pack: 'r2b', kind: 'glade_wisp', x: -79.8, z: 25.1, n: 1, r: 3.6 },
     { pack: 'r2b', kind: 'vine_cultist', x: -79.8, z: 25.1, n: 1, r: 3.6 },
-    { pack: 'r2c', kind: 'ruin_treant', x: -31.1, z: 23.1, n: 2, r: 3.6 },
+    { pack: 'r2b', kind: 'bark_brute', x: -79.8, z: 25.1, n: 1, r: 3.6 },
+    { pack: 'r2b', kind: 'ruin_priest', x: -79.8, z: 25.1, n: 1, r: 3.6 },
     { pack: 'r2c', kind: 'vine_cultist', x: -31.1, z: 23.1, n: 1, r: 3.6 },
-    { pack: 'r2d', kind: 'vine_cultist', x: 31.6, z: 21.2, n: 2, r: 3.3 },
+    { pack: 'r2c', kind: 'ruin_scarab', x: -31.1, z: 23.1, n: 2, r: 3.6 },
     { pack: 'r2d', kind: 'moss_stalker', x: 31.6, z: 21.2, n: 1, r: 3.3 },
-    { pack: 'r2e', kind: 'stone_sentinel', x: 31.1, z: -11.1, n: 2, r: 3.6 },
+    { pack: 'r2d', kind: 'bark_brute', x: 31.6, z: 21.2, n: 2, r: 3.3 },
+    { pack: 'r2e', kind: 'stone_sentinel', x: 31.1, z: -11.1, n: 1, r: 3.6 },
     { pack: 'r2e', kind: 'vine_cultist', x: 31.1, z: -11.1, n: 1, r: 3.6 },
-    { pack: 'r2f', kind: 'ruin_archer', x: 78.6, z: -14.5, n: 2, r: 3.6 },
+    { pack: 'r2e', kind: 'ruin_scarab', x: 31.1, z: -11.1, n: 1, r: 3.6 },
     { pack: 'r2f', kind: 'ruin_treant', x: 78.6, z: -14.5, n: 1, r: 3.6 },
-    { pack: 'r2g', kind: 'glade_wisp', x: -81.1, z: -15.4, n: 3, r: 3.3 },
-    { pack: 'r2h', kind: 'ruin_treant', x: -83.2, z: -56.6, n: 2, r: 3.6 },
+    { pack: 'r2f', kind: 'ruin_priest', x: 78.6, z: -14.5, n: 2, r: 3.6 },
+    { pack: 'r2g', kind: 'glade_wisp', x: -81.1, z: -15.4, n: 2, r: 3.3 },
+    { pack: 'r2g', kind: 'glade_hawk', x: -81.1, z: -15.4, n: 1, r: 3.3 },
     { pack: 'r2h', kind: 'vine_cultist', x: -83.2, z: -56.6, n: 1, r: 3.6 },
-    { pack: 'r2i', kind: 'stone_sentinel', x: -30.6, z: -59.6, n: 2, r: 3.6 },
-    { pack: 'r2i', kind: 'vine_cultist', x: -30.6, z: -59.6, n: 1, r: 3.6 },
-    { pack: 'r2j', kind: 'moss_stalker', x: 84, z: -61.3, n: 3, r: 3.6 },
+    { pack: 'r2h', kind: 'ruin_priest', x: -83.2, z: -56.6, n: 2, r: 3.6 },
+    { pack: 'r2i', kind: 'stone_sentinel', x: -30.6, z: -59.6, n: 1, r: 3.6 },
+    { pack: 'r2i', kind: 'bark_brute', x: -30.6, z: -59.6, n: 2, r: 3.6 },
+    { pack: 'r2j', kind: 'moss_stalker', x: 84, z: -61.3, n: 1, r: 3.6 },
     { pack: 'r2j', kind: 'ruin_archer', x: 84, z: -61.3, n: 1, r: 3.6 },
-    { pack: 'r2k', kind: 'ruin_archer', x: 77.2, z: -99.2, n: 2, r: 3.3 },
+    { pack: 'r2j', kind: 'ruin_scarab', x: 84, z: -61.3, n: 2, r: 3.6 },
     { pack: 'r2k', kind: 'moss_stalker', x: 77.2, z: -99.2, n: 1, r: 3.3 },
-    { pack: 'r2l', kind: 'moss_stalker', x: -77.4, z: -99.7, n: 2, r: 3.3 },
+    { pack: 'r2k', kind: 'glade_hawk', x: 77.2, z: -99.2, n: 2, r: 3.3 },
     { pack: 'r2l', kind: 'ruin_archer', x: -77.4, z: -99.7, n: 1, r: 3.3 },
-    { pack: 'r2m', kind: 'glade_wisp', x: -28.5, z: -105.2, n: 1, r: 2.9 },
+    { pack: 'r2l', kind: 'glade_hawk', x: -77.4, z: -99.7, n: 2, r: 3.3 },
     { pack: 'r2m', kind: 'ruin_archer', x: -28.5, z: -105.2, n: 1, r: 2.9 },
-    { pack: 'r2n', kind: 'moss_stalker', x: 30.2, z: -105.8, n: 3, r: 3.3 },
+    { pack: 'r2m', kind: 'ruin_scarab', x: -28.5, z: -105.2, n: 1, r: 2.9 },
+    { pack: 'r2n', kind: 'moss_stalker', x: 30.2, z: -105.8, n: 1, r: 3.3 },
+    { pack: 'r2n', kind: 'bark_brute', x: 30.2, z: -105.8, n: 1, r: 3.3 },
+    { pack: 'r2n', kind: 'ruin_priest', x: 30.2, z: -105.8, n: 1, r: 3.3 },
   ],
-  // 3지역 저주받은 황야 묘지 — 13팩 41마리 · 4×4 구역 균등 분산(2~4마리 소팩, 혼성 팩은 링 산개)
   3: [
-    { pack: 'r3a', kind: 'crypt_mummy', x: -76.3, z: 28.1, n: 2, r: 3.3 },
     { pack: 'r3a', kind: 'grave_caller', x: -76.3, z: 28.1, n: 1, r: 3.3 },
-    { pack: 'r3b', kind: 'tomb_gargoyle', x: 83.1, z: 24.5, n: 2, r: 3.9 },
+    { pack: 'r3a', kind: 'plague_ghoul', x: -76.3, z: 28.1, n: 2, r: 3.3 },
     { pack: 'r3b', kind: 'cursed_hound', x: 83.1, z: 24.5, n: 2, r: 3.9 },
-    { pack: 'r3c', kind: 'grave_banshee', x: 24.2, z: 21.6, n: 2, r: 3.3 },
-    { pack: 'r3c', kind: 'bone_archer', x: 24.2, z: 21.6, n: 1, r: 3.3 },
-    { pack: 'r3d', kind: 'cursed_hound', x: -25.3, z: -14.9, n: 3, r: 3.6 },
+    { pack: 'r3b', kind: 'tomb_bat', x: 83.1, z: 24.5, n: 2, r: 3.9 },
+    { pack: 'r3c', kind: 'grave_banshee', x: 24.2, z: 21.6, n: 1, r: 3.3 },
+    { pack: 'r3c', kind: 'bone_knight', x: 24.2, z: 21.6, n: 1, r: 3.3 },
+    { pack: 'r3c', kind: 'plague_ghoul', x: 24.2, z: 21.6, n: 1, r: 3.3 },
     { pack: 'r3d', kind: 'grave_banshee', x: -25.3, z: -14.9, n: 1, r: 3.6 },
-    { pack: 'r3e', kind: 'tomb_gargoyle', x: 24.5, z: -17.1, n: 2, r: 3.6 },
+    { pack: 'r3d', kind: 'crypt_seer', x: -25.3, z: -14.9, n: 3, r: 3.6 },
     { pack: 'r3e', kind: 'bone_archer', x: 24.5, z: -17.1, n: 1, r: 3.6 },
-    { pack: 'r3f', kind: 'cursed_hound', x: -84.8, z: -18.4, n: 3, r: 3.3 },
-    { pack: 'r3g', kind: 'tomb_gargoyle', x: -79.8, z: -55.3, n: 2, r: 3.9 },
-    { pack: 'r3g', kind: 'crypt_mummy', x: -79.8, z: -55.3, n: 2, r: 3.9 },
-    { pack: 'r3h', kind: 'bone_archer', x: 81.1, z: -57.9, n: 2, r: 3.6 },
+    { pack: 'r3e', kind: 'tomb_gargoyle', x: 24.5, z: -17.1, n: 1, r: 3.6 },
+    { pack: 'r3e', kind: 'crypt_seer', x: 24.5, z: -17.1, n: 1, r: 3.6 },
+    { pack: 'r3f', kind: 'cursed_hound', x: -84.8, z: -18.4, n: 1, r: 3.3 },
+    { pack: 'r3f', kind: 'bone_knight', x: -84.8, z: -18.4, n: 1, r: 3.3 },
+    { pack: 'r3f', kind: 'tomb_bat', x: -84.8, z: -18.4, n: 1, r: 3.3 },
+    { pack: 'r3g', kind: 'tomb_gargoyle', x: -79.8, z: -55.3, n: 1, r: 3.9 },
+    { pack: 'r3g', kind: 'bone_knight', x: -79.8, z: -55.3, n: 2, r: 3.9 },
+    { pack: 'r3g', kind: 'tomb_bat', x: -79.8, z: -55.3, n: 1, r: 3.9 },
     { pack: 'r3h', kind: 'tomb_gargoyle', x: 81.1, z: -57.9, n: 1, r: 3.6 },
-    { pack: 'r3i', kind: 'grave_banshee', x: 27.9, z: -60.3, n: 2, r: 3.6 },
+    { pack: 'r3h', kind: 'bone_knight', x: 81.1, z: -57.9, n: 2, r: 3.6 },
     { pack: 'r3i', kind: 'tomb_gargoyle', x: 27.9, z: -60.3, n: 1, r: 3.6 },
-    { pack: 'r3j', kind: 'grave_banshee', x: 28.3, z: -100.5, n: 1, r: 2.9 },
+    { pack: 'r3i', kind: 'plague_ghoul', x: 27.9, z: -60.3, n: 2, r: 3.6 },
     { pack: 'r3j', kind: 'bone_archer', x: 28.3, z: -100.5, n: 1, r: 2.9 },
-    { pack: 'r3k', kind: 'grave_caller', x: 76.3, z: -101.8, n: 2, r: 3.3 },
-    { pack: 'r3k', kind: 'crypt_mummy', x: 76.3, z: -101.8, n: 1, r: 3.3 },
-    { pack: 'r3l', kind: 'grave_caller', x: -85.5, z: -104.4, n: 1, r: 2.9 },
+    { pack: 'r3j', kind: 'crypt_seer', x: 28.3, z: -100.5, n: 1, r: 2.9 },
+    { pack: 'r3k', kind: 'grave_caller', x: 76.3, z: -101.8, n: 1, r: 3.3 },
+    { pack: 'r3k', kind: 'tomb_bat', x: 76.3, z: -101.8, n: 2, r: 3.3 },
     { pack: 'r3l', kind: 'cursed_hound', x: -85.5, z: -104.4, n: 1, r: 2.9 },
-    { pack: 'r3m', kind: 'crypt_mummy', x: -27.5, z: -104.5, n: 3, r: 3.9 },
+    { pack: 'r3l', kind: 'plague_ghoul', x: -85.5, z: -104.4, n: 1, r: 2.9 },
+    { pack: 'r3m', kind: 'crypt_mummy', x: -27.5, z: -104.5, n: 2, r: 3.9 },
     { pack: 'r3m', kind: 'tomb_gargoyle', x: -27.5, z: -104.5, n: 1, r: 3.9 },
+    { pack: 'r3m', kind: 'crypt_seer', x: -27.5, z: -104.5, n: 1, r: 3.9 },
   ],
-  // 4지역 붉은 모래 협곡 — 12팩 36마리 · 4×4 구역 균등 분산(2~4마리 소팩, 혼성 팩은 링 산개)
   4: [
-    { pack: 'r4a', kind: 'dust_vulture', x: -80.6, z: 23.8, n: 3, r: 3.3 },
+    { pack: 'r4a', kind: 'dust_vulture', x: -80.6, z: 23.8, n: 1, r: 3.3 },
+    { pack: 'r4a', kind: 'canyon_raptor', x: -80.6, z: 23.8, n: 2, r: 3.3 },
     { pack: 'r4b', kind: 'canyon_ogre', x: 22.4, z: 22.3, n: 2, r: 3.6 },
-    { pack: 'r4b', kind: 'sand_priest', x: 22.4, z: 22.3, n: 1, r: 3.6 },
-    { pack: 'r4c', kind: 'canyon_ogre', x: 84.2, z: 21.6, n: 2, r: 3.6 },
+    { pack: 'r4b', kind: 'dune_worm', x: 22.4, z: 22.3, n: 1, r: 3.6 },
     { pack: 'r4c', kind: 'sand_priest', x: 84.2, z: 21.6, n: 1, r: 3.6 },
-    { pack: 'r4d', kind: 'dune_raider', x: -21.5, z: -13.2, n: 3, r: 3.3 },
-    { pack: 'r4e', kind: 'dust_vulture', x: 74.4, z: -13.7, n: 2, r: 3.6 },
+    { pack: 'r4c', kind: 'sand_assassin', x: 84.2, z: 21.6, n: 2, r: 3.6 },
+    { pack: 'r4d', kind: 'dune_raider', x: -21.5, z: -13.2, n: 1, r: 3.3 },
+    { pack: 'r4d', kind: 'dune_worm', x: -21.5, z: -13.2, n: 2, r: 3.3 },
     { pack: 'r4e', kind: 'sand_golem', x: 74.4, z: -13.7, n: 1, r: 3.6 },
-    { pack: 'r4f', kind: 'sand_golem', x: -78.8, z: -14.7, n: 2, r: 3.6 },
+    { pack: 'r4e', kind: 'canyon_raptor', x: 74.4, z: -13.7, n: 1, r: 3.6 },
+    { pack: 'r4e', kind: 'sun_priest', x: 74.4, z: -13.7, n: 1, r: 3.6 },
     { pack: 'r4f', kind: 'dust_vulture', x: -78.8, z: -14.7, n: 1, r: 3.6 },
-    { pack: 'r4g', kind: 'dune_raider', x: -26.5, z: -56, n: 3, r: 3.3 },
-    { pack: 'r4h', kind: 'sand_scorpion', x: 77.9, z: -57.4, n: 3, r: 3.3 },
-    { pack: 'r4i', kind: 'sand_scorpion', x: 28.9, z: -59, n: 3, r: 3.3 },
+    { pack: 'r4f', kind: 'sand_assassin', x: -78.8, z: -14.7, n: 1, r: 3.6 },
+    { pack: 'r4f', kind: 'sun_priest', x: -78.8, z: -14.7, n: 1, r: 3.6 },
+    { pack: 'r4g', kind: 'dune_raider', x: -26.5, z: -56, n: 2, r: 3.3 },
+    { pack: 'r4g', kind: 'dune_worm', x: -26.5, z: -56, n: 1, r: 3.3 },
+    { pack: 'r4h', kind: 'sand_scorpion', x: 77.9, z: -57.4, n: 1, r: 3.3 },
+    { pack: 'r4h', kind: 'canyon_raptor', x: 77.9, z: -57.4, n: 2, r: 3.3 },
+    { pack: 'r4i', kind: 'sand_scorpion', x: 28.9, z: -59, n: 1, r: 3.3 },
+    { pack: 'r4i', kind: 'sand_assassin', x: 28.9, z: -59, n: 2, r: 3.3 },
     { pack: 'r4j', kind: 'sand_scorpion', x: -31.4, z: -98.7, n: 3, r: 3.3 },
-    { pack: 'r4k', kind: 'dune_raider', x: -77.6, z: -104.5, n: 2, r: 3.3 },
     { pack: 'r4k', kind: 'sand_priest', x: -77.6, z: -104.5, n: 1, r: 3.3 },
-    { pack: 'r4l', kind: 'sand_scorpion', x: 84.9, z: -104.9, n: 1, r: 3.6 },
-    { pack: 'r4l', kind: 'sand_priest', x: 84.9, z: -104.9, n: 1, r: 3.6 },
+    { pack: 'r4k', kind: 'sun_priest', x: -77.6, z: -104.5, n: 2, r: 3.3 },
     { pack: 'r4l', kind: 'sand_golem', x: 84.9, z: -104.9, n: 1, r: 3.6 },
+    { pack: 'r4l', kind: 'dune_worm', x: 84.9, z: -104.9, n: 1, r: 3.6 },
+    { pack: 'r4l', kind: 'sun_priest', x: 84.9, z: -104.9, n: 1, r: 3.6 },
   ],
-  // 5지역 서리 송곳니 설원 — 11팩 35마리 · 4×4 구역 균등 분산(2~4마리 소팩, 혼성 팩은 링 산개)
   5: [
-    { pack: 'r5a', kind: 'frost_wolf', x: -79.9, z: 27.7, n: 3, r: 3.6 },
     { pack: 'r5a', kind: 'frost_archer', x: -79.9, z: 27.7, n: 1, r: 3.6 },
-    { pack: 'r5b', kind: 'ice_troll', x: 76.8, z: 26.6, n: 2, r: 3.6 },
-    { pack: 'r5b', kind: 'frost_archer', x: 76.8, z: 26.6, n: 1, r: 3.6 },
-    { pack: 'r5c', kind: 'frost_wolf', x: 33, z: 25.6, n: 3, r: 3.3 },
-    { pack: 'r5d', kind: 'frost_wolf', x: -26.6, z: -14.3, n: 3, r: 3.6 },
+    { pack: 'r5a', kind: 'frost_wolf', x: -79.9, z: 27.7, n: 2, r: 3.6 },
+    { pack: 'r5a', kind: 'snow_harpy', x: -79.9, z: 27.7, n: 1, r: 3.6 },
+    { pack: 'r5b', kind: 'ice_troll', x: 76.8, z: 26.6, n: 1, r: 3.6 },
+    { pack: 'r5b', kind: 'frost_revenant', x: 76.8, z: 26.6, n: 1, r: 3.6 },
+    { pack: 'r5b', kind: 'ice_spider', x: 76.8, z: 26.6, n: 1, r: 3.6 },
+    { pack: 'r5c', kind: 'frost_wolf', x: 33, z: 25.6, n: 1, r: 3.3 },
+    { pack: 'r5c', kind: 'frost_boar', x: 33, z: 25.6, n: 2, r: 3.3 },
     { pack: 'r5d', kind: 'frost_archer', x: -26.6, z: -14.3, n: 1, r: 3.6 },
-    { pack: 'r5e', kind: 'snow_yeti', x: 21.2, z: -18, n: 2, r: 3.6 },
-    { pack: 'r5e', kind: 'frost_archer', x: 21.2, z: -18, n: 1, r: 3.6 },
-    { pack: 'r5f', kind: 'glacier_shaman', x: -27.1, z: -58.2, n: 2, r: 3.6 },
+    { pack: 'r5d', kind: 'frost_revenant', x: -26.6, z: -14.3, n: 1, r: 3.6 },
+    { pack: 'r5d', kind: 'ice_spider', x: -26.6, z: -14.3, n: 2, r: 3.6 },
+    { pack: 'r5e', kind: 'snow_yeti', x: 21.2, z: -18, n: 1, r: 3.6 },
+    { pack: 'r5e', kind: 'frost_revenant', x: 21.2, z: -18, n: 1, r: 3.6 },
+    { pack: 'r5e', kind: 'snow_harpy', x: 21.2, z: -18, n: 1, r: 3.6 },
     { pack: 'r5f', kind: 'crystal_golem', x: -27.1, z: -58.2, n: 1, r: 3.6 },
-    { pack: 'r5g', kind: 'crystal_golem', x: -84.6, z: -61.7, n: 2, r: 3.6 },
+    { pack: 'r5f', kind: 'glacier_shaman', x: -27.1, z: -58.2, n: 1, r: 3.6 },
+    { pack: 'r5f', kind: 'snow_harpy', x: -27.1, z: -58.2, n: 1, r: 3.6 },
     { pack: 'r5g', kind: 'ice_troll', x: -84.6, z: -61.7, n: 1, r: 3.6 },
-    { pack: 'r5h', kind: 'glacier_shaman', x: 85.3, z: -61.8, n: 1, r: 3.6 },
-    { pack: 'r5h', kind: 'ice_troll', x: 85.3, z: -61.8, n: 1, r: 3.6 },
+    { pack: 'r5g', kind: 'frost_boar', x: -84.6, z: -61.7, n: 2, r: 3.6 },
     { pack: 'r5h', kind: 'frost_wolf', x: 85.3, z: -61.8, n: 1, r: 3.6 },
-    { pack: 'r5i', kind: 'frost_archer', x: 22.5, z: -101.3, n: 2, r: 3.6 },
+    { pack: 'r5h', kind: 'frost_boar', x: 85.3, z: -61.8, n: 1, r: 3.6 },
+    { pack: 'r5h', kind: 'frost_revenant', x: 85.3, z: -61.8, n: 1, r: 3.6 },
     { pack: 'r5i', kind: 'crystal_golem', x: 22.5, z: -101.3, n: 1, r: 3.6 },
-    { pack: 'r5j', kind: 'frost_wolf', x: -81.8, z: -104.4, n: 3, r: 3.3 },
-    { pack: 'r5k', kind: 'snow_yeti', x: 75, z: -104.6, n: 2, r: 3.6 },
+    { pack: 'r5i', kind: 'snow_harpy', x: 22.5, z: -101.3, n: 2, r: 3.6 },
+    { pack: 'r5j', kind: 'frost_wolf', x: -81.8, z: -104.4, n: 1, r: 3.3 },
+    { pack: 'r5j', kind: 'frost_revenant', x: -81.8, z: -104.4, n: 1, r: 3.3 },
+    { pack: 'r5j', kind: 'ice_spider', x: -81.8, z: -104.4, n: 1, r: 3.3 },
     { pack: 'r5k', kind: 'glacier_shaman', x: 75, z: -104.6, n: 1, r: 3.6 },
+    { pack: 'r5k', kind: 'snow_yeti', x: 75, z: -104.6, n: 1, r: 3.6 },
+    { pack: 'r5k', kind: 'ice_spider', x: 75, z: -104.6, n: 1, r: 3.6 },
   ],
-  // 6지역 잿빛 화산 성채 — 12팩 38마리 · 4×4 구역 균등 분산(2~4마리 소팩, 혼성 팩은 링 산개)
   6: [
-    { pack: 'r6a', kind: 'ember_drake', x: -82.5, z: 27.7, n: 2, r: 3.3 },
     { pack: 'r6a', kind: 'ash_knight', x: -82.5, z: 27.7, n: 1, r: 3.3 },
-    { pack: 'r6b', kind: 'ember_drake', x: 83.2, z: 21.5, n: 2, r: 3.6 },
+    { pack: 'r6a', kind: 'obsidian_golem', x: -82.5, z: 27.7, n: 2, r: 3.3 },
     { pack: 'r6b', kind: 'magma_golem', x: 83.2, z: 21.5, n: 1, r: 3.6 },
-    { pack: 'r6c', kind: 'lava_imp', x: 28.5, z: 21.4, n: 3, r: 3.3 },
-    { pack: 'r6d', kind: 'cinder_wraith', x: -22.1, z: -11.7, n: 2, r: 3.3 },
+    { pack: 'r6b', kind: 'magma_hound', x: 83.2, z: 21.5, n: 2, r: 3.6 },
+    { pack: 'r6c', kind: 'lava_imp', x: 28.5, z: 21.4, n: 1, r: 3.3 },
+    { pack: 'r6c', kind: 'ash_wyvern', x: 28.5, z: 21.4, n: 1, r: 3.3 },
+    { pack: 'r6c', kind: 'obsidian_golem', x: 28.5, z: 21.4, n: 1, r: 3.3 },
     { pack: 'r6d', kind: 'ember_drake', x: -22.1, z: -11.7, n: 1, r: 3.3 },
+    { pack: 'r6d', kind: 'ash_wyvern', x: -22.1, z: -11.7, n: 1, r: 3.3 },
+    { pack: 'r6d', kind: 'lava_brute', x: -22.1, z: -11.7, n: 1, r: 3.3 },
     { pack: 'r6e', kind: 'flame_cultist', x: 85.2, z: -14.4, n: 2, r: 3.3 },
-    { pack: 'r6e', kind: 'cinder_wraith', x: 85.2, z: -14.4, n: 1, r: 3.3 },
-    { pack: 'r6f', kind: 'ash_knight', x: -82.6, z: -16.4, n: 3, r: 3.6 },
+    { pack: 'r6e', kind: 'lava_brute', x: 85.2, z: -14.4, n: 1, r: 3.3 },
+    { pack: 'r6f', kind: 'ash_knight', x: -82.6, z: -16.4, n: 1, r: 3.6 },
     { pack: 'r6f', kind: 'ember_drake', x: -82.6, z: -16.4, n: 1, r: 3.6 },
-    { pack: 'r6g', kind: 'lava_imp', x: 22.1, z: -57.2, n: 2, r: 3.6 },
+    { pack: 'r6f', kind: 'ash_wyvern', x: -82.6, z: -16.4, n: 1, r: 3.6 },
+    { pack: 'r6f', kind: 'magma_hound', x: -82.6, z: -16.4, n: 1, r: 3.6 },
     { pack: 'r6g', kind: 'magma_golem', x: 22.1, z: -57.2, n: 1, r: 3.6 },
-    { pack: 'r6h', kind: 'flame_cultist', x: 74.1, z: -58.6, n: 2, r: 3.3 },
+    { pack: 'r6g', kind: 'magma_hound', x: 22.1, z: -57.2, n: 2, r: 3.6 },
     { pack: 'r6h', kind: 'cinder_wraith', x: 74.1, z: -58.6, n: 1, r: 3.3 },
-    { pack: 'r6i', kind: 'cinder_wraith', x: -23.8, z: -61.7, n: 2, r: 3.3 },
-    { pack: 'r6i', kind: 'lava_imp', x: -23.8, z: -61.7, n: 1, r: 3.3 },
-    { pack: 'r6j', kind: 'ash_knight', x: 77.8, z: -99.7, n: 3, r: 3.6 },
+    { pack: 'r6h', kind: 'lava_brute', x: 74.1, z: -58.6, n: 2, r: 3.3 },
+    { pack: 'r6i', kind: 'cinder_wraith', x: -23.8, z: -61.7, n: 1, r: 3.3 },
+    { pack: 'r6i', kind: 'ash_wyvern', x: -23.8, z: -61.7, n: 1, r: 3.3 },
+    { pack: 'r6i', kind: 'magma_hound', x: -23.8, z: -61.7, n: 1, r: 3.3 },
     { pack: 'r6j', kind: 'lava_imp', x: 77.8, z: -99.7, n: 1, r: 3.6 },
-    { pack: 'r6k', kind: 'magma_golem', x: -74.1, z: -102.5, n: 1, r: 3.6 },
-    { pack: 'r6k', kind: 'ash_knight', x: -74.1, z: -102.5, n: 1, r: 3.6 },
+    { pack: 'r6j', kind: 'ash_wyvern', x: 77.8, z: -99.7, n: 2, r: 3.6 },
+    { pack: 'r6j', kind: 'obsidian_golem', x: 77.8, z: -99.7, n: 1, r: 3.6 },
     { pack: 'r6k', kind: 'ember_drake', x: -74.1, z: -102.5, n: 1, r: 3.6 },
-    { pack: 'r6l', kind: 'ash_knight', x: -31, z: -103.9, n: 3, r: 3.3 },
+    { pack: 'r6k', kind: 'lava_brute', x: -74.1, z: -102.5, n: 2, r: 3.6 },
+    { pack: 'r6l', kind: 'ash_knight', x: -31, z: -103.9, n: 1, r: 3.3 },
+    { pack: 'r6l', kind: 'obsidian_golem', x: -31, z: -103.9, n: 2, r: 3.3 },
   ],
+
 };
 const REGION_CHAMPS = {
   2: [
@@ -8607,7 +8771,7 @@ const LAIR_BY_BOSS = {}; for (const id in ALL_LAIRS) if (ALL_LAIRS[id].bossKind)
 const LAIR_BOSS_KINDS = Object.keys(LAIR_BY_BOSS);
 
 /* ==========================================================================
-   2~6지역 메인 퀘스트 19개 추가 → 총 24개 (1지역 5개 유지) · 반복 현상금 9개 추가 → 총 12개
+   2~6지역 메인 퀘스트 19개 추가 → 총 24개 (1지역 5개 유지) · 반복 현상금은 완전 제거
    ========================================================================== */
 QUESTS_MAIN.push(
   { id: 'm6', title: '[고대 유적 숲] 유적의 몬스터를 처치하세요', type: 'kill', kinds: ['moss_stalker', 'ruin_archer', 'glade_wisp'], need: 10, rw: { gold: 520, exp: 1600, stones: 8 }, hint: '북쪽 게이트 → 고대 유적 숲', region: 2 },
@@ -8630,17 +8794,45 @@ QUESTS_MAIN.push(
   { id: 'm23', title: '[잿빛 화산 성채] 용암 골렘과 망령을 정화하세요', type: 'kill', kinds: ['magma_golem', 'cinder_wraith', 'flame_cultist'], need: 12, rw: { gold: 19000, exp: 90000, stones: 40, gems: 8 }, hint: '성채 깊은 곳', region: 6 },
   { id: 'm24', title: '[잿빛 화산 성채] 화산 군주 처치 · 잿빛 화산 심장부 정화', type: 'kill', kinds: ['volcano_lord', 'lair_ashlord'], need: 2, rw: { gold: 26000, exp: 130000, gems: 12, stones: 60, protect: 3, chest: 3 }, hint: '화산 군주 → 심장부의 잿빛 군주', region: 6 },
 );
-QUESTS_BOUNTY.push(
-  { id: 'b4', title: '유적 숲 토벌', type: 'kill', kinds: ['moss_stalker', 'ruin_archer', 'glade_wisp', 'ruin_treant', 'stone_sentinel', 'vine_cultist'], need: 12, rw: { gold: 420, exp: 900, stones: 6 } },
-  { id: 'b5', title: '유적의 거상 사냥', type: 'kill', kinds: ['ruin_colossus'], need: 1, rw: { gold: 760, exp: 1600, stones: 8 } },
-  { id: 'b6', title: '황야 묘지 토벌', type: 'kill', kinds: ['cursed_hound', 'crypt_mummy', 'bone_archer', 'grave_banshee', 'tomb_gargoyle', 'grave_caller'], need: 14, rw: { gold: 820, exp: 2600, stones: 9 } },
-  { id: 'b7', title: '고분의 왕 사냥', type: 'kill', kinds: ['barrow_king'], need: 1, rw: { gold: 1300, exp: 4000, stones: 11 } },
-  { id: 'b8', title: '모래 협곡 토벌', type: 'kill', kinds: ['sand_scorpion', 'dune_raider', 'dust_vulture', 'canyon_ogre', 'sand_priest', 'sand_golem'], need: 16, rw: { gold: 1500, exp: 6500, stones: 12 } },
-  { id: 'b9', title: '모래 거신 사냥', type: 'kill', kinds: ['sand_titan'], need: 1, rw: { gold: 2400, exp: 9000, stones: 14 } },
-  { id: 'b10', title: '설원 토벌', type: 'kill', kinds: ['frost_wolf', 'frost_archer', 'glacier_shaman', 'ice_troll', 'snow_yeti', 'crystal_golem'], need: 18, rw: { gold: 2800, exp: 14000, stones: 16 } },
-  { id: 'b11', title: '화산 성채 토벌', type: 'kill', kinds: ['ash_knight', 'lava_imp', 'ember_drake', 'magma_golem', 'cinder_wraith', 'flame_cultist'], need: 20, rw: { gold: 4200, exp: 26000, stones: 20 } },
-  { id: 'b12', title: '균열의 전령 사냥', type: 'kill', kinds: ['rift_herald'], need: 2, rw: { gold: 6000, exp: 38000, stones: 24, gems: 4 } },
-);
+/* ==========================================================================
+   [토벌] 신규 몹 1회성 처치 퀘스트 25종 (반복 현상금 제거 후 그 자리 교체)
+   · 각 신규 몹 종류마다 1회성 처치 목표 — 완료하면 다시 반복되지 않는다
+   · 보상은 해당 지역 [메인] 퀘스트 보상의 약 35~55% 선(골드·경험치·강화석만 · 보석/상자/보호석 없음)
+   ========================================================================== */
+const QUESTS_HUNT = [
+  /* 1지역 푸른 숲 전초기지 (메인 m1 보상 140G/260EXP/강화석4 기준) */
+  { id: 'h1', type: 'kill', region: 1, title: '오크 비전술사 처치', kinds: ['orc_shaman'], need: 10, rw: { gold: 55, exp: 100, stones: 2 }, hint: '푸른 숲 전초기지 · 성문 밖 오크 무리' },
+  { id: 'h2', type: 'kill', region: 1, title: '고블린 주술사 처치', kinds: ['goblin_shaman'], need: 12, rw: { gold: 55, exp: 100, stones: 2 }, hint: '푸른 숲 전초기지 · 고블린 무리' },
+  { id: 'h3', type: 'kill', region: 1, title: '해골 궁수 처치', kinds: ['skeleton_archer'], need: 10, rw: { gold: 55, exp: 100, stones: 2 }, hint: '푸른 숲 전초기지 · 해골 무리' },
+  { id: 'h4', type: 'kill', region: 1, title: '검은 갈기 늑대 처치', kinds: ['black_wolf'], need: 10, rw: { gold: 60, exp: 110, stones: 2 }, hint: '푸른 숲 전초기지 · 늑대 무리' },
+  { id: 'h5', type: 'kill', region: 1, title: '숲의 나무정령 처치', kinds: ['forest_treant'], need: 6, rw: { gold: 75, exp: 140, stones: 2 }, hint: '푸른 숲 전초기지 · 깊은 숲' },
+  /* 2지역 고대 유적 숲 (메인 m6 보상 520G/1600EXP/강화석8 기준) */
+  { id: 'h6', type: 'kill', region: 2, title: '수피 거인 처치', kinds: ['bark_brute'], need: 6, rw: { gold: 240, exp: 760, stones: 4 }, hint: '고대 유적 숲' },
+  { id: 'h7', type: 'kill', region: 2, title: '유적 사제 처치', kinds: ['ruin_priest'], need: 8, rw: { gold: 200, exp: 620, stones: 3 }, hint: '고대 유적 숲' },
+  { id: 'h8', type: 'kill', region: 2, title: '숲의 매 처치', kinds: ['glade_hawk'], need: 10, rw: { gold: 190, exp: 580, stones: 3 }, hint: '고대 유적 숲' },
+  { id: 'h9', type: 'kill', region: 2, title: '유적 풍뎅이 처치', kinds: ['ruin_scarab'], need: 8, rw: { gold: 210, exp: 640, stones: 3 }, hint: '고대 유적 숲' },
+  /* 3지역 저주받은 황야 묘지 (메인 m10 보상 1400G/5600EXP/강화석14 기준) */
+  { id: 'h10', type: 'kill', region: 3, title: '저주받은 기사 처치', kinds: ['bone_knight'], need: 6, rw: { gold: 700, exp: 2900, stones: 7 }, hint: '저주받은 황야 묘지' },
+  { id: 'h11', type: 'kill', region: 3, title: '무덤 박쥐 처치', kinds: ['tomb_bat'], need: 10, rw: { gold: 520, exp: 2100, stones: 5 }, hint: '저주받은 황야 묘지' },
+  { id: 'h12', type: 'kill', region: 3, title: '역병 구울 처치', kinds: ['plague_ghoul'], need: 8, rw: { gold: 600, exp: 2400, stones: 6 }, hint: '저주받은 황야 묘지' },
+  { id: 'h13', type: 'kill', region: 3, title: '납골당 예언자 처치', kinds: ['crypt_seer'], need: 8, rw: { gold: 600, exp: 2400, stones: 6 }, hint: '저주받은 황야 묘지' },
+  /* 4지역 붉은 모래 협곡 (메인 m14 보상 3400G/15000EXP/강화석20 기준) */
+  { id: 'h14', type: 'kill', region: 4, title: '모래 암살자 처치', kinds: ['sand_assassin'], need: 10, rw: { gold: 1250, exp: 5500, stones: 7 }, hint: '붉은 모래 협곡' },
+  { id: 'h15', type: 'kill', region: 4, title: '모래 벌레 처치', kinds: ['dune_worm'], need: 8, rw: { gold: 1500, exp: 6800, stones: 9 }, hint: '붉은 모래 협곡' },
+  { id: 'h16', type: 'kill', region: 4, title: '태양 신관 처치', kinds: ['sun_priest'], need: 8, rw: { gold: 1500, exp: 6800, stones: 9 }, hint: '붉은 모래 협곡' },
+  { id: 'h17', type: 'kill', region: 4, title: '협곡 랩터 처치', kinds: ['canyon_raptor'], need: 10, rw: { gold: 1300, exp: 5700, stones: 7 }, hint: '붉은 모래 협곡' },
+  /* 5지역 서리 송곳니 설원 (메인 m18 보상 7600G/34000EXP/강화석26 기준) */
+  { id: 'h18', type: 'kill', region: 5, title: '서리 망령 처치', kinds: ['frost_revenant'], need: 8, rw: { gold: 3600, exp: 16000, stones: 12 }, hint: '서리 송곳니 설원' },
+  { id: 'h19', type: 'kill', region: 5, title: '얼음 거미 처치', kinds: ['ice_spider'], need: 8, rw: { gold: 3000, exp: 13500, stones: 10 }, hint: '서리 송곳니 설원' },
+  { id: 'h20', type: 'kill', region: 5, title: '설원 하피 처치', kinds: ['snow_harpy'], need: 10, rw: { gold: 2800, exp: 12500, stones: 10 }, hint: '서리 송곳니 설원' },
+  { id: 'h21', type: 'kill', region: 5, title: '서리 멧돼지 처치', kinds: ['frost_boar'], need: 8, rw: { gold: 3400, exp: 15000, stones: 11 }, hint: '서리 송곳니 설원' },
+  /* 6지역 잿빛 화산 성채 (메인 m22 보상 16000G/76000EXP/강화석34 기준) */
+  { id: 'h22', type: 'kill', region: 6, title: '용암 사냥개 처치', kinds: ['magma_hound'], need: 10, rw: { gold: 6600, exp: 31000, stones: 13 }, hint: '잿빛 화산 성채' },
+  { id: 'h23', type: 'kill', region: 6, title: '흑요석 골렘 처치', kinds: ['obsidian_golem'], need: 6, rw: { gold: 8400, exp: 39000, stones: 17 }, hint: '잿빛 화산 성채' },
+  { id: 'h24', type: 'kill', region: 6, title: '잿빛 비룡 처치', kinds: ['ash_wyvern'], need: 8, rw: { gold: 7400, exp: 34000, stones: 14 }, hint: '잿빛 화산 성채' },
+  { id: 'h25', type: 'kill', region: 6, title: '용암 광전사 처치', kinds: ['lava_brute'], need: 8, rw: { gold: 8000, exp: 37000, stones: 16 }, hint: '잿빛 화산 성채' },
+];
+
 
 /* ==========================================================================
    03_world.js — 1지역 《푸른 숲 전초기지》 220×220 리마스터 월드
@@ -9568,19 +9760,19 @@ function buildWorld() {
   eGeo.setAttribute('position', new THREE.BufferAttribute(ePos, 3));
   const eMat = new THREE.PointsMaterial({ map: TEX.glow, color: 0xffa050, size: 0.12, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true, toneMapped: false });
   const embers = new THREE.Points(eGeo, eMat); embers.frustumCulled = false; scene.add(embers);
-  W.embers = { points: embers, pos: ePos, vel: eVel, count: emberCount };
+  W.embers = { points: embers, pos: ePos, vel: eVel, count: emberCount, max: emberCount };
 
   // ---- 구역 전환 (필드 ↔ 소굴 아레나) : 소굴 내부는 선명한 붉은 화로 조명 ----
   W.setZone = function (zone) {
     if (zone === 'lair') {
-      scene.fog.color.setHex(0x2a1010); scene.fog.density = 0.016; scene.background.setHex(0x1c0b0b);
+      G._fogBase = 0.016; scene.fog.color.setHex(0x2a1010); scene.fog.density = G._fogBase * perfFogMul(); scene.background.setHex(0x1c0b0b);
       W.sky.visible = false; W.moon.intensity = 1.9; W.rim.intensity = 0.7; hemi.intensity = 1.35; hemi.color.setHex(0xffc0a4); hemi.groundColor.setHex(0x46302a);
       W.arenaLights.forEach(l => l.intensity = 38);
       W.arenaLampDefs.forEach(d => d.base = 38);
       if (W.arenaCenter) W.arenaCenter.intensity = 24;
       W.fill.intensity = 15;
     } else {
-      scene.fog.color.setHex(0x101820); scene.fog.density = 0.0128; scene.background.setHex(0x080d11);
+      G._fogBase = 0.0128; scene.fog.color.setHex(0x101820); scene.fog.density = G._fogBase * perfFogMul(); scene.background.setHex(0x080d11);
       W.sky.visible = true; W.moon.intensity = 3.05; W.rim.intensity = 0.75; hemi.intensity = 1.5; hemi.color.setHex(0x8ea8d6); hemi.groundColor.setHex(0x24281c);
       W.arenaLights.forEach(l => l.intensity = 0);
       W.arenaLampDefs.forEach(d => d.base = 0);
@@ -9925,7 +10117,8 @@ function buildOneRegion(reg, grp) {
 function applyRegionPalette(reg) {
   const W = G.world; if (!W) return;
   const P = REGION_PALETTE[reg] || REGION_PALETTE[1];
-  scene.fog.color.setHex(P.fog); scene.fog.density = P.density; scene.background.setHex(P.bg);
+  G._fogBase = P.density;
+  scene.fog.color.setHex(P.fog); scene.fog.density = P.density * perfFogMul(); scene.background.setHex(P.bg);
   try {
     if (W.moon) { W.moon.color.setHex(P.moon); W.moon.intensity = P.moonI; }
     if (W.rim) W.rim.intensity = P.rimI;
@@ -10250,10 +10443,14 @@ function hitstop(sec) { G.hitstop = Math.max(G.hitstop, sec); }
 
 /* ---------- 스프라이트 파티클 ---------- */
 function spawnSprite(o) {
+  // 발열·배터리 절약: 절전/보통 모드에서 파티클 일부 생략 + 발광 강도(glowMul) 약화
+  const pf = (typeof G !== 'undefined' && G.perf) || null;
+  if (pf && pf.particleSkip && Math.random() < pf.particleSkip) return null;
+  const glowMul = pf ? (pf.glowMul !== undefined ? pf.glowMul : 1) : 1;
   const mat = new THREE.SpriteMaterial({
     map: o.tex || TEX.glow, color: o.color !== undefined ? o.color : 0xffffff, transparent: true,
     blending: o.normal ? THREE.NormalBlending : THREE.AdditiveBlending, depthWrite: false,
-    opacity: o.opacity !== undefined ? o.opacity : 1, toneMapped: false, fog: o.fog !== false,
+    opacity: (o.opacity !== undefined ? o.opacity : 1) * glowMul, toneMapped: false, fog: o.fog !== false,
   });
   const sp = new THREE.Sprite(mat);
   sp.position.copy(o.pos);
@@ -10269,7 +10466,7 @@ function spawnSprite(o) {
       sp.position.addScaledVector(v, dt);
       const s = o.endScale !== undefined ? lerp(s0, o.endScale, easeOut(p)) : s0 * (1 + 0.3 * p);
       sp.scale.set(s, s, 1);
-      mat.opacity = (o.opacity !== undefined ? o.opacity : 1) * Math.pow(1 - p, o.fadePow || 1.4);
+      mat.opacity = (o.opacity !== undefined ? o.opacity : 1) * glowMul * Math.pow(1 - p, o.fadePow || 1.4);
       return true;
     }
   };
@@ -11062,31 +11259,60 @@ function updateLoot(dt) {
 }
 
 /* ==========================================================================
-   04c_quest.js — 1지역 퀘스트 8종(메인 5 + 반복 현상금 3) · 보상 · 자동이동(빛줄기 추적)
+   04c_quest.js — [메인] 퀘스트 24종 + [토벌] 1회성 퀘스트 25종 · 보상 · 자동이동(빛줄기 추적)
+   · 반복 현상금(BOUNTY/[반복]) 완전 제거 — 그 자리는 신규 몹 종류별 1회성 [토벌]로 교체
    ========================================================================== */
 
 function mainQuestDone() { return S.quest.mainIdx >= QUESTS_MAIN.length; }
+function huntQuestById(id) { return (typeof QUESTS_HUNT !== 'undefined' && QUESTS_HUNT.find(h => h.id === id)) || null; }
+function huntDone(h) { return !!(h && S.quest && S.quest.huntDone && S.quest.huntDone[h.id]); }
+function huntProg(h) { return huntDone(h) ? h.need : Math.min(h.need, (S.quest.hunt && S.quest.hunt[h.id]) || 0); }
+function firstOpenHuntId() { const h = QUESTS_HUNT.find(x => !huntDone(x)); return h ? h.id : null; }
+function nextHuntIdAfter(id) {
+  const i = QUESTS_HUNT.findIndex(x => x.id === id);
+  for (let k = 1; k <= QUESTS_HUNT.length; k++) { const h = QUESTS_HUNT[(i + k) % QUESTS_HUNT.length]; if (!huntDone(h)) return h.id; }
+  return null;
+}
+const QUEST_ALL_DONE = { id: '_all_done', region: 1, title: '모든 [토벌] 완료 — 6지역 정벌 달성', kinds: [], need: 1, rw: {}, hint: '[메인] 24개 · [토벌] 25개 완료' };
+
 function getTrackedQuest() {
-  // 미완료 [메인] 퀘스트가 있으면 트래커는 항상 메인 퀘스트를 최우선 표시한다
-  // (반복 현상금은 백그라운드에서 계속 누적되지만, 자동 반복되며 메인 자리를 덮어쓰지 않는다)
+  const tr = (S.quest && S.quest.tracked) || { type: 'main' };
+  // 사용자가 [토벌]을 직접 추적한 경우: 메인이 남아 있어도 그 토벌을 안내한다
+  if (tr.type === 'hunt') {
+    const h = huntQuestById(tr.id);
+    if (h && !huntDone(h)) return { q: h, type: 'hunt', prog: huntProg(h) };
+  }
+  // 기본 우선순위: 미완료 [메인] 퀘스트 최우선
   if (!mainQuestDone()) {
     const q = QUESTS_MAIN[S.quest.mainIdx];
     return { q, type: 'main', prog: S.quest.mainProg };
   }
-  const tr = S.quest.tracked || { type: 'main' };
-  const b = (tr.type === 'bounty' && QUESTS_BOUNTY.find(x => x.id === tr.id)) || QUESTS_BOUNTY[0];
-  return { q: b, type: 'bounty', prog: S.quest.bountyProg[b.id] || 0 };
+  // 메인 완료 후: 추적 중 [토벌] → 다음 미완료 [토벌] → 전부 완료 시 완료 문구
+  const open = QUESTS_HUNT.find(x => !huntDone(x));
+  if (open) return { q: open, type: 'hunt', prog: huntProg(open) };
+  return { q: QUEST_ALL_DONE, type: 'hunt', prog: 1 };
 }
 function questProgressText(q, prog) { return Math.min(prog, q.need) + '/' + q.need; }
 
-function enemyMatchesQuest(q, e) {
-  if (!q || q.type !== 'kill' || !e) return false;
-  for (const k of q.kinds) {
+/* 처치 대상 매칭 단일 규칙 — kind 직접 일치 + 별칭/태그 일치(예: 'orc' → 오크 계열 전체·소굴 오크 포함) · 'champion'/'boss'/'normal'/'any' 지원
+   ※ 이전엔 'orc' 가 orc·orc_brute 만 매칭해 오크 비전술사·소굴 오크 처치가 카운팅에서 빠졌다. */
+function enemyKindMatches(e, kinds) {
+  if (!e || !kinds || !kinds.length) return false;
+  const tags = (e.def && e.def.tags) || [];
+  for (const k of kinds) {
+    if (k === 'any') return true;
     if (k === 'champion') { if (e.isChampion) return true; continue; }
-    if (k === 'orc') { if (e.kind === 'orc' || e.kind === 'orc_brute') return true; continue; }
+    if (k === 'boss') { if (e.isBoss) return true; continue; }
+    if (k === 'normal') { if (!e.isChampion && !e.isBoss) return true; continue; }
     if (e.kind === k) return true;
+    if (tags.indexOf(k) >= 0) return true;
   }
   return false;
+}
+function enemyMatchesQuest(q, e) {
+  if (!q || q.type !== 'kill' || !e) return false;
+  if (q.region && (e.region || 1) !== q.region) return false;
+  return enemyKindMatches(e, q.kinds);
 }
 
 function grantReward(rw, label) {
@@ -11120,8 +11346,9 @@ function completeMainQuest() {
   S.quest.mainIdx++;
   S.quest.mainProg = 0;
   if (mainQuestDone()) {
-    S.quest.tracked = { type: 'bounty', id: 'b1' };
-    showBanner('전 6지역 메인 퀘스트 완료! 잿빛 화산 성채 정복 — 반복 현상금이 열렸습니다', 3200);
+    const hid = firstOpenHuntId();
+    S.quest.tracked = hid ? { type: 'hunt', id: hid } : { type: 'main' };
+    showBanner('전 6지역 메인 퀘스트 완료! 잿빛 화산 성채 정복 — [토벌] 퀘스트가 열렸습니다', 3200);
   } else if (S.quest.mainIdx === 5) {
     S.quest.tracked = { type: 'main' };
     showBanner('1지역 클리어! 북쪽 게이트로 『고대 유적 숲』(Lv 8~16)으로 향하세요', 3200);
@@ -11136,21 +11363,33 @@ function checkMainProgress() {
   if (S.quest.mainProg >= q.need) completeMainQuest();
 }
 
-function onEnemyKilled(e) {
-  // 메인 퀘스트
+/* 몬스터 처치 단일 진입점 — 모든 피해 경로(기본 공격·스킬·DoT·소환수/해골·반격/자폭·소굴/균열)가
+   applyDamage → killEnemy → recordQuestKill 하나로 모여 [메인]·[토벌] 카운팅이 빠지지 않는다. */
+function recordQuestKill(e) {
+  if (!e || !S || !S.quest) return;
+  // 1) [메인] 현재 메인 퀘스트 (미완료 메인이 항상 우선)
   if (!mainQuestDone()) {
     const q = QUESTS_MAIN[S.quest.mainIdx];
     if (enemyMatchesQuest(q, e)) { S.quest.mainProg++; checkMainProgress(); }
   }
-  // 반복 현상금
-  for (const b of QUESTS_BOUNTY) {
-    if (!enemyMatchesQuest(b, e)) continue;
-    S.quest.bountyProg[b.id] = (S.quest.bountyProg[b.id] || 0) + 1;
-    if (S.quest.bountyProg[b.id] >= b.need) {
-      S.quest.bountyProg[b.id] = 0;
-      grantReward(b.rw, '반복 현상금 ' + b.title);
-      showBanner('[반복] 현상금 완료! ' + b.title + ' — 다음 회차 자동 시작', 2000);
-      SFX.heal();
+  // 2) [토벌] 신규 몹 1회성 처치 — 완료된 항목은 다시 오르지 않는다(반복 없음)
+  if (!S.quest.hunt) S.quest.hunt = {};
+  if (!S.quest.huntDone) S.quest.huntDone = {};
+  for (const h of QUESTS_HUNT) {
+    if (S.quest.huntDone[h.id]) continue;
+    if (!enemyMatchesQuest(h, e)) continue;
+    const n = Math.min(h.need, (S.quest.hunt[h.id] || 0) + 1);
+    S.quest.hunt[h.id] = n;
+    if (n >= h.need) {
+      S.quest.huntDone[h.id] = true;
+      grantReward(h.rw, '[토벌] ' + h.title);
+      showBanner('[토벌] 완료! ' + h.title + ' (' + h.need + '/' + h.need + ')', 2200);
+      if (typeof SND !== 'undefined') SND.play('quest', 0.6);
+      const tr = S.quest.tracked;
+      if (tr && tr.type === 'hunt' && tr.id === h.id) {
+        if (!mainQuestDone()) S.quest.tracked = { type: 'main' };
+        else { const nx = nextHuntIdAfter(h.id); S.quest.tracked = nx ? { type: 'hunt', id: nx } : { type: 'main' }; }
+      }
     }
   }
   if (e.isBoss) {
@@ -11161,6 +11400,7 @@ function onEnemyKilled(e) {
   updateQuestHud();
   saveSoon();
 }
+function onEnemyKilled(e) { recordQuestKill(e); }   // 이전 함수명 호환
 
 function onEnhanceSuccess() {
   if (mainQuestDone()) return;
@@ -11197,16 +11437,15 @@ function nearestLivingByKinds(kinds) {
     if (G.zone === 'lair') { if (!e.isLair || !e.active) continue; }
     else if (e.isLair) continue;
     else if ((e.region || 1) !== (G.region || 1)) continue;
-    const match = kinds.some(k => {
-      if (k === 'champion') return e.isChampion;
-      if (k === 'orc') return e.kind === 'orc' || e.kind === 'orc_brute';
-      return e.kind === k;
-    });
-    if (!match) continue;
+    if (!enemyKindMatches(e, kinds)) continue;
     const d = Math.hypot(e.pos.x - h.pos.x, e.pos.z - h.pos.z);
     if (d < bd) { bd = d; best = e; }
   }
   return best;
+}
+function spawnKindMatches(spKind, kinds) {
+  const tags = (typeof MOB_DEFS !== 'undefined' && MOB_DEFS[spKind] && MOB_DEFS[spKind].tags) || [];
+  return kinds.some(k => k === 'any' || k === spKind || tags.indexOf(k) >= 0);
 }
 function nearestSpawnHomeFor(kinds) {
   const h = G.hero; if (!h) return null;
@@ -11214,9 +11453,9 @@ function nearestSpawnHomeFor(kinds) {
   const consider = (x, z, kind) => { const d = Math.hypot(x - h.pos.x, z - h.pos.z); if (d < bd) { bd = d; best = { x, z, kind }; } };
   const curReg = G.region || 1;
   if (curReg >= 2 && typeof REGION_SPAWNS !== 'undefined') {
-    for (const c of (REGION_CHAMPS[curReg] || [])) if (kinds.includes('champion') || kinds.includes(c.kind)) consider(c.x, c.z, 'enemy');
-    const rb = REGION_BOSS[curReg]; if (rb && kinds.includes(rb.kind)) consider(rb.x, rb.z, 'boss');
-    for (const sp of (REGION_SPAWNS[curReg] || [])) if (kinds.includes(sp.kind)) consider(sp.x, sp.z, 'enemy');
+    for (const c of (REGION_CHAMPS[curReg] || [])) if (kinds.includes('champion') || spawnKindMatches(c.kind, kinds)) consider(c.x, c.z, 'enemy');
+    const rb = REGION_BOSS[curReg]; if (rb && spawnKindMatches(rb.kind, kinds)) consider(rb.x, rb.z, 'boss');
+    for (const sp of (REGION_SPAWNS[curReg] || [])) if (spawnKindMatches(sp.kind, kinds)) consider(sp.x, sp.z, 'enemy');
     for (const k of kinds) { const LB = (typeof LAIR_BY_BOSS !== 'undefined') && LAIR_BY_BOSS[k]; if (LB && LB.portal) consider(LB.portal.x, LB.portal.z, 'portal'); }
     if (best) return best;
   }
@@ -11224,7 +11463,7 @@ function nearestSpawnHomeFor(kinds) {
   if (kinds.includes('scoutchief')) consider(R1_BOSS.x, R1_BOSS.z, 'boss');
   for (const c of R1_CHAMPIONS) if (kinds.includes('champion')) consider(c.x, c.z, 'enemy');
   for (const s of R1_SPAWNS) {
-    if (kinds.some(k => k === s.kind || (k === 'orc' && (s.kind === 'orc' || s.kind === 'orc_brute')))) consider(s.x, s.z, 'enemy');
+    if (spawnKindMatches(s.kind, kinds)) consider(s.x, s.z, 'enemy');
   }
   return best;
 }
@@ -13894,13 +14133,14 @@ function enemyTitle(e) {
 }
 
 /* ---------- 난이도 추가 상향 (1~6지역 전역 1회 일괄 적용) ----------
-   일반 몬스터 +28% HP / +24% ATK · 정예(챔피언) +30% HP / +25% ATK · 필드·소굴 보스 +35% HP / +27% ATK
-   ※ 지난 패치의 1지역 하드코어 보정(일반 +40%/+35%, 정예 ×1.6, 보스 +48%/+38% ×1.5)은 이미 각 수치·코드에 반영돼 있어
-     여기서는 이번 추가 상향만 딱 한 번 곱한다(중복 곱셈 없음). */
+   ad2d279: HP +28/30/35% · ATK +24/25/27% → HP 배율은 그대로 보존(HP 는 1도 안 올림!)
+   2026-12-23 사용자 지시 "hp는 놔두고 데미지 쫌 쌔게": ATK 배율에만 +38% / +40% / +42% 를 정확히 한 번 더 곱한다.
+   · 일반 ×1.24×1.38 = ×1.7112 · 정예 ×1.25×1.40 = ×1.75 · 보스 ×1.27×1.42 = ×1.8034
+   · HP 는 42be888 과 완전 동일(norm 1.28 · champ 1.30 · boss 1.35 = ×1.00) — 중복 곱셈 없음 */
 const DIFF_UP = {
-  norm:  { hp: 1.28, dmg: 1.24 },
-  champ: { hp: 1.30, dmg: 1.25 },
-  boss:  { hp: 1.35, dmg: 1.27 },
+  norm:  { hp: 1.28, dmg: 1.24 * 1.38 },
+  champ: { hp: 1.30, dmg: 1.25 * 1.40 },
+  boss:  { hp: 1.35, dmg: 1.27 * 1.42 },
 };
 
 function createEnemy(cfg) {
@@ -13997,7 +14237,7 @@ function createEnemy(cfg) {
     atkT: 0, atkHit: false, cooldown: rand(0.4, 1.6), stagger: 0, flash: 0,
     kbT: 99, kbDur: 0.16, kbFrom: new THREE.Vector3(), kbTo: new THREE.Vector3(),
     dead: false, deadT: 0, respawnT: 0, bodyH: bhF * scale, active: !cfg.lair, isDpGob,
-    aura: null, slowT: 0, chargeT: 0, chargeHit: false,
+    aura: null, slowT: 0, chargeT: 0, chargeHit: false, dotT: 0, dotTickT: 0, dotDmg: 0, dotType: 'fire',
   };
   e.heading = Math.atan2(G.spawn.x - hx, G.spawn.z - hz);
   root.position.copy(e.pos); root.rotation.y = e.heading;
@@ -14088,20 +14328,20 @@ async function initEnemies() {
       }
     } catch (e) { console.warn('[DP] goblin setup failed', e); DP_GOB = null; }
   }
-  // 필드 팩 (220×220 · 다종 몬스터) — 팩 단위 링 균등 산개
-  spawnFieldPacks(R1_SPAWNS, { xMin: -FIELD_HALF + 2, xMax: FIELD_HALF - 2, zMin: -128, zMax: FENCE_Z - 3.5 });
+  // 필드 팩 (220×220 · 다종 몬스터) — 팩 단위 링 균등 산개 (1지역 몬스터는 항상 region:1 고정 — 세이브 지역 복원 후에도 타 지역 오염 방지)
+  spawnFieldPacks(R1_SPAWNS, { xMin: -FIELD_HALF + 2, xMax: FIELD_HALF - 2, zMin: -128, zMax: FENCE_Z - 3.5, region: 1 });
   // 희소 필드 정예 6마리
-  for (const c of R1_CHAMPIONS) createEnemy({ kind: c.kind, x: c.x, z: c.z, champion: c });
+  for (const c of R1_CHAMPIONS) createEnemy({ kind: c.kind, x: c.x, z: c.z, champion: c, region: 1 });
   // 필드 보스: 정찰대장 오크
-  createEnemy({ kind: R1_BOSS.kind, x: R1_BOSS.x, z: R1_BOSS.z, bossId: 'scoutchief' });
+  createEnemy({ kind: R1_BOSS.kind, x: R1_BOSS.x, z: R1_BOSS.z, bossId: 'scoutchief', region: 1 });
   // 소굴 몹 + 소굴 보스 (입장 시 활성화)
   for (const m of LAIR.mobs) for (let i = 0; i < m.n; i++) {
     const a = rand(0, TAU), d = m.n > 1 ? rand(0, m.r) : 0;
-    createEnemy({ kind: m.kind, x: ARENA.x + m.x + Math.cos(a) * d, z: ARENA.z + m.z + Math.sin(a) * d, lair: true, pack: 'lair' });
+    createEnemy({ kind: m.kind, x: ARENA.x + m.x + Math.cos(a) * d, z: ARENA.z + m.z + Math.sin(a) * d, lair: true, pack: 'lair', region: 1 });
   }
-  createEnemy({ kind: LAIR.boss.kind, x: ARENA.x + LAIR.boss.x, z: ARENA.z + LAIR.boss.z, lair: true, bossId: 'lair_grom' });
+  createEnemy({ kind: LAIR.boss.kind, x: ARENA.x + LAIR.boss.x, z: ARENA.z + LAIR.boss.z, lair: true, bossId: 'lair_grom', region: 1 });
   // 소굴에 해골 병사 2기 추가 (다양성)
-  for (const p of [[-8, 6], [8, 6]]) createEnemy({ kind: 'skeleton', x: ARENA.x + p[0], z: ARENA.z + p[1], lair: true, pack: 'lair' });
+  for (const p of [[-8, 6], [8, 6]]) createEnemy({ kind: 'skeleton', x: ARENA.x + p[0], z: ARENA.z + p[1], lair: true, pack: 'lair', region: 1 });
   // ---- 2~6지역 필드 팩 · 정예 5마리 · 필드 보스 (지역별 고유) ----
   for (let reg = 2; reg <= 6; reg++) {
     spawnFieldPacks(REGION_SPAWNS[reg] || [], { xMin: -103, xMax: 103, zMin: -123, zMax: 37, region: reg });
@@ -14138,6 +14378,15 @@ function updateEnemyBar(e) {
   const pct = clamp(e.hp / e.maxHp, 0, 1) * 100;
   if (e.barFill) e.barFill.style.width = pct + '%';
   if (e.barGhost) e.barGhost.style.width = pct + '%';
+}
+
+/* 지속 피해(DoT: 화상·독) — 틱마다 applyDamage 단일 경로를 통과하므로 처치 카운팅(recordQuestKill)이 자동 반영된다 */
+function applyEnemyDot(e, dmgPerTick, ticks, type) {
+  if (!e || e.dead) return;
+  e.dotDmg = Math.max(1, Math.round(dmgPerTick));
+  e.dotT = Math.max(0, ticks || 3) * 0.5 + 0.15;   // 마지막 틱이 잘리지 않도록 여유
+  e.dotTickT = 0.5;
+  e.dotType = type || 'fire';
 }
 
 function nearestEnemy(pos, maxDist) {
@@ -14288,7 +14537,7 @@ function killEnemy(e) {
   popup(new THREE.Vector3(e.pos.x, e.pos.y + e.bodyH + 0.2, e.pos.z), '+' + e.exp + ' EXP', 'exp');
   if (st && st.mpOnKill && G.hero) { G.hero.mp = Math.min(G.hero.maxMp, G.hero.mp + st.mpOnKill); }
   dropLootFromEnemy(e);
-  onEnemyKilled(e);
+  recordQuestKill(e);   // 단일 진입점 — [메인]·[토벌] 처치 카운팅(모든 피해 경로 공통)
   if (e.isBoss) {
     showBanner(e.name + ' 처치!', 2400);
     shake(0.8);
@@ -14490,10 +14739,15 @@ function updateEnemies(dt) {
       }
     }
 
-    // ----- 원경 컬링 (60m 밖: 렌더/애니 생략) -----
-    const near = dHero < 46;
+    // ----- 원경 컬링 (그래픽 모드별 draw distance 밖: 렌더/애니 생략) -----
+    const cullD = (G.perf && G.perf.cullDist) || 46;
+    const near = dHero < cullD;
     if (e.root.visible !== near) e.root.visible = near;
     if (!near) { if (e.label.style.display !== 'none') e.label.style.display = 'none'; continue; }
+    // ----- 원거리 저비용 처리(항상 활성): farLod(기본 28m) 밖 몬스터는 분리 연산·애니메이션을 1/3 프레임으로 완화 -----
+    //   (퀘스트·타겟·근접 전투에는 전혀 영향 없음 — 28m 밖은 어그로/타겟 범위 밖)
+    const farLod = dHero > ((G.perf && G.perf.farLod) || 28);
+    const lodFrame = ((G.frame + e.id) % 3) === 0;
 
     // ----- timers -----
     if (e.cooldown > 0) e.cooldown -= dt;
@@ -14507,6 +14761,15 @@ function updateEnemies(dt) {
     if (e.kbT < e.kbDur) {
       e.kbT += dt; const k = easeOut(clamp(e.kbT / e.kbDur, 0, 1));
       e.pos.x = lerp(e.kbFrom.x, e.kbTo.x, k); e.pos.z = lerp(e.kbFrom.z, e.kbTo.z, k);
+    }
+    // DoT(화상·독) 틱 — applyDamage 단일 경로 → killEnemy → recordQuestKill
+    if (e.dotT > 0) {
+      e.dotT -= dt; e.dotTickT -= dt;
+      if (e.dotTickT <= 0) {
+        e.dotTickT = 0.5;
+        applyDamage(e, { amount: e.dotDmg, crit: false, type: e.dotType || 'fire', dot: true, kbDir: new THREE.Vector3(0, 0, 0), kbPow: 0, kbTime: 0.01 });
+        if (e.dead) continue;
+      }
     }
     const ddx = h.pos.x - e.pos.x, ddz = h.pos.z - e.pos.z, dist = Math.hypot(ddx, ddz) || 0.001;
     const homeDx = e.home.x - e.pos.x, homeDz = e.home.z - e.pos.z, distHome = Math.hypot(homeDx, homeDz) || 0.001;
@@ -14626,8 +14889,8 @@ function updateEnemies(dt) {
 
     // separation between enemies (같은 지역·같은 존의 살아있는 적끼리 — 대기·추적·귀환·공격 중 모두 겹침 방지)
     // · 다른 지역 적은 좌표계만 같을 뿐 무관하므로 제외(이전엔 타 지역 적이 서로를 밀어내는 버그가 있었음)
-    // · minD 박스 사전 컷으로 먼 적은 hypot 없이 즉시 스킵(성능 저하 없음)
-    for (const o of G.enemies) {
+    // · minD 박스 사전 컷으로 먼 적은 hypot 없이 즉시 스킵(성능 저하 없음) · farLod(28m 밖)는 1/3 프레임만 수행
+    if (!farLod) for (const o of G.enemies) {
       if (o === e || o.dead) continue;
       if (o.isLair !== e.isLair) continue;
       if (e.isLair) { if (!o.active || o.lairId !== e.lairId) continue; }
@@ -14641,7 +14904,7 @@ function updateEnemies(dt) {
     }
     // 영웅 ↔ 몬스터 소프트 분리 — 추격·공격 중 영웅 발밑까지 파고들어 한 점(0~0.5m)으로 겹치지 않게 살짝 밀어낸다
     // (영웅은 22%만 밀리고 clampWorldPos로 벽·울타리·아레나 밖/안전지대 밖으로 절대 뚫리지 않음 · 몹은 아래 경계 클램프를 그대로 받음)
-    if (!heroDead && e.state !== 'return') {
+    if (!heroDead && !farLod && e.state !== 'return') {
       const hpx = h.pos.x - e.pos.x, hpz = h.pos.z - e.pos.z, hpd = Math.hypot(hpx, hpz);
       const minHD = 0.72 + Math.min(0.45, e.radius * 0.35) + (e.isBoss ? 0.3 : 0);
       if (hpd < minHD) {
@@ -14665,7 +14928,11 @@ function updateEnemies(dt) {
     e.pos.y = regionGroundY(e.region || 1, e.pos.x, e.pos.z);
     e.root.position.copy(e.pos);
     e.root.rotation.y = e.heading;
-    if (e.isProc) updateProcAnim(e, dt); else e.mixer.update(dt);
+    // farLod(28m 밖)는 애니메이션(믹서/절차 IK·관절)을 1/3 프레임으로 완화 — 가까운 몬스터·전투는 매 프레임 그대로
+    if (!farLod || lodFrame) {
+      const adt = farLod ? dt * 3 : dt;
+      if (e.isProc) updateProcAnim(e, adt); else e.mixer.update(adt);
+    }
     if (e.aura) { e.aura.rotation.z = G.time * 0.6; e.aura.material.opacity = (e.isChampion ? 0.5 : 0.65) + 0.2 * Math.sin(G.time * 3 + e.id); }
   }
   updateEnemyLabels();
@@ -14830,10 +15097,10 @@ function updateQuestHud() {
   const el = $('#questTitle'), cnt = $('#questCount'), go = $('#questGo');
   if (!el) return;
   const t = getTrackedQuest();
-  el.textContent = (t.type === 'bounty' ? '[반복] ' : '[메인] ') + t.q.title;   // 메인/반복 배지 — 반복 현상금이 '오크 잡기'처럼 계속 되풀이돼 보이지 않게 구분
+  el.textContent = (t.type === 'hunt' ? '[토벌] ' : '[메인] ') + t.q.title;   // [메인]/[토벌] 배지 — 반복 현상금은 제거, 1회성 [토벌]로 교체
   cnt.textContent = questProgressText(t.q, t.prog);
   if (go) go.textContent = G.auto.on ? '정지' : '이동';
-  const qdot = $('#tabQuestDot'); if (qdot) qdot.style.display = (mainQuestDone() || t.prog === 0) ? '' : 'none';
+  const qdot = $('#tabQuestDot'); if (qdot) qdot.style.display = (mainQuestDone() || t.type !== 'main' || t.prog === 0) ? '' : 'none';
   const panelTitle = $('#panelTitle');
 }
 function updateMinimapPlace() {
@@ -16288,6 +16555,9 @@ function loadSettings() {
   S.settings.salvageGrades = [0, 1, 2, 3].map(i => !!S.settings.salvageGrades[i]);
   if (typeof S.settings.targetCam !== 'boolean') S.settings.targetCam = true;
   if (['slow', 'normal', 'fast'].indexOf(S.settings.camSens) < 0) S.settings.camSens = 'normal';
+  // 발열·배터리 절약 설정 (구 저장 데이터 호환 · 기본값: 보통 / 60fps)
+  if (['low', 'mid', 'high'].indexOf(S.settings.gfxMode) < 0) S.settings.gfxMode = 'mid';
+  if ([30, 60].indexOf(+S.settings.fpsCap) < 0) S.settings.fpsCap = 60; else S.settings.fpsCap = +S.settings.fpsCap;
   G.audioOn = S.settings.sound !== false;
   if (!S.settings.autoMount && S.settings.autoMount !== false) S.settings.autoMount = true;
 }
@@ -16298,10 +16568,15 @@ function applyState(st) {
   if (!S.hero.potions) S.hero.potions = { hp: 5, mp: 3 };
   S.stats = Object.assign({ str: 5, agi: 5, vit: 5, ene: 5 }, st.stats || {});
   S.traits = Object.assign({ wep: 0, vit: 0, mana: 0, crit: 0, leech: 0, armor: 0, agi: 0, luck: 0 }, st.traits || {});
-  S.quest = Object.assign({ mainIdx: 0, mainProg: 0, bountyProg: { b1: 0, b2: 0, b3: 0 }, collected: {}, tracked: { type: 'main' } }, st.quest || {});
-  if (!S.quest.bountyProg) S.quest.bountyProg = { b1: 0, b2: 0, b3: 0 };
+  S.quest = Object.assign({ mainIdx: 0, mainProg: 0, hunt: {}, huntDone: {}, collected: {}, tracked: { type: 'main' } }, st.quest || {});
+  // 반복 현상금 세이브 정리: 옛 bountyProg·bounty 추적은 에러 없이 버리고 [토벌] 구조로 맞춘다
+  delete S.quest.bountyProg;
+  if (!S.quest.hunt || typeof S.quest.hunt !== 'object') S.quest.hunt = {};
+  if (!S.quest.huntDone || typeof S.quest.huntDone !== 'object') S.quest.huntDone = {};
   if (!S.quest.collected) S.quest.collected = {};
-  if (!S.quest.tracked) S.quest.tracked = { type: 'main' };
+  if (!S.quest.tracked || typeof S.quest.tracked !== 'object') S.quest.tracked = { type: 'main' };
+  if (S.quest.tracked.type !== 'hunt' && S.quest.tracked.type !== 'main') S.quest.tracked = { type: 'main' };
+  if (S.quest.tracked.type === 'hunt' && !(typeof QUESTS_HUNT !== 'undefined' && QUESTS_HUNT.some(h => h.id === S.quest.tracked.id))) S.quest.tracked = { type: 'main' };
   S.ach = st.ach || {}; S.bossKills = st.bossKills || {}; S.lair = st.lair || {};
   setInventoryFromState({ bag: st.bag, equip: st.equip });
   if (!INV.equipped || !INV.equipped.weapon) { // 방어: 장비 없으면 시작 장비
@@ -16470,12 +16745,20 @@ function checkZoneRules() {
 }
 
 /* ---------- 메인 루프 ---------- */
-let _lastT = 0, _fpsAcc = 0, _fpsN = 0;
+let _lastT = 0, _lastRenderT = 0, _fpsAcc = 0, _fpsN = 0, _thrAcc = 0;
 function loop(now) {
   requestAnimationFrame(loop);
-  if (!_lastT) _lastT = now;
-  let dt = Math.min(0.05, (now - _lastT) / 1000);
-  _lastT = now;
+  if (!_lastT) { _lastT = now; _lastRenderT = now; }
+  const elapsed = now - _lastT; _lastT = now;
+  if (elapsed <= 0) return;
+  // ---- 발열·배터리 절약: 프레임 제한(30fps=33.3ms / 60fps=16.6ms) — 실제 rAF 루프에서 스로틀하여 120Hz 폰 과열 방지 ----
+  const capFps = (S.settings && +S.settings.fpsCap === 30) ? 30 : 60;
+  const minGap = 1000 / capFps;
+  _thrAcc += elapsed;
+  if (_thrAcc < minGap * 0.8) return;         // 아직 프레임 간격 미달 → 이번 rAF 틱은 시뮬·렌더 생략 (60Hz 지터 허용 0.8×)
+  _thrAcc = Math.max(0, Math.min(_thrAcc - minGap, minGap));  // 남은 시간 이월(120Hz·90Hz 디스플레이에서도 30/60fps 유지)
+  let dt = Math.min(0.05, (now - _lastRenderT) / 1000);
+  _lastRenderT = now;
   if (dt <= 0) return;
   if (dt > 0.0005) { _fpsAcc += 1 / dt; _fpsN++; }
   if (_fpsN >= 12) { G.fps = _fpsAcc / _fpsN; _fpsAcc = 0; _fpsN = 0; }
@@ -16500,11 +16783,11 @@ function loop(now) {
   updateHUD();
   updateQuestGuide(dt);
   if (hudEditActive()) updateHudEditFrame && updateHudEditFrame();
-  if (G.frame % 2 === 0) drawMinimap();
+  if (G.frame % (G.perf.minimapEvery || 2) === 0) drawMinimap();
   // 자동 저장 (8초)
   G.saveT += dt;
   if (G.saveT > 8 && (G.saveDirty || G.charChosen)) saveNow();
-  renderer.render(scene, camera);
+  if (!G.debug.noRender) renderer.render(scene, camera);   // 테스트용 렌더 생략 플래그(성능 스로틀 검증)
 }
 
 /* ---------- GLB 로드 ---------- */
@@ -16520,6 +16803,7 @@ async function boot() {
     buildWorld();
     if (typeof buildRegionWorlds === 'function') buildRegionWorlds();
     loadSettings();
+    applyPerfSettings();   // 그래픽 모드(절전/보통/고화질)·프레임 제한을 렌더러·그림자·안개에 반영
     initInventory();
     initHudEdit();
     setupInput();
@@ -16601,6 +16885,10 @@ window.DFGLB = {
       classId: S.classId, className: classById(S.classId).name, name: S.hero.name, level: S.hero.level, exp: S.hero.exp, needExp: needExp(S.hero.level),
       gold: S.hero.gold, gems: S.hero.gems, stones: S.hero.stones, protect: S.hero.protect, potions: S.hero.potions,
       settings: Object.assign({}, S.settings),
+      perf: { gfx: G.perf.gfx, fpsCap: G.perf.fpsCap, dprCap: G.perf.dprCap, pixelRatio: +renderer.getPixelRatio().toFixed(3), deviceDpr: +(window.devicePixelRatio || 1).toFixed(2),
+        shadows: !!renderer.shadowMap.enabled, shadowSize: G.world && G.world.moon ? G.world.moon.shadow.mapSize.x : 0,
+        fogMul: G.perf.fogMul, fogDensity: scene.fog ? +scene.fog.density.toFixed(4) : null, farLod: G.perf.farLod, cullDist: G.perf.cullDist, particleSkip: G.perf.particleSkip, glowMul: G.perf.glowMul, minimapEvery: G.perf.minimapEvery },
+      questV2: { main: QUESTS_MAIN.length, hunt: QUESTS_HUNT.length, huntDone: Object.keys(S.quest.huntDone || {}).length, huntProg: Object.assign({}, S.quest.hunt || {}), tracked: S.quest.tracked },
       portal: { cd: +(G.portalCd || 0).toFixed(2), dist: h ? +Math.hypot(h.pos.x - LAIR_PORTAL.x, h.pos.z - LAIR_PORTAL.z).toFixed(2) : null,
         enterBtn: !!(document.querySelector('#lairEnterBtn') && !document.querySelector('#lairEnterBtn').classList.contains('hidden')),
         exitBtn: !!(document.querySelector('#lairExitBtn') && !document.querySelector('#lairExitBtn').classList.contains('hidden')) },
@@ -16639,7 +16927,7 @@ window.DFGLB = {
       cam: { yaw: +G.cam.yaw.toFixed(4), pitch: +G.cam.pitch.toFixed(4), dist: +G.cam.dist.toFixed(3), targetDist: +G.cam.targetDist.toFixed(3), lift: +(G.cam.lift || 0).toFixed(3), dragAgo: +(G.time - G.cam.dragT).toFixed(2) },
       autoTarget: (G.lastTarget && !G.lastTarget.dead) ? (() => { const tg = G.lastTarget, dx = tg.pos.x - G.hero.pos.x, dz = tg.pos.z - G.hero.pos.z; return { name: tg.name, kind: tg.kind, id: tg.id, dist: +Math.hypot(dx, dz).toFixed(2), yawWant: +Math.atan2(-dx, -dz).toFixed(4), age: +(G.time - G.lastTargetT).toFixed(2) }; })() : null,
       auto: { on: G.auto.on, tx: +G.auto.tx.toFixed(2), tz: +G.auto.tz.toFixed(2), r: +G.auto.r.toFixed(2), kind: G.auto.kind, custom: !!G.auto.custom, mounted: G.auto.mounted, stuckN: G.auto.stuckN || 0 },
-      quest: { mainIdx: S.quest.mainIdx, mainProg: S.quest.mainProg, bountyProg: S.quest.bountyProg, collected: S.quest.collected, tracked: S.quest.tracked, title: getTrackedQuest().q.title, need: getTrackedQuest().q.need, prog: getTrackedQuest().prog },
+      quest: { mainIdx: S.quest.mainIdx, mainProg: S.quest.mainProg, hunt: Object.assign({}, S.quest.hunt || {}), huntDone: Object.assign({}, S.quest.huntDone || {}), collected: S.quest.collected, tracked: S.quest.tracked, title: getTrackedQuest().q.title, need: getTrackedQuest().q.need, prog: getTrackedQuest().prog, type: getTrackedQuest().type },
       guide: G.guide ? { kind: G.guide.kind, tx: +G.guide.tx.toFixed(2), tz: +G.guide.tz.toFixed(2), visible: !!G.guide.visible && !!G.guide.ribbon.visible } : null,
       drops: G.drops.map(d => ({ kind: d.kind, x: +d.x.toFixed(2), z: +d.z.toFixed(2), big: d.big, item: d.item ? itemFullName(d.item) : null, amount: d.amount })),
       fleeReset: !!G.fleeReset, statsLog: Object.assign({}, G.statsLog),
@@ -16672,6 +16960,8 @@ window.DFGLB = {
   setHeroHp(hp) { G.hero.hp = hp; updateHUD(); },
   setHeroMp(mp) { G.hero.mp = mp; updateHUD(); },
   setInvincible(v) { G.debug.invincible = !!v; },
+  setNoRender(v) { G.debug.noRender = !!v; return G.debug.noRender; },
+  perfProbe() { return { time: +G.time.toFixed(3), fps: +G.fps.toFixed(1), frame: G.frame, thr: +_thrAcc.toFixed(1), cap: (S.settings && +S.settings.fpsCap === 30) ? 30 : 60 }; },
   pause(v) { G.paused = !!v; },
   setTimeScale(v) { G.timeScale = v; },
   step(sec) {
@@ -16725,7 +17015,13 @@ window.DFGLB = {
   startAutoMove() { return startAutoMove(); },
   stopAutoMove(r) { stopAutoMove(r || 'cancel'); },
   completeMainForTest() { if (!mainQuestDone()) { S.quest.mainProg = QUESTS_MAIN[S.quest.mainIdx].need; checkMainProgress(); } },
-  setTracked(type, id) { S.quest.tracked = type === 'bounty' ? { type: 'bounty', id: id || 'b1' } : { type: 'main' }; updateQuestHud(); },
+  setTracked(type, id) { S.quest.tracked = type === 'hunt' ? { type: 'hunt', id: id || 'h1' } : { type: 'main' }; updateQuestHud(); return S.quest.tracked; },
+  setPerf(gfx, fps) {
+    if (gfx !== undefined && ['low', 'mid', 'high'].indexOf(gfx) >= 0) S.settings.gfxMode = gfx;
+    if (fps !== undefined && [30, 60].indexOf(+fps) >= 0) S.settings.fpsCap = +fps;
+    applyPerfSettings(); saveSoon(); refreshPanelIfOpen();
+    return Object.assign({ gfx: G.perf.gfx, fpsCap: G.perf.fpsCap, pixelRatio: +renderer.getPixelRatio().toFixed(3), shadows: !!renderer.shadowMap.enabled, shadowSize: G.world && G.world.moon ? G.world.moon.shadow.mapSize.x : 0, fogDensity: scene.fog ? +scene.fog.density.toFixed(4) : null });
+  },
   // ---- 직업/캐릭터 ----
   chooseClass(classId, name) { return switchClass(classId, name); },
   openCharSelect() { if (typeof openCharSelect === 'function') openCharSelect(); },
@@ -16785,12 +17081,21 @@ window.DFGLB = {
   regionSpawns(k) { return { spawns: (REGION_SPAWNS[k] || []).length, champs: (REGION_CHAMPS[k] || []).length, boss: REGION_BOSS[k] ? REGION_BOSS[k].kind : null, mobs: [...new Set((REGION_SPAWNS[k] || []).map(s => s.kind))], lair: REGIONS[k] ? REGIONS[k].lairId : null, name: REGIONS[k] ? REGIONS[k].name : '' }; },
   snd() { return (typeof SND !== 'undefined') ? SND.state() : null; },
   toggleAudio() { return SFX.toggle(); },
-  questInfo() { const t = getTrackedQuest(); return { main: QUESTS_MAIN.length, bounty: QUESTS_BOUNTY.length, mainIdx: S.quest.mainIdx, tracked: t.q.id, title: t.q.title, need: t.q.need, prog: t.prog, region: questRegionOf(t.q), guide: G.guide ? { kind: G.guide.kind, tx: +(+G.guide.tx).toFixed(1), tz: +(+G.guide.tz).toFixed(1), visible: !!G.guide.visible } : null }; },
+  questInfo() { const t = getTrackedQuest(); return { main: QUESTS_MAIN.length, hunt: QUESTS_HUNT.length, huntDone: Object.keys(S.quest.huntDone || {}).length, mainIdx: S.quest.mainIdx, mainProg: S.quest.mainProg, tracked: t.q.id, trackedType: t.type, title: t.q.title, need: t.q.need, prog: t.prog, region: questRegionOf(t.q), guide: G.guide ? { kind: G.guide.kind, tx: +(+G.guide.tx).toFixed(1), tz: +(+G.guide.tz).toFixed(1), visible: !!G.guide.visible } : null }; },
+  huntList() { return QUESTS_HUNT.map(h => ({ id: h.id, region: h.region, title: h.title, kinds: h.kinds, need: h.need, rw: h.rw, prog: huntProg(h), done: huntDone(h) })); },
   lairInfo() { return { id: G.lairId || '', zone: G.zone, active: G.enemies.filter(e => e.isLair && e.active).map(e => e.kind), bosses: G.enemies.filter(e => e.isLair && e.boss).map(e => e.kind), lairs: Object.keys(ALL_LAIRS) }; },
   allRegions() { const o = {}; for (let k = 1; k <= 6; k++) o[k] = Object.assign({ unlockLv: REGIONS[k].unlockLv, lv: REGIONS[k].lv, lairId: REGIONS[k].lairId, lairName: REGIONS[k].lairName || '피의 오크 소굴' }, window.DFGLB.regionSpawns(k)); return o; },
   charInfo() { const w = INV.equipped.weapon, s2 = INV.equipped.shield; return { weapon: w ? itemFullName(w) + ' / ' + w.type : null, offhand: s2 ? itemFullName(s2) + ' / ' + s2.type : null, weapons3d: (G.hero && G.hero.weapons || []).length }; },
   exitLairNow(silent) { exitLair(silent); return G.zone; },
   killEnemyForTest(i) { const e = G.enemies[i]; if (e && !e.dead) killEnemy(e); return e ? e.dead : false; },
+  damageEnemy(i, amount, type) { const e = G.enemies[i]; if (!e || e.dead) return null; applyDamage(e, { amount: Math.max(1, Math.round(amount || 1)), crit: false, type: type || 'skill', kbDir: new THREE.Vector3(0, 0, 0), kbPow: 0, kbTime: 0.01 }); return { hp: e.hp, dead: e.dead }; },
+  mobDef(k) { return MOB_DEFS[k] ? JSON.parse(JSON.stringify(MOB_DEFS[k])) : null; },
+  diffUp() { return JSON.parse(JSON.stringify(DIFF_UP)); },
+  spawnTables() { return { r1: R1_SPAWNS.map(r => Object.assign({}, r)), r1Champs: R1_CHAMPIONS.length, regions: Object.fromEntries([2,3,4,5,6].map(k => [k, (REGION_SPAWNS[k] || []).map(r => Object.assign({}, r))])), champs: Object.fromEntries([2,3,4,5,6].map(k => [k, (REGION_CHAMPS[k] || []).length])), bosses: Object.fromEntries([2,3,4,5,6].map(k => [k, REGION_BOSS[k] && REGION_BOSS[k].kind])) }; },
+  huntQuests() { return JSON.parse(JSON.stringify(QUESTS_HUNT)); },
+  mainQuests() { return JSON.parse(JSON.stringify(QUESTS_MAIN)); },
+  regionInfo() { return Object.fromEntries([1,2,3,4,5,6].map(k => [k, { name: REGIONS[k].name, safe: REGIONS[k].safe, lairPortal: REGIONS[k].lairPortal || (k === 1 ? LAIR_PORTAL : null), riftPortal: REGIONS[k].riftPortal || null, boss: k === 1 ? { x: R1_BOSS.x, z: R1_BOSS.z } : REGION_BOSS[k], bossArena: k === 1 ? null : REGION_BOSS_ARENA }])); },
+  dotEnemy(i, dmg, ticks) { const e = G.enemies[i]; if (!e || e.dead) return null; applyEnemyDot(e, dmg, ticks || 3); return { dotDmg: e.dotDmg, dotT: e.dotT }; },
   setEnemyRespawnT(i, t) { const e = G.enemies[i]; if (e) e.respawnT = +t || 0; return e ? e.respawnT : null; },
   mapMoveTo(wx, wz) { return worldMapMoveTo(wx, wz); },
   // ---- HUD 편집 ----
@@ -16933,7 +17238,7 @@ boot();
    10_panels.js — 퀘스트 · 대장장 강화(+0→+15) · 특성 · 탈것 · 업적 · 능력치 · 설정 · 마법 상점 · 월드맵
    ========================================================================== */
 const PANEL_TITLES = {
-  quest: '📜 퀘스트 · 반복 현상금', enhance: '⚒ 대장장 — 장비 강화 (+0 → +15)', trait: '★ 특성 투자',
+  quest: '📜 퀘스트 · 토벌', enhance: '⚒ 대장장 — 장비 강화 (+0 → +15)', trait: '★ 특성 투자',
   mount: '🐴 탈것 — 말', achieve: '🏆 업적', stats: '📊 능력치', settings: '⚙ 설정', shop: '🧙 마법 상점', map: '🗺 1지역 월드맵',
 };
 function handleTab(tab) {
@@ -16986,7 +17291,8 @@ function renderPanel() {
   if (name === 'quest') {
     const tracked = getTrackedQuest();
     const mainDone = mainQuestDone();
-    html += `<div class="p-note">현재 추적 중인 퀘스트 목표를 향해 바닥 빛줄기가 이어집니다. 트래커의 <b>[이동]</b> 버튼으로 자동 이동!<br><b>[메인]</b> 퀘스트를 완료하면 <b>[반복]</b> 현상금을 추적할 수 있습니다.</div>`;
+    const huntDoneN = QUESTS_HUNT.filter(h => huntDone(h)).length;
+    html += `<div class="p-note">현재 추적 중인 퀘스트 목표를 향해 바닥 빛줄기가 이어집니다. 트래커의 <b>[이동]</b> 버튼으로 자동 이동!<br><b>[메인]</b> 퀘스트는 완료되면 다음 메인으로 이어지고, <b>[토벌]</b>은 신규 몬스터를 정해진 마릿수만큼 처치하면 <b>1회 한정</b>으로 완료됩니다(반복 없음).</div>`;
     html += `<div class="p-sec">[메인] 메인 퀘스트 <small>완료되면 다음 메인으로 자동 전환 · 지역별 스토리</small></div>`;
     QUESTS_MAIN.forEach((q, i) => {
       const done = i < S.quest.mainIdx, cur = i === S.quest.mainIdx;
@@ -17000,17 +17306,19 @@ function renderPanel() {
         ${cur ? `<button data-act="track" data-type="main">${isTracked ? '추적 중' : '추적'}</button>` : ''}
       </div>`;
     });
-    if (mainQuestDone()) html += `<div class="q-fin">🎉 1지역 메인 퀘스트 완료 — 2지역(고대 유적 숲)은 이후 개방됩니다.</div>`;
-    html += `<div class="p-sec">[반복] 반복 현상금 <small>완료 즉시 보상 · 0부터 자동 반복(메인 완료 후 추적 가능)</small></div>`;
-    QUESTS_BOUNTY.forEach(b => {
-      const prog = S.quest.bountyProg[b.id] || 0;
-      const isTracked = tracked.type === 'bounty' && tracked.q.id === b.id;
-      html += `<div class="q-row ${isTracked ? 'tracked' : ''}">
-        <div class="q-idx">↻</div>
-        <div class="q-main"><div class="q-t"><span style="color:#9fe0ff;font-weight:900">[반복]</span> ${b.title} ${isTracked ? '<em>추적 중</em>' : ''}</div>
-        <div class="q-d">진행 <b>${prog}/${b.need}</b> · 보상 ${rewardText(b.rw)}</div>
-        <div class="q-bar"><i style="width:${clamp(prog / b.need, 0, 1) * 100}%"></i></div></div>
-        ${mainDone ? `<button data-act="track" data-type="bounty" data-id="${b.id}">${isTracked ? '추적 중' : '추적'}</button>` : `<button disabled title="[메인] 퀘스트를 먼저 완료하면 추적할 수 있습니다">메인 우선</button>`}
+    if (mainDone) html += `<div class="q-fin">🎉 전 지역 [메인] 퀘스트 24개 완료 — 아래 [토벌]로 신규 몬스터를 토벌하세요.</div>`;
+    html += `<div class="p-sec">[토벌] 1회성 신규 몹 토벌 <small>완료 ${huntDoneN}/${QUESTS_HUNT.length} · 반복 없음 · 보상은 해당 지역 메인 퀘의 35~55% 선</small></div>`;
+    let lastReg = 0;
+    QUESTS_HUNT.forEach(h => {
+      if (h.region !== lastReg) { lastReg = h.region; html += `<div class="q-sub">${h.region}지역 · ${REGIONS[h.region].name}</div>`; }
+      const done = huntDone(h), prog = huntProg(h);
+      const isTracked = tracked.type === 'hunt' && tracked.q.id === h.id;
+      html += `<div class="q-row ${done ? 'done' : ''} ${isTracked ? 'tracked' : ''}">
+        <div class="q-idx">${done ? '✔' : '⚔'}</div>
+        <div class="q-main"><div class="q-t"><span style="color:#9fe0ff;font-weight:900">[토벌]</span> ${h.title} ${done ? '<em>완료</em>' : (isTracked ? '<em>추적 중</em>' : '')}</div>
+        <div class="q-d">${h.hint || ''} · 진행 <b>${prog}/${h.need}</b> · 보상 ${rewardText(h.rw)}</div>
+        <div class="q-bar"><i style="width:${clamp(prog / h.need, 0, 1) * 100}%"></i></div></div>
+        ${done ? `<button disabled>완료</button>` : `<button data-act="track" data-type="hunt" data-id="${h.id}">${isTracked ? '추적 중' : '추적'}</button>`}
       </div>`;
     });
   } else if (name === 'enhance') {
@@ -17094,7 +17402,11 @@ function renderPanel() {
     const mpOpts = [20, 35, 50].map(v => `<option value="${v}" ${+S.settings.autoPotMp === v ? 'selected' : ''}>${v}% 이하</option>`).join('');
     const svOpts = [0, 1, 2].map(v => `<option value="${v}" ${+S.settings.autoSalvageGrade === v ? 'selected' : ''}>${GRADES[v].name} 이하</option>`).join('');
     const sensOpts = [['slow', '느림'], ['normal', '보통 (기본)'], ['fast', '빠름']].map(([v, n]) => `<option value="${v}" ${(S.settings.camSens || 'normal') === v ? 'selected' : ''}>${n}</option>`).join('');
+    const gfxOpts = [['low', '절전 (발열 최소 · 그림자 OFF · 해상도↓)'], ['mid', '보통 (기본 · DPR 1.35 · 그림자 1024)'], ['high', '고화질 (DPR 1.75 · 그림자 2048)']].map(([v, n]) => `<option value="${v}" ${(S.settings.gfxMode || 'mid') === v ? 'selected' : ''}>${n}</option>`).join('');
+    const fpsOpts = [[30, '30fps (발열·배터리 절약)'], [60, '60fps (기본)']].map(([v, n]) => `<option value="${v}" ${+((S.settings.fpsCap) || 60) === v ? 'selected' : ''}>${n}</option>`).join('');
     html += `<div class="set-list">
+      <div class="set-row"><div><b>그래픽 모드</b><small>폰 발열·배터리 절약 — 절전: DPR 1.0 · 그림자 OFF · 안개/시야 거리 축소 · 파티클/발광 축소 / 보통: DPR 1.35 · 그림자 1024 / 고화질: DPR 1.75 · 그림자 2048</small></div><select class="p-sel" data-act="gfxmode">${gfxOpts}</select></div>
+      <div class="set-row"><div><b>프레임 제한</b><small>120Hz 폰 과열 방지 — 실제 렌더 루프를 30fps(33.3ms)·60fps(16.6ms) 간격으로 스로틀합니다. 먼 몬스터(28m 밖)는 항상 1/3 프레임으로 경량 처리.</small></div><select class="p-sel" data-act="fpscap">${fpsOpts}</select></div>
       <div class="set-row"><div><b>사운드</b><small>Web Audio 효과음</small></div><label class="p-chk"><input type="checkbox" data-act="snd" ${S.settings.sound !== false ? 'checked' : ''}> 켜기</label></div>
       <div class="set-row"><div><b>자동 이동 시 말 자동 소환</b><small>32m 이상 먼 거리 자동 이동</small></div><label class="p-chk"><input type="checkbox" data-act="automount" ${S.settings.autoMount ? 'checked' : ''}> 켜기</label></div>
       <div class="set-row"><div><b>타겟 카메라 추적</b><small>전투 중 최근 공격한 적을 영웅 뒤에서 부드럽게 자동으로 바라봅니다 (직접 드래그 직후 2초는 휴식)</small></div><label class="p-chk"><input type="checkbox" data-act="targetcam" ${S.settings.targetCam !== false ? 'checked' : ''}> 켜기</label></div>
@@ -17333,12 +17645,12 @@ function updateMountBtn() { refreshPanelIfOpen(); }
     if (t.tagName === 'INPUT' && t.type === 'checkbox') { /* handled in change */ return; }
     const act = t.dataset.act;
     if (act === 'track') {
-      if (t.dataset.type === 'bounty' && !mainQuestDone()) {
-        toast('[메인] 퀘스트를 먼저 완료하세요 — 트래커는 메인 퀘스트를 우선 표시합니다');
+      if (t.dataset.type === 'hunt') {
+        S.quest.tracked = { type: 'hunt', id: t.dataset.id };
       } else {
-        S.quest.tracked = t.dataset.type === 'bounty' ? { type: 'bounty', id: t.dataset.id } : { type: 'main' };
-        SFX.click(); updateQuestHud(); renderPanel();
+        S.quest.tracked = { type: 'main' };
       }
+      SFX.click(); updateQuestHud(); renderPanel();
     } else if (act === 'enhance') {
       const it = t.dataset.slot ? INV.equipped[t.dataset.slot] : (t.dataset.bag !== '' ? INV.bag[+t.dataset.bag] : null);
       if (it) enhanceItem(it);
@@ -17358,7 +17670,9 @@ function updateMountBtn() { refreshPanelIfOpen(); }
     const t = e.target.closest('[data-act]'); if (!t) return;
     const act = t.dataset.act;
     if (t.tagName === 'SELECT') {
-      if (act === 'camsens') { S.settings.camSens = t.value; saveSoon(); toast('카메라 감도: ' + ({ slow: '느림', normal: '보통', fast: '빠름' }[t.value] || t.value)); }
+      if (act === 'gfxmode') { S.settings.gfxMode = t.value; applyPerfSettings(); saveSoon(); toast('그래픽 모드: ' + ({ low: '절전', mid: '보통', high: '고화질' }[t.value] || t.value)); }
+      else if (act === 'fpscap') { S.settings.fpsCap = +t.value; applyPerfSettings(); saveSoon(); toast('프레임 제한: ' + t.value + 'fps'); }
+      else if (act === 'camsens') { S.settings.camSens = t.value; saveSoon(); toast('카메라 감도: ' + ({ slow: '느림', normal: '보통', fast: '빠름' }[t.value] || t.value)); }
       else if (act === 'autopothp') { S.settings.autoPotHp = +t.value; updateAutoPotBadge(); saveSoon(); toast('자동 물약 HP 기준 ' + t.value + '%'); }
       else if (act === 'autopotmp') { S.settings.autoPotMp = +t.value; updateAutoPotBadge(); saveSoon(); toast('자동 물약 MP 기준 ' + t.value + '%'); }
       else if (act === 'autosalvagegrade') { const v = +t.value; setSalvageGrades([0, 1, 2, 3].map(i => i <= v)); updateAutoSalvageUI(); saveSoon(); toast('자동 분해 등급: ' + gradeSetLabel(salvageGradeSet())); }
