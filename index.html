@@ -7863,17 +7863,17 @@ const classById = id => CLASSES.find(c => c.id === id) || CLASSES[0];
 /* ---------- 몬스터 정의 (1지역 다양화 · 모양/색/크기/행동 차별화 · 확정 리젠) ----------
    리젠: 일반 20초 · 투사/중급(골렘) 28초 · 정예(챔피언) 75~90초 · 필드 보스 120초 */
 const MOB_DEFS = {
-  orc: { name: '오크 전사', model: 'orc', scale: 1.95, hp: 425, dmg: 34, spd: 2.85, exp: 16, gold: [8, 13], tier: 0.6, tint: 0xffffff, aggroR: 8.5, atkRange: 2.55, atkCd: [1.15, 1.75], radius: 0.80, respawn: 20, tags: ['orc'] },
-  orc_brute: { name: '오크 투사', model: 'orc', scale: 2.3, hp: 880, dmg: 50, spd: 2.95, exp: 34, gold: [16, 26], tier: 0.95, tint: 0xffe4d0, aggroR: 8.5, atkRange: 2.8, atkCd: [1.25, 1.9], radius: 0.95, respawn: 28, tags: ['orc'] },
-  goblin: { name: '고블린 약탈자', model: 'goblin', scale: 1.15, hp: 190, dmg: 22, spd: 4.6, exp: 9, gold: [4, 8], tier: 0.35, tint: 0xffffff, aggroR: 9.5, atkRange: 1.8, atkCd: [0.55, 0.9], radius: 0.42, respawn: 20, tags: ['goblin'] },
-  goblin_archer: { name: '고블린 궁수', model: 'goblin_archer', scale: 1.15, hp: 250, dmg: 30, spd: 3.5, exp: 12, gold: [5, 9], tier: 0.4, tint: 0xffffff, aggroR: 11.5, atkRange: 10, atkCd: [1.6, 2.3], radius: 0.42, respawn: 20, ranged: true, keepDist: 6.6, boltSpeed: 24, tags: ['goblin'] },
-  skeleton: { name: '해골 병사', model: 'skeleton', scale: 1.85, hp: 405, dmg: 35, spd: 2.6, exp: 15, gold: [7, 12], tier: 0.55, tint: 0xffffff, aggroR: 8.5, atkRange: 2.4, atkCd: [0.95, 1.45], radius: 0.72, respawn: 20, tags: ['skeleton'] },
-  wolf: { name: '숲의 거대 늑대', model: 'wolf', scale: 1.55, hp: 520, dmg: 42, spd: 4.2, exp: 24, gold: [10, 16], tier: 0.8, tint: 0xffffff, aggroR: 11.5, atkRange: 2.5, atkCd: [0.9, 1.35], radius: 0.85, respawn: 20, charge: true, tags: ['wolf'] },
-  golem: { name: '바위 골렘', model: 'golem', scale: 2.5, hp: 2720, dmg: 103, spd: 1.75, exp: 78, gold: [30, 48], tier: 1.35, tint: 0xffffff, aggroR: 8.5, atkRange: 3.2, atkCd: [2.0, 2.7], radius: 1.15, respawn: 28, slam: true, slamR: 3.6, tags: ['golem'] },
-  scoutchief: { name: '정찰대장 오크', model: 'orc', scale: 2.95, hp: 6500, dmg: 202, spd: 3.2, exp: 650, gold: [120, 190], tier: 2.0, tint: 0xffd2b4, aggroR: 10.5, atkRange: 3.1, atkCd: [1.3, 2.0], radius: 1.25, boss: true, bossAoe: 3.6, respawn: 120, tags: ['boss'], aura: 0xff4a2a, runeAura: true },
-  lair_orc: { name: '소굴 오크 전사', model: 'orc', scale: 2.0, hp: 540, dmg: 40, spd: 2.9, exp: 22, gold: [10, 16], tier: 0.7, tint: 0xffc8b8, aggroR: 7.8, atkRange: 2.55, atkCd: [1.1, 1.7], radius: 0.82, respawn: 0, lair: true, tags: ['orc'] },
-  lair_berserk: { name: '피의 오크 광전사', model: 'orc', scale: 2.25, hp: 760, dmg: 50, spd: 3.15, exp: 34, gold: [16, 26], tier: 0.95, tint: 0xffa48c, aggroR: 8.2, atkRange: 2.8, atkCd: [1.0, 1.55], radius: 0.95, respawn: 0, lair: true, tags: ['orc'] },
-  lair_grom: { name: '피갑옷 족장 그롬', model: 'orc', scale: 2.6, hp: 8500, dmg: 153, spd: 3.1, exp: 2000, gold: [0, 0], tier: 2.8, tint: 0xff9a80, aggroR: 12, atkRange: 3.3, atkCd: [1.25, 1.9], radius: 1.35, boss: true, bossAoe: 4.0, respawn: 0, lair: true, runeAura: true, aura: 0xff3a2a, tags: ['lair_boss'] },
+  orc: { name: '오크 전사', model: 'orc', scale: 1.95, hp: 595, dmg: 46, spd: 2.85, exp: 16, gold: [8, 13], tier: 0.6, tint: 0xffffff, aggroR: 8.5, atkRange: 2.55, atkCd: [1.15, 1.75], radius: 0.80, respawn: 20, tags: ['orc'] },
+  orc_brute: { name: '오크 투사', model: 'orc', scale: 2.3, hp: 1232, dmg: 68, spd: 2.95, exp: 34, gold: [16, 26], tier: 0.95, tint: 0xffe4d0, aggroR: 8.5, atkRange: 2.8, atkCd: [1.25, 1.9], radius: 0.95, respawn: 28, tags: ['orc'] },
+  goblin: { name: '고블린 약탈자', model: 'goblin', scale: 1.15, hp: 266, dmg: 30, spd: 4.6, exp: 9, gold: [4, 8], tier: 0.35, tint: 0xffffff, aggroR: 9.5, atkRange: 1.8, atkCd: [0.55, 0.9], radius: 0.42, respawn: 20, tags: ['goblin'] },
+  goblin_archer: { name: '고블린 궁수', model: 'goblin_archer', scale: 1.15, hp: 350, dmg: 41, spd: 3.5, exp: 12, gold: [5, 9], tier: 0.4, tint: 0xffffff, aggroR: 11.5, atkRange: 10, atkCd: [1.6, 2.3], radius: 0.42, respawn: 20, ranged: true, keepDist: 6.6, boltSpeed: 24, tags: ['goblin'] },
+  skeleton: { name: '해골 병사', model: 'skeleton', scale: 1.85, hp: 567, dmg: 47, spd: 2.6, exp: 15, gold: [7, 12], tier: 0.55, tint: 0xffffff, aggroR: 8.5, atkRange: 2.4, atkCd: [0.95, 1.45], radius: 0.72, respawn: 20, tags: ['skeleton'] },
+  wolf: { name: '숲의 거대 늑대', model: 'wolf', scale: 1.55, hp: 728, dmg: 57, spd: 4.2, exp: 24, gold: [10, 16], tier: 0.8, tint: 0xffffff, aggroR: 11.5, atkRange: 2.5, atkCd: [0.9, 1.35], radius: 0.85, respawn: 20, charge: true, tags: ['wolf'] },
+  golem: { name: '바위 골렘', model: 'golem', scale: 2.5, hp: 3808, dmg: 139, spd: 1.75, exp: 78, gold: [30, 48], tier: 1.35, tint: 0xffffff, aggroR: 8.5, atkRange: 3.2, atkCd: [2.0, 2.7], radius: 1.15, respawn: 28, slam: true, slamR: 3.6, tags: ['golem'] },
+  scoutchief: { name: '정찰대장 오크', model: 'orc', scale: 2.95, hp: 14430, dmg: 418, spd: 3.2, exp: 650, gold: [120, 190], tier: 2.0, tint: 0xffd2b4, aggroR: 10.5, atkRange: 3.1, atkCd: [1.3, 2.0], radius: 1.25, boss: true, bossAoe: 3.6, respawn: 120, tags: ['boss'], aura: 0xff4a2a, runeAura: true },
+  lair_orc: { name: '소굴 오크 전사', model: 'orc', scale: 2.0, hp: 756, dmg: 54, spd: 2.9, exp: 22, gold: [10, 16], tier: 0.7, tint: 0xffc8b8, aggroR: 7.8, atkRange: 2.55, atkCd: [1.1, 1.7], radius: 0.82, respawn: 0, lair: true, tags: ['orc'] },
+  lair_berserk: { name: '피의 오크 광전사', model: 'orc', scale: 2.25, hp: 1064, dmg: 68, spd: 3.15, exp: 34, gold: [16, 26], tier: 0.95, tint: 0xffa48c, aggroR: 8.2, atkRange: 2.8, atkCd: [1.0, 1.55], radius: 0.95, respawn: 0, lair: true, tags: ['orc'] },
+  lair_grom: { name: '피갑옷 족장 그롬', model: 'orc', scale: 2.6, hp: 18870, dmg: 317, spd: 3.1, exp: 2000, gold: [0, 0], tier: 2.8, tint: 0xff9a80, aggroR: 12, atkRange: 3.3, atkCd: [1.25, 1.9], radius: 1.35, boss: true, bossAoe: 4.0, respawn: 0, lair: true, runeAura: true, aura: 0xff3a2a, tags: ['lair_boss'] },
 };
 const MOB_KINDS = Object.keys(MOB_DEFS);
 
@@ -10478,6 +10478,8 @@ function applyClassVisuals(classId) {
   h.weapons = buildClassWeapons(classId);
   h.sword = cls.weaponType === 'bow' ? null : (h.weapons[0] || null);
   h.cls = cls;
+  // Darkplates 리깅 모델(성기사·버서커·대마법사·사령술사) — 외부 GLB 있으면 교체, 없으면 내장 모델 유지
+  if (typeof dpApplyHeroClass === 'function') dpApplyHeroClass(classId);
   // 스킬 버튼 라벨/색/마나 갱신
   if (typeof refreshSkillButtons === 'function') refreshSkillButtons();
 }
@@ -10968,9 +10970,10 @@ function updateHero(dt) {
     else if (S.hero.potions.mp > 0 && mpPct <= mpTh && h.mp < h.maxMp) drinkPotion('mp');
   }
 
+  if (typeof dpHeroUpdate === 'function') dpHeroUpdate(dt);
   if (h.state === 'dead') {
     h.deadT += dt;
-    h.vis.rotation.x = lerp(0, -Math.PI / 2, clamp(h.deadT / 0.45, 0, 1));
+    if (!h.dpActor) h.vis.rotation.x = lerp(0, -Math.PI / 2, clamp(h.deadT / 0.45, 0, 1));
     if (h.deadT > 1.8) respawnHero();
     return;
   }
@@ -12077,12 +12080,206 @@ function updateAllies(dt) {
 }
 
 /* ==========================================================================
+   05b_dp_darkplates.js — Darkplates 리깅 3D 캐릭터 팩 3종 (외부 ./models/dp_*.glb)
+   · dp_knight.glb → 성기사(paladin) · 버서커(berserker 적색 색조)
+   · dp_witch.glb  → 대마법사(archmage) · 사령술사(necromancer 청록 색조)
+   · dp_goblin.glb → 필드 고블린(goblin · goblin_archer) — THREE.AnimationMixer
+   · GitHub Pages 외부 파일 로드 실패(단일 HTML·오프라인) 시 기존 내장 모델로 자동 폴백
+   ========================================================================== */
+const DP_URLS = { knight: './models/dp_knight.glb', witch: './models/dp_witch.glb', goblin: './models/dp_goblin.glb' };
+const DP_HEIGHT = { knight: 1.85, witch: 1.72, goblin: 1.25 };
+
+function dpLoadOne(url, timeoutMs) {
+  return new Promise(resolve => {
+    let done = false;
+    const finish = g => { if (done) return; done = true; resolve(g || null); };
+    setTimeout(() => finish(null), timeoutMs || 9000);
+    try {
+      const l = new THREE.GLTFLoader();
+      l.load(url, g => finish(g), undefined, e => { console.warn('[DP] external model unavailable:', url, e && (e.message || e)); finish(null); });
+    } catch (e) { console.warn('[DP] loader error:', url, e); finish(null); }
+  });
+}
+
+/* 3종 외부 GLB 병렬 로드 — 실패한 항목은 null 로 남고 내장 모델 폴백 */
+async function dpLoadAll() {
+  // 단일 HTML 파일(file://)은 외부 ./models 파일이 없으므로 시도하지 않고 내장 모델 폴백
+  const proto = (typeof location !== 'undefined' && location.protocol) || '';
+  if (proto !== 'http:' && proto !== 'https:') { G.dp = { knight: null, witch: null, goblin: null }; return G.dp; }
+  const [knight, witch, goblin] = await Promise.all([
+    dpLoadOne(DP_URLS.knight), dpLoadOne(DP_URLS.witch), dpLoadOne(DP_URLS.goblin),
+  ]);
+  const out = { knight: knight || null, witch: witch || null, goblin: goblin || null };
+  for (const k of Object.keys(out)) {
+    const g = out[k]; if (!g) continue;
+    try {
+      g.scene.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(g.scene);
+      g.dpHeight = Math.max(0.3, box.max.y - box.min.y);
+      g.dpMinY = box.min.y;
+    } catch (e) { g.dpHeight = 1.8; g.dpMinY = 0; }
+  }
+  G.dp = out;
+  return out;
+}
+
+/* ---------- 영웅 직업별 Darkplates 클립 매핑 ----------
+   sub: [시작초, 끝초] — 원본 클립(2.5~5초)에서 실제 동작 구간만 잘라 게임 리듬에 맞춘다 */
+const DP_HERO_CFG = {
+  paladin: {
+    model: 'knight', tint: null, walkSpeed: 1.45, runSpeed: 4.65,
+    idle: 'km_warrior_idle_b_sword', walk: 'km_walk_forward_sword', run: 'run_inplace',
+    atk: [{ n: 'km_attack_slash_sword', s: [0.70, 1.95] }, { n: 'km_attack_combo', s: [0.85, 2.95] }, { n: 'km_attack_overhead', s: [0.55, 2.15] }],
+    skills: [{ n: 'km_attack_overhead', s: [0.55, 2.15] }, { n: 'km_spin_slash', s: [0.30, 2.20] }, { n: 'km_rally_troops', s: [0.40, 3.60] }, { n: 'cast_a_spell', s: [2.40, 4.60] }],
+    death: 'km_death_forward', hit: 'km_hit_front',
+  },
+  berserker: {
+    model: 'knight', tint: 0xff8f7a, walkSpeed: 1.45, runSpeed: 4.65,
+    idle: 'km_warrior_idle_b_sword', walk: 'km_walk_forward_sword', run: 'run_inplace',
+    atk: [{ n: 'km_attack_slash_sword', s: [0.70, 1.95] }, { n: 'km_attack_combo', s: [0.85, 2.95] }, { n: 'km_attack_overhead', s: [0.55, 2.15] }],
+    skills: [{ n: 'km_attack_overhead', s: [0.55, 2.15] }, { n: 'km_spin_slash', s: [0.30, 2.20] }, { n: 'km_battle_cry', s: [0.30, 2.20] }, { n: 'cast_a_spell', s: [2.40, 4.60] }],
+    death: 'km_death_forward', hit: 'km_hit_front',
+  },
+  archmage: {
+    model: 'witch', tint: null, walkSpeed: 0.85, runSpeed: 3.85,
+    idle: 'km_idle_combat_staff', walk: 'km_walk_forward_staff', run: 'km_run_forward_inplace',
+    atk: [{ n: 'km_attack_thrust_staff', s: [0.45, 1.85] }, { n: 'km_attack_combo_staff', s: [1.00, 3.00] }, { n: 'km_staff_sweep_2h', s: [0.60, 2.20] }],
+    skills: [{ n: 'km_cast_bolt', s: [0.85, 1.95] }, { n: 'km_staff_sweep_2h', s: [0.60, 2.20] }, { n: 'km_cast_circle_summon', s: [1.20, 3.90] }, { n: 'km_cast_overhead_storm', s: [1.00, 3.20] }],
+    death: 'km_death_forward', hit: 'hit_to_head_staff',
+  },
+  necromancer: {
+    model: 'witch', tint: 0x74e6cc, walkSpeed: 0.85, runSpeed: 3.85,
+    idle: 'km_idle_combat_staff', walk: 'km_walk_forward_staff', run: 'km_run_forward_inplace',
+    atk: [{ n: 'km_attack_combo_staff', s: [1.00, 3.00] }, { n: 'km_attack_thrust_staff', s: [0.45, 1.85] }, { n: 'km_staff_sweep_2h', s: [0.60, 2.20] }],
+    skills: [{ n: 'km_cast_bolt', s: [0.85, 1.95] }, { n: 'km_staff_sweep_2h', s: [0.60, 2.20] }, { n: 'km_cast_circle_summon', s: [1.20, 3.90] }, { n: 'km_cast_beam_hold', s: [0.80, 3.00] }],
+    death: 'km_death_forward', hit: 'hit_to_head_staff',
+  },
+};
+
+function dpGetClip(actor, spec) {
+  const sp = typeof spec === 'string' ? { n: spec } : spec;
+  const key = sp.n + (sp.s ? ':' + sp.s[0] + '-' + sp.s[1] : '');
+  if (actor.clipCache[key]) return actor.clipCache[key];
+  const raw = actor.raw[sp.n]; if (!raw) return null;
+  let clip = raw;
+  if (sp.s) {
+    try { clip = THREE.AnimationUtils.subclip(raw, sp.n + '_dp', Math.round(sp.s[0] * 30), Math.round(sp.s[1] * 30), 30); } catch (e) { clip = raw; }
+  }
+  actor.clipCache[key] = clip;
+  return clip;
+}
+
+function dpActorPlay(actor, spec, loop, timeScale, fade) {
+  const sp = typeof spec === 'string' ? { n: spec } : spec;
+  const key = sp.n + (sp.s ? ':' + sp.s[0] + '-' + sp.s[1] : '') + (loop ? ':L' : ':O');
+  const ts = timeScale || 1;
+  if (actor.cur && actor.curKey === key) { actor.cur.timeScale = ts; return actor.cur; }
+  const clip = dpGetClip(actor, sp); if (!clip) return null;
+  const prev = actor.cur;
+  const act = actor.mixer.clipAction(clip);
+  act.reset();
+  act.setLoop(loop ? THREE.LoopRepeat : THREE.LoopOnce, loop ? Infinity : 1);
+  act.clampWhenFinished = !loop;
+  act.timeScale = ts;
+  act.setEffectiveWeight(1);
+  const f = fade === undefined ? 0.12 : fade;
+  if (prev && prev !== act) { try { prev.fadeOut(f); } catch (e) {} }
+  if (f > 0) act.fadeIn(f);
+  act.play();
+  actor.cur = act; actor.curKey = key;
+  return act;
+}
+
+function dpMakeHeroActor(classId) {
+  const cfg = DP_HERO_CFG[classId];
+  if (!cfg || !G.dp || !G.dp[cfg.model]) return null;
+  const gltf = G.dp[cfg.model];
+  if (!G._dpHeroActors) G._dpHeroActors = {};
+  const key = cfg.model + ':' + classId;
+  if (G._dpHeroActors[key]) return G._dpHeroActors[key];
+  const model = cloneSkinned(gltf.scene);
+  const s = DP_HEIGHT[cfg.model] / (gltf.dpHeight || DP_HEIGHT[cfg.model]);
+  model.scale.setScalar(s);
+  model.position.y = -(gltf.dpMinY || 0) * s;
+  const wrap = new THREE.Group(); wrap.add(model);
+  const tint = cfg.tint ? new THREE.Color(cfg.tint) : null;
+  model.traverse(o => {
+    if (o.isMesh || o.isSkinnedMesh) {
+      o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false;
+      if (o.material) {
+        o.material = o.material.clone();
+        o.material.envMapIntensity = 0.85;
+        if (tint && o.material.color) o.material.color.multiply(tint);
+      }
+    }
+  });
+  const raw = {}; gltf.animations.forEach(c => { raw[c.name] = c; });
+  const actor = { cfg, wrap, model, mixer: new THREE.AnimationMixer(model), raw, clipCache: {}, cur: null, curKey: '' };
+  G._dpHeroActors[key] = actor;
+  return actor;
+}
+
+/* 직업 전환 시 호출 — DP 액터가 있으면 내장 검사 모델/절차 무기/망토를 숨기고 DP 모델 표시, 없으면 원복 */
+function dpApplyHeroClass(classId) {
+  const h = G.hero; if (!h) return;
+  if (h.dpActor) { if (h.dpActor.wrap.parent) h.dpActor.wrap.parent.remove(h.dpActor.wrap); h.dpActor = null; }
+  let actor = null;
+  try { actor = dpMakeHeroActor(classId); } catch (e) { console.warn('[DP] hero actor failed', e); actor = null; }
+  const legacy = !actor;
+  if (h.model) h.model.visible = legacy;
+  if (h.cape) h.cape.visible = legacy;
+  if (h.weapons) for (const w of h.weapons) w.visible = legacy;
+  if (h.dpHeroLabel) { if (h.dpHeroLabel.parent) h.dpHeroLabel.parent.remove(h.dpHeroLabel); h.dpHeroLabel = null; }
+  if (actor) {
+    h.vis.add(actor.wrap);
+    h.dpActor = actor;
+    dpActorPlay(actor, actor.cfg.idle, true, 1, 0);
+  }
+}
+
+/* 매 프레임(영웅 상태 → DP 애니메이션) */
+function dpHeroUpdate(dt) {
+  const h = G.hero, a = h && h.dpActor; if (!a) return;
+  const cfg = a.cfg;
+  let spec = cfg.idle, loop = true, ts = 1;
+  if (h.state === 'dead') {
+    spec = cfg.death; loop = false; ts = 1.35;
+  } else if (h.state === 'attack' && h.attack) {
+    const i = clamp((h.attack.combo || 1) - 1, 0, cfg.atk.length - 1);
+    spec = cfg.atk[i]; loop = false;
+    const clip = dpGetClip(a, spec); const dur = clip ? clip.duration : 1;
+    ts = dur / Math.max(0.18, (h.attack.def && h.attack.def.dur) || 0.5);
+  } else if (h.state === 'skill' && h.skill) {
+    spec = cfg.skills[h.skill.idx] || cfg.skills[0]; loop = false;
+    const clip = dpGetClip(a, spec); const dur = clip ? clip.duration : 1;
+    ts = dur / 1.05;
+  } else if (h.state === 'move') {
+    const sp = (h.stats && h.stats.spd) || 5.7;
+    const wantRun = h.speed > sp * 0.58;
+    spec = wantRun ? cfg.run : cfg.walk;
+    ts = wantRun ? clamp(h.speed / (cfg.runSpeed || 4.6), 0.7, 2.2) : clamp(h.speed / (cfg.walkSpeed || 1.45), 0.7, 2.4);
+  }
+  dpActorPlay(a, spec, loop, ts);
+  a.mixer.update(dt);
+}
+
+/* 디버그/검증용 요약 */
+function dpInfo() {
+  const out = { loaded: {}, heroActor: null, heroClip: null };
+  if (G.dp) for (const k of Object.keys(G.dp)) out.loaded[k] = !!G.dp[k];
+  const h = G.hero;
+  if (h && h.dpActor) { out.heroActor = h.dpActor.cfg.model; out.heroClip = h.dpActor.curKey; out.heroClass = S.classId; }
+  return out;
+}
+
+/* ==========================================================================
    06_enemies.js — 1지역 7종 몬스터 (오크 GLB + 절차적 고블린·궁수·해골·늑대·골렘)
    · 팩 몰이사냥/링크 어그로 · 정예(챔피언 6) · 필드 보스 · 피의 오크 소굴
    · 리젠: 일반 20초 · 투사/골렘 28초 · 정예 75~90초 · 필드 보스 120초 · 거리 게이트 > 12m
    · 스마트 루팅 / 직업 전용 / 디아블로식 옵션 드랍
    ========================================================================== */
 let ORC_TPL = null, ORC_ANIM = null;
+let DP_GOB = null;   // Darkplates 고블린 리깅 모델(외부 ./models/dp_goblin.glb) — 없으면 절차적 고블린 폴백
 const ORC_ATK_TIME = 2.15;
 const ORC_ATK_HIT = 0.48;
 const ORC_ATK_DUR = 0.64;
@@ -12111,6 +12308,23 @@ function cloneSkinned(source) {
     node.bind(node.skeleton, node.bindMatrix);
   });
   return clone;
+}
+
+/* Darkplates 고블린 — 외부 dp_goblin.glb 스킨 메시 + THREE.AnimationMixer(창 찌르기·걷기·뛰기·스침) */
+function buildDpGoblinModel(isArcher) {
+  const inner = cloneSkinned(DP_GOB.scene);
+  inner.scale.setScalar(DP_GOB.scale);
+  const model = new THREE.Group(); model.add(inner);
+  const mixer = new THREE.AnimationMixer(inner);
+  const c = DP_GOB.clips;
+  const acts = {
+    idle: mixer.clipAction(c.idle), walk: mixer.clipAction(c.walk), run: mixer.clipAction(c.run),
+    attack: mixer.clipAction(isArcher ? c.attack2 : c.attack),
+    death: mixer.clipAction(c.death),
+  };
+  acts.idle.loop = THREE.LoopRepeat; acts.walk.loop = THREE.LoopRepeat; acts.run.loop = THREE.LoopRepeat;
+  acts.death.loop = THREE.LoopOnce; acts.death.clampWhenFinished = true;
+  return { model, mixer, acts };
 }
 
 /* ==========================================================================
@@ -12414,8 +12628,9 @@ function enemyTitle(e) {
 function createEnemy(cfg) {
   const def = MOB_DEFS[cfg.kind]; if (!def) return null;
   const champ = cfg.champion || null;
-  const isProc = def.model !== 'orc';
-  let model, procAnim = null;
+  const isDpGob = !!(DP_GOB && (def.model === 'goblin' || def.model === 'goblin_archer'));
+  const isProc = def.model !== 'orc' && !isDpGob;
+  let model, procAnim = null, dpGob = null;
   const scale = def.scale * (champ ? 1.32 : 1);
   // 틴트 계산
   const tint = new THREE.Color(def.tint);
@@ -12423,7 +12638,17 @@ function createEnemy(cfg) {
     for (const a of champ.affixes) { const af = AFFIXES[a]; if (af) tint.multiply(new THREE.Color(af.color)); }
   }
   const mats = [];
-  if (!isProc) {
+  if (isDpGob) {
+    dpGob = buildDpGoblinModel(def.model === 'goblin_archer');
+    model = dpGob.model;
+    model.scale.setScalar(scale);
+    model.traverse(o => {
+      if (o.isMesh || o.isSkinnedMesh) {
+        o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false;
+        if (o.material) { o.material = o.material.clone(); o.material.color.multiply(tint); mats.push(o.material); }
+      }
+    });
+  } else if (!isProc) {
     model = cloneSkinned(ORC_TPL);
     model.scale.setScalar(scale);
     model.traverse(o => {
@@ -12453,7 +12678,9 @@ function createEnemy(cfg) {
   }
   const root = new THREE.Group(); root.add(model); scene.add(root);
   let mixer = null, acts = null;
-  if (!isProc) {
+  if (isDpGob) {
+    mixer = dpGob.mixer; acts = dpGob.acts;
+  } else if (!isProc) {
     mixer = new THREE.AnimationMixer(model);
     acts = {
       idle: mixer.clipAction(ORC_ANIM.idle), walk: mixer.clipAction(ORC_ANIM.walk),
@@ -12467,7 +12694,8 @@ function createEnemy(cfg) {
 
   const hx = cfg.x, hz = cfg.z;
   const isChamp = !!champ;
-  const hpm = champ ? (def.tier > 1.2 ? 3.5 : 7.6) : 1;
+  // 정예(챔피언): HP ×10.5(골렘 ×4.85) · 공격력 ×2.0 — 여기에 1지역 하드코어 추가 보정(HP ×1.6 · 공격력 ×1.6)을 곱한다
+  const hpm = champ ? (def.tier > 1.2 ? 4.85 * 1.6 : 10.5 * 1.6) : 1;
   const bhF = def.model === 'wolf' ? 0.85 : (def.model === 'goblin' || def.model === 'goblin_archer' ? 0.98 : 1.05);
   const e = {
     id: G.enemies.length, kind: cfg.kind, def, name: champ ? champ.name : def.name,
@@ -12477,17 +12705,17 @@ function createEnemy(cfg) {
     pos: new THREE.Vector3(hx, groundY(hx, hz), hz), home: new THREE.Vector3(hx, groundY(hx, hz), hz),
     heading: 0, scale,
     hp: Math.round(def.hp * hpm), maxHp: Math.round(def.hp * hpm),
-    dmg: def.dmg * (isChamp ? 1.55 : 1), exp: isChamp ? Math.round(def.exp * 5) : def.exp,
+    dmg: def.dmg * (isChamp ? 2.0 * 1.6 : 1), exp: isChamp ? Math.round(def.exp * 5) : def.exp,
     gold: isChamp ? [def.gold[0] * 4, def.gold[1] * 5] : def.gold.slice(),
     tier: isChamp ? 1.7 : def.tier, speed: def.spd, radius: def.radius * (isChamp ? 1.32 : 1),
     aggroR: isChamp ? 9.0 : def.aggroR, atkRange: def.atkRange, atkCdMin: def.atkCd[0], atkCdMax: def.atkCd[1],
-    atkHitT: def.model === 'goblin' || def.model === 'goblin_archer' ? 0.3 : (def.model === 'golem' ? 0.6 : 0.44),
-    atkDur: def.model === 'goblin' || def.model === 'goblin_archer' ? 0.46 : (def.model === 'golem' ? 0.95 : 0.64),
+    atkHitT: def.model === 'goblin' || def.model === 'goblin_archer' ? (isDpGob ? 0.36 : 0.3) : (def.model === 'golem' ? 0.6 : 0.44),
+    atkDur: def.model === 'goblin' || def.model === 'goblin_archer' ? (isDpGob ? 0.70 : 0.46) : (def.model === 'golem' ? 0.95 : 0.64),
     respawnBase: isChamp ? rand(champ.respawn[0], champ.respawn[1]) : (def.respawn || 0),
     aggro: false, state: 'idle', curAct: null, curActAction: null, curActTs: 1,
     atkT: 0, atkHit: false, cooldown: rand(0.4, 1.6), stagger: 0, flash: 0,
     kbT: 99, kbDur: 0.16, kbFrom: new THREE.Vector3(), kbTo: new THREE.Vector3(),
-    dead: false, deadT: 0, respawnT: 0, bodyH: bhF * scale, active: !cfg.lair,
+    dead: false, deadT: 0, respawnT: 0, bodyH: bhF * scale, active: !cfg.lair, isDpGob,
     aura: null, slowT: 0, chargeT: 0, chargeHit: false,
   };
   e.heading = Math.atan2(G.spawn.x - hx, G.spawn.z - hz);
@@ -12528,6 +12756,25 @@ async function initEnemies() {
   let atkClip = clips.attack;
   try { atkClip = THREE.AnimationUtils.subclip(clips.attack, 'attack_sub', 32, 74, 30); } catch (e) { atkClip = clips.attack; }
   ORC_ANIM = { idle: clips.idle, walk: clips.walk, run: clips.run, attack: atkClip };
+  // Darkplates 고블린 리깅 모델(외부 dp_goblin.glb 로드 성공 시에만) — 1지역 필드 고블린·궁수가 사용
+  DP_GOB = null;
+  if (G.dp && G.dp.goblin) {
+    try {
+      const g = G.dp.goblin, m = {}; g.animations.forEach(c => { m[c.name] = c; });
+      const sub = (nm, clip, a, b) => { try { return THREE.AnimationUtils.subclip(clip, nm, Math.round(a * 30), Math.round(b * 30), 30); } catch (e) { return clip; } };
+      if (m['km_idle_combat_spear'] && m['walk_spear'] && m['km_scurry_inplace'] && m['km_attack_combo_spear'] && m['km_attack_thrust'] && m['km_death_forward']) {
+        DP_GOB = {
+          scene: g.scene, scale: 1.09 / (g.dpHeight || 1.15),
+          clips: {
+            idle: m['km_idle_combat_spear'], walk: m['walk_spear'], run: m['km_scurry_inplace'],
+            attack: sub('dp_gob_atk', m['km_attack_combo_spear'], 0.85, 2.00),
+            attack2: sub('dp_gob_atk2', m['km_attack_thrust'], 0.30, 1.35),
+            death: m['km_death_forward'],
+          },
+        };
+      }
+    } catch (e) { console.warn('[DP] goblin setup failed', e); DP_GOB = null; }
+  }
   // 필드 팩 (220×220 · 다종 몬스터)
   for (const s of R1_SPAWNS) {
     for (let i = 0; i < s.n; i++) {
@@ -12552,6 +12799,7 @@ async function initEnemies() {
 function setEnemyAct(e, name, act, timeScale) {
   if (e.curAct === name) { if (act) act.timeScale = timeScale; e.curActTs = timeScale; if (e.procAnim) e.procAnim.act = name; return; }
   if (e.curActAction) e.curActAction.stop();
+  if (e.acts && e.acts.death && name !== 'dead') { try { e.acts.death.stop(); } catch (err) {} }
   e.curAct = name; e.curActAction = act; e.curActTs = timeScale || 1;
   if (e.procAnim) { e.procAnim.act = name; e.procAnim.ts = timeScale || 1; if (name === 'attack') e.procAnim.t = (e.procAnim.t || 0); }
   if (!act) return;
@@ -12606,10 +12854,10 @@ function applyDamage(e, o) {
   amount = Math.max(1, amount);
   e.hp = Math.max(0, e.hp - amount);
   e.flash = 0.11;
-  e.stagger = Math.max(e.stagger, crit ? 0.24 : 0.15);
+  e.stagger = Math.max(e.stagger, (crit ? 0.24 : 0.15) * (e.isChampion ? 0.35 : (e.isBoss ? 0.22 : 1)));
   e.kbT = 0; e.kbDur = o.kbTime || 0.16;
   e.kbFrom.copy(e.pos);
-  e.kbTo.copy(e.pos).addScaledVector(o.kbDir, (o.kbPow || 4) * (crit ? 1.25 : 1) * 0.32 * (e.def.boss ? 0.25 : 1));
+  e.kbTo.copy(e.pos).addScaledVector(o.kbDir, (o.kbPow || 4) * (crit ? 1.25 : 1) * 0.32 * (e.def.boss ? 0.25 : (e.isChampion ? 0.45 : 1)));
   e.kbTo.x = clamp(e.kbTo.x, -109, 109); e.kbTo.z = clamp(e.kbTo.z, -128, FENCE_Z - 1.0);
   if (G.zone === 'lair' && e.isLair) { const dx = e.kbTo.x - ARENA.x, dz = e.kbTo.z - ARENA.z, d = Math.hypot(dx, dz); if (d > ARENA.r - 1.6) { e.kbTo.x = ARENA.x + dx / d * (ARENA.r - 1.6); e.kbTo.z = ARENA.z + dz / d * (ARENA.r - 1.6); } }
   if (!o.byAlly) { G.lastTarget = e; G.lastTargetT = G.time; }
@@ -12725,7 +12973,11 @@ function killEnemy(e) {
       showBanner('피의 오크 소굴 정화 완료! [소굴 나가기] 버튼으로 퇴장하세요', 3200);
     }
   }
-  if (e.curActAction) { e.curActAction.stop(); e.curActAction = null; e.curAct = null; }
+  if (e.isDpGob && e.acts && e.acts.death) {
+    if (e.curActAction) { e.curActAction.stop(); }
+    e.curAct = 'dead'; e.curActAction = e.acts.death;
+    e.acts.death.reset(); e.acts.death.setLoop(THREE.LoopOnce, 1); e.acts.death.clampWhenFinished = true; e.acts.death.timeScale = 1.15; e.acts.death.play();
+  } else if (e.curActAction) { e.curActAction.stop(); e.curActAction = null; e.curAct = null; }
   refreshHUDCurrency(); updateQuestHud();
   saveSoon();
 }
@@ -12863,11 +13115,18 @@ function updateEnemies(dt) {
       e.deadT += dt; e.respawnT -= dt;
       if (dHero < 60) {
         if (e.root.visible) {
-          const k = easeOut(clamp(e.deadT / 0.55, 0, 1));
-          e.model.rotation.z = k * 1.35;
-          if (e.deadT > 1.5) e.model.position.y = -clamp((e.deadT - 1.5) / 1.2, 0, 1) * 0.75;
-          if (e.deadT > 2.8) e.model.visible = false;
-          if (e.mixer) e.mixer.update(dt);
+          if (e.isDpGob) {
+            // Darkplates 고블린: 쓰러지는 전용 클립 재생 후 잠시 뒤 지면에 슬며시 묻힘
+            if (e.mixer) e.mixer.update(dt);
+            if (e.deadT > 2.0) e.model.position.y = -clamp((e.deadT - 2.0) / 1.0, 0, 1) * 0.7;
+            if (e.deadT > 3.0) e.model.visible = false;
+          } else {
+            const k = easeOut(clamp(e.deadT / 0.55, 0, 1));
+            e.model.rotation.z = k * 1.35;
+            if (e.deadT > 1.5) e.model.position.y = -clamp((e.deadT - 1.5) / 1.2, 0, 1) * 0.75;
+            if (e.deadT > 2.8) e.model.visible = false;
+            if (e.mixer) e.mixer.update(dt);
+          }
         }
       }
       const canRespawn = e.respawnBase > 0 && !e.isLair;
@@ -14634,10 +14893,11 @@ async function boot() {
     updateQuestHud();
     refreshHUDCurrency(); refreshHUDLevel();
     const ldSub = $('#ldSub');
-    if (ldSub) ldSub.textContent = '리깅 .glb 모델 로드 중… (knight 28k tris · orc 8.6k tris)';
+    if (ldSub) ldSub.textContent = '리깅 .glb 모델 로드 중… (knight 28k tris · orc 8.6k tris · Darkplates 3종)';
     const [knightGltf, orcBuf] = await Promise.all([
       loadGLBFromDataUrl(window.__ASSETS.knight),
       fetch(window.__ASSETS.orc).then(r => r.arrayBuffer()),
+      dpLoadAll(),
     ]);
     G.knightGltf = knightGltf; G.orcRaw = orcBuf;
     if (ldSub) ldSub.textContent = '영웅 · 오크 리깅/애니메이션 초기화 중… (1지역 오픈필드 생성)';
@@ -14682,6 +14942,7 @@ async function boot() {
 
 /* ---------- Playwright/디버그 API ---------- */
 window.DFGLB = {
+  dp() { return typeof dpInfo === 'function' ? dpInfo() : null; },
   state() {
     const h = G.hero;
     const st = h && h.stats ? h.stats : getHeroStats();
