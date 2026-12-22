@@ -276,8 +276,9 @@ html,body{margin:0;height:100%;background:#05070a;overflow:hidden;user-select:no
 .mi.fs.on{border-color:#ffb04a;color:#fff6dd;background:linear-gradient(180deg,#6a4d1e,#2a1d0a);box-shadow:0 0 12px rgba(255,170,60,.7)}
 
 /* ===== TOUCH : 공격·스킬 버튼 즉시 반응 + 눌림 피드백 ===== */
-#btnAttack,.skill{position:relative;z-index:30;touch-action:manipulation;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;
+#btnAttack,.skill{position:relative;z-index:30;touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;-webkit-user-drag:none;
   transition:transform .05s linear}
+#btnAttack{touch-action:none !important;-webkit-touch-callout:none !important;user-select:none !important;-webkit-user-select:none !important}
 #btnAttack.pressed,.skill.pressed{transform:scale(.92)}
 #btnAttack:active,.skill:active{transform:scale(.92)}
 #btnAttack:after{content:'';position:absolute;inset:-5px;border-radius:50%}
@@ -7160,7 +7161,7 @@ const G = {
   errors: [],
   keys: {},
   joy: { active: false, id: null, x: 0, y: 0, cx: 0, cy: 0 },
-  atkHold: { active: false, id: null, startT: 0 },   // 기본 공격 버튼 꾹 누르기(Hold-to-Attack) 추적 — 터치 pointerId 별도 관리
+  atkHold: { active: false, id: null, type: null, touchId: null, startT: 0 },   // 기본 공격 버튼 꾹 누르기(Hold-to-Attack) 추적 — 터치는 손을 뗄 때까지 유지
   cam: { yaw: 0, pitch: 0.15, dist: 5.2, targetDist: 5.2, fov: 50, shakeX: 0, shakeY: 0, snap: true, lift: 0, dragT: -99 },
   lastTarget: null, lastTargetT: -99,
   shake: { amp: 0, decay: 5.5 },
@@ -7280,15 +7281,56 @@ const SFX = (() => {
   return {
     unlock() { ensure(); },
     toggle() { G.audioOn = !G.audioOn; if (G.audioOn) ensure(); return G.audioOn; },
-    slash(combo) {
-      if (combo === 1) { noise(0.24, 0.42, 'bandpass', 1900, 320, 1.2, 0, 0.004); tone('sine', 520, 140, 0.16, 0.16, 0, 0.004); }
-      else if (combo === 2) { noise(0.26, 0.44, 'bandpass', 2500, 520, 1.4, 0, 0.004); tone('sine', 680, 180, 0.18, 0.16, 0, 0.004); }
-      else { noise(0.36, 0.55, 'bandpass', 1200, 140, 0.9, 0, 0.006); tone('sine', 300, 60, 0.3, 0.3, 0, 0.006); noise(0.3, 0.5, 'lowpass', 500, 60, 1, 0.22); }
+    /* 직업별 기본 공격 음 — 칼 소리 금지 직업(대마법사·사령술사·레인저)은 전용 합성음으로 폴백 */
+    slash(combo, clsId) {
+      const cid = clsId || (typeof S !== 'undefined' && S && S.classId) || 'paladin';
+      if (cid === 'archmage') {          // 비전 볼트/마법탄 — 밝은 고음 마법 시전
+        tone('sine', combo === 3 ? 760 : 660, combo === 3 ? 1500 : 1180, 0.2, 0.26, 0, 0.006, 28);
+        tone('triangle', combo === 3 ? 380 : 330, combo === 3 ? 760 : 590, 0.24, 0.14, 0.01);
+        noise(0.18, 0.16, 'highpass', 2400, 5200, 1.6, 0, 0.01);
+        if (combo === 3) tone('sine', 520, 160, 0.34, 0.2, 0.04, 0.01, 12);
+      } else if (cid === 'necromancer') { // 어두운 저주/영혼탄 — 낮은 피치 마법음
+        tone('sawtooth', combo === 3 ? 150 : 180, combo === 3 ? 42 : 70, 0.3, 0.3, 0, 0.012, 16);
+        tone('sine', 110, 48, 0.36, 0.26, 0.02, 0.01, 8);
+        noise(0.24, 0.2, 'bandpass', 520, 130, 2.4, 0, 0.015);
+      } else if (cid === 'ranger') {     // 활시위/화살 발사 — 시위 튕김 + 화살 바람
+        tone('triangle', 190, 95, 0.1, 0.3, 0, 0.002);
+        noise(0.12, 0.3, 'bandpass', 1500, 420, 1.8, 0, 0.002);
+        tone('sine', 660, 420, 0.08, 0.12, 0.005);
+      } else if (cid === 'berserker') {  // 더 낮고 거친 대검/도끼 스윙
+        const k = combo === 3 ? 0.72 : 0.84;
+        noise(0.34, 0.5, 'bandpass', 780 * k, 120, 1.0, 0, 0.006);
+        tone('sine', 190 * k, 40, 0.3, 0.34, 0, 0.006);
+        if (combo === 3) noise(0.36, 0.55, 'lowpass', 420, 55, 1, 0.2);
+      } else if (cid === 'assassin') {   // 가볍고 날카로운 단검 스윙
+        const f = combo === 3 ? 2400 : 2900;
+        noise(combo === 3 ? 0.2 : 0.14, 0.36, 'highpass', f, 1200, 1.6, 0, 0.003);
+        tone('sine', combo === 3 ? 760 : 900, 240, 0.1, 0.16, 0, 0.003);
+      } else {                            // 성기사 — 묵직한 검 스윙
+        noise(0.26, 0.44, 'bandpass', 1500, 280, 1.2, 0, 0.004);
+        tone('sine', 420, 110, 0.18, 0.18, 0, 0.004);
+        if (combo === 3) { noise(0.36, 0.56, 'lowpass', 600, 70, 1, 0, 0.006); tone('sine', 280, 55, 0.3, 0.3, 0, 0.006); }
+      }
     },
-    hit(crit) {
-      tone('sine', crit ? 180 : 150, 46, 0.14, crit ? 0.62 : 0.46, 0, 0.004);
-      noise(crit ? 0.14 : 0.09, crit ? 0.5 : 0.34, 'lowpass', 1600, 260, 1, 0, 0.003);
-      if (crit) tone('triangle', 880, 320, 0.16, 0.2, 0.01);
+    hit(crit, clsId) {
+      const cid = clsId || (typeof S !== 'undefined' && S && S.classId) || 'paladin';
+      if (cid === 'archmage') {          // 비전 적중 — 맑은 고음 버스트
+        tone('sine', crit ? 920 : 760, 260, 0.14, crit ? 0.42 : 0.32, 0, 0.003);
+        noise(crit ? 0.16 : 0.1, crit ? 0.36 : 0.26, 'highpass', 2600, 700, 1.1, 0, 0.003);
+        if (crit) tone('triangle', 1180, 420, 0.18, 0.18, 0.01);
+      } else if (cid === 'necromancer') { // 영혼/저주 적중 — 낮고 어두운
+        tone('sawtooth', crit ? 170 : 140, 52, 0.2, crit ? 0.42 : 0.34, 0, 0.004, 18);
+        noise(crit ? 0.16 : 0.11, crit ? 0.36 : 0.26, 'lowpass', 900, 180, 1.2, 0, 0.004);
+        if (crit) tone('square', 220, 70, 0.2, 0.16, 0.01);
+      } else if (cid === 'ranger') {     // 화살 명중 — 짧은 퍽 소리
+        noise(crit ? 0.12 : 0.08, crit ? 0.42 : 0.32, 'bandpass', 1500, 320, 1.4, 0, 0.003);
+        tone('triangle', crit ? 320 : 260, 90, 0.1, crit ? 0.34 : 0.26, 0, 0.003);
+        if (crit) tone('sine', 920, 380, 0.14, 0.16, 0.01);
+      } else {                            // 근접(성기사·버서커·암살자)
+        tone('sine', crit ? 180 : 150, 46, 0.14, crit ? 0.62 : 0.46, 0, 0.004);
+        noise(crit ? 0.14 : 0.09, crit ? 0.5 : 0.34, 'lowpass', 1600, 260, 1, 0, 0.003);
+        if (crit) tone('triangle', 880, 320, 0.16, 0.2, 0.01);
+      }
     },
     quake() {
       noise(0.75, 0.75, 'lowpass', 260, 45, 1, 0, 0.01);
@@ -7405,18 +7447,42 @@ const SND = (() => {
 /* 기존 SFX 합성음 위에 샘플 레이어 — 샘플이 없으면 원본 합성음 그대로 */
 (function hookSfxSamples() {
   if (typeof SFX === 'undefined') return;
+  const _cls = (clsId) => clsId || (typeof S !== 'undefined' && S && S.classId) || 'paladin';
   const wrap = (name, pick) => {
     const orig = SFX[name]; if (typeof orig !== 'function') return;
     SFX[name] = function (...args) {
-      try { const p = pick(...args); if (p && SND.play(p[0], p[1], p[2])) return; } catch (e) {}
+      let p = null;
+      try { p = pick(...args); if (p && SND.play(p[0], p[1], p[2])) { try { (window.__sfxLog || (window.__sfxLog = [])).push({ fn: name, args: args.slice(), sample: p[0], vol: p[1], rate: p[2], played: true }); if (window.__sfxLog.length > 240) window.__sfxLog.shift(); } catch (e) {} return; } } catch (e) {}
+      try { (window.__sfxLog || (window.__sfxLog = [])).push({ fn: name, args: args.slice(), sample: p ? p[0] : null, vol: p ? p[1] : null, rate: p ? p[2] : null, played: false }); if (window.__sfxLog.length > 240) window.__sfxLog.shift(); } catch (e) {}
       return orig.apply(SFX, args);
     };
   };
   const _unlock = SFX.unlock; SFX.unlock = function () { try { SND.unlock(); } catch (e) {} return _unlock.apply(SFX, arguments); };
-  wrap('slash', (combo) => combo === 1 ? ['swing_light', 0.6, 0.95 + Math.random() * 0.1] : combo === 2 ? ['swing_light', 0.6, 1.12 + Math.random() * 0.1] : ['swing_heavy', 0.7, 1.0]);
-  wrap('hit', (crit) => crit ? ['sword_crit', 0.7, 0.95 + Math.random() * 0.1] : [Math.random() < 0.5 ? 'sword_hit1' : 'sword_hit2', 0.55, 0.95 + Math.random() * 0.15]);
+  // 직업별 기본 공격음 분리 — 대마법사·사령술사·레인저는 칼 소리 금지(마법/활 샘플 전용)
+  wrap('slash', (combo, clsId) => {
+    const cid = _cls(clsId), r = 0.94 + Math.random() * 0.12;
+    if (cid === 'archmage') return ['fireball', 0.5, 1.42 * r];            // 비전 볼트/마법탄
+    if (cid === 'necromancer') return ['fireball', 0.52, 0.62 * r];        // 어두운 저주/영혼탄
+    if (cid === 'ranger') return ['bow', 0.66, 0.95 + Math.random() * 0.1]; // 활시위/화살
+    if (cid === 'berserker') return combo === 3 ? ['swing_heavy', 0.78, 0.76 * r] : ['swing_heavy', 0.64, 0.86 * r]; // 낮고 거친 대검/도끼
+    if (cid === 'assassin') return ['swing_light', 0.58, (combo === 3 ? 1.16 : 1.36) * r]; // 가볍고 날카로운 단검
+    return combo === 1 ? ['swing_thick', 0.6, 0.94 * r] : combo === 2 ? ['swing_thick', 0.62, 1.05 * r] : ['swing_heavy', 0.7, 1.0 * r]; // 성기사 묵직한 검
+  });
+  wrap('hit', (crit, clsId) => {
+    const cid = _cls(clsId), r = 0.95 + Math.random() * 0.1;
+    if (cid === 'archmage') return ['fireball', crit ? 0.55 : 0.42, 1.28 * r];     // 비전 적중
+    if (cid === 'necromancer') return ['fireball', crit ? 0.55 : 0.42, 0.74 * r];   // 영혼 적중
+    if (cid === 'ranger') return ['bone_hit', crit ? 0.6 : 0.46, (crit ? 0.9 : 1.12) * r]; // 화살 퍽
+    return crit ? ['sword_crit', 0.7, 0.95 + Math.random() * 0.1] : [Math.random() < 0.5 ? 'sword_hit1' : 'sword_hit2', 0.55, 0.95 + Math.random() * 0.15];
+  });
   wrap('kill', () => [Math.random() < 0.5 ? 'goblin_die' : 'bone_hit', 0.6, 0.9 + Math.random() * 0.2]);
-  wrap('whirl', () => ['swing_thick', 0.65, 1.25]);
+  wrap('whirl', (clsId) => {
+    const cid = _cls(clsId);
+    if (cid === 'archmage') return ['fireball', 0.5, 1.3];
+    if (cid === 'necromancer') return ['fireball', 0.5, 0.7];
+    if (cid === 'ranger') return ['bow', 0.6, 1.12];
+    return ['swing_thick', 0.65, 1.25];
+  });
   wrap('quake', () => ['fireball', 0.6, 0.6]);
   wrap('meteorFall', () => ['dash', 0.5, 0.75]);
   wrap('meteorBoom', () => ['fireball', 0.75, 0.62]);
@@ -8011,56 +8077,59 @@ const AFFIXES = {
   berserk: { name: '광폭', color: 0xff5a4a, css: '#ff6a5a' },
 };
 
-/* ---------- 1지역 필드 스폰 (220×220 확장 · 7종 몬스터 팩 몰이사냥 · 링크 어그로 · 총 ~120마리) ---------- */
+/* ---------- 1지역 필드 스폰 (220×220 확장 · 7종 몬스터 · 전 사분면 균등 분산 38팩 141마리) ----------
+   · 남(성문 밖)→북 순 · 2~4마리 소팩으로 분산, 혼성 팩은 같은 중심 좌표에서 링 형태로 산개 생성
+   · 팩 중심 간 최소 이격 ≥ 24m, 팩 산개 반경 r=2.9~3.9 (생성 시점부터 겹침 방지) */
 const R1_SPAWNS = [
-  // 성문 밖 초입 — 오크 팩 + 고블린 기습조 (Lv1~2)
-  { pack: 'p1', kind: 'orc', x: 3, z: 34, n: 4, r: 2.2 },
-  { pack: 'p2', kind: 'goblin', x: -9, z: 30, n: 5, r: 2.4 },
-  { pack: 'p3', kind: 'orc', x: 15, z: 22, n: 4, r: 2.4 },
-  { pack: 'p3g', kind: 'goblin', x: 19, z: 25, n: 3, r: 2.0 },
-  { pack: 'p3g', kind: 'goblin_archer', x: 22, z: 21, n: 2, r: 2.2 },
-  { pack: 'p5', kind: 'orc', x: -17, z: 18, n: 4, r: 2.4 },
-  { pack: 'p6', kind: 'goblin', x: -25, z: 8, n: 5, r: 2.6 },
-  { pack: 'p6', kind: 'goblin_archer', x: -28, z: 5, n: 2, r: 2.2 },
-  // 중반 — 오크+투사 혼성 팩 · 늑대 무리 · 고블린 캠프 · 바위 골렘
-  { pack: 'p7', kind: 'orc', x: 0, z: 7, n: 3, r: 2.6 },
-  { pack: 'p7', kind: 'orc_brute', x: -2, z: 4, n: 2, r: 2.0 },
-  { pack: 'p8', kind: 'wolf', x: 27, z: 6, n: 3, r: 2.4 },
-  { pack: 'p9', kind: 'orc', x: 37, z: 10, n: 4, r: 2.8 },
-  { pack: 'p10', kind: 'goblin', x: 43, z: 22, n: 5, r: 2.8 },
-  { pack: 'p10', kind: 'goblin_archer', x: 46, z: 19, n: 2, r: 2.2 },
-  { pack: 'p11', kind: 'wolf', x: -39, z: 30, n: 3, r: 2.4 },
-  { pack: 'p11b', kind: 'wolf', x: -50, z: 14, n: 3, r: 2.4 },
-  { pack: 'p12', kind: 'orc', x: -37, z: -8, n: 3, r: 2.6 },
-  { pack: 'p12', kind: 'orc_brute', x: -40, z: -11, n: 2, r: 2.2 },
-  { pack: 'p14', kind: 'wolf', x: 9, z: -20, n: 3, r: 2.4 },
-  { pack: 'p13', kind: 'golem', x: 57, z: -8, n: 1, r: 0.5 },
-  { pack: 'p13b', kind: 'golem', x: 42, z: -32, n: 1, r: 0.5 },
-  { pack: 'p15', kind: 'skeleton', x: 26, z: -46, n: 3, r: 2.2 },
-  { pack: 'p15', kind: 'skeleton', x: 34, z: -48, n: 3, r: 2.2 },
-  { pack: 'p15', kind: 'skeleton', x: 30, z: -58, n: 3, r: 2.2 },
-  { pack: 'p16', kind: 'skeleton', x: 24, z: -12, n: 2, r: 2.0 },
-  { pack: 'p17', kind: 'orc', x: -19, z: -34, n: 3, r: 2.6 },
-  { pack: 'p17', kind: 'orc_brute', x: -22, z: -37, n: 2, r: 2.2 },
-  { pack: 'p18', kind: 'goblin', x: -31, z: -52, n: 5, r: 2.8 },
-  { pack: 'p18', kind: 'goblin_archer', x: -34, z: -55, n: 2, r: 2.2 },
-  { pack: 'p19', kind: 'wolf', x: -8, z: -62, n: 4, r: 2.6 },
-  { pack: 'p20', kind: 'orc', x: 11, z: -44, n: 3, r: 2.6 },
-  { pack: 'p20', kind: 'orc_brute', x: 14, z: -47, n: 2, r: 2.2 },
-  { pack: 'p21', kind: 'golem', x: -2, z: -88, n: 2, r: 3.2 },
-  { pack: 'p22', kind: 'skeleton', x: -28, z: -82, n: 3, r: 2.4 },
-  { pack: 'p23', kind: 'wolf', x: 23, z: -82, n: 4, r: 2.6 },
-  { pack: 'p24', kind: 'orc', x: -42, z: -66, n: 3, r: 2.6 },
-  { pack: 'p24', kind: 'orc_brute', x: -45, z: -69, n: 2, r: 2.2 },
-  { pack: 'p25', kind: 'goblin', x: 60, z: -56, n: 5, r: 2.8 },
-  { pack: 'p25', kind: 'goblin_archer', x: 63, z: -59, n: 2, r: 2.2 },
-  { pack: 'p26', kind: 'wolf', x: 72, z: 12, n: 4, r: 2.6 },
-  { pack: 'p27', kind: 'skeleton', x: 68, z: -88, n: 3, r: 2.4 },
-  { pack: 'p28', kind: 'orc_brute', x: -68, z: -34, n: 2, r: 2.2 },
-  { pack: 'p29', kind: 'goblin', x: -72, z: 28, n: 4, r: 2.6 },
-  { pack: 'p30', kind: 'wolf', x: 50, z: 42, n: 3, r: 2.4 },
-  { pack: 'p31', kind: 'goblin', x: 78, z: 40, n: 4, r: 2.6 },
-  { pack: 'p32', kind: 'orc', x: -48, z: 48, n: 4, r: 2.6 },
+    { pack: 'p1', kind: 'orc_brute', x: 92.1, z: 36.1, n: 2, r: 3.3 },
+    { pack: 'p1', kind: 'goblin', x: 92.1, z: 36.1, n: 1, r: 3.3 },
+    { pack: 'p2', kind: 'goblin', x: 34.1, z: 35.7, n: 4, r: 3.6 },
+    { pack: 'p3', kind: 'orc', x: 61.8, z: 35.7, n: 4, r: 3.6 },
+    { pack: 'p4', kind: 'goblin', x: -31.1, z: 34.3, n: 4, r: 3.6 },
+    { pack: 'p5', kind: 'orc_brute', x: -0.5, z: 10.2, n: 2, r: 3.6 },
+    { pack: 'p5', kind: 'skeleton', x: -0.5, z: 10.2, n: 2, r: 3.6 },
+    { pack: 'p6', kind: 'goblin', x: 88.9, z: 9.9, n: 4, r: 3.6 },
+    { pack: 'p7', kind: 'orc_brute', x: 64.1, z: 9.5, n: 2, r: 3.6 },
+    { pack: 'p7', kind: 'orc', x: 64.1, z: 9.5, n: 2, r: 3.6 },
+    { pack: 'p8', kind: 'goblin', x: -91.2, z: 6.5, n: 4, r: 3.6 },
+    { pack: 'p9', kind: 'goblin_archer', x: 26.8, z: 6.3, n: 2, r: 3.6 },
+    { pack: 'p9', kind: 'wolf', x: 26.8, z: 6.3, n: 2, r: 3.6 },
+    { pack: 'p10', kind: 'wolf', x: -30.9, z: 6.1, n: 4, r: 3.6 },
+    { pack: 'p11', kind: 'wolf', x: -64.1, z: 5.8, n: 4, r: 3.6 },
+    { pack: 'p12', kind: 'orc', x: 29.2, z: -18, n: 4, r: 3.6 },
+    { pack: 'p13', kind: 'orc_brute', x: -90.9, z: -18.9, n: 2, r: 3.6 },
+    { pack: 'p13', kind: 'goblin_archer', x: -90.9, z: -18.9, n: 2, r: 3.6 },
+    { pack: 'p14', kind: 'goblin', x: -4.3, z: -21.5, n: 4, r: 3.6 },
+    { pack: 'p15', kind: 'skeleton', x: 91.2, z: -21.9, n: 4, r: 3.6 },
+    { pack: 'p16', kind: 'orc', x: 64.1, z: -22.6, n: 4, r: 3.6 },
+    { pack: 'p17', kind: 'wolf', x: -59.3, z: -24.5, n: 4, r: 3.6 },
+    { pack: 'p18', kind: 'orc', x: -34.5, z: -24.8, n: 4, r: 3.6 },
+    { pack: 'p19', kind: 'goblin', x: 32.9, z: -49, n: 4, r: 3.6 },
+    { pack: 'p20', kind: 'orc', x: 61.6, z: -50.4, n: 4, r: 3.6 },
+    { pack: 'p21', kind: 'orc', x: -31.6, z: -51.2, n: 3, r: 3.3 },
+    { pack: 'p22', kind: 'wolf', x: -88.9, z: -51.6, n: 4, r: 3.6 },
+    { pack: 'p23', kind: 'orc', x: -59.8, z: -52, n: 4, r: 3.6 },
+    { pack: 'p24', kind: 'goblin', x: 93.5, z: -52.7, n: 3, r: 3.3 },
+    { pack: 'p25', kind: 'wolf', x: -4.6, z: -80.1, n: 1, r: 2.9 },
+    { pack: 'p25', kind: 'orc', x: -4.6, z: -80.1, n: 1, r: 2.9 },
+    { pack: 'p26', kind: 'goblin', x: 91.4, z: -80.3, n: 4, r: 3.6 },
+    { pack: 'p27', kind: 'orc', x: -95.6, z: -80.6, n: 4, r: 3.6 },
+    { pack: 'p28', kind: 'skeleton', x: 32.8, z: -81.4, n: 4, r: 3.6 },
+    { pack: 'p29', kind: 'wolf', x: -61.2, z: -83.2, n: 4, r: 3.6 },
+    { pack: 'p30', kind: 'golem', x: -32.1, z: -84.8, n: 1, r: 3.2 },
+    { pack: 'p30', kind: 'goblin_archer', x: -32.1, z: -84.8, n: 1, r: 3.2 },
+    { pack: 'p31', kind: 'skeleton', x: 58.5, z: -85.3, n: 3, r: 3.3 },
+    { pack: 'p32', kind: 'goblin_archer', x: -95.9, z: -112.7, n: 2, r: 3.6 },
+    { pack: 'p32', kind: 'orc_brute', x: -95.9, z: -112.7, n: 2, r: 3.6 },
+    { pack: 'p33', kind: 'wolf', x: 89.6, z: -112.8, n: 4, r: 3.6 },
+    { pack: 'p34', kind: 'goblin_archer', x: 35.1, z: -113.4, n: 2, r: 3.6 },
+    { pack: 'p34', kind: 'golem', x: 35.1, z: -113.4, n: 1, r: 3.6 },
+    { pack: 'p35', kind: 'goblin', x: -29.4, z: -113.5, n: 4, r: 3.6 },
+    { pack: 'p36', kind: 'skeleton', x: -65.3, z: -115.1, n: 4, r: 3.6 },
+    { pack: 'p37', kind: 'golem', x: 1.9, z: -115.3, n: 2, r: 3.6 },
+    { pack: 'p37', kind: 'orc', x: 1.9, z: -115.3, n: 1, r: 3.6 },
+    { pack: 'p38', kind: 'orc_brute', x: 60.5, z: -116.1, n: 2, r: 3.3 },
+    { pack: 'p38', kind: 'goblin_archer', x: 60.5, z: -116.1, n: 1, r: 3.3 },
 ];
 const R1_CHAMPIONS = [
   { id: 'ch1', kind: 'orc', x: 64, z: -18, affixes: ['fire'], name: '화염의 오크 챔피언', respawn: [75, 90] },
@@ -8342,40 +8411,134 @@ defRegMob('rift_herald',    { reg: 6, name: '균열의 전령', scale: 2.6, hp: 
 
 /* ---------- 지역별 필드 스폰 · 정예 · 보스 ---------- */
 const REGION_SPAWNS = {
+  // 2지역 고대 유적 숲 — 14팩 42마리 · 4×4 구역 균등 분산(2~4마리 소팩, 혼성 팩은 링 산개)
   2: [
-    { pack: 'r2a', kind: 'moss_stalker', x: -8, z: 30, n: 4, r: 2.4 }, { pack: 'r2b', kind: 'ruin_archer', x: 14, z: 26, n: 3, r: 2.4 }, { pack: 'r2b', kind: 'moss_stalker', x: 17, z: 22, n: 3, r: 2.2 },
-    { pack: 'r2c', kind: 'vine_cultist', x: -24, z: 10, n: 3, r: 2.4 }, { pack: 'r2c', kind: 'glade_wisp', x: -28, z: 6, n: 2, r: 2.0 }, { pack: 'r2d', kind: 'ruin_treant', x: 30, z: 4, n: 2, r: 2.6 },
-    { pack: 'r2e', kind: 'stone_sentinel', x: -40, z: -16, n: 2, r: 2.6 }, { pack: 'r2e', kind: 'ruin_archer', x: -44, z: -20, n: 2, r: 2.2 }, { pack: 'r2f', kind: 'ruin_treant', x: 44, z: -34, n: 2, r: 2.6 }, { pack: 'r2f', kind: 'vine_cultist', x: 40, z: -38, n: 2, r: 2.2 },
-    { pack: 'r2g', kind: 'glade_wisp', x: -30, z: -56, n: 3, r: 2.4 }, { pack: 'r2g', kind: 'moss_stalker', x: -26, z: -60, n: 3, r: 2.4 }, { pack: 'r2h', kind: 'stone_sentinel', x: 22, z: -74, n: 2, r: 2.6 }, { pack: 'r2h', kind: 'ruin_archer', x: 26, z: -78, n: 2, r: 2.2 },
-    { pack: 'r2i', kind: 'ruin_treant', x: 60, z: -86, n: 2, r: 2.6 }, { pack: 'r2i', kind: 'glade_wisp', x: 56, z: -90, n: 2, r: 2.2 }, { pack: 'r2j', kind: 'vine_cultist', x: -64, z: 34, n: 3, r: 2.4 },
+    { pack: 'r2a', kind: 'vine_cultist', x: 81.6, z: 27.3, n: 1, r: 3.2 },
+    { pack: 'r2a', kind: 'ruin_treant', x: 81.6, z: 27.3, n: 1, r: 3.2 },
+    { pack: 'r2b', kind: 'glade_wisp', x: -79.8, z: 25.1, n: 3, r: 3.6 },
+    { pack: 'r2b', kind: 'vine_cultist', x: -79.8, z: 25.1, n: 1, r: 3.6 },
+    { pack: 'r2c', kind: 'ruin_treant', x: -31.1, z: 23.1, n: 2, r: 3.6 },
+    { pack: 'r2c', kind: 'vine_cultist', x: -31.1, z: 23.1, n: 1, r: 3.6 },
+    { pack: 'r2d', kind: 'vine_cultist', x: 31.6, z: 21.2, n: 2, r: 3.3 },
+    { pack: 'r2d', kind: 'moss_stalker', x: 31.6, z: 21.2, n: 1, r: 3.3 },
+    { pack: 'r2e', kind: 'stone_sentinel', x: 31.1, z: -11.1, n: 2, r: 3.6 },
+    { pack: 'r2e', kind: 'vine_cultist', x: 31.1, z: -11.1, n: 1, r: 3.6 },
+    { pack: 'r2f', kind: 'ruin_archer', x: 78.6, z: -14.5, n: 2, r: 3.6 },
+    { pack: 'r2f', kind: 'ruin_treant', x: 78.6, z: -14.5, n: 1, r: 3.6 },
+    { pack: 'r2g', kind: 'glade_wisp', x: -81.1, z: -15.4, n: 3, r: 3.3 },
+    { pack: 'r2h', kind: 'ruin_treant', x: -83.2, z: -56.6, n: 2, r: 3.6 },
+    { pack: 'r2h', kind: 'vine_cultist', x: -83.2, z: -56.6, n: 1, r: 3.6 },
+    { pack: 'r2i', kind: 'stone_sentinel', x: -30.6, z: -59.6, n: 2, r: 3.6 },
+    { pack: 'r2i', kind: 'vine_cultist', x: -30.6, z: -59.6, n: 1, r: 3.6 },
+    { pack: 'r2j', kind: 'moss_stalker', x: 84, z: -61.3, n: 3, r: 3.6 },
+    { pack: 'r2j', kind: 'ruin_archer', x: 84, z: -61.3, n: 1, r: 3.6 },
+    { pack: 'r2k', kind: 'ruin_archer', x: 77.2, z: -99.2, n: 2, r: 3.3 },
+    { pack: 'r2k', kind: 'moss_stalker', x: 77.2, z: -99.2, n: 1, r: 3.3 },
+    { pack: 'r2l', kind: 'moss_stalker', x: -77.4, z: -99.7, n: 2, r: 3.3 },
+    { pack: 'r2l', kind: 'ruin_archer', x: -77.4, z: -99.7, n: 1, r: 3.3 },
+    { pack: 'r2m', kind: 'glade_wisp', x: -28.5, z: -105.2, n: 1, r: 2.9 },
+    { pack: 'r2m', kind: 'ruin_archer', x: -28.5, z: -105.2, n: 1, r: 2.9 },
+    { pack: 'r2n', kind: 'moss_stalker', x: 30.2, z: -105.8, n: 3, r: 3.3 },
   ],
+  // 3지역 저주받은 황야 묘지 — 13팩 41마리 · 4×4 구역 균등 분산(2~4마리 소팩, 혼성 팩은 링 산개)
   3: [
-    { pack: 'r3a', kind: 'cursed_hound', x: -8, z: 30, n: 4, r: 2.4 }, { pack: 'r3b', kind: 'crypt_mummy', x: 14, z: 24, n: 3, r: 2.4 }, { pack: 'r3b', kind: 'bone_archer', x: 18, z: 20, n: 2, r: 2.2 },
-    { pack: 'r3c', kind: 'grave_banshee', x: -26, z: 10, n: 3, r: 2.4 }, { pack: 'r3c', kind: 'cursed_hound', x: -30, z: 6, n: 2, r: 2.0 }, { pack: 'r3d', kind: 'tomb_gargoyle', x: 30, z: 2, n: 3, r: 2.4 },
-    { pack: 'r3e', kind: 'grave_caller', x: -42, z: -16, n: 2, r: 2.4 }, { pack: 'r3e', kind: 'crypt_mummy', x: -46, z: -20, n: 2, r: 2.2 }, { pack: 'r3f', kind: 'tomb_gargoyle', x: 46, z: -36, n: 3, r: 2.4 },
-    { pack: 'r3g', kind: 'bone_archer', x: -30, z: -60, n: 3, r: 2.4 }, { pack: 'r3g', kind: 'cursed_hound', x: -26, z: -64, n: 3, r: 2.4 }, { pack: 'r3h', kind: 'crypt_mummy', x: 22, z: -76, n: 3, r: 2.6 },
-    { pack: 'r3i', kind: 'grave_banshee', x: 62, z: -84, n: 3, r: 2.4 }, { pack: 'r3i', kind: 'grave_caller', x: 58, z: -88, n: 2, r: 2.2 }, { pack: 'r3j', kind: 'tomb_gargoyle', x: -66, z: 36, n: 3, r: 2.4 },
+    { pack: 'r3a', kind: 'crypt_mummy', x: -76.3, z: 28.1, n: 2, r: 3.3 },
+    { pack: 'r3a', kind: 'grave_caller', x: -76.3, z: 28.1, n: 1, r: 3.3 },
+    { pack: 'r3b', kind: 'tomb_gargoyle', x: 83.1, z: 24.5, n: 2, r: 3.9 },
+    { pack: 'r3b', kind: 'cursed_hound', x: 83.1, z: 24.5, n: 2, r: 3.9 },
+    { pack: 'r3c', kind: 'grave_banshee', x: 24.2, z: 21.6, n: 2, r: 3.3 },
+    { pack: 'r3c', kind: 'bone_archer', x: 24.2, z: 21.6, n: 1, r: 3.3 },
+    { pack: 'r3d', kind: 'cursed_hound', x: -25.3, z: -14.9, n: 3, r: 3.6 },
+    { pack: 'r3d', kind: 'grave_banshee', x: -25.3, z: -14.9, n: 1, r: 3.6 },
+    { pack: 'r3e', kind: 'tomb_gargoyle', x: 24.5, z: -17.1, n: 2, r: 3.6 },
+    { pack: 'r3e', kind: 'bone_archer', x: 24.5, z: -17.1, n: 1, r: 3.6 },
+    { pack: 'r3f', kind: 'cursed_hound', x: -84.8, z: -18.4, n: 3, r: 3.3 },
+    { pack: 'r3g', kind: 'tomb_gargoyle', x: -79.8, z: -55.3, n: 2, r: 3.9 },
+    { pack: 'r3g', kind: 'crypt_mummy', x: -79.8, z: -55.3, n: 2, r: 3.9 },
+    { pack: 'r3h', kind: 'bone_archer', x: 81.1, z: -57.9, n: 2, r: 3.6 },
+    { pack: 'r3h', kind: 'tomb_gargoyle', x: 81.1, z: -57.9, n: 1, r: 3.6 },
+    { pack: 'r3i', kind: 'grave_banshee', x: 27.9, z: -60.3, n: 2, r: 3.6 },
+    { pack: 'r3i', kind: 'tomb_gargoyle', x: 27.9, z: -60.3, n: 1, r: 3.6 },
+    { pack: 'r3j', kind: 'grave_banshee', x: 28.3, z: -100.5, n: 1, r: 2.9 },
+    { pack: 'r3j', kind: 'bone_archer', x: 28.3, z: -100.5, n: 1, r: 2.9 },
+    { pack: 'r3k', kind: 'grave_caller', x: 76.3, z: -101.8, n: 2, r: 3.3 },
+    { pack: 'r3k', kind: 'crypt_mummy', x: 76.3, z: -101.8, n: 1, r: 3.3 },
+    { pack: 'r3l', kind: 'grave_caller', x: -85.5, z: -104.4, n: 1, r: 2.9 },
+    { pack: 'r3l', kind: 'cursed_hound', x: -85.5, z: -104.4, n: 1, r: 2.9 },
+    { pack: 'r3m', kind: 'crypt_mummy', x: -27.5, z: -104.5, n: 3, r: 3.9 },
+    { pack: 'r3m', kind: 'tomb_gargoyle', x: -27.5, z: -104.5, n: 1, r: 3.9 },
   ],
+  // 4지역 붉은 모래 협곡 — 12팩 36마리 · 4×4 구역 균등 분산(2~4마리 소팩, 혼성 팩은 링 산개)
   4: [
-    { pack: 'r4a', kind: 'sand_scorpion', x: -8, z: 30, n: 3, r: 2.4 }, { pack: 'r4b', kind: 'dune_raider', x: 14, z: 24, n: 3, r: 2.4 }, { pack: 'r4b', kind: 'sand_scorpion', x: 18, z: 20, n: 2, r: 2.2 },
-    { pack: 'r4c', kind: 'sand_priest', x: -26, z: 10, n: 2, r: 2.4 }, { pack: 'r4c', kind: 'dune_raider', x: -30, z: 6, n: 2, r: 2.2 }, { pack: 'r4d', kind: 'canyon_ogre', x: 30, z: 2, n: 2, r: 2.6 },
-    { pack: 'r4e', kind: 'dust_vulture', x: -42, z: -16, n: 3, r: 2.4 }, { pack: 'r4e', kind: 'sand_scorpion', x: -46, z: -20, n: 2, r: 2.2 }, { pack: 'r4f', kind: 'sand_golem', x: 46, z: -36, n: 2, r: 2.6 },
-    { pack: 'r4g', kind: 'dune_raider', x: -30, z: -60, n: 3, r: 2.4 }, { pack: 'r4g', kind: 'sand_priest', x: -26, z: -64, n: 2, r: 2.2 }, { pack: 'r4h', kind: 'canyon_ogre', x: 22, z: -76, n: 2, r: 2.6 },
-    { pack: 'r4i', kind: 'dust_vulture', x: 62, z: -84, n: 3, r: 2.4 }, { pack: 'r4i', kind: 'sand_golem', x: 58, z: -88, n: 2, r: 2.6 }, { pack: 'r4j', kind: 'sand_scorpion', x: -66, z: 36, n: 3, r: 2.4 },
+    { pack: 'r4a', kind: 'dust_vulture', x: -80.6, z: 23.8, n: 3, r: 3.3 },
+    { pack: 'r4b', kind: 'canyon_ogre', x: 22.4, z: 22.3, n: 2, r: 3.6 },
+    { pack: 'r4b', kind: 'sand_priest', x: 22.4, z: 22.3, n: 1, r: 3.6 },
+    { pack: 'r4c', kind: 'canyon_ogre', x: 84.2, z: 21.6, n: 2, r: 3.6 },
+    { pack: 'r4c', kind: 'sand_priest', x: 84.2, z: 21.6, n: 1, r: 3.6 },
+    { pack: 'r4d', kind: 'dune_raider', x: -21.5, z: -13.2, n: 3, r: 3.3 },
+    { pack: 'r4e', kind: 'dust_vulture', x: 74.4, z: -13.7, n: 2, r: 3.6 },
+    { pack: 'r4e', kind: 'sand_golem', x: 74.4, z: -13.7, n: 1, r: 3.6 },
+    { pack: 'r4f', kind: 'sand_golem', x: -78.8, z: -14.7, n: 2, r: 3.6 },
+    { pack: 'r4f', kind: 'dust_vulture', x: -78.8, z: -14.7, n: 1, r: 3.6 },
+    { pack: 'r4g', kind: 'dune_raider', x: -26.5, z: -56, n: 3, r: 3.3 },
+    { pack: 'r4h', kind: 'sand_scorpion', x: 77.9, z: -57.4, n: 3, r: 3.3 },
+    { pack: 'r4i', kind: 'sand_scorpion', x: 28.9, z: -59, n: 3, r: 3.3 },
+    { pack: 'r4j', kind: 'sand_scorpion', x: -31.4, z: -98.7, n: 3, r: 3.3 },
+    { pack: 'r4k', kind: 'dune_raider', x: -77.6, z: -104.5, n: 2, r: 3.3 },
+    { pack: 'r4k', kind: 'sand_priest', x: -77.6, z: -104.5, n: 1, r: 3.3 },
+    { pack: 'r4l', kind: 'sand_scorpion', x: 84.9, z: -104.9, n: 1, r: 3.6 },
+    { pack: 'r4l', kind: 'sand_priest', x: 84.9, z: -104.9, n: 1, r: 3.6 },
+    { pack: 'r4l', kind: 'sand_golem', x: 84.9, z: -104.9, n: 1, r: 3.6 },
   ],
+  // 5지역 서리 송곳니 설원 — 11팩 35마리 · 4×4 구역 균등 분산(2~4마리 소팩, 혼성 팩은 링 산개)
   5: [
-    { pack: 'r5a', kind: 'frost_wolf', x: -8, z: 30, n: 4, r: 2.4 }, { pack: 'r5b', kind: 'frost_archer', x: 14, z: 24, n: 2, r: 2.2 }, { pack: 'r5b', kind: 'frost_wolf', x: 18, z: 20, n: 3, r: 2.2 },
-    { pack: 'r5c', kind: 'glacier_shaman', x: -26, z: 10, n: 2, r: 2.4 }, { pack: 'r5c', kind: 'ice_troll', x: -30, z: 6, n: 2, r: 2.4 }, { pack: 'r5d', kind: 'snow_yeti', x: 30, z: 2, n: 2, r: 2.6 },
-    { pack: 'r5e', kind: 'crystal_golem', x: -42, z: -16, n: 2, r: 2.6 }, { pack: 'r5e', kind: 'frost_archer', x: -46, z: -20, n: 2, r: 2.2 }, { pack: 'r5f', kind: 'snow_yeti', x: 46, z: -36, n: 2, r: 2.6 },
-    { pack: 'r5g', kind: 'frost_wolf', x: -30, z: -60, n: 3, r: 2.4 }, { pack: 'r5g', kind: 'glacier_shaman', x: -26, z: -64, n: 2, r: 2.2 }, { pack: 'r5h', kind: 'ice_troll', x: 22, z: -76, n: 2, r: 2.6 },
-    { pack: 'r5i', kind: 'crystal_golem', x: 62, z: -84, n: 2, r: 2.6 }, { pack: 'r5i', kind: 'frost_archer', x: 58, z: -88, n: 2, r: 2.2 }, { pack: 'r5j', kind: 'frost_wolf', x: -66, z: 36, n: 3, r: 2.4 },
+    { pack: 'r5a', kind: 'frost_wolf', x: -79.9, z: 27.7, n: 3, r: 3.6 },
+    { pack: 'r5a', kind: 'frost_archer', x: -79.9, z: 27.7, n: 1, r: 3.6 },
+    { pack: 'r5b', kind: 'ice_troll', x: 76.8, z: 26.6, n: 2, r: 3.6 },
+    { pack: 'r5b', kind: 'frost_archer', x: 76.8, z: 26.6, n: 1, r: 3.6 },
+    { pack: 'r5c', kind: 'frost_wolf', x: 33, z: 25.6, n: 3, r: 3.3 },
+    { pack: 'r5d', kind: 'frost_wolf', x: -26.6, z: -14.3, n: 3, r: 3.6 },
+    { pack: 'r5d', kind: 'frost_archer', x: -26.6, z: -14.3, n: 1, r: 3.6 },
+    { pack: 'r5e', kind: 'snow_yeti', x: 21.2, z: -18, n: 2, r: 3.6 },
+    { pack: 'r5e', kind: 'frost_archer', x: 21.2, z: -18, n: 1, r: 3.6 },
+    { pack: 'r5f', kind: 'glacier_shaman', x: -27.1, z: -58.2, n: 2, r: 3.6 },
+    { pack: 'r5f', kind: 'crystal_golem', x: -27.1, z: -58.2, n: 1, r: 3.6 },
+    { pack: 'r5g', kind: 'crystal_golem', x: -84.6, z: -61.7, n: 2, r: 3.6 },
+    { pack: 'r5g', kind: 'ice_troll', x: -84.6, z: -61.7, n: 1, r: 3.6 },
+    { pack: 'r5h', kind: 'glacier_shaman', x: 85.3, z: -61.8, n: 1, r: 3.6 },
+    { pack: 'r5h', kind: 'ice_troll', x: 85.3, z: -61.8, n: 1, r: 3.6 },
+    { pack: 'r5h', kind: 'frost_wolf', x: 85.3, z: -61.8, n: 1, r: 3.6 },
+    { pack: 'r5i', kind: 'frost_archer', x: 22.5, z: -101.3, n: 2, r: 3.6 },
+    { pack: 'r5i', kind: 'crystal_golem', x: 22.5, z: -101.3, n: 1, r: 3.6 },
+    { pack: 'r5j', kind: 'frost_wolf', x: -81.8, z: -104.4, n: 3, r: 3.3 },
+    { pack: 'r5k', kind: 'snow_yeti', x: 75, z: -104.6, n: 2, r: 3.6 },
+    { pack: 'r5k', kind: 'glacier_shaman', x: 75, z: -104.6, n: 1, r: 3.6 },
   ],
+  // 6지역 잿빛 화산 성채 — 12팩 38마리 · 4×4 구역 균등 분산(2~4마리 소팩, 혼성 팩은 링 산개)
   6: [
-    { pack: 'r6a', kind: 'ash_knight', x: -8, z: 30, n: 3, r: 2.4 }, { pack: 'r6b', kind: 'lava_imp', x: 14, z: 24, n: 4, r: 2.4 }, { pack: 'r6b', kind: 'ember_drake', x: 18, z: 20, n: 2, r: 2.2 },
-    { pack: 'r6c', kind: 'flame_cultist', x: -26, z: 10, n: 2, r: 2.4 }, { pack: 'r6c', kind: 'ash_knight', x: -30, z: 6, n: 2, r: 2.4 }, { pack: 'r6d', kind: 'magma_golem', x: 30, z: 2, n: 1, r: 2.0 },
-    { pack: 'r6e', kind: 'cinder_wraith', x: -42, z: -16, n: 3, r: 2.4 }, { pack: 'r6e', kind: 'ember_drake', x: -46, z: -20, n: 2, r: 2.2 }, { pack: 'r6f', kind: 'magma_golem', x: 46, z: -36, n: 1, r: 2.0 }, { pack: 'r6f', kind: 'flame_cultist', x: 42, z: -40, n: 2, r: 2.2 },
-    { pack: 'r6g', kind: 'ash_knight', x: -30, z: -60, n: 3, r: 2.4 }, { pack: 'r6g', kind: 'lava_imp', x: -26, z: -64, n: 3, r: 2.4 }, { pack: 'r6h', kind: 'cinder_wraith', x: 22, z: -76, n: 3, r: 2.4 },
-    { pack: 'r6i', kind: 'ember_drake', x: 62, z: -84, n: 3, r: 2.4 }, { pack: 'r6i', kind: 'magma_golem', x: 58, z: -88, n: 1, r: 2.0 }, { pack: 'r6j', kind: 'ash_knight', x: -66, z: 36, n: 3, r: 2.4 },
+    { pack: 'r6a', kind: 'ember_drake', x: -82.5, z: 27.7, n: 2, r: 3.3 },
+    { pack: 'r6a', kind: 'ash_knight', x: -82.5, z: 27.7, n: 1, r: 3.3 },
+    { pack: 'r6b', kind: 'ember_drake', x: 83.2, z: 21.5, n: 2, r: 3.6 },
+    { pack: 'r6b', kind: 'magma_golem', x: 83.2, z: 21.5, n: 1, r: 3.6 },
+    { pack: 'r6c', kind: 'lava_imp', x: 28.5, z: 21.4, n: 3, r: 3.3 },
+    { pack: 'r6d', kind: 'cinder_wraith', x: -22.1, z: -11.7, n: 2, r: 3.3 },
+    { pack: 'r6d', kind: 'ember_drake', x: -22.1, z: -11.7, n: 1, r: 3.3 },
+    { pack: 'r6e', kind: 'flame_cultist', x: 85.2, z: -14.4, n: 2, r: 3.3 },
+    { pack: 'r6e', kind: 'cinder_wraith', x: 85.2, z: -14.4, n: 1, r: 3.3 },
+    { pack: 'r6f', kind: 'ash_knight', x: -82.6, z: -16.4, n: 3, r: 3.6 },
+    { pack: 'r6f', kind: 'ember_drake', x: -82.6, z: -16.4, n: 1, r: 3.6 },
+    { pack: 'r6g', kind: 'lava_imp', x: 22.1, z: -57.2, n: 2, r: 3.6 },
+    { pack: 'r6g', kind: 'magma_golem', x: 22.1, z: -57.2, n: 1, r: 3.6 },
+    { pack: 'r6h', kind: 'flame_cultist', x: 74.1, z: -58.6, n: 2, r: 3.3 },
+    { pack: 'r6h', kind: 'cinder_wraith', x: 74.1, z: -58.6, n: 1, r: 3.3 },
+    { pack: 'r6i', kind: 'cinder_wraith', x: -23.8, z: -61.7, n: 2, r: 3.3 },
+    { pack: 'r6i', kind: 'lava_imp', x: -23.8, z: -61.7, n: 1, r: 3.3 },
+    { pack: 'r6j', kind: 'ash_knight', x: 77.8, z: -99.7, n: 3, r: 3.6 },
+    { pack: 'r6j', kind: 'lava_imp', x: 77.8, z: -99.7, n: 1, r: 3.6 },
+    { pack: 'r6k', kind: 'magma_golem', x: -74.1, z: -102.5, n: 1, r: 3.6 },
+    { pack: 'r6k', kind: 'ash_knight', x: -74.1, z: -102.5, n: 1, r: 3.6 },
+    { pack: 'r6k', kind: 'ember_drake', x: -74.1, z: -102.5, n: 1, r: 3.6 },
+    { pack: 'r6l', kind: 'ash_knight', x: -31, z: -103.9, n: 3, r: 3.3 },
   ],
 };
 const REGION_CHAMPS = {
@@ -10904,14 +11067,15 @@ function updateLoot(dt) {
 
 function mainQuestDone() { return S.quest.mainIdx >= QUESTS_MAIN.length; }
 function getTrackedQuest() {
-  const tr = S.quest.tracked || { type: 'main' };
-  if (tr.type === 'bounty') {
-    const q = QUESTS_BOUNTY.find(b => b.id === tr.id) || QUESTS_BOUNTY[0];
-    return { q, type: 'bounty', prog: S.quest.bountyProg[q.id] || 0 };
+  // 미완료 [메인] 퀘스트가 있으면 트래커는 항상 메인 퀘스트를 최우선 표시한다
+  // (반복 현상금은 백그라운드에서 계속 누적되지만, 자동 반복되며 메인 자리를 덮어쓰지 않는다)
+  if (!mainQuestDone()) {
+    const q = QUESTS_MAIN[S.quest.mainIdx];
+    return { q, type: 'main', prog: S.quest.mainProg };
   }
-  if (mainQuestDone()) { const q = QUESTS_BOUNTY[0]; return { q, type: 'bounty', prog: S.quest.bountyProg[q.id] || 0 }; }
-  const q = QUESTS_MAIN[S.quest.mainIdx];
-  return { q, type: 'main', prog: S.quest.mainProg };
+  const tr = S.quest.tracked || { type: 'main' };
+  const b = (tr.type === 'bounty' && QUESTS_BOUNTY.find(x => x.id === tr.id)) || QUESTS_BOUNTY[0];
+  return { q: b, type: 'bounty', prog: S.quest.bountyProg[b.id] || 0 };
 }
 function questProgressText(q, prog) { return Math.min(prog, q.need) + '/' + q.need; }
 
@@ -10984,8 +11148,8 @@ function onEnemyKilled(e) {
     S.quest.bountyProg[b.id] = (S.quest.bountyProg[b.id] || 0) + 1;
     if (S.quest.bountyProg[b.id] >= b.need) {
       S.quest.bountyProg[b.id] = 0;
-      grantReward(b.rw, '현상금 ' + b.title);
-      showBanner('현상금 완료! ' + b.title, 2000);
+      grantReward(b.rw, '반복 현상금 ' + b.title);
+      showBanner('[반복] 현상금 완료! ' + b.title + ' — 다음 회차 자동 시작', 2000);
       SFX.heal();
     }
   }
@@ -11064,12 +11228,17 @@ function nearestSpawnHomeFor(kinds) {
   }
   return best;
 }
-/* 플레이 가능한 맵 경계 안쪽으로 목표 좌표 보정 (전초기지 캠프 포함) */
+/* 플레이 가능한 맵 경계 안쪽으로 목표 좌표 보정 (전초기지 캠프 포함)
+   · 2~6지역 남/북 게이트 통로(|x|≤4.2)는 지역 전환 트리거 라인(z<-125.6 / z>41.6)을 넘어설 수 있도록 경계까지 열어 둔다 */
 function clampGuidePoint(x, z) {
-  if ((G.region || 1) >= 2) return { x: clamp(x, -102, 102), z: clamp(z, -122, 39.5) };
+  if ((G.region || 1) >= 2) {
+    if (Math.abs(x) <= 4.2) return { x: clamp(x, -4.2, 4.2), z: clamp(z, -126.2, 42.6) };
+    return { x: clamp(x, -102, 102), z: clamp(z, -122, 39.5) };
+  }
   if (z > FENCE_Z - 1) return { x: clamp(x, -15.5, 15.5), z: clamp(z, FENCE_Z + 1.4, 74.0) };
-  return { x: clamp(x, -106, 106), z: clamp(z, -127, FENCE_Z - 1.5) };
+  return { x: clamp(x, -106, 106), z: clamp(z, -127, FENCE_HALF_Z()) };
 }
+function FENCE_HALF_Z() { return FENCE_Z - 1.5; }
 
 function questGuideTarget() {
   const h = G.hero; if (!h) return null;
@@ -11081,11 +11250,16 @@ function questGuideTarget() {
     return null;
   }
   const t = getTrackedQuest(); const q = t.q; if (!q) return null;
-  // 다른 지역 퀘스트: 현재 지역의 남/북 게이트로 안내
+  // 다른 지역 퀘스트: 현재 지역의 남/북 게이트 '실제 통행 좌표'로 안내 (도착해도 멈추지 않고 지역 전환 → 다음 목표/다음 게이트로 이어짐)
   const qReg = questRegionOf(q), curReg = G.region || 1;
   if (qReg !== curReg) {
-    if (qReg > curReg) return { x: 0, z: -123.5, kind: 'gate', r: 2.8, label: REGIONS[qReg].name + ' 방향 북쪽 게이트' };
-    return { x: 0, z: 40.5, kind: 'gate', r: 2.8, label: REGIONS[qReg].name + ' 방향 남쪽 게이트' };
+    const goingNorth = qReg > curReg;
+    const hops = Math.abs(qReg - curReg);
+    const label = REGIONS[qReg].name + ' 방향 ' + (goingNorth ? '북쪽' : '남쪽') + ' 게이트' + (hops > 1 ? ' (' + hops + '개 지역 통과)' : '');
+    // z=-126.2 / 42.6 은 각각 전환 트리거(-125.6 / 41.6)를 넘긴 지점 — 반경 0.5으로 좁게 잡아 게이트 틈새까지 확실히 통과시킨다
+    return goingNorth
+      ? { x: 0, z: -126.2, kind: 'gate', r: 0.5, label }
+      : { x: 0, z: 42.6, kind: 'gate', r: 0.5, label };
   }
   if (q.type === 'kill') {
     const fieldKinds = q.kinds.filter(k => !isLairQuestKind(k));
@@ -11144,7 +11318,7 @@ function startAutoMove(custom) {
   updateQuestHud();
   return true;
 }
-function stopAutoMove(reason) {
+function stopAutoMove(reason, extra) {
   if (!G.auto.on) return;
   G.auto.on = false; G.auto.kind = ''; G.auto.stuckT = 0; G.auto.stuckN = 0; G.auto.custom = false;
   if (G.auto.mounted) { G.auto.mounted = false; if (G.hero && G.hero.mounted) setMount(false); }
@@ -11154,6 +11328,7 @@ function stopAutoMove(reason) {
   else if (reason === 'enter') { toast('소굴 입구 도착 — 피의 오크 소굴로 입장합니다'); SFX.dome(); }
   else if (reason === 'stuck') toast('벽/경계에 막혀 자동 이동을 해제했습니다 — 직접 이동해 벗어나 다시 시도하세요', 2400);
   else if (reason === 'lost') toast('목표를 찾을 수 없어 자동 이동을 종료합니다');
+  else if (reason === 'locked') toast('자동 이동 중지 — 다음 지역은 Lv.' + (extra || '?') + ' 이상부터 입장할 수 있습니다', 2800);
   updateQuestHud();
 }
 
@@ -11895,6 +12070,36 @@ function addExp(n) {
   return leveled;
 }
 
+/* ---------- 타겟 방향 · 최우선 타겟 헬퍼 ----------
+   · 겹친 몹(거리 0~0.8m)도 최소거리 컷오프 없이 최우선 타겟으로 잡는다
+   · 방향 벡터가 너무 짧으면(0벡터) atan2(0,0)=0 으로 북쪽으로 튀지 않게 현재 영웅 전방을 안전 폴백으로 쓴다 */
+function aimDirTo(tx, tz, fallbackHeading) {
+  const h = G.hero;
+  const dx = tx - h.pos.x, dz = tz - h.pos.z, d = Math.hypot(dx, dz);
+  if (d < 0.08) {
+    const f = fallbackHeading === undefined ? h.heading : fallbackHeading;
+    return { heading: f, dx: Math.sin(f), dz: Math.cos(f), dist: d, overlapping: true };
+  }
+  return { heading: Math.atan2(dx, dz), dx: dx / d, dz: dz / d, dist: d, overlapping: false };
+}
+function skillFindTarget(maxDist, prev) {
+  const h = G.hero; if (!h) return null;
+  const ok = e => e && !e.dead && enemyInActiveRegion(e) && Math.hypot(e.pos.x - h.pos.x, e.pos.z - h.pos.z) <= maxDist;
+  if (prev && ok(prev)) return prev;
+  return nearestEnemy(h.pos, maxDist);
+}
+/* 광역 낙하형(운석·화살비) 목표 중심 — 최우선 타겟(발밑 겹침 포함)을 중심으로 그 주변 무리만 평균한다.
+   (기존엔 17m 내 2~3마리를 그대로 평균해 겹친 몹과 먼 몹의 중간 지점으로 떨어져 둘 다 빗나가는 경우가 있었음) */
+function meteorClusterCenter(primary, maxN, sr) {
+  const h = G.hero;
+  if (!primary || primary.dead || !enemyInActiveRegion(primary)) return null;
+  if (Math.hypot(primary.pos.x - h.pos.x, primary.pos.z - h.pos.z) > 17 * (sr || 1)) return null;
+  const near = G.enemies.filter(e => !e.dead && enemyInActiveRegion(e) && Math.hypot(e.pos.x - primary.pos.x, e.pos.z - primary.pos.z) < 4.5);
+  near.sort((a, b) => Math.hypot(a.pos.x - h.pos.x, a.pos.z - h.pos.z) - Math.hypot(b.pos.x - h.pos.x, b.pos.z - h.pos.z));
+  const c = near.slice(0, Math.max(1, Math.min(maxN, near.length)));
+  return { x: c.reduce((s2, e) => s2 + e.pos.x, 0) / c.length, z: c.reduce((s2, e) => s2 + e.pos.z, 0) / c.length, n: c.length };
+}
+
 /* ---------- 공격 ---------- */
 function doAttack() {
   const h = G.hero;
@@ -11940,11 +12145,11 @@ function startComboAttack(combo) {
   if (!wasMoving) stopHeroActions();
   h.blend = 0;
   const tgt = nearestEnemy(h.pos, def.ranged ? cls.mods.range + 3 : 7.5);
-  if (tgt) h.targetHeading = Math.atan2(tgt.pos.x - h.pos.x, tgt.pos.z - h.pos.z);
+  if (tgt) h.targetHeading = aimDirTo(tgt.pos.x, tgt.pos.z).heading;   // 겹침(0벡터)이어도 북쪽으로 튀지 않게
   else h.targetHeading = h.heading;
   if (h.trail) h.trail.active = false;
   h.trail = (G.debug.noTrail || def.ranged || !h.sword) ? null : createSwordTrail(def.trailColor || cls.glow);
-  SFX.slash(def.sfxCombo);
+  SFX.slash(def.sfxCombo, S.classId);
 }
 
 function applyAttackPose(dt) {
@@ -12454,9 +12659,13 @@ function castSkill(i) {
   if (!keepLegs) { h.speed = 0; stopHeroActions(); }
   h.blend = 0;
   const sr = st.skillRange || 1;
-  const tgt = nearestEnemy(h.pos, def.kind === 'meteor' ? 18 * sr : (st.ranged ? Math.max(st.range, 12) * sr : 9));
-  h.targetHeading = tgt ? Math.atan2(tgt.pos.x - h.pos.x, tgt.pos.z - h.pos.z) : h.heading;
-  h.skill = { idx: i, def, fx: def.fx || '', kind: def.kind, t: 0, f1: false, f2: false, ticks: 0, target: null, tgtEnemy: tgt || null, dirSet: false };
+  const tgtRange = Math.max(9, def.kind === 'meteor' ? 18 * sr : (st.ranged ? Math.max(st.range, 12) * sr : 9));
+  const tgt = skillFindTarget(tgtRange, G.lastTarget);   // 사거리 내 가장 가까운 살아있는 적(발밑 겹침 포함)
+  const aim = tgt ? aimDirTo(tgt.pos.x, tgt.pos.z, h.heading) : null;
+  if (aim) { h.targetHeading = aim.heading; if (!aim.overlapping) h.heading = aim.heading; }   // 시전 순간 즉시 조준 회전
+  else h.targetHeading = h.heading;
+  h.skill = { idx: i, def, fx: def.fx || '', kind: def.kind, t: 0, f1: false, f2: false, ticks: 0, target: null, tgtEnemy: tgt || null, dirSet: false,
+    aimHeading: aim ? aim.heading : h.heading, aimOverlap: !!(aim && aim.overlapping) };
   if (def.kind === 'meteor') SFX.meteorFall();
   SFX.slash(3);
 }
@@ -12465,7 +12674,21 @@ function castSkill(i) {
 function updateSkill(dt) {
   const h = G.hero, s = h.skill, i = s.idx, def = s.def, st = h.stats;
   s.t += dt; const t = s.t;
-  h.heading = angleLerp(h.heading, h.targetHeading, 1 - Math.exp(-12 * dt));
+  // 스킬 중 타겟 재확인·재조준 — 타겟이 죽거나 사라졌으면 발밑~근접의 살아있는 적으로 즉시 재타겟팅
+  {
+    let tg = s.tgtEnemy;
+    if (!tg || tg.dead || !enemyInActiveRegion(tg)) tg = nearestEnemy(h.pos, 18);
+    if (tg) {
+      s.tgtEnemy = tg;
+      const ad = aimDirTo(tg.pos.x, tg.pos.z, s.aimHeading === undefined ? h.heading : s.aimHeading);
+      s.aimHeading = ad.heading; s.aimOverlap = ad.overlapping;
+      if (!ad.overlapping) h.targetHeading = ad.heading;
+    }
+  }
+  // 조준 방향(겹침이면 영웅 전방 폴백) — 영웅 회전은 빠르게(시전 순간 이미 스냅된 방향 유지)
+  const aimH = (s.aimHeading === undefined) ? h.heading : s.aimHeading;
+  h.heading = angleLerp(h.heading, h.targetHeading, 1 - Math.exp(-26 * dt));
+  if (!h.manualMove) h.heading = angleLerp(h.heading, aimH, 1 - Math.exp(-26 * dt));
   // #11 이동 중 스킬: 하체 이동 클립 유지 (발이 멈추지 않음)
   if (h.manualMove) {
     const wantRun = h.moveSpd > h.stats.spd * 0.58;
@@ -12474,7 +12697,7 @@ function updateSkill(dt) {
     h.mixer.update(dt * mrate);
     h.blend = 0;
   } else if (h.curAct) { stopHeroActions(); h.blend = 0; }
-  const fwd = new THREE.Vector3(Math.sin(h.heading), 0, Math.cos(h.heading));
+  const fwd = new THREE.Vector3(Math.sin(aimH), 0, Math.cos(aimH));   // 추적·겹침 보정된 조준 방향
   const gY = (x, z) => groundY(x, z);
   const col = def.col || 0x8fe8ff;
   const fx = def.fx || def.kind;
@@ -12497,7 +12720,7 @@ function updateSkill(dt) {
       spawnRing({ pos: rc, r0: 0.4, r1: 3.6 * R, color: 0xfff4d0, life: 0.32, y: rc.y });
       const lp = P(4.6); spawnLightPillar(new THREE.Vector3(lp.x, gY(lp.x, lp.z), lp.z), 0xffe08a, { radius: 0.9, height: 12, life: 0.5, ringR: 3.2 * R });
       for (let k = 0; k < 16; k++) { const p = P(rand(1, 6.2), rand(-2.2, 2.2), rand(0.3, 1.6)); spawnSprite({ pos: p, vel: new THREE.Vector3(rand(-1, 1), rand(1.5, 4.2), rand(-1, 1)), color: pick([0xffd45a, 0xfff0b0, col]), scale: rand(0.25, 0.6), endScale: 0.02, life: rand(0.4, 0.8), drag: 1.2 }); }
-      const r = skillConeHit(hx, hz, h.heading, 6.8 * R, 0.62, def, st, { kbPow: 6.8, kbTime: 0.3, type: 'gold' });
+      const r = skillConeHit(hx, hz, aimH, 6.8 * R, 0.62, def, st, { kbPow: 6.8, kbTime: 0.3, type: 'gold' });
       shake(0.6); hitstop(r.hits ? 0.05 : 0.02); SFX.quake();
     }
     if (finish(dur)) return;
@@ -12537,13 +12760,8 @@ function updateSkill(dt) {
     if (!s.f1 && t >= 0.06) {
       s.f1 = true;
       let target = P(5.8); target.y = gY(target.x, target.z);
-      const cands = G.enemies.filter(e => !e.dead && enemyInActiveRegion(e) && Math.hypot(e.pos.x - hx, e.pos.z - hz) < 17 * R);
-      if (cands.length) {
-        cands.sort((a, b) => Math.hypot(a.pos.x - hx, a.pos.z - hz) - Math.hypot(b.pos.x - hx, b.pos.z - hz));
-        const c = cands.slice(0, Math.min(2, cands.length));
-        target = new THREE.Vector3(c.reduce((s2, e) => s2 + e.pos.x, 0) / c.length, 0, c.reduce((s2, e) => s2 + e.pos.z, 0) / c.length);
-        target.y = gY(target.x, target.z);
-      }
+      const cc = meteorClusterCenter(skillFindTarget(17 * R, s.tgtEnemy), 2, R);
+      if (cc) { target = new THREE.Vector3(cc.x, 0, cc.z); target.y = gY(target.x, target.z); }
       s.target = target;
       spawnMeteor(target, (tp) => {
         spawnLightPillar(tp, 0xfff0b0, { radius: 1.6, height: 26, life: 0.7, ringR: 7.6 * R });
@@ -12566,7 +12784,7 @@ function updateSkill(dt) {
       const pts = []; for (let k = 0; k < 8; k++) { const p0 = P(rand(0.8, 6.0), rand(-2.6, 2.6)); p0.y = gY(p0.x, p0.z); pts.push(p0); }
       spawnRockShards(pts, 0xff6a20, 2);
       for (let k = 0; k < 14; k++) { const p = P(rand(0.5, 5.8), rand(-3, 3), 0.3); spawnSprite({ pos: p, vel: new THREE.Vector3(rand(-1.8, 1.8), rand(1.2, 3.2), rand(-1.8, 1.8)), color: 0x5c5044, scale: rand(0.8, 1.7), endScale: 2.8, life: rand(0.5, 1.0), normal: true, opacity: 0.45, drag: 1.2 }); }
-      const r = skillConeHit(hx, hz, h.heading, 6.8 * R, 0.7, def, st, { kbPow: 7.6, kbTime: 0.32, type: 'skill' });
+      const r = skillConeHit(hx, hz, aimH, 6.8 * R, 0.7, def, st, { kbPow: 7.6, kbTime: 0.32, type: 'skill' });
       shake(1.0); hitstop(r.hits ? 0.06 : 0.03); SFX.quake();
     }
     if (finish(dur)) return;
@@ -12639,7 +12857,7 @@ function updateSkill(dt) {
       const reach = 16 * R;
       const end = new THREE.Vector3(hx + fwd.x * reach, hy + 1.4, hz + fwd.z * reach);
       // 먼저 적중 판정(관통) 후, 실제 날아가는 번개 창 + 연쇄 번개 연출
-      const r = skillLineHit(hx, hz, h.heading, reach, 1.5, def, st, { kbPow: 4.5, kbTime: 0.2, type: 'skill' });
+      const r = skillLineHit(hx, hz, aimH, reach, 1.5, def, st, { kbPow: 4.5, kbTime: 0.2, type: 'skill' });
       spawnOrbProj(from, end, 0x9fe0ff, {
         size: 0.42, speed: 62, dur: 0.2,
         onHit: (tp) => {
@@ -12694,13 +12912,8 @@ function updateSkill(dt) {
     if (!s.f1 && t >= 0.06) {
       s.f1 = true;
       let target = P(5.8); target.y = gY(target.x, target.z);
-      const cands = G.enemies.filter(e => !e.dead && enemyInActiveRegion(e) && Math.hypot(e.pos.x - hx, e.pos.z - hz) < 17 * R);
-      if (cands.length) {
-        cands.sort((a, b) => Math.hypot(a.pos.x - hx, a.pos.z - hz) - Math.hypot(b.pos.x - hx, b.pos.z - hz));
-        const c = cands.slice(0, Math.min(3, cands.length));
-        target = new THREE.Vector3(c.reduce((s2, e) => s2 + e.pos.x, 0) / c.length, 0, c.reduce((s2, e) => s2 + e.pos.z, 0) / c.length);
-        target.y = gY(target.x, target.z);
-      }
+      const cc = meteorClusterCenter(skillFindTarget(17 * R, s.tgtEnemy), 3, R);
+      if (cc) { target = new THREE.Vector3(cc.x, 0, cc.z); target.y = gY(target.x, target.z); }
       s.target = target;
       spawnMeteor(target, (tp) => {
         spawnLightPillar(tp, 0x9aa8ff, { radius: 1.8, height: 28, life: 0.7, ringR: 8.4 * R });
@@ -12727,6 +12940,7 @@ function updateSkill(dt) {
       s.f1 = true;
       const dash = 6.2 * Math.min(1.1, R);
       const from = new THREE.Vector3(hx, hy, hz);
+      s.dashFromX = hx; s.dashFromZ = hz;   // 돌진 전 위치 — 베기 판정을 출발~도착 중간 중심으로 넓혀 겹친 몹도 놓치지 않는다
       // 잔상(암영 연기) + 짧은 돌진
       for (let k = 0; k < 6; k++) { const p = from.clone().addScaledVector(fwd, dash * (k / 6)); spawnSprite({ pos: new THREE.Vector3(p.x, hy + rand(0.6, 1.6), p.z), color: pick([0x6a3c9a, 0x9a6cff, 0x2a1444]), scale: rand(0.8, 1.4), endScale: 0.2, life: 0.35 + k * 0.03, opacity: 0.6, normal: true, fadePow: 1.6 }); }
       h.pos.x += fwd.x * dash; h.pos.z += fwd.z * dash; clampWorldPos(h.pos); h.root.position.copy(h.pos);
@@ -12737,7 +12951,7 @@ function updateSkill(dt) {
       s.f2 = true;
       const cx = h.pos.x, cz = h.pos.z;
       for (let k = 0; k < 2; k++) spawnSlashArc({ _geo: ARC_GEO.c1, tex: TEX.arc1, color: k ? 0xffffff : col, pos: [cx, h.pos.y + 0.95, cz], rotX: 0.1, rotY: h.heading, startAngle: 1.3, sweep: -1.25, scaleFrom: 0.5, scaleTo: 0.95 * R, life: 0.25, bulge: 0.6, opacity: 0.95 });
-      const r = skillAreaHit(cx, cz, 3.9 * R, def, st, { crit: Math.random() < Math.min(0.95, (st.crit + 35) / 100), kbPow: 5.5, kbTime: 0.25, type: 'skill' });
+      const r = skillAreaHit(s.dashFromX !== undefined ? (cx + s.dashFromX) * 0.5 : cx, s.dashFromZ !== undefined ? (cz + s.dashFromZ) * 0.5 : cz, 3.9 * R, def, st, { crit: Math.random() < Math.min(0.95, (st.crit + 35) / 100), kbPow: 5.5, kbTime: 0.25, type: 'skill' });
       spawnDecal({ tex: TEX.crackCyan, pos: new THREE.Vector3(cx, gY(cx, cz) + 0.05, cz), size: 4.2 * R, life: 0.8, opacity: 0.6, hold: 0.2, scaleFrom: 0.2, color: 0xb88cff });
       if (r.hits) { shake(0.35); hitstop(0.05); SFX.hit(true); }
     }
@@ -12754,7 +12968,7 @@ function updateSkill(dt) {
     while (s.ticks < 2 && t >= volleys[s.ticks]) {
       const vi = s.ticks; s.ticks++;
       for (let k = 0; k < 6; k++) {
-        const a = h.heading + (k - 2.5) * 0.42 + (vi ? 0.21 : 0) + rand(-0.05, 0.05);
+        const a = aimH + (k - 2.5) * 0.42 + (vi ? 0.21 : 0) + rand(-0.05, 0.05);
         const dx = Math.sin(a), dz = Math.cos(a);
         const from = new THREE.Vector3(hx + dx * 0.5, hy + 1.25, hz + dz * 0.5);
         const to = new THREE.Vector3(hx + dx * 9.5 * R, hy + 1.1, hz + dz * 9.5 * R);
@@ -12768,6 +12982,9 @@ function updateSkill(dt) {
           }
         });
       }
+      // 겹침/근접 타겟 보정 — 표창이 멀리 날아가 발밑 적이 빠지지 않도록 영웅 주변 판정 보강
+      const nearHit = skillAreaHit(hx, hz, 2.4 * R, def, st, { mult: 0.155, kbPow: 2.0, kbTime: 0.14, type: 'skill' });
+      if (nearHit.hits) { SFX.hit(false); shake(0.14); }
     }
     if (finish(dur)) return;
   } else if (fx === 'smoke_bomb') {
@@ -12809,7 +13026,7 @@ function updateSkill(dt) {
       const from = heroLocalToWorld([-0.2, 1.42, 0.7]);
       const reach = 18 * R;
       const to = new THREE.Vector3(hx + fwd.x * reach, hy + 1.35, hz + fwd.z * reach);
-      const r = skillLineHit(hx, hz, h.heading, reach, 1.4, def, st, { kbPow: 3.2, kbTime: 0.18, type: 'skill' });
+      const r = skillLineHit(hx, hz, aimH, reach, 1.4, def, st, { kbPow: 3.2, kbTime: 0.18, type: 'skill' });
       spawnArrowProj(from, to, 0x8aff9a, { speed: 48, shaft: 0x6a8a4a, onArrive: (tp) => spawnRing({ pos: new THREE.Vector3(tp.x, gY(tp.x, tp.z) + 0.07, tp.z), r0: 0.4, r1: 2.6 * R, color: 0x8aff9a, life: 0.3, y: gY(tp.x, tp.z) + 0.07 }) });
       for (let k = 0; k < 3; k++) spawnSlashArc({ _geo: ARC_GEO.c2, tex: TEX.arc2, color: 0x8aff9a, pos: [hx + fwd.x * (1.2 + k * 2.2), hy + 1.3, hz + fwd.z * (1.2 + k * 2.2)], rotX: 0, rotY: h.heading, startAngle: 1.5, sweep: -0.6, scaleFrom: 0.2, scaleTo: 0.72, life: 0.22, bulge: 0.2, opacity: 0.75 });
       if (r.hits) { shake(0.3); hitstop(0.04); }
@@ -12822,10 +13039,19 @@ function updateSkill(dt) {
       const vi = s.ticks; s.ticks++;
       SFX.slash(vi ? 2 : 1);
       const from = heroLocalToWorld([-0.2, 1.4, 0.7]);
+      const tg = skillFindTarget(13 * R + 2, s.tgtEnemy);
+      const tgD = tg ? Math.hypot(tg.pos.x - hx, tg.pos.z - hz) : 999;
+      const converge = tg && tgD <= 2.5 * R;   // 발밑~근접 타겟이면 화살을 그 몹 쪽으로 모아 명중 보장
       for (let k = 0; k < 4; k++) {
-        const a = h.heading + (k - 1.5) * 0.26 + (vi ? 0.13 : 0);
-        const dx = Math.sin(a), dz = Math.cos(a);
-        const to = new THREE.Vector3(hx + dx * 13 * R, hy + 1.25, hz + dz * 13 * R);
+        let to;
+        if (converge) {
+          const side = (k - 1.5) * 0.55 * R, fj = (k % 2 ? 0.5 : -0.5) * R;
+          to = new THREE.Vector3(tg.pos.x + Math.cos(aimH) * side + Math.sin(aimH) * fj, hy + 1.25, tg.pos.z - Math.sin(aimH) * side + Math.cos(aimH) * fj);
+        } else {
+          const a = aimH + (k - 1.5) * 0.26 + (vi ? 0.13 : 0);
+          const dx = Math.sin(a), dz = Math.cos(a);
+          to = new THREE.Vector3(hx + dx * 13 * R, hy + 1.25, hz + dz * 13 * R);
+        }
         const tx = to.x, tz = to.z;
         spawnArrowProj(from, to, 0x9ff0a0, { speed: 42, shaft: 0x6a8a4a, onArrive: (tp) => { spawnSprite({ pos: tp.clone(), color: 0xa0ffa0, scale: 0.9, endScale: 0.15, life: 0.18 }); skillAreaHit(tx, tz, 1.35 * R, def, st, { mult: 0.23, kbPow: 1.8, kbTime: 0.12, type: 'skill' }); } });
       }
@@ -12858,13 +13084,8 @@ function updateSkill(dt) {
     if (!s.f1 && t >= 0.1) {
       s.f1 = true;
       let target = P(6.2); target.y = gY(target.x, target.z);
-      const cands = G.enemies.filter(e => !e.dead && enemyInActiveRegion(e) && Math.hypot(e.pos.x - hx, e.pos.z - hz) < 17 * R);
-      if (cands.length) {
-        cands.sort((a, b) => Math.hypot(a.pos.x - hx, a.pos.z - hz) - Math.hypot(b.pos.x - hx, b.pos.z - hz));
-        const c = cands.slice(0, Math.min(3, cands.length));
-        target = new THREE.Vector3(c.reduce((s2, e) => s2 + e.pos.x, 0) / c.length, 0, c.reduce((s2, e) => s2 + e.pos.z, 0) / c.length);
-        target.y = gY(target.x, target.z);
-      }
+      const cc = meteorClusterCenter(skillFindTarget(17 * R, s.tgtEnemy), 3, R);
+      if (cc) { target = new THREE.Vector3(cc.x, 0, cc.z); target.y = gY(target.x, target.z); }
       s.target = target;
       spawnDecal({ tex: TEX.runeCircleCyan, pos: new THREE.Vector3(target.x, target.y + 0.07, target.z), size: 11 * R, life: 1.0, opacity: 0.7, hold: 0.55, scaleFrom: 0.2, color: 0xa0ff90, spin: 1.0 });
       const N = 12;
@@ -13812,6 +14033,35 @@ function createEnemy(cfg) {
   return e;
 }
 
+/* ---------- 필드 팩 균등 산개 스폰 ----------
+   같은 pack(혼성 팩 포함)의 몬스터 전체를 팩 중심 기준 한 고리 위에 각도를 균등 분배해 배치한다.
+   → 생성 시점부터 서로 겹치지 않고(같은 팩은 링크 어그로 거리 9m 안), 빈 구간/뭉침 없이 분포한다. */
+function spawnFieldPacks(rows, opt) {
+  opt = opt || {};
+  const groups = [], byPack = {};
+  for (const s of rows) {
+    const key = s.pack || ('__' + groups.length);
+    let g = byPack[key];
+    if (!g) { g = byPack[key] = { pack: s.pack, x: s.x, z: s.z, r: s.r, rows: [] }; groups.push(g); }
+    g.rows.push(s);
+  }
+  for (const g of groups) {
+    const total = g.rows.reduce((a, s) => a + s.n, 0);
+    const baseA = rand(0, TAU);
+    let idx = 0;
+    for (const s of g.rows) {
+      for (let i = 0; i < s.n; i++, idx++) {
+        const a = baseA + idx * (TAU / Math.max(1, total)) + rand(-0.14, 0.14);
+        const d = total > 1 ? g.r * (0.80 + rand(0, 0.20)) : 0;
+        let x = g.x + Math.cos(a) * d, z = g.z + Math.sin(a) * d;
+        if (opt.xMin !== undefined) x = clamp(x, opt.xMin, opt.xMax);
+        if (opt.zMin !== undefined) z = clamp(z, opt.zMin, opt.zMax);
+        createEnemy({ kind: s.kind, x, z, pack: s.pack, region: opt.region });
+      }
+    }
+  }
+}
+
 async function initEnemies() {
   const gltf = await parseOrc();
   ORC_TPL = gltf.scene;
@@ -13838,13 +14088,8 @@ async function initEnemies() {
       }
     } catch (e) { console.warn('[DP] goblin setup failed', e); DP_GOB = null; }
   }
-  // 필드 팩 (220×220 · 다종 몬스터)
-  for (const s of R1_SPAWNS) {
-    for (let i = 0; i < s.n; i++) {
-      const a = rand(0, TAU), d = s.n > 1 ? rand(0, s.r) : 0;
-      createEnemy({ kind: s.kind, x: clamp(s.x + Math.cos(a) * d, -FIELD_HALF + 2, FIELD_HALF - 2), z: clamp(s.z + Math.sin(a) * d, -128, FENCE_Z - 3.5), pack: s.pack });
-    }
-  }
+  // 필드 팩 (220×220 · 다종 몬스터) — 팩 단위 링 균등 산개
+  spawnFieldPacks(R1_SPAWNS, { xMin: -FIELD_HALF + 2, xMax: FIELD_HALF - 2, zMin: -128, zMax: FENCE_Z - 3.5 });
   // 희소 필드 정예 6마리
   for (const c of R1_CHAMPIONS) createEnemy({ kind: c.kind, x: c.x, z: c.z, champion: c });
   // 필드 보스: 정찰대장 오크
@@ -13859,10 +14104,7 @@ async function initEnemies() {
   for (const p of [[-8, 6], [8, 6]]) createEnemy({ kind: 'skeleton', x: ARENA.x + p[0], z: ARENA.z + p[1], lair: true, pack: 'lair' });
   // ---- 2~6지역 필드 팩 · 정예 5마리 · 필드 보스 (지역별 고유) ----
   for (let reg = 2; reg <= 6; reg++) {
-    for (const sp of (REGION_SPAWNS[reg] || [])) for (let i = 0; i < sp.n; i++) {
-      const a = rand(0, TAU), d = sp.n > 1 ? rand(0, sp.r) : 0;
-      createEnemy({ kind: sp.kind, x: clamp(sp.x + Math.cos(a) * d, -103, 103), z: clamp(sp.z + Math.sin(a) * d, -123, 37), pack: sp.pack, region: reg });
-    }
+    spawnFieldPacks(REGION_SPAWNS[reg] || [], { xMin: -103, xMax: 103, zMin: -123, zMax: 37, region: reg });
     for (const c of (REGION_CHAMPS[reg] || [])) createEnemy({ kind: c.kind, x: c.x, z: c.z, champion: c, region: reg });
     const rb = REGION_BOSS[reg]; if (rb) createEnemy({ kind: rb.kind, x: rb.x, z: rb.z, bossId: rb.id, region: reg });
   }
@@ -14382,12 +14624,35 @@ function updateEnemies(dt) {
       if (!heroDead && !inSafe && dist < 4.4 && distHome < 3.5) aggroEnemy(e, true);
     }
 
-    // separation between enemies
+    // separation between enemies (같은 지역·같은 존의 살아있는 적끼리 — 대기·추적·귀환·공격 중 모두 겹침 방지)
+    // · 다른 지역 적은 좌표계만 같을 뿐 무관하므로 제외(이전엔 타 지역 적이 서로를 밀어내는 버그가 있었음)
+    // · minD 박스 사전 컷으로 먼 적은 hypot 없이 즉시 스킵(성능 저하 없음)
     for (const o of G.enemies) {
-      if (o === e || o.dead || (o.isLair && !o.active)) continue;
-      const ox = e.pos.x - o.pos.x, oz = e.pos.z - o.pos.z; const od = Math.hypot(ox, oz);
-      const minD = (e.radius + o.radius) * 0.9;
-      if (od > 0.001 && od < minD) { const push = (minD - od) * 0.5; e.pos.x += (ox / od) * push; e.pos.z += (oz / od) * push; }
+      if (o === e || o.dead) continue;
+      if (o.isLair !== e.isLair) continue;
+      if (e.isLair) { if (!o.active || o.lairId !== e.lairId) continue; }
+      else if ((o.region || 1) !== (e.region || 1)) continue;
+      const minD = (e.radius + o.radius) * 1.08;
+      const ox = e.pos.x - o.pos.x; if (ox >= minD || ox <= -minD) continue;
+      const oz = e.pos.z - o.pos.z; if (oz >= minD || oz <= -minD) continue;
+      const od = Math.sqrt(ox * ox + oz * oz);
+      if (od > 0.001) { const push = (minD - od) * 0.5; e.pos.x += (ox / od) * push; e.pos.z += (oz / od) * push; }
+      else { e.pos.x += rand(-0.15, 0.15); e.pos.z += rand(-0.15, 0.15); }   // 완전히 같은 좌표면 살짝 비켜서게
+    }
+    // 영웅 ↔ 몬스터 소프트 분리 — 추격·공격 중 영웅 발밑까지 파고들어 한 점(0~0.5m)으로 겹치지 않게 살짝 밀어낸다
+    // (영웅은 22%만 밀리고 clampWorldPos로 벽·울타리·아레나 밖/안전지대 밖으로 절대 뚫리지 않음 · 몹은 아래 경계 클램프를 그대로 받음)
+    if (!heroDead && e.state !== 'return') {
+      const hpx = h.pos.x - e.pos.x, hpz = h.pos.z - e.pos.z, hpd = Math.hypot(hpx, hpz);
+      const minHD = 0.72 + Math.min(0.45, e.radius * 0.35) + (e.isBoss ? 0.3 : 0);
+      if (hpd < minHD) {
+        const pen = minHD - hpd;
+        let nx, nz;
+        if (hpd > 0.001) { nx = hpx / hpd; nz = hpz / hpd; }
+        else { const a = rand(0, TAU); nx = Math.cos(a); nz = Math.sin(a); }
+        e.pos.x -= nx * pen * 0.78; e.pos.z -= nz * pen * 0.78;
+        h.pos.x += nx * pen * 0.22; h.pos.z += nz * pen * 0.22;
+        clampWorldPos(h.pos); h.root.position.copy(h.pos);
+      }
     }
     // bounds + terrain height
     if (G.zone === 'lair' && e.isLair) {
@@ -14565,7 +14830,7 @@ function updateQuestHud() {
   const el = $('#questTitle'), cnt = $('#questCount'), go = $('#questGo');
   if (!el) return;
   const t = getTrackedQuest();
-  el.textContent = (t.type === 'bounty' ? '[현상금] ' : '') + t.q.title;
+  el.textContent = (t.type === 'bounty' ? '[반복] ' : '[메인] ') + t.q.title;   // 메인/반복 배지 — 반복 현상금이 '오크 잡기'처럼 계속 되풀이돼 보이지 않게 구분
   cnt.textContent = questProgressText(t.q, t.prog);
   if (go) go.textContent = G.auto.on ? '정지' : '이동';
   const qdot = $('#tabQuestDot'); if (qdot) qdot.style.display = (mainQuestDone() || t.prog === 0) ? '' : 'none';
@@ -14806,7 +15071,7 @@ function bindPress(el, fn) {
     if (e.pointerType === 'mouse') { try { el.setPointerCapture && el.setPointerCapture(e.pointerId); } catch (_) {} }
     fire();
   });
-  el.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); fire(); }, { passive: false });
+  el.addEventListener('touchstart', e => { if (e.cancelable) e.preventDefault(); e.stopPropagation(); fire(); }, { passive: false });
   const rel = () => { clearTimeout(upT); upT = setTimeout(() => el.classList.remove('pressed'), 80); };
   el.addEventListener('pointerup', rel); el.addEventListener('pointercancel', rel);
   el.addEventListener('touchend', rel); el.addEventListener('touchcancel', rel);
@@ -14815,15 +15080,17 @@ function bindPress(el, fn) {
 }
 
 /* ---------- 기본 공격 버튼: 탭=1회 공격 + 꾹 누르기(Hold-to-Attack)면 콤보 연속 자동 발동 ----------
-   · 추적할 pointerId를 하나만 정해 두어 멀티터치(조이스틱 이동 + 공격, 스킬 즉시 취소/전환)와 충돌하지 않는다.
-   · pointerup · pointercancel · 버튼 밖 이탈 · blur · visibilitychange(탭 숨김) · 모달 열림 시 즉시 해제. */
-function startAttackHold(pointerId) {
-  G.atkHold.active = true; G.atkHold.id = pointerId; G.atkHold.startT = G.time;
+   · 추적할 pointerId(또는 터치 폴백 ID)를 하나만 정해 두어 멀티터치(조이스틱 이동 + 공격, 스킬 전환)와 충돌하지 않는다.
+   · 터치는 손가락을 실제로 뗄 때(pointerup/pointercancel/touchend/touchcancel)까지 유지 — 엄지가 버튼 위에서 미끄러져도 해제되지 않는다.
+   · 마우스는 버튼 밖으로 나가면(여유 28px) 해제. blur · visibilitychange(탭 숨김) · 모달 열림 시 해제. */
+function startAttackHold(pointerId, pointerType, touchId) {
+  G.atkHold.active = true; G.atkHold.id = pointerId; G.atkHold.type = pointerType || 'mouse';
+  G.atkHold.touchId = touchId === undefined ? null : touchId; G.atkHold.startT = G.time;
 }
 function endAttackHold(pointerId) {
   if (!G.atkHold || !G.atkHold.active) return;
   if (pointerId !== undefined && G.atkHold.id !== null && pointerId !== G.atkHold.id) return;
-  G.atkHold.active = false; G.atkHold.id = null; G.atkHold.startT = 0;
+  G.atkHold.active = false; G.atkHold.id = null; G.atkHold.type = null; G.atkHold.touchId = null; G.atkHold.startT = 0;
   // 꾹 누르기가 예약한 다음 타가 있으면 취소 — 손을 떼는 즉시 현재 스윙까지만 마치고 멈춘다
   // (빠른 연타로 직접 예약한 콤보 큐잉은 holdQ=false 라 건드리지 않는다)
   const h = G.hero;
@@ -14833,7 +15100,7 @@ function endAttackHold(pointerId) {
 function bindAttackButton(el) {
   if (!el) return;
   let upT = 0, lastFire = 0;
-  const OUT_MARGIN = 18;   // 버튼 밖으로 이만큼(px) 넘어가면 안전 해제
+  const MOUSE_MARGIN = 28;   // 마우스: 버튼 밖으로 이만큼(px) 넘어가면 안전 해제 (터치는 이동으로 해제하지 않음)
   const fire = () => {
     const now = performance.now();
     if (now - lastFire < 80) return;
@@ -14844,37 +15111,61 @@ function bindAttackButton(el) {
   };
   const inside = (x, y) => {
     const r = el.getBoundingClientRect();
-    return x >= r.left - OUT_MARGIN && x <= r.right + OUT_MARGIN && y >= r.top - OUT_MARGIN && y <= r.bottom + OUT_MARGIN;
+    return x >= r.left - MOUSE_MARGIN && x <= r.right + MOUSE_MARGIN && y >= r.top - MOUSE_MARGIN && y <= r.bottom + MOUSE_MARGIN;
   };
-  el.style.touchAction = 'none';
+  el.style.touchAction = 'none'; el.style.userSelect = 'none'; el.style.webkitUserSelect = 'none'; el.style.webkitTouchCallout = 'none';
   el.addEventListener('pointerdown', e => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     e.preventDefault(); e.stopPropagation();
     // 마우스만 포인터 캡처(터치는 암묵적 캡처 유지) — 멀티터치에서 다른 손가락 입력을 뺐지 않는다
     if (e.pointerType === 'mouse') { try { el.setPointerCapture && el.setPointerCapture(e.pointerId); } catch (_) {} }
-    startAttackHold(e.pointerId);
+    startAttackHold(e.pointerId, e.pointerType || 'mouse', null);
     fire();
   });
-  el.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); fire(); }, { passive: false });
+  // 터치 이벤트 폴백(PointerEvent 미지원 WebView 등) — pointerdown 이 이미 홀드를 시작했으면 덮어쓰지 않는다
+  el.addEventListener('touchstart', e => {
+    if (e.cancelable) e.preventDefault(); e.stopPropagation();
+    if (!G.atkHold.active) {
+      const t0 = e.changedTouches && e.changedTouches[0];
+      startAttackHold('touch', 'touchOnly', t0 ? t0.identifier : null);
+    }
+    fire();
+  }, { passive: false });
+  // 손가락이 버튼 위에서 조금 미끄러져도 계속 연타 — 터치는 이동으로 해제하지 않는다(마우스만 밖으로 나가면 해제)
   const onMove = e => {
     if (!G.atkHold.active || e.pointerId !== G.atkHold.id) return;
-    if (!inside(e.clientX, e.clientY)) endAttackHold(e.pointerId);   // 손가락이 버튼 밖으로 벗어나면 해제
+    if (G.atkHold.type !== 'mouse') return;
+    if (!inside(e.clientX, e.clientY)) endAttackHold(e.pointerId);
   };
   el.addEventListener('pointermove', onMove);
   window.addEventListener('pointermove', onMove);
-  const release = e => {
+  const onUp = e => {
     if (G.atkHold.active && e.pointerId === G.atkHold.id) endAttackHold(e.pointerId);
     clearTimeout(upT); upT = setTimeout(() => { if (!G.atkHold.active) el.classList.remove('pressed'); }, 80);
   };
-  el.addEventListener('pointerup', release); el.addEventListener('pointercancel', release);
-  window.addEventListener('pointerup', e => { if (G.atkHold.active && e.pointerId === G.atkHold.id) endAttackHold(e.pointerId); });
-  window.addEventListener('pointercancel', e => { if (G.atkHold.active && e.pointerId === G.atkHold.id) endAttackHold(e.pointerId); });
-  el.addEventListener('touchend', release); el.addEventListener('touchcancel', release);
+  el.addEventListener('pointerup', onUp); el.addEventListener('pointercancel', onUp);
+  window.addEventListener('pointerup', onUp);
+  window.addEventListener('pointercancel', onUp);
+  // 터치 안전망: pointerup 이 누락되더라도 손가락을 실제로 뗐을 때만 해제(다른 손가락의 조이스틱은 건드리지 않음)
+  const onTouchEnd = e => {
+    if (!G.atkHold.active) return;
+    if (G.atkHold.type === 'touchOnly') {
+      const tl = e.changedTouches ? Array.prototype.slice.call(e.changedTouches) : [];
+      if (G.atkHold.touchId === null) { if (!e.touches || e.touches.length === 0) endAttackHold(); }
+      else if (tl.some(t => t.identifier === G.atkHold.touchId)) endAttackHold();
+    } else if (G.atkHold.type === 'touch') {
+      if (!e.touches || e.touches.length === 0) endAttackHold();
+    }
+    clearTimeout(upT); upT = setTimeout(() => { if (!G.atkHold.active) el.classList.remove('pressed'); }, 80);
+  };
+  el.addEventListener('touchend', onTouchEnd); el.addEventListener('touchcancel', onTouchEnd);
+  window.addEventListener('touchend', onTouchEnd); window.addEventListener('touchcancel', onTouchEnd);
   window.addEventListener('blur', () => endAttackHold());
   document.addEventListener('visibilitychange', () => { if (document.hidden) endAttackHold(); });
   // 키보드(Enter/Space)는 기존처럼 1회 공격
   el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); SFX.unlock(); doAttack(); } });
   el.addEventListener('contextmenu', e => e.preventDefault());
+  el.addEventListener('dragstart', e => e.preventDefault());
 }
 
 /* ---------- 입력 ---------- */
@@ -14886,7 +15177,7 @@ function setupInput() {
   // #12 카메라 줌 사고 방지: 핀치(두 손가락) 줌은 완전히 제거하고 +/- 버튼·휠(데스크톱)로만 조절
   document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
   document.addEventListener('gesturechange', e => e.preventDefault(), { passive: false });
-  document.addEventListener('touchmove', e => { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
+  document.addEventListener('touchmove', e => { if (e.cancelable && e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });   // cancelable=false 에 preventDefault 하면 콘솔 에러(스크롤 진행 중) → 가드
   // ---- 플로팅 조이스틱 : 화면 왼쪽(x < 52%) 빈 곳을 터치/드래그하면 그 지점을 중심으로 등장 ----
   const fj = $('#joyFloat'), fk = $('#joyFloatKnob');
   let floatJoyId = null, floatCx = 0, floatCy = 0;
@@ -16693,32 +16984,33 @@ function renderPanel() {
   const name = G.panel;
   let html = '';
   if (name === 'quest') {
-    const tracked = S.quest.tracked || { type: 'main' };
-    html += `<div class="p-note">현재 추적 중인 퀘스트 목표를 향해 바닥 빛줄기가 이어집니다. 트래커의 <b>[이동]</b> 버튼으로 자동 이동!</div>`;
-    html += `<div class="p-sec">메인 퀘스트 <small>1지역 · 푸른 숲 전초기지</small></div>`;
+    const tracked = getTrackedQuest();
+    const mainDone = mainQuestDone();
+    html += `<div class="p-note">현재 추적 중인 퀘스트 목표를 향해 바닥 빛줄기가 이어집니다. 트래커의 <b>[이동]</b> 버튼으로 자동 이동!<br><b>[메인]</b> 퀘스트를 완료하면 <b>[반복]</b> 현상금을 추적할 수 있습니다.</div>`;
+    html += `<div class="p-sec">[메인] 메인 퀘스트 <small>완료되면 다음 메인으로 자동 전환 · 지역별 스토리</small></div>`;
     QUESTS_MAIN.forEach((q, i) => {
       const done = i < S.quest.mainIdx, cur = i === S.quest.mainIdx;
       const prog = cur ? S.quest.mainProg : (done ? q.need : 0);
       const isTracked = cur && tracked.type === 'main';
       html += `<div class="q-row ${done ? 'done' : ''} ${cur ? 'cur' : ''} ${isTracked ? 'tracked' : ''}">
         <div class="q-idx">${done ? '✔' : (cur ? (i + 1) : '🔒')}</div>
-        <div class="q-main"><div class="q-t">${i + 1}. ${q.title} ${isTracked ? '<em>추적 중</em>' : ''}</div>
+        <div class="q-main"><div class="q-t"><span style="color:#ffd27a;font-weight:900">[메인]</span> ${i + 1}. ${q.title} ${isTracked ? '<em>추적 중</em>' : ''}</div>
         <div class="q-d">${q.hint || ''} · 진행 <b>${Math.min(prog, q.need)}/${q.need}</b> · 보상 ${rewardText(q.rw)}</div>
         ${cur ? `<div class="q-bar"><i style="width:${clamp(prog / q.need, 0, 1) * 100}%"></i></div>` : ''}</div>
         ${cur ? `<button data-act="track" data-type="main">${isTracked ? '추적 중' : '추적'}</button>` : ''}
       </div>`;
     });
     if (mainQuestDone()) html += `<div class="q-fin">🎉 1지역 메인 퀘스트 완료 — 2지역(고대 유적 숲)은 이후 개방됩니다.</div>`;
-    html += `<div class="p-sec">반복 현상금 <small>완료 즉시 보상 · 자동 반복</small></div>`;
+    html += `<div class="p-sec">[반복] 반복 현상금 <small>완료 즉시 보상 · 0부터 자동 반복(메인 완료 후 추적 가능)</small></div>`;
     QUESTS_BOUNTY.forEach(b => {
       const prog = S.quest.bountyProg[b.id] || 0;
-      const isTracked = tracked.type === 'bounty' && tracked.id === b.id;
+      const isTracked = tracked.type === 'bounty' && tracked.q.id === b.id;
       html += `<div class="q-row ${isTracked ? 'tracked' : ''}">
         <div class="q-idx">↻</div>
-        <div class="q-main"><div class="q-t">${b.title} ${isTracked ? '<em>추적 중</em>' : ''}</div>
+        <div class="q-main"><div class="q-t"><span style="color:#9fe0ff;font-weight:900">[반복]</span> ${b.title} ${isTracked ? '<em>추적 중</em>' : ''}</div>
         <div class="q-d">진행 <b>${prog}/${b.need}</b> · 보상 ${rewardText(b.rw)}</div>
         <div class="q-bar"><i style="width:${clamp(prog / b.need, 0, 1) * 100}%"></i></div></div>
-        <button data-act="track" data-type="bounty" data-id="${b.id}">${isTracked ? '추적 중' : '추적'}</button>
+        ${mainDone ? `<button data-act="track" data-type="bounty" data-id="${b.id}">${isTracked ? '추적 중' : '추적'}</button>` : `<button disabled title="[메인] 퀘스트를 먼저 완료하면 추적할 수 있습니다">메인 우선</button>`}
       </div>`;
     });
   } else if (name === 'enhance') {
@@ -17041,8 +17333,12 @@ function updateMountBtn() { refreshPanelIfOpen(); }
     if (t.tagName === 'INPUT' && t.type === 'checkbox') { /* handled in change */ return; }
     const act = t.dataset.act;
     if (act === 'track') {
-      S.quest.tracked = t.dataset.type === 'bounty' ? { type: 'bounty', id: t.dataset.id } : { type: 'main' };
-      SFX.click(); updateQuestHud(); renderPanel();
+      if (t.dataset.type === 'bounty' && !mainQuestDone()) {
+        toast('[메인] 퀘스트를 먼저 완료하세요 — 트래커는 메인 퀘스트를 우선 표시합니다');
+      } else {
+        S.quest.tracked = t.dataset.type === 'bounty' ? { type: 'bounty', id: t.dataset.id } : { type: 'main' };
+        SFX.click(); updateQuestHud(); renderPanel();
+      }
     } else if (act === 'enhance') {
       const it = t.dataset.slot ? INV.equipped[t.dataset.slot] : (t.dataset.bag !== '' ? INV.bag[+t.dataset.bag] : null);
       if (it) enhanceItem(it);
