@@ -7357,7 +7357,7 @@ let renderer, scene, camera;
    · 2026-12-23 모바일 WebGL OOM/프리즈 대응: 보통·절전 컬링 거리를 앞당겨 동시 활성 리깅 몹 수를 크게 줄였다 */
 const PERF_PRESETS = {
   low:  { dprCap: 1.00, shadows: false, shadowSize: 512,  shadowEvery: 0, shadowSoft: false, fogMul: 1.35, farLod: 20, cullDist: 24, lodEvery: 6, particleSkip: 0.50, glowMul: 0.70, minimapEvery: 4, emberMul: 0.35, vfxMul: 0.32, vfxCap: 140 },
-  mid:  { dprCap: 1.15, shadows: true,  shadowSize: 512,  shadowEvery: 4, shadowSoft: false, fogMul: 1.00, farLod: 24, cullDist: 28, lodEvery: 4, particleSkip: 0.30, glowMul: 0.86, minimapEvery: 3, emberMul: 0.60, vfxMul: 0.55, vfxCap: 240 },
+  mid:  { dprCap: 1.15, shadows: true,  shadowSize: 512,  shadowEvery: 2, shadowSoft: false, fogMul: 1.00, farLod: 24, cullDist: 28, lodEvery: 4, particleSkip: 0.15, glowMul: 0.94, minimapEvery: 3, emberMul: 0.60, vfxMul: 0.80, vfxCap: 240 },
   high: { dprCap: 1.75, shadows: true,  shadowSize: 2048, shadowEvery: 1, shadowSoft: true,  fogMul: 1.00, farLod: 36, cullDist: 44, lodEvery: 3, particleSkip: 0.00, glowMul: 1.00, minimapEvery: 2, emberMul: 1.00, vfxMul: 1.00, vfxCap: 700 },
 };
 function perfFogMul() { return (G.perf && G.perf.fogMul) || 1; }
@@ -13781,16 +13781,17 @@ function spawnSprite(o) {
 /* ---------- 펄스 링 (바닥 충격파) ---------- */
 function spawnRing(o) {
   const geo = o.flatGeo || new THREE.RingGeometry(0.84, 1.0, 56);
-  const mat = new THREE.MeshBasicMaterial({ color: o.color || 0xffffff, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false, toneMapped: false });
+  const mat = new THREE.MeshBasicMaterial({ color: o.color || 0xffffff, transparent: true, opacity: 1.0, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false, toneMapped: false });
   const m = new THREE.Mesh(geo, mat);
   m.rotation.x = -Math.PI / 2;
   m.position.copy(o.pos); m.position.y = o.y !== undefined ? o.y : 0.06;
   (o.parent || scene).add(m);
+  const r0 = (o.r0 || 0.6) * 1.2, r1 = (o.r1 || 5) * 1.2;   // 충격파 링 +20% (발광 대비 강화)
   return addVfx({
     t: 0, life: o.life || 0.45, update(dt) {
       this.t += dt; const p = this.t / this.life; if (p >= 1) { (o.parent || scene).remove(m); mat.dispose(); if (!o.flatGeo) geo.dispose(); return false; }
-      const r = lerp(o.r0 || 0.6, o.r1 || 5, easeOut(p));
-      m.scale.set(r, r, 1); mat.opacity = 0.95 * Math.pow(1 - p, 1.5);
+      const r = lerp(r0, r1, easeOut(p));
+      m.scale.set(r, r, 1); mat.opacity = Math.pow(1 - p, 1.35);
       return true;
     }
   });
@@ -13807,10 +13808,10 @@ function spawnDecal(o) {
   const m = new THREE.Mesh(geo, mat);
   m.rotation.x = -Math.PI / 2; m.rotation.z = o.rot || rand(0, TAU);
   m.position.copy(o.pos); m.position.y = o.y !== undefined ? o.y : 0.032;
-  const s0 = o.size || 3;
+  const s0 = (o.size || 3) * 1.15;   // 바닥 마법진·균열 +15% (가산 발광 선명도 UP)
   m.scale.set(s0 * (o.scaleFrom || 0.4), s0 * (o.scaleFrom || 0.4), 1);
   (o.parent || scene).add(m);
-  const maxOp = (o.opacity !== undefined ? o.opacity : 1);
+  const maxOp = Math.min(1, (o.opacity !== undefined ? o.opacity : 1) * 1.12);
   return addVfx({
     t: 0, life: o.life || 1.0, update(dt) {
       this.t += dt; const p = this.t / this.life; if (p >= 1) { (o.parent || scene).remove(m); geo.dispose(); mat.dispose(); return false; }
@@ -13866,10 +13867,10 @@ function spawnSlashArc(spec) {
       this.t += dt; const p = this.t / this.life;
       if (p >= 1) { (spec.parent || scene).remove(grp); mat.dispose(); return false; }
       const e = easeOut(p);
-      const s = lerp(spec.scaleFrom || 0.72, spec.scaleTo || 1.22, e);
+      const s = lerp(spec.scaleFrom || 0.72, (spec.scaleTo || 1.22) * 1.18, e);   // 검기 +18% 크게·시원하게
       grp.scale.set(s, s, s);
       mesh.rotation.z = (spec.startAngle || 0) + (spec.sweep || 0) * e;
-      mat.opacity = Math.min(1, p * 10) * Math.pow(1 - p, 1.15) * (spec.opacity || 1);
+      mat.opacity = Math.min(1, p * 10) * Math.pow(1 - p, 1.15) * Math.min(1, (spec.opacity || 1) * 1.18);
       return true;
     }
   });
@@ -14021,16 +14022,16 @@ function spawnExplosion(target, radius, opt) {
   const ty = target.y || 0;
   const c = new THREE.Vector3(target.x, ty + 0.6, target.z);
   const pal = opt.pal || [0xff5a10, 0xff8a20, 0xffc050, 0xffe0a0];
-  const sm = 0.72 + 0.28 * vfxMul();
-  spawnSprite({ pos: new THREE.Vector3(c.x, ty + 1.4, c.z), color: opt.core || 0xfff0c8, scale: 1.8 * sm, endScale: 7.2 * sm, life: 0.26, fadePow: 2.2, opacity: 0.85 });
-  spawnSprite({ pos: new THREE.Vector3(c.x, ty + 1.0, c.z), color: pal[1], scale: 2.6 * sm, endScale: 7.4 * sm, life: 0.55, fadePow: 1.8, opacity: 0.8 });
+  const sm = (0.72 + 0.28 * vfxMul()) * 1.25;   // 중심 코어 섬광 +25%
+  spawnSprite({ pos: new THREE.Vector3(c.x, ty + 1.4, c.z), color: opt.core || 0xfff0c8, scale: 1.8 * sm, endScale: 7.2 * sm, life: 0.26, fadePow: 2.2, opacity: 0.92 });
+  spawnSprite({ pos: new THREE.Vector3(c.x, ty + 1.0, c.z), color: pal[0] || pal[1], scale: 3.1 * sm, endScale: 8.8 * sm, life: 0.58, fadePow: 1.8, opacity: 0.85 });
   for (let i = 0, n1 = vfxN(26); i < n1; i++) {
     const a = rand(0, TAU), sp = rand(3, 12);
-    spawnSprite({ pos: new THREE.Vector3(c.x + rand(-1, 1), rand(0.3, 1.6), c.z + rand(-1, 1)), vel: new THREE.Vector3(Math.cos(a) * sp, rand(1.5, 8), Math.sin(a) * sp), color: pick(pal), scale: rand(1.2, 3.4), endScale: 0.15, life: rand(0.45, 0.95), gravity: 6, drag: 1.4 });
+    spawnSprite({ pos: new THREE.Vector3(c.x + rand(-1, 1), rand(0.3, 1.6), c.z + rand(-1, 1)), vel: new THREE.Vector3(Math.cos(a) * sp, rand(1.5, 8), Math.sin(a) * sp), color: pick(pal), scale: rand(1.5, 3.9), endScale: 0.15, life: rand(0.45, 0.95), gravity: 6, drag: 1.4 });
   }
   for (let i = 0, n2 = vfxN(16); i < n2; i++) {
     const a = rand(0, TAU), r = rand(0, radius * 0.7);
-    spawnSprite({ pos: new THREE.Vector3(c.x + Math.cos(a) * r, rand(0.2, 1), c.z + Math.sin(a) * r), vel: new THREE.Vector3(rand(-0.4, 0.4), rand(2, 5.5), rand(-0.4, 0.4)), color: pick(pal), scale: rand(0.2, 0.55), endScale: 0.02, life: rand(0.7, 1.5), drag: 0.3 });
+    spawnSprite({ pos: new THREE.Vector3(c.x + Math.cos(a) * r, rand(0.2, 1), c.z + Math.sin(a) * r), vel: new THREE.Vector3(rand(-0.4, 0.4), rand(2, 5.5), rand(-0.4, 0.4)), color: pick(pal), scale: rand(0.25, 0.65), endScale: 0.02, life: rand(0.7, 1.5), drag: 0.3 });
   }
   spawnRing({ pos: new THREE.Vector3(c.x, ty, c.z), r0: 0.8, r1: radius * 1.45, color: pal[1], life: 0.5 });
   spawnRing({ pos: new THREE.Vector3(c.x, ty, c.z), r0: 0.4, r1: radius * 0.9, color: pal[3], life: 0.32 });
@@ -14084,10 +14085,10 @@ function spawnRuneDome(pos, color) {
 
 /* ---------- 초승달 궤적 스펙 생성기 ---------- */
 const ARC_GEO = {
-  c1: makeArcGeometry(0.62, 2.05, 2.15, 0.62, 44),   // 대각 아크
-  c2: makeArcGeometry(0.68, 2.18, 2.70, 0.45, 48),   // 수평 와이드 아크
-  c3: makeArcGeometry(0.55, 2.02, 2.10, 0.66, 44),   // 수직 강타
-  whirl: makeArcGeometry(0.5, 2.85, 2.45, 0.42, 44), // 회전 폭풍
+  c1: makeArcGeometry(0.60, 2.34, 2.15, 0.72, 44),   // 대각 아크 (굵기·크기 +15%)
+  c2: makeArcGeometry(0.66, 2.48, 2.70, 0.52, 48),   // 수평 와이드 아크
+  c3: makeArcGeometry(0.53, 2.30, 2.10, 0.76, 44),   // 수직 강타
+  whirl: makeArcGeometry(0.48, 3.25, 2.45, 0.48, 44), // 회전 폭풍
 };
 
 /* ---------- 데미지 팝업 (DOM — 동그라미 없음 · 작고 깔끔 · 치명타만 팝) ---------- */
@@ -14372,8 +14373,8 @@ function spawnLightningBolt(from, to, color, opt) {
 function spawnLightPillar(pos, color, opt) {
   opt = opt || {};
   const col = color || 0xffe08a;
-  const h = opt.height || 20, r = opt.radius || 0.9;
-  const beam = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.35, r, h, 16, 1, true), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.36, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false }));
+  const h = opt.height || 20, r = (opt.radius || 0.9) * 1.15;   // 빛기둥 +15% 굵게
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.35, r, h, 16, 1, true), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.46, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false }));
   beam.position.set(pos.x, (pos.y || 0) + h / 2, pos.z); scene.add(beam);
   const life = opt.life || 0.6;
   addVfx({
@@ -14381,10 +14382,12 @@ function spawnLightPillar(pos, color, opt) {
       this.t += dt; const p = this.t / life;
       if (p >= 1) { scene.remove(beam); beam.geometry.dispose(); beam.material.dispose(); return false; }
       const s = 1 - p * 0.75; beam.scale.set(0.35 + s, 1, 0.35 + s);
-      beam.material.opacity = 0.36 * Math.pow(1 - p, 1.2) * Math.min(1, p * 20);
+      beam.material.opacity = 0.46 * Math.pow(1 - p, 1.2) * Math.min(1, p * 20);
       return true;
     }
   });
+  // 중심 코어 섬광 (+30%) — 새 머티리얼 변형 없이 기존 발광 스프라이트 재사용
+  spawnSprite({ pos: new THREE.Vector3(pos.x, (pos.y || 0) + Math.min(h * 0.24, 4.5), pos.z), color: 0xffffff, scale: r * 3.0, endScale: r * 7.2, life: 0.32, fadePow: 2.0, opacity: 0.85, fog: false });
   spawnRing({ pos: new THREE.Vector3(pos.x, pos.y || 0, pos.z), r0: 0.5, r1: (opt.ringR || 4.5), color: col, life: 0.45, y: (pos.y || 0) + 0.07 });
 }
 
@@ -14998,6 +15001,10 @@ function warmupShaders() {
       } catch (e) {}
     };
     if (G.dp) for (const k of Object.keys(G.dp)) { if (G.dp[k] && G.dp[k].scene) addTpl(G.dp[k].scene); }
+    // 영웅 레거시 기사 모델(knight_opt — 레인저·암살자)도 미리 컴파일 → 직업 전환 첫 프레임 셰이더 컴파일 제거
+    try { if (G.knightGltf && G.knightGltf.scene) addTpl(G.knightGltf.scene); } catch (e) {}
+    // 영웅 망토(레거시 직업에서만 보임 · alphaTest 그림자 depth 프로그램)도 미리 컴파일
+    try { if (G.hero && G.hero.cape) { const cm = G.hero.cape.clone(); cm.castShadow = true; cm.frustumCulled = false; cm.position.set(0, 0, 0); cm.scale.setScalar(0.001); warm.add(cm); } } catch (e) {}
     if (typeof ORC_TPL !== 'undefined' && ORC_TPL) addTpl(ORC_TPL);
     // 아군 해골 전사 템플릿(소환 스킬이 첫 소환 시 만드는 지오/재질)도 미리 생성·업로드
     try { if (typeof allySkeletonTemplate === 'function') { const tpl = allySkeletonTemplate(); const sm = tpl.model.clone(true); sm.scale.setScalar(0.001); warm.add(sm); } } catch (e) {}
@@ -15322,7 +15329,7 @@ function makeOrb(runeCol) {
 function buildClassWeapons(classId) {
   const cls = classById(classId);
   const out = [];
-  const attach = (mesh, bone, pos) => { if (!bone) return; bone.add(mesh); mesh.position.set(pos[0], pos[1], pos[2]); mesh.scale.setScalar(100); out.push(mesh); };
+  const attach = (mesh, bone, pos) => { if (!bone) return; bone.add(mesh); mesh.position.set(pos[0], pos[1], pos[2]); mesh.scale.setScalar(100); mesh.traverse(o => { o.frustumCulled = false; }); out.push(mesh); };
   const h = G.hero;
   switch (cls.weaponType) {
     case 'greatsword': attach(makeGreatsword(), h.bones.RightHand, [0, 6.5, 0]); break;
@@ -15356,6 +15363,31 @@ function buildClassWeapons(classId) {
     attach(sh, h.bones.LeftForeArm, [0, 8.2, 1.2]);
   }
   return out;
+}
+
+/* ---------- 골반(Hips/pelvis) 상하 바운스 완화 ----------
+   걷기/달리기 클립 자체에 박힌 골반 Y 진폭(knight_opt 8cm · dp_knight 6.5cm)이 실기기에서 "통통 튀는" 걷기로 보였다.
+   원본 GLB 클립(몹과 공유)은 건드리지 않고, 트랙 값을 복사한 새 클립에서 Y 만 목표 진폭(기본 1.6cm)으로 줄인다.
+   unitToM: 클립 트랙 단위 → 미터 (knight_opt=cm → 0.01, Darkplates=m → 1) */
+function softenHipBounceClip(clip, targetAmpM, unitToM) {
+  if (!clip || !clip.tracks) return clip;
+  let out = null;
+  for (let ti = 0; ti < clip.tracks.length; ti++) {
+    const tr = clip.tracks[ti]; const nm = tr.name || '';
+    if (!/\.position$/.test(nm) || !/(hips|pelvis)/i.test(nm)) continue;
+    const v = tr.values; if (!v || v.length < 6) continue;
+    let mn = Infinity, mx = -Infinity;
+    for (let i = 1; i < v.length; i += 3) { if (v[i] < mn) mn = v[i]; if (v[i] > mx) mx = v[i]; }
+    const ampM = (mx - mn) * (unitToM || 1);
+    if (!(ampM > targetAmpM) || !(mx > mn)) continue;
+    const k = clamp(targetAmpM / ampM, 0.08, 1), mid = (mn + mx) * 0.5;
+    const nv = new Float32Array(v);
+    for (let i = 1; i < nv.length; i += 3) nv[i] = mid + (v[i] - mid) * k;
+    if (!out) out = new THREE.AnimationClip(clip.name, clip.duration, clip.tracks.slice(), clip.blendMode);
+    out.tracks[ti] = new THREE.VectorKeyframeTrack(tr.name, tr.times, nv);
+  }
+  if (out) { try { out.resetDuration(); } catch (e) {} out.uuid = clip.uuid + '_sb'; }
+  return out || clip;
 }
 
 function applyClassVisuals(classId) {
@@ -15669,12 +15701,13 @@ async function initHero(knightGltf) {
   const mixer = new THREE.AnimationMixer(model);
   const clips = {};
   knightGltf.animations.forEach(c => clips[c.name] = c);
-  const actWalk = mixer.clipAction(clips.walk);
-  const actRun = mixer.clipAction(clips.run);
+  // 걷기/달리기 클립의 골반 Y 바운스 완화 (knight_opt: 1단위=1cm) — run 7.8cm · walk 8.4cm → 1.6cm
+  const actWalk = mixer.clipAction(softenHipBounceClip(clips.walk, 0.016, 0.01));
+  const actRun = mixer.clipAction(softenHipBounceClip(clips.run, 0.016, 0.01));
   actWalk.loop = THREE.LoopRepeat; actRun.loop = THREE.LoopRepeat;
   actWalk.reset().play(); mixer.setTime(0.02);
-  const basePose = new Map();
-  boneArr.forEach(b => basePose.set(b, b.quaternion.clone()));
+  const basePose = new Map(), basePos = new Map();
+  boneArr.forEach(b => { basePose.set(b, b.quaternion.clone()); basePos.set(b, b.position.clone()); });
   actWalk.stop();
 
   const cape = makeCape(); vis.add(cape);
@@ -15682,7 +15715,7 @@ async function initHero(knightGltf) {
   const mount = buildMountGroup(mountId0); root.add(mount);
 
   const hero = {
-    root, vis, model, modelMats, mixer, bones, boneArr, basePose,
+    root, vis, model, modelMats, mixer, bones, boneArr, basePose, basePos,
     actWalk, actRun, curAct: null, blend: 1,
     pos: new THREE.Vector3(G.spawn.x, groundY(G.spawn.x, G.spawn.z), G.spawn.z),
     heading: Math.PI, targetHeading: Math.PI, speed: 0,
@@ -15707,7 +15740,35 @@ async function initHero(knightGltf) {
 
 function applyBasePose() {
   const h = G.hero;
-  for (const b of h.boneArr) { b.quaternion.copy(h.basePose.get(b)); }
+  for (const b of h.boneArr) { b.quaternion.copy(h.basePose.get(b)); const p = h.basePos && h.basePos.get(b); if (p) b.position.copy(p); }
+}
+/* 표시 상태 안전 가드 — 어떤 스킬/전환 경로에서도 영웅이 통째로 사라지지 않게 매 프레임 최소 보장 */
+function heroVisibilityGuard(h) {
+  if (!h) return;
+  if (h.root.visible !== true) h.root.visible = true;
+  if (h.vis.visible !== true) h.vis.visible = true;
+  if (h.dpActor) {
+    const w = h.dpActor.wrap;
+    if (w && w.parent !== h.vis) h.vis.add(w);
+    if (w && w.visible !== true) w.visible = true;
+  } else {
+    if (h.model && h.model.visible !== true) h.model.visible = true;
+    if (h.cape && h.cape.visible !== true) h.cape.visible = true;
+  }
+  if (!isFinite(h.vis.position.y)) h.vis.position.y = 0;
+  if (!isFinite(h.vis.rotation.x)) h.vis.rotation.x = 0;
+  if (!isFinite(h.vis.rotation.y)) h.vis.rotation.y = 0;
+  if (h.state !== 'dead' && h.vis.rotation.x !== 0) h.vis.rotation.x = 0;          // 사망 포즈 잔여물 제거
+  if (h.state !== 'skill' && h.vis.rotation.y !== 0) h.vis.rotation.y = 0;         // 회전 스킬 잔여 회전 제거
+  // 스킬(도약 아크)·탈것(안장 높이) 외에는 발밑에 붙어 있어야 한다 — 비정상 높이로 떠버리면 화면에서 사라진다
+  if (!h.mounted && h.state !== 'skill' && (h.vis.position.y < -0.25 || h.vis.position.y > 1.15)) h.vis.position.y = h._dipY || 0;
+  if (h.vis.scale.x !== 1 || h.vis.scale.y !== 1 || h.vis.scale.z !== 1) h.vis.scale.set(1, 1, 1);
+  if (h.root.scale.x !== 1 || h.root.scale.y !== 1 || h.root.scale.z !== 1) h.root.scale.set(1, 1, 1);
+  // 뼈 쿼터니언이 NaN 이면 스킨 메시가 통째로 그려지지 않는다 → 기본 자세로 즉시 복구
+  for (let i = 0; i < h.boneArr.length; i++) {
+    const q = h.boneArr[i].quaternion;
+    if (!(isFinite(q.x) && isFinite(q.y) && isFinite(q.z) && isFinite(q.w))) { try { applyBasePose(); } catch (e) {} h.blend = 1; break; }
+  }
 }
 function stopHeroActions() {
   const h = G.hero;
@@ -15878,7 +15939,7 @@ function applyAttackPose(dt) {
     if (h.blend < 1) {
       h.blend = Math.min(1, h.blend + dt / 0.14);
       const kk = smooth(h.blend);
-      for (const b of h.boneArr) b.quaternion.slerp(h.basePose.get(b), kk);
+      for (const b of h.boneArr) { b.quaternion.slerp(h.basePose.get(b), kk); const bp = h.basePos && h.basePos.get(b); if (bp) b.position.lerp(bp, kk); }
     } else applyBasePose();
   }
   const tw = sampleKeys(def.twist, t), ln = sampleKeys(def.lean, t);
@@ -15912,6 +15973,7 @@ function updateHero(dt) {
   }
   if (!isFinite(h.heading)) h.heading = 0;
   if (!isFinite(h.speed)) h.speed = 0;
+  heroVisibilityGuard(h);
   for (let i = 0; i < 4; i++) if (h.skillCd[i] > 0) h.skillCd[i] = Math.max(0, h.skillCd[i] - dt);
   if (h.invuln > 0) h.invuln -= dt;
   if (G.potionCd > 0) G.potionCd -= dt;
@@ -16069,7 +16131,7 @@ function updateHero(dt) {
     if (h.blend < 1) {
       h.blend = Math.min(1, h.blend + dt / 0.2);
       const k = smooth(h.blend);
-      for (const b of h.boneArr) b.quaternion.slerp(h.basePose.get(b), k);
+      for (const b of h.boneArr) { b.quaternion.slerp(h.basePose.get(b), k); const bp = h.basePos && h.basePos.get(b); if (bp) b.position.lerp(bp, k); }
     } else {
       applyBasePose();
       const t = G.time;
@@ -17701,7 +17763,7 @@ function updateSkill(dt) {
       const ox = hx, oz = hz, oy = gY(ox, oz);
       const bx = hx - fwd.x * 3.8, bz = hz - fwd.z * 3.8;
       const tp = new THREE.Vector3(bx, hy, bz); clampWorldPos(tp);
-      h.pos.x = tp.x; h.pos.z = tp.z; h.root.position.copy(h.pos);
+      h.pos.x = tp.x; h.pos.z = tp.z; h.pos.y = tp.y; h.root.position.copy(h.pos);   // 백스텝 착지 지형 높이까지 즉시 반영(지면에 묻히지 않게)
       h.invuln = Math.max(h.invuln, 0.6);
       for (let k = 0; k < 8; k++) { const q = k / 8; const px = lerp(ox, tp.x, q), pz = lerp(oz, tp.z, q), py = gY(px, pz); spawnSprite({ pos: new THREE.Vector3(px, py + rand(0.5, 1.6), pz), color: pick([0x9ff0a0, 0xd0ffd8, 0x9fe8ff]), scale: rand(0.45, 0.9), endScale: 0.15, life: 0.3 + q * 0.1, opacity: 0.65, normal: true }); }
       spawnRing({ pos: new THREE.Vector3(ox, oy + 0.07, oz), r0: 0.4, r1: 2.6 * R, color: 0x9fe8ff, life: 0.35, y: oy + 0.07 });
@@ -17920,7 +17982,7 @@ function applySkillPose(dt) {
     if (h.blend < 1) {
       h.blend = Math.min(1, (h.blend || 0) + (dt || 0.016) / 0.14);
       const kk = smooth(h.blend);
-      for (const b of h.boneArr) b.quaternion.slerp(h.basePose.get(b), kk);
+      for (const b of h.boneArr) { b.quaternion.slerp(h.basePose.get(b), kk); const bp = h.basePos && h.basePos.get(b); if (bp) b.position.lerp(bp, kk); }
     } else applyBasePose();
   }
   if (kind === 'smash') {
@@ -18210,6 +18272,11 @@ function dpMakeHeroActor(classId) {
     }
   });
   const raw = {}; gltf.animations.forEach(c => { raw[c.name] = c; });
+  // 걷기/달리기 클립의 pelvis 상하 바운스 완화 (Darkplates 단위 = m) — 성기사/버서커 6.5cm → 1.6cm
+  // (원본 gltf.animations 는 몹이 공유하므로 건드리지 않고, 영웅 액터의 raw 맵만 새 클립으로 교체)
+  if (typeof softenHipBounceClip === 'function') {
+    for (const k of ['walk', 'run']) { const cn = cfg[k]; if (cn && raw[cn]) raw[cn] = softenHipBounceClip(raw[cn], 0.016, 1); }
+  }
   const actor = { cfg, wrap, model, mixer: new THREE.AnimationMixer(model), raw, clipCache: {}, cur: null, curKey: '' };
   G._dpHeroActors[key] = actor;
   return actor;
@@ -22284,7 +22351,7 @@ function showRecoverUI(msg) {
 function hideRecoverUI() { try { const b = document.getElementById('glRecoverBox'); if (b) b.style.display = 'none'; } catch (_) {} }
 
 /* ---------- 메인 루프 ---------- */
-let _lastT = 0, _lastRenderT = 0, _fpsAcc = 0, _fpsN = 0, _thrAcc = 0, _wasHidden = false;
+let _lastT = 0, _lastRenderT = 0, _fpsAcc = 0, _fpsN = 0, _thrAcc = 0, _wasHidden = false, _rafP = 0;
 function scheduleLoop() { if (G._rafScheduled) return; G._rafScheduled = true; try { requestAnimationFrame(loop); } catch (e) { G._rafScheduled = false; } }
 function loop(now) {
   G._rafScheduled = false;
@@ -22309,13 +22376,18 @@ function loopStep(now) {
   G._bgPaused = false;
   // WebGL 컨텍스트 유실 중에는 렌더·시뮬을 안전 정지 (webglcontextrestored 시 자동 재개)
   if (G.glLost) { _lastT = now; _lastRenderT = now; _thrAcc = 0; return; }
-  // ---- 발열·배터리 절약: 프레임 제한(30fps=33.3ms / 60fps=16.6ms) — 실제 rAF 루프에서 스로틀하여 120Hz 폰 과열 방지 ----
+  // ---- 발열·배터리 절약: 프레임 제한(30fps=33.3ms / 60fps=16.7ms) ----
+  // rAF 틱 간격을 실측(EMA)해 두고 “정확히 k틱마다” 한 번만 렌더한다 → 60/90/120/144Hz 디스플레이에서도 간격이 일정.
+  // (기존 누적기+0.8 임계값 방식은 프레임이 한번 튀면 다음 프레임을 1틱(16.7ms)만에 그려 33→17→33ms 로 흔들려
+  //  "끊기는 느낌"을 만들었다. 이제 남은 시간 이월 없이 매 렌더 시점을 기준으로 간격을 잰다.)
   const capFps = (S.settings && +S.settings.fpsCap === 60) ? 60 : 30;
   const minGap = 1000 / capFps;
-  _thrAcc += elapsed;
-  if (_thrAcc < minGap * 0.8) return;         // 아직 프레임 간격 미달 → 이번 rAF 틱은 시뮬·렌더 생략 (60Hz 지터 허용 0.8×)
-  _thrAcc = Math.max(0, Math.min(_thrAcc - minGap, minGap));  // 남은 시간 이월(120Hz·90Hz 디스플레이에서도 30/60fps 유지)
-  let dt = Math.min(0.05, (now - _lastRenderT) / 1000);
+  if (elapsed > 0 && elapsed < 70) _rafP = _rafP ? _rafP * 0.9 + elapsed * 0.1 : elapsed;   // 표시 주기 추정(긴 멈춤·탭 복귀는 제외)
+  const tol = Math.min(minGap * 0.55, _rafP * (capFps === 60 ? 0.30 : 0.55));
+  const sinceRender = _lastRenderT ? (now - _lastRenderT) : 0;
+  _thrAcc = sinceRender;
+  if (sinceRender < minGap - tol) return;     // 아직 간격 미달 → 이번 rAF 틱은 시뮬·렌더 생략
+  let dt = Math.min(0.05, sinceRender / 1000);
   _lastRenderT = now;
   if (dt <= 0) return;
   if (dt > 0.0005) { _fpsAcc += 1 / dt; _fpsN++; }
@@ -22578,7 +22650,7 @@ window.DFGLB = {
   setHeroMp(mp) { G.hero.mp = mp; updateHUD(); },
   setInvincible(v) { G.debug.invincible = !!v; },
   setNoRender(v) { G.debug.noRender = !!v; return G.debug.noRender; },
-  perfProbe() { return { time: +G.time.toFixed(3), fps: +G.fps.toFixed(1), frame: G.frame, thr: +_thrAcc.toFixed(1), cap: (S.settings && +S.settings.fpsCap === 30) ? 30 : 60 }; },
+  perfProbe() { return { time: +G.time.toFixed(3), fps: +G.fps.toFixed(1), frame: G.frame, thr: +_thrAcc.toFixed(1), rafP: +(_rafP || 0).toFixed(2), cap: (S.settings && +S.settings.fpsCap === 30) ? 30 : 60 }; },
   pause(v) { G.paused = !!v; },
   setTimeScale(v) { G.timeScale = v; },
   step(sec) {
