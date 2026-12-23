@@ -7737,7 +7737,37 @@ const SFX = (() => {
       chord([329.63, 493.88, 659.25], 0.9, 0.1, 'triangle', 0.08, 0.06);
       tone('sine', 130, 90, 0.6, 0.2, 0.1, 0.05, 5);
     },
-    execution() {      // 암살자 칠흑의 처형 — 표식 차지 → 동시 참격 대폭발
+    /* ---- 2026-12-23 암살자 4스킬 전면 리워크 전용 SFX ---- */
+    galeOmni() {       // 질풍 난무 — 지그재그 순간이동 5연격 참격
+      for (let i = 0; i < 5; i++) {
+        noise(0.1, 0.34, 'highpass', 4200 - i * 200, 1500, 1.5, i * 0.11, 0.003);
+        tone('triangle', 1500 - i * 90, 420, 0.1, 0.16, i * 0.11, 0.003, 24);
+      }
+      tone('sine', 240, 660, 0.5, 0.16, 0, 0.03, 14);
+      noise(0.5, 0.22, 'bandpass', 1100, 2600, 2.2, 0, 0.04);
+    },
+    venomStorm() {     // 독칼 폭풍 — 회전 독표창 + 녹보라 독안개 확산
+      for (let i = 0; i < 5; i++) noise(0.12, 0.3, 'highpass', 3200 - i * 180, 1300, 1.6, i * 0.12, 0.004);
+      tone('sawtooth', 180, 90, 0.6, 0.16, 0, 0.04, 12);
+      noise(0.9, 0.3, 'bandpass', 700, 260, 1.8, 0.05, 0.12);
+      chord([196.0, 246.94, 293.66], 1.2, 0.08, 'triangle', 0.12, 0.08);
+    },
+    twinClones() {     // 쌍그림자 분신 — 연막 폭발 + 두 그림자 출현
+      noise(0.5, 0.46, 'lowpass', 1200, 160, 1.0, 0, 0.01);
+      tone('sine', 520, 260, 0.45, 0.2, 0.02, 0.03, 10);
+      tone('sine', 392, 196, 0.5, 0.16, 0.08, 0.04, 8);
+      chord([329.63, 392.0, 493.88, 659.25], 0.9, 0.1, 'triangle', 0.1, 0.05);
+    },
+    bloodmoonX() {     // 혈월 X참격 — 붉은 달 룬 전개 → 교차 대참격
+      tone('sawtooth', 70, 140, 0.32, 0.2, 0, 0.12, 8);
+      tone('sine', 220, 330, 0.3, 0.14, 0.02, 0.14, 12);
+      noise(0.28, 0.4, 'bandpass', 600, 2000, 1.6, 0.28, 0.004);
+      noise(0.3, 0.55, 'highpass', 3600, 1300, 1.4, 0.30, 0.002);
+      noise(1.1, 0.75, 'lowpass', 1500, 65, 0.9, 0.32, 0.006);
+      tone('sine', 104, 26, 0.8, 0.62, 0.32, 0.006);
+      tone('triangle', 1400, 300, 0.22, 0.2, 0.30, 0.003);
+    },
+    execution() {      // (구) 암살자 칠흑의 처형 — 호환용 유지
       tone('sawtooth', 90, 220, 0.56, 0.24, 0, 0.12, 10);
       tone('sine', 330, 660, 0.5, 0.14, 0.02, 0.15, 14);
       noise(0.5, 0.28, 'bandpass', 500, 1600, 2.0, 0, 0.2);
@@ -8451,10 +8481,10 @@ const CLASSES = [
     desc: '칠흑·자주 경갑과 쌍단검. 순간이동 같은 속도와 압도적 치명타로 적을 암살한다.',
     mods: { hp: 0.92, mp: 1.00, atk: 1.10, def: 0.90, spd: 1.14, crit: 22, skill: 1.10, leech: 0.015, range: 2.5, arc: 0.95, swing: 0.32, ranged: false },
     skills: [
-      { name: '그림자 일섬', kind: 'smash', fx: 'shadow_strike', mp: 25, cd: 4.0, mult: 2.8, col: 0xa66bff, desc: '타겟 등 뒤로 순간이동 + 잔상 치명 일격' },
-      { name: '칼날 부채', kind: 'whirl', fx: 'blade_fan', mp: 40, cd: 6.0, mult: 0.56, hits: 3, col: 0xb88cff, desc: '360° 관통 표창 폭풍 + 출혈 DoT' },
-      { name: '그림자 분신', kind: 'guard', fx: 'shadow_clone', mp: 60, cd: 11, mult: 0.9, col: 0x8a6ac8, buff: { spd: 0.2, evade: 0.35 }, desc: '연막+회피+체력 회복 + 5초간 따라다니며 같이 때리는 그림자 분신' },
-      { name: '칠흑의 처형', kind: 'meteor', fx: 'shadow_execution', mp: 80, cd: 12, mult: 3.6, col: 0xb040ff, desc: '주변 몹 표식 → 0.5초 후 동시 보라빛 참격 대폭발' },
+      { name: '질풍 난무', kind: 'smash', fx: 'gale_omnislash', mp: 25, cd: 4.2, mult: 0.95, hits: 5, col: 0xb48cff, desc: '주변 적 사이를 지그재그 초고속 연쇄 순간이동 5연격 — 보라·청자 잔상 링 + X자 검기 궤적 · 치명타 보너스' },
+      { name: '독칼 폭풍', kind: 'whirl', fx: 'venom_blade_storm', mp: 40, cd: 6.5, mult: 0.58, hits: 3, col: 0x8aff6a, desc: '360° 독표창·칼날 소용돌이 3연타 + 3.8초 녹보라 독안개 장판 (맹독·출혈 DoT + 둔화)' },
+      { name: '쌍그림자 분신', kind: 'guard', fx: 'twin_shadow_clones', mp: 60, cd: 11.0, mult: 0.85, col: 0x8a6ac8, buff: { spd: 0.22, evade: 0.35 }, desc: '연막 폭발 + 체력 회복 + 6초간 함께 싸우는 그림자 분신 2체 소환 · 이동 +22% · 회피 +35%' },
+      { name: '혈월 X참격', kind: 'meteor', fx: 'bloodmoon_xslash', mp: 80, cd: 12.5, mult: 3.9, col: 0xff2a3a, desc: '거대한 진홍빛 붉은 달 룬 전개 → 0.32초 예고 후 주변 몹 전체에 진홍·칠흑 거대 교차 X참격 대폭발' },
     ],
   },
   {
@@ -13061,6 +13091,7 @@ function buildWorld() {
     if (floorMat.bumpMap) { floorMat.bumpMap = floorMat.bumpMap.clone(); floorMat.bumpMap.wrapS = floorMat.bumpMap.wrapT = THREE.RepeatWrapping; floorMat.bumpMap.repeat.set(7.5, 7.5); floorMat.bumpMap.needsUpdate = true; }
     const floor = new THREE.Mesh(new THREE.CircleGeometry(17.4, 48), floorMat);
     floor.rotation.x = -Math.PI / 2; floor.position.set(ARENA.x, 0.0, ARENA.z); floor.receiveShadow = true; ar.add(floor);
+    W.arenaFloorMat = floorMat;   // 04h 미로 바닥 재질 복제 원본(같은 셰이더 프로그램 공유)
     const rune = new THREE.Mesh(new THREE.PlaneGeometry(24, 24), new THREE.MeshBasicMaterial({ map: TEX.runeCircleRed, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
     rune.rotation.x = -Math.PI / 2; rune.position.set(ARENA.x, 0.05, ARENA.z); ar.add(rune);
     W.arenaRune = rune;
@@ -13359,8 +13390,8 @@ function regionFlats(reg) {
 }
 function regionGroundY(reg, x, z) {
   reg = reg || 1;
-  if (reg === 1 && (G.zone !== 'lair')) return groundY1(x, z);
-  if (reg === 1) return (z < -270) ? 0 : groundY1(x, z);
+  if (G.zone === 'lair') return 0;   // 소굴(원형 아레나 · 미로 99×99m 포함)은 평탄 y=0 — 지형 외삽값 66m 솟① 방지
+  if (reg === 1) return groundY1(x, z);
   if (z < -270) return 0;
   let h = regionRawHeight(reg, x, z);
   for (const f of regionFlats(reg)) {
@@ -14608,7 +14639,7 @@ const GRADE_COL = [0x9aa3ad, 0x4fd06e, 0x49a2ff, 0xb06cff, 0xffb23c];
 const LOOT_COLORS = { stone: 0xf0b23c, gold: 0xffd45a, potion: 0xff6a5a, potionMp: 0x5ab6ff, gem: 0x5fd0ff, protect: 0x9ae0ff };
 
 function spawnLoot(o) {
-  const gy = groundY(o.x, o.z);
+  const gy = (G.zone === 'lair') ? 0 : groundY(o.x, o.z);
   const color = o.color !== undefined ? o.color : (o.kind === 'gear' ? GRADE_COL[o.item ? o.item.grade : 0] : (LOOT_COLORS[o.kind] || 0xffffff));
   const grp = new THREE.Group(); grp.position.set(o.x, gy, o.z);
   const h = o.big ? 12 : 8;
@@ -14643,7 +14674,7 @@ function removeLoot(i) {
 function pickupLoot(d) {
   if (d.taken) return; d.taken = true;
   const h = G.hero;
-  const px = d.x, pz = d.z, py = groundY(d.x, d.z) + 2.0;
+  const px = d.x, pz = d.z, py = (G.zone === 'lair' ? 0 : groundY(d.x, d.z)) + 2.0;
   if (d.kind === 'gold') {
     S.hero.gold += d.amount;
     if (d.amount > 0) popup(new THREE.Vector3(px, py, pz), '+' + d.amount + ' 골드', 'gold');
@@ -14688,7 +14719,7 @@ function updateLoot(dt) {
     d.beam.material.opacity = (d.big ? 0.30 : 0.17) + 0.10 * pulse;
     d.glow.material.opacity = 0.32 + 0.16 * pulse;
     d.ring.scale.setScalar(1 + 0.1 * pulse);
-    d.grp.position.y = groundY(d.x, d.z) + Math.sin(G.time * 2.2 + i) * 0.045;
+    d.grp.position.y = (G.zone === 'lair' ? 0 : groundY(d.x, d.z)) + Math.sin(G.time * 2.2 + i) * 0.045;
     if (d.box) d.box.rotation.y += dt * 1.7;
     if (d.t > d.life) { removeLoot(i); continue; }
     if (h && h.state !== 'dead' && d.t > 0.45 && Math.hypot(h.pos.x - d.x, h.pos.z - d.z) < (d.big ? 2.7 : 2.1)) {
@@ -15166,6 +15197,8 @@ function warmupShaders() {
     scene.add(warm);
     // 시야 가림 반투명 복제본(나무·기둥·바위) 프로그램도 로딩 중에 미리 컴파일 — 런타임 신규 셰이더 0개 보장
     try { if (typeof occlWarmupAdd === 'function') occlWarmupAdd(warm); } catch (e) {}
+    // 비밀 소굴 미로형 돌벽(인스턴스+인스턴스 색)·바닥·보물상자·포탈 프로그램도 로딩 중에 선컴파일 — 런타임 신규 셰이더 0개
+    try { if (typeof mazeWarmupAdd === 'function') mazeWarmupAdd(warm); } catch (e) {}
     renderer.compile(scene, camera);
     try { renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera); } catch (e) {}
     scene.remove(warm);
@@ -15673,6 +15706,10 @@ function lairEnemiesClear(lairId) {
 /* 랜덤 런의 소굴 몹(일반 8~12 · 정예 1~2+α · 황금 고블린 · 보스 1) 스폰 */
 function lairSpawnRun(run) {
   if (!run) return [];
+  // 2026-12-23 — 돌벽 미로형 랜덤 던전(방 6~7곳 · 복도 · 보물방 · 맨 끝 보스방): 미로가 있으면 방 기반 스폰
+  if (G.lairMaze && (G.lairId || 'lair_grom') !== 'rift' && typeof mazeSpawnRun === 'function') {
+    try { const mzMade = mazeSpawnRun(run); if (mzMade && mzMade.length) return mzMade; } catch (err) { try { G.errors.push('mazeSpawn: ' + (err && err.message || err)); } catch (_e) {} }
+  }
   const L = ALL_LAIRS[run.lairId]; const reg = run.region; const affix = run.affix;
   const made = [];
   const applyAffix = (e) => {
@@ -15753,6 +15790,8 @@ function lairThemeApply(theme) {
     if (typeof hemi !== 'undefined' && hemi) { hemi.color.setHex(theme.hemi); hemi.groundColor.setHex(theme.hemiG); }
     scene.traverse(o => { if (o.isHemisphereLight) { o.color.setHex(theme.hemi); o.groundColor.setHex(theme.hemiG); } });
   } catch (e) {}
+  // 미로형 소굴이면 돌벽·바닥·포탈도 같은 테마 색으로 틴트 (라이트 추가 없음)
+  try { if (typeof mazeThemeApply === 'function' && G.lairMaze) mazeThemeApply(theme); } catch (e) {}
 }
 function lairThemeRestore() {
   const W = G.world, o = LAIR_RUN.orig; if (!W || !o) return;
@@ -15776,6 +15815,7 @@ function lairRunInfo() {
     activeCount: act.length, normal: act.filter(e => !e.isBoss && !e.isChampion).length, champs: act.filter(e => e.isChampion).length, bosses: act.filter(e => e.isBoss).length,
     fog: scene && scene.fog ? scene.fog.color.getHex() : null, bg: scene && scene.background && scene.background.getHex ? scene.background.getHex() : null,
     portal: lairPortalDebug(),
+    maze: (typeof mazeRunInfo === 'function') ? mazeRunInfo() : null,
   };
 }
 function lairPortalDebug() {
@@ -16021,6 +16061,735 @@ function fogInfo() {
 }
 
 /* ==========================================================================
+   04h_lair_maze.js — 비밀 소굴 '돌벽 미로형 랜덤 던전' (2026-12-23)
+   · 대상: 비밀 소굴(lair)만. 무한 균열(rift)은 기존 원형 아레나·고정 웨이브 그대로.
+   · 절차적 11×11 타일 그리드(타일 9m → 99×99m): 방 6~7개(3×3 타일 = 27×27m) + 1타일 돌벽 복도(L자형)
+       - 입구 방: 영웅 스폰 + 소굴 탈출구 포탈(안전구역 · 몹 0)
+       - 일반 방 3~4곳: 랜덤 몹 팩 + 정예(챔피언) 1~2(+α)
+       - 곁길 보물 방 1곳: 황금 보물상자 1~2개(열면 골드·강화석·장비 드롭) + 수호 몹
+       - 맨 끝 보스 방: 입구에서 타일 BFS 최단거리가 가장 먼 방 — 보스 1 + 호위 + 중앙 룬 원
+   · 3D 돌벽: 기존 envChiselBox 지오 + 기존 유적 돌 재질 복제 → InstancedMesh 2~3개(드로우콜 최소).
+       신규 셰이더 0개(warmupShaders 에서 mazeWarmupAdd 로 선컴파일) · PointLight 추가 0개(4개 고정 유지).
+   · 벽 충돌: mazeResolve(x,z,r) 타일 AABB 원-충돌 슬라이딩 — 영웅·몹·분신·넉백·순간이동 모두 적용.
+   · 시야 가림: 카메라~영웅 선분을 가로막는 돌벽 인스턴스를 미리 만든 반투명 쌍둥이(같은 지오, opacity 0.17)로 이전.
+   · 던전 전용 전장의 안개: 걸어간 방·복도만 미니맵에 공개(입구 방은 시작부터 공개, 보물/보스방은 찾아가며 공개).
+   ========================================================================== */
+
+const MAZE_N = 11;                 // 11×11 타일
+const MAZE_TILE = 9;               // 타일 1칸 = 9m → 전체 99×99m
+const MAZE_H = 3.7;                // 돌벽 높이(m) — 3.4~3.8m
+const MAZE_HALF = MAZE_N * MAZE_TILE / 2;
+const MAZE_OX = () => ARENA.x - MAZE_HALF;   // 월드 최소 x (타일 0 경계)
+const MAZE_OZ = () => ARENA.z - MAZE_HALF;   // 월드 최소 z
+
+const MAZE = { assets: null, group: null, dummy: null, mz: null, white: null };
+const MAZE_HIDDEN_M4 = new THREE.Matrix4().compose(new THREE.Vector3(0, -3000, 0), new THREE.Quaternion(), new THREE.Vector3(0.00001, 0.00001, 0.00001));
+
+function mazeTileCX(gx) { return ARENA.x + (gx - MAZE_N / 2 + 0.5) * MAZE_TILE; }
+function mazeTileCZ(gz) { return ARENA.z + (gz - MAZE_N / 2 + 0.5) * MAZE_TILE; }
+function mazeTileOf(wx, wz) {
+  return { gx: Math.floor((wx - MAZE_OX()) / MAZE_TILE), gz: Math.floor((wz - MAZE_OZ()) / MAZE_TILE) };
+}
+function mazeActive() { return !!(G.zone === 'lair' && G.lairMaze && (G.lairId || 'lair_grom') !== 'rift'); }
+function mazeHash(a, b, seed) { const v = Math.sin(a * 127.1 + b * 311.7 + (seed || 0) * 74.7) * 43758.5453; return v - Math.floor(v); }
+
+/* ---------- 절차적 미로 생성 (입장마다 새 랜덤 · 직전 레이아웃 회피) ---------- */
+function mazeGenerate() {
+  const N = MAZE_N;
+  const prevSig = (typeof LAIR_RUN !== 'undefined' && LAIR_RUN.last && LAIR_RUN.last.mazeSig) ? LAIR_RUN.last.mazeSig : '';
+  for (let attempt = 0; attempt < 80; attempt++) {
+    const nRooms = 6 + (Math.random() < 0.6 ? 1 : 0);          // 6 or 7 rooms
+    const slots = [];
+    for (let sr = 0; sr < 3; sr++) for (let sc = 0; sc < 3; sc++) slots.push({ sc: sc, sr: sr });
+    for (let i = slots.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = slots[i]; slots[i] = slots[j]; slots[j] = t; }
+    const chosen = slots.slice(0, nRooms);
+    const skey = (sc, sr) => sr * 3 + sc;
+    const chosenByKey = {}; for (const s of chosen) chosenByKey[skey(s.sc, s.sr)] = s;
+    const adjOf = (s) => {
+      const out = [];
+      for (const d of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = skey(s.sc + d[0], s.sr + d[1]); if (chosenByKey[k]) out.push(k); }
+      return out;
+    };
+    // 룸 간 완전연결(맨해튼 거리 기반 — 직선/L자 복도 어디든 연결 가능하니 항상 연결됨). 최소 스패닝 트리: 짧은 연결 우선(랜덤 가중)
+    const roomDist = (a, b) => Math.abs(a.sc - b.sc) + Math.abs(a.sr - b.sr);
+    const inTree = {}; const edges = [];
+    const first = chosen[Math.floor(Math.random() * chosen.length)];
+    inTree[skey(first.sc, first.sr)] = true;
+    while (Object.keys(inTree).length < nRooms) {
+      const cand = [];
+      for (const k in inTree) {
+        const a = chosenByKey[k];
+        for (const b of chosen) {
+          if (inTree[skey(b.sc, b.sr)]) continue;
+          const dd = roomDist(a, b);
+          cand.push({ a: a, b: b, w: (dd === 1 ? 1 : (dd === 2 ? 2.4 : 3.4)) + Math.random() * 1.6 });
+        }
+      }
+      cand.sort((p, q) => p.w - q.w);
+      const e = cand[Math.floor(Math.random() * Math.min(3, cand.length))];
+      inTree[skey(e.b.sc, e.b.sr)] = true;
+      edges.push([e.a, e.b]);
+    }
+    // 가끔 순환로 1개 추가 (디아블로식 우회로)
+    if (Math.random() < 0.55 && nRooms >= 6) {
+      const all = [];
+      for (let i = 0; i < chosen.length; i++) for (let j = i + 1; j < chosen.length; j++) {
+        const a = chosen[i], b = chosen[j];
+        if (roomDist(a, b) > 2) continue;
+        if (edges.some(e => (e[0] === a && e[1] === b) || (e[0] === b && e[1] === a))) continue;
+        all.push([a, b]);
+      }
+      if (all.length) edges.push(all[Math.floor(Math.random() * all.length)]);
+    }
+    // 그리드(0=벽, 1=바닥) : 방 3×3 타일(27×27m) + L자 복도(1타일 폭)
+    const grid = new Uint8Array(N * N);
+    const roomOf = new Int8Array(N * N).fill(-1);
+    const rooms = chosen.map((s, i) => ({
+      idx: i, sc: s.sc, sr: s.sr, role: 'normal',
+      gx0: s.sc * 4, gz0: s.sr * 4, gx1: s.sc * 4 + 2, gz1: s.sr * 4 + 2,
+      cxTile: s.sc * 4 + 1, czTile: s.sr * 4 + 1,
+      cx: mazeTileCX(s.sc * 4 + 1), cz: mazeTileCZ(s.sr * 4 + 1),
+      seen: false, deg: 0,
+    }));
+    for (const r of rooms) {
+      for (let gz = r.gz0; gz <= r.gz1; gz++) for (let gx = r.gx0; gx <= r.gx1; gx++) { grid[gz * N + gx] = 1; roomOf[gz * N + gx] = r.idx; }
+      r.deg = adjOf(r).length;
+    }
+    // 복도 경로: 방-방 직선 관통 대신 '방 사이 복도 레인(행3/7 · 열3/7)'을 따라 꺾어 들어가는 미로형 통로
+    const carveH = (gz, c0, c1) => { for (let c = Math.min(c0, c1); c <= Math.max(c0, c1); c++) { const i = gz * N + c; if (!grid[i]) grid[i] = 1; } };
+    const carveV = (gx, r0, r1) => { for (let r = Math.min(r0, r1); r <= Math.max(r0, r1); r++) { const i = r * N + gx; if (!grid[i]) grid[i] = 1; } };
+    for (const e of edges) {
+      const scA = e[0].sc, srA = e[0].sr, scB = e[1].sc, srB = e[1].sr;
+      const ca = scA * 4 + 1, ra = srA * 4 + 1, cb = scB * 4 + 1, rb = srB * 4 + 1;
+      if (srA === srB) {
+        // 같은 행 — 위/아래 레인(행 3 또는 7) 경유
+        let lr;
+        if (srA === 0) lr = 3; else if (srA === 2) lr = 7; else lr = (Math.random() < 0.5 ? 3 : 7);
+        carveV(ca, ra, lr); carveH(lr, ca, cb); carveV(cb, lr, rb);
+      } else if (scA === scB) {
+        // 같은 열 — 좌/우 레인(열 3 또는 7) 경유
+        let lc;
+        if (scA === 0) lc = 3; else if (scA === 2) lc = 7; else lc = (Math.random() < 0.5 ? 3 : 7);
+        carveH(ra, ca, lc); carveV(lc, ra, rb); carveH(rb, lc, cb);
+      } else {
+        // 대각 — 사이 레인 교차점을 경유하는 Z자 통로
+        const lc = (scA < scB) ? (scA * 4 + 3) : (scA * 4 - 1);
+        const lr = (srA < srB) ? (srA * 4 + 3) : (srA * 4 - 1);
+        carveH(ra, ca, lc); carveV(lc, ra, lr); carveH(lr, lc, cb); carveV(cb, lr, rb);
+      }
+    }
+    // 입구 방: 코너/가장자리 슬롯 우선(데드엔드를 곁길 보물방으로 남기기 위해)
+    const edgeSlots = rooms.filter(r => !(r.sc === 1 && r.sr === 1));
+    const entRoom = (edgeSlots.length ? edgeSlots : rooms)[Math.floor(Math.random() * (edgeSlots.length ? edgeSlots.length : rooms.length))];
+    entRoom.role = 'entrance';
+    // 타일 BFS (입구 방 중앙 → 모든 방 중앙 최단거리)
+    const dist = new Int16Array(N * N).fill(-1);
+    const q = [entRoom.czTile * N + entRoom.cxTile]; dist[q[0]] = 0;
+    for (let qi = 0; qi < q.length; qi++) {
+      const cur = q[qi], cgx = cur % N, cgz = (cur / N) | 0;
+      for (const d of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = cgx + d[0], nz = cgz + d[1]; if (nx < 0 || nz < 0 || nx >= N || nz >= N) continue;
+        const ni = nz * N + nx; if (!grid[ni] || dist[ni] >= 0) continue;
+        dist[ni] = dist[cur] + 1; q.push(ni);
+      }
+    }
+    // 모든 방 도달 가능해야 함
+    let reachOk = true;
+    for (const r of rooms) { r.distTiles = dist[r.czTile * N + r.cxTile]; if (r.distTiles < 0) { reachOk = false; break; } }
+    if (!reachOk) { G._mazeDbg = { stage: 'reach', attempt: attempt }; continue; }
+    // 보스 방 = 입구에서 타일 BFS 최단거리가 가장 먼 방 (동률이면 유클리드 먼 쪽)
+    let bossRoom = null;
+    for (const r of rooms) {
+      if (r === entRoom) continue;
+      if (!bossRoom || r.distTiles > bossRoom.distTiles || (r.distTiles === bossRoom.distTiles && Math.hypot(r.cx - entRoom.cx, r.cz - entRoom.cz) > Math.hypot(bossRoom.cx - entRoom.cx, bossRoom.cz - entRoom.cz))) bossRoom = r;
+    }
+    bossRoom.role = 'boss';
+    // 곁길 보물방 = 입구/보스 제외 · 슬롯 차수 1(막다른 끝) 우선, 없으면 가장 먼 방
+    const tCands = rooms.filter(r => r.role === 'normal');
+    let treRoom = null;
+    const leaves = tCands.filter(r => r.deg <= 1);
+    const pool = leaves.length ? leaves : tCands;
+    for (const r of pool) if (!treRoom || r.distTiles > treRoom.distTiles) treRoom = r;
+    if (treRoom) treRoom.role = 'treasure';
+    // 레이아웃 시그니처 — 직전과 완전히 같으면 다시 생성
+    const sig = Array.from(grid).join('') + '|' + rooms.map(r => r.role).join(',');
+    if (sig === prevSig && attempt < 70) { G._mazeDbg = { stage: 'sig', attempt: attempt }; continue; }
+    G._mazeDbg = { stage: 'ok', attempt: attempt, nRooms: nRooms };
+    const mz = {
+      n: N, T: MAZE_TILE, seed: Math.floor(Math.random() * 1e6),
+      grid: grid, roomOf: roomOf, rooms: rooms, entrance: entRoom, boss: bossRoom, treasure: treRoom,
+      sig: sig, seen: new Uint8Array(N * N), chests: [], _fadeKey: '', _lastTile: -1,
+      bossFound: false, treasureFound: false,
+      entry: { x: entRoom.cx, z: entRoom.cz + 2.4 },
+      portal: { x: entRoom.cx, z: entRoom.cz },
+    };
+    return mz;
+  }
+  return null;
+}
+
+/* ---------- 월드 좌표 ↔ 타일 판정 ---------- */
+function mazeTileSolidAt(wx, wz) {
+  const mz = G.lairMaze; if (!mz || !mz.grid) return false;
+  const t = mazeTileOf(wx, wz);
+  if (t.gx < 0 || t.gz < 0 || t.gx >= mz.n || t.gz >= mz.n) return true;
+  return !mz.grid[t.gz * mz.n + t.gx];
+}
+/* 시선(LOS) — 타일을 0.5m 간격으로 훑어 벽 타일이 나오면 막힘 */
+function mazeHasLOS(x1, z1, x2, z2) {
+  const mz = G.lairMaze; if (!mz || !mz.grid) return true;
+  const dx = x2 - x1, dz = z2 - z1, d = Math.hypot(dx, dz);
+  if (d < 0.01) return true;
+  const steps = Math.ceil(d / 0.5);
+  for (let i = 1; i < steps; i++) {
+    const t = i / steps; const px = x1 + dx * t, pz = z1 + dz * t;
+    const gx = Math.floor((px - MAZE_OX()) / MAZE_TILE), gz = Math.floor((pz - MAZE_OZ()) / MAZE_TILE);
+    if (gx < 0 || gz < 0 || gx >= mz.n || gz >= mz.n) return false;
+    if (!mz.grid[gz * mz.n + gx]) return false;
+  }
+  return true;
+}
+
+/* ---------- 벽 충돌: 원(r) vs 벽 타일 AABB 슬라이딩 (3패스) ---------- */
+function mazeResolve(x, z, r) {
+  const mz = G.lairMaze; if (!mz || !mz.grid) return { x: x, z: z };
+  const N = mz.n, T = MAZE_TILE, ox = MAZE_OX(), oz = MAZE_OZ();
+  if (!isFinite(x) || !isFinite(z)) { x = mz.entry.x; z = mz.entry.z; }
+  r = Math.max(0.15, r || 0.6);
+  x = clamp(x, ox + r + 0.04, ox + N * T - r - 0.04);
+  z = clamp(z, oz + r + 0.04, oz + N * T - r - 0.04);
+  for (let pass = 0; pass < 3; pass++) {
+    let moved = false;
+    const gx0 = Math.floor((x - r - ox) / T), gx1 = Math.floor((x + r - ox) / T);
+    const gz0 = Math.floor((z - r - oz) / T), gz1 = Math.floor((z + r - oz) / T);
+    for (let gz = gz0; gz <= gz1; gz++) for (let gx = gx0; gx <= gx1; gx++) {
+      const solid = gx < 0 || gz < 0 || gx >= N || gz >= N || !mz.grid[gz * N + gx];
+      if (!solid) continue;
+      const minX = ox + gx * T, minZ = oz + gz * T, maxX = minX + T, maxZ = minZ + T;
+      const nx = clamp(x, minX, maxX), nz = clamp(z, minZ, maxZ);
+      const dx = x - nx, dz = z - nz, d2 = dx * dx + dz * dz;
+      if (d2 >= r * r) continue;
+      if (d2 > 1e-8) { const d = Math.sqrt(d2), push = r - d; x += dx / d * push; z += dz / d * push; }
+      else {
+        const dl = x - minX, dr = maxX - x, dt = z - minZ, db = maxZ - z;
+        const m = Math.min(dl, dr, dt, db);
+        if (m === dl) x = minX - r; else if (m === dr) x = maxX + r; else if (m === dt) z = minZ - r; else z = maxZ + r;
+      }
+      moved = true;
+    }
+    if (!moved) break;
+  }
+  // 그래도 아직 벽 타일 안이면(벽 깊숙한 곳으로 강제 이동·텔레포트된 경우) 가장 가까운 바닥 타일 중앙으로 클램프
+  const egx = Math.floor((x - ox) / T), egz = Math.floor((z - oz) / T);
+  if (egx < 0 || egz < 0 || egx >= N || egz >= N || !mz.grid[egz * N + egx]) {
+    let best = -1, bd = 1e18;
+    for (let c = 0; c < N * N; c++) {
+      if (!mz.grid[c]) continue;
+      const tx = ox + ((c % N) + 0.5) * T, tz = oz + (((c / N) | 0) + 0.5) * T;
+      const dd = (tx - x) * (tx - x) + (tz - z) * (tz - z);
+      if (dd < bd) { bd = dd; best = c; }
+    }
+    if (best >= 0) { x = ox + ((best % N) + 0.5) * T; z = oz + (((best / N) | 0) + 0.5) * T; }
+  }
+  return { x: x, z: z };
+}
+
+/* ---------- 미로 3D 자산 (부팅 워밍업에 1회 생성 · 신규 셰이더 0) ---------- */
+function mazeAssets() {
+  if (MAZE.assets) return MAZE.assets;
+  if (typeof envChiselBox !== 'function' || typeof envColumnGeo !== 'function' || typeof envMaterials !== 'function') return null;
+  const M1 = envMaterials(1);
+  const A = {};
+  // 돌벽: 기존 유적 돌(envChiselBox + ruinStone) 재질 복제 — 같은 셰이더 프로그램 공유(인스턴스 색만 추가 → 워밍업으로 선컴파일)
+  A.wallGeo = envChiselBox(MAZE_TILE - 0.22, MAZE_H, MAZE_TILE - 0.22, 4242, 0.14);
+  A.wallMat = M1.ruinDark.clone(); A.wallMat.color.setHex(0xffffff); A.wallMat.name = 'mazeWall';
+  A.wallFadeMat = A.wallMat.clone(); A.wallFadeMat.transparent = true; A.wallFadeMat.depthWrite = false; A.wallFadeMat.opacity = 0.17; A.wallFadeMat.name = 'mazeWallFade';
+  A.pillarGeo = envColumnGeo(MAZE_H + 1.25, 0.86, 0.66, 5151, { flutes: 12, fluteDepth: 0.09, radial: 14, hseg: 8, uvV: 1.6, broken: true });
+  // 바닥: 기존 소굴 아레나 바닥 재질 복제(같은 프로그램) + 텍스처 반복 확대
+  let floorMat;
+  const fsrc = (G.world && G.world.arenaFloorMat) ? G.world.arenaFloorMat : null;
+  if (fsrc) {
+    floorMat = fsrc.clone();
+    if (floorMat.map) { floorMat.map = floorMat.map.clone(); floorMat.map.wrapS = floorMat.map.wrapT = THREE.RepeatWrapping; floorMat.map.repeat.set(26, 26); floorMat.map.needsUpdate = true; }
+    if (floorMat.bumpMap) { floorMat.bumpMap = floorMat.bumpMap.clone(); floorMat.bumpMap.wrapS = floorMat.bumpMap.wrapT = THREE.RepeatWrapping; floorMat.bumpMap.repeat.set(26, 26); floorMat.bumpMap.needsUpdate = true; }
+    if (floorMat.roughnessMap) { floorMat.roughnessMap = floorMat.map || floorMat.roughnessMap; }
+  } else {
+    floorMat = new THREE.MeshStandardMaterial({ color: 0x6e5c62, roughness: 0.95, metalness: 0.02 });
+  }
+  floorMat.name = 'mazeFloor'; A.floorMat = floorMat;
+  A.floorGeo = new THREE.PlaneGeometry(MAZE_N * MAZE_TILE + 14, MAZE_N * MAZE_TILE + 14);
+  // 탈출구 포탈 룬 링
+  A.portalGeo = new THREE.PlaneGeometry(6.2, 6.2);
+  A.portalMat = new THREE.MeshBasicMaterial({ map: TEX.runeCircleGold, color: 0xffd27a, transparent: true, opacity: 0.78, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false });
+  // 황금 보물상자 재질·지오 (공유 — 입장마다 새 지오/재질 생성 없음)
+  A.chestGeo = new THREE.BoxGeometry(1.05, 0.8, 0.95);
+  A.chestLidGeo = new THREE.BoxGeometry(1.12, 0.3, 1.02);
+  A.chestMat = new THREE.MeshStandardMaterial({ color: 0xd9a94a, emissive: 0x6a4408, emissiveIntensity: 0.85, roughness: 0.38, metalness: 0.72 });
+  A.chestDarkMat = new THREE.MeshStandardMaterial({ color: 0x3a2a18, emissive: 0x2a1a06, emissiveIntensity: 0.5, roughness: 0.7, metalness: 0.25 });
+  A.chestGlowMat = new THREE.SpriteMaterial({ map: TEX.glow, color: 0xffc24a, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.62, toneMapped: false });
+  A.dummy = new THREE.Object3D();
+  MAZE.white = new THREE.Color(0xffffff);
+  MAZE.assets = A;
+  return A;
+}
+
+function mazeGroup() {
+  if (MAZE.group && MAZE.group.parent) return MAZE.group;
+  const A = mazeAssets(); if (!A) return null;
+  const g = new THREE.Group(); g.name = 'lairMaze'; g.visible = false;
+  const floor = new THREE.Mesh(A.floorGeo, A.floorMat); floor.rotation.x = -Math.PI / 2; floor.position.set(ARENA.x, 0.015, ARENA.z); floor.receiveShadow = true; floor.name = 'mazeFloor'; g.add(floor);
+  const MAXI = MAZE_N * MAZE_N;
+  const wallOpaque = new THREE.InstancedMesh(A.wallGeo, A.wallMat, MAXI); wallOpaque.instanceMatrix.setUsage(THREE.DynamicDrawUsage); wallOpaque.castShadow = false; wallOpaque.receiveShadow = true; wallOpaque.frustumCulled = false; wallOpaque.name = 'mazeWalls';
+  const wallFade = new THREE.InstancedMesh(A.wallGeo, A.wallFadeMat, MAXI); wallFade.instanceMatrix.setUsage(THREE.DynamicDrawUsage); wallFade.castShadow = false; wallFade.receiveShadow = false; wallFade.frustumCulled = false; wallFade.name = 'mazeWallsFade';
+  const pillarInst = new THREE.InstancedMesh(A.pillarGeo, A.wallMat, MAXI); pillarInst.instanceMatrix.setUsage(THREE.DynamicDrawUsage); pillarInst.castShadow = false; pillarInst.receiveShadow = true; pillarInst.frustumCulled = false; pillarInst.name = 'mazePillars';
+  for (let i = 0; i < MAXI; i++) { wallOpaque.setMatrixAt(i, MAZE_HIDDEN_M4); wallFade.setMatrixAt(i, MAZE_HIDDEN_M4); pillarInst.setMatrixAt(i, MAZE_HIDDEN_M4); wallOpaque.setColorAt(i, MAZE.white); wallFade.setColorAt(i, MAZE.white); pillarInst.setColorAt(i, MAZE.white); }
+  wallOpaque.count = 0; wallFade.count = 0; pillarInst.count = 0;
+  g.add(wallOpaque, wallFade, pillarInst);
+  const portal = new THREE.Mesh(A.portalGeo, A.portalMat); portal.rotation.x = -Math.PI / 2; portal.position.set(ARENA.x, 0.07, ARENA.z); portal.name = 'mazePortal'; g.add(portal);
+  // 탈출구 표식 발광 스프라이트
+  const pglow = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX.glow, color: 0xffd27a, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.55, toneMapped: false, fog: false }));
+  pglow.scale.set(4.6, 4.6, 1); pglow.position.set(ARENA.x, 1.1, ARENA.z); pglow.name = 'mazePortalGlow'; g.add(pglow);
+  scene.add(g);
+  MAZE.group = g;
+  MAZE.wallOpaque = wallOpaque; MAZE.wallFade = wallFade; MAZE.pillarInst = pillarInst; MAZE.portal = portal; MAZE.portalGlow = pglow;
+  return g;
+}
+
+/* warmupShaders() 에서 호출 — 미로 재질(불투명/반투명 인스턴스 · 바닥 · 상자 · 포탈)을 로딩 중에 선컴파일 */
+function mazeWarmupAdd(warm) {
+  if (!warm) return 0;
+  let A = null; try { A = mazeAssets(); } catch (e) { A = null; }
+  if (!A) return 0;
+  const g = new THREE.BoxGeometry(0.01, 0.01, 0.01);
+  let n = 0;
+  try {
+    const w1 = new THREE.InstancedMesh(A.wallGeo, A.wallMat, 1); w1.setColorAt(0, MAZE.white); w1.frustumCulled = false; w1.castShadow = false; w1.receiveShadow = true; warm.add(w1); n++;
+    const w2 = new THREE.InstancedMesh(A.wallGeo, A.wallFadeMat, 1); w2.setColorAt(0, MAZE.white); w2.frustumCulled = false; w2.castShadow = false; w2.receiveShadow = false; warm.add(w2); n++;
+    const w3 = new THREE.InstancedMesh(A.pillarGeo, A.wallMat, 1); w3.setColorAt(0, MAZE.white); w3.frustumCulled = false; w3.castShadow = false; w3.receiveShadow = true; warm.add(w3); n++;
+    const fm = new THREE.Mesh(g, A.floorMat); fm.frustumCulled = false; warm.add(fm); n++;
+    const cm = new THREE.Mesh(g, A.chestMat); cm.frustumCulled = false; warm.add(cm); n++;
+    const cm2 = new THREE.Mesh(g, A.chestDarkMat); cm2.frustumCulled = false; warm.add(cm2); n++;
+    const pm = new THREE.Mesh(g, A.portalMat); pm.frustumCulled = false; warm.add(pm); n++;
+    const sg = new THREE.Sprite(A.chestGlowMat); sg.scale.set(0.01, 0.01, 1); warm.add(sg); n++;
+  } catch (e) {}
+  return n;
+}
+
+/* ---------- 레이아웃 → 인스턴스 행렬·색 적용 ---------- */
+function mazeApplyLayout(mz, theme) {
+  const A = mazeAssets(); const g = mazeGroup(); if (!A || !g) return;
+  const N = mz.n, T = mz.T;
+  const wallTiles = [], pillarTiles = [];
+  for (let gz = 0; gz < N; gz++) for (let gx = 0; gx < N; gx++) {
+    if (mz.grid[gz * N + gx]) continue;
+    let near = false;
+    for (let dz = -1; dz <= 1 && !near; dz++) for (let dx = -1; dx <= 1; dx++) {
+      const nx = gx + dx, nz = gz + dz; if (nx < 0 || nz < 0 || nx >= N || nz >= N) continue;
+      if (mz.grid[nz * N + nx]) { near = true; break; }
+    }
+    if (!near) continue;
+    wallTiles.push(gz * N + gx);
+    if (((gx * 7 + gz * 13) % 5) === 0) pillarTiles.push(gz * N + gx);
+  }
+  mz.wallTiles = wallTiles; mz.pillarTiles = pillarTiles;
+  mz.wallIdxOf = {}; mz.wallMats = [];
+  const d = A.dummy;
+  const wo = MAZE.wallOpaque, wf = MAZE.wallFade, pi = MAZE.pillarInst;
+  for (let i = 0; i < wallTiles.length; i++) {
+    const ti = wallTiles[i], gx = ti % N, gz = (ti / N) | 0;
+    const p = mazeHash(gx, gz, mz.seed);
+    d.position.set(mazeTileCX(gx), MAZE_H * 0.5 - 0.12, mazeTileCZ(gz));
+    d.rotation.set(0, (p - 0.5) * 0.06, 0);
+    d.scale.set(1, 0.94 + p * 0.14, 1);
+    d.updateMatrix();
+    const m = d.matrix.clone(); mz.wallMats.push(m);
+    wo.setMatrixAt(i, m); wf.setMatrixAt(i, MAZE_HIDDEN_M4);
+    mz.wallIdxOf[ti] = i;
+  }
+  wo.count = wallTiles.length; wf.count = wallTiles.length; wo.visible = true; wf.visible = true;
+  wo.instanceMatrix.needsUpdate = true; wf.instanceMatrix.needsUpdate = true;
+  for (let i = 0; i < pillarTiles.length; i++) {
+    const ti = pillarTiles[i], gx = ti % N, gz = (ti / N) | 0;
+    const p = mazeHash(gx + 7, gz + 3, mz.seed);
+    d.position.set(mazeTileCX(gx), 0, mazeTileCZ(gz));
+    d.rotation.set(0, p * TAU, 0);
+    d.scale.set(0.9 + p * 0.16, 0.96 + p * 0.1, 0.9 + p * 0.16);
+    d.updateMatrix();
+    pi.setMatrixAt(i, d.matrix);
+  }
+  pi.count = pillarTiles.length; pi.visible = pillarTiles.length > 0; pi.instanceMatrix.needsUpdate = true;
+  // 포탈(탈출구) 위치
+  mz.portal = { x: mazeTileCX(mz.entrance.cxTile), z: mazeTileCZ(mz.entrance.czTile) };
+  MAZE.portal.position.set(mz.portal.x, 0.07, mz.portal.z);
+  MAZE.portalGlow.position.set(mz.portal.x, 1.15, mz.portal.z);
+  mz._fadeKey = ''; mz._lastTile = -1;
+  mazeThemeApply(theme || null);
+  mazeRevealEntrance(mz);
+}
+
+/* 테마 색을 돌벽 인스턴스·바닥·포탈에 반영 (라이트 추가·삭제 없음) */
+function mazeThemeApply(theme) {
+  const A = MAZE.assets; const mz = G.lairMaze; if (!A || !mz) return;
+  theme = theme || mz.theme || null;
+  mz.theme = theme;
+  const acc = new THREE.Color(theme ? theme.acc : 0xff6a4a);
+  const fogC = new THREE.Color(theme ? theme.fog : 0x2a1010);
+  const wallBase = acc.clone().lerp(fogC, 0.42).multiplyScalar(0.86);
+  const N = mz.n;
+  const wo = MAZE.wallOpaque, wf = MAZE.wallFade, pi = MAZE.pillarInst;
+  const col = new THREE.Color();
+  const wt = mz.wallTiles || [];
+  for (let i = 0; i < wt.length; i++) {
+    const ti = wt[i], gx = ti % N, gz = (ti / N) | 0;
+    const p = mazeHash(gx + 11, gz + 5, mz.seed);
+    col.copy(wallBase).multiplyScalar(0.78 + p * 0.42);
+    wo.setColorAt(i, col); wf.setColorAt(i, col);
+  }
+  if (wo.instanceColor) wo.instanceColor.needsUpdate = true;
+  if (wf.instanceColor) wf.instanceColor.needsUpdate = true;
+  const pts = mz.pillarTiles || [];
+  for (let i = 0; i < pts.length; i++) {
+    const ti = pts[i], gx = ti % N, gz = (ti / N) | 0;
+    const p = mazeHash(gx + 3, gz + 9, mz.seed);
+    col.copy(acc).lerp(fogC, 0.5).multiplyScalar(0.82 + p * 0.3);
+    pi.setColorAt(i, col);
+  }
+  if (pi.instanceColor) pi.instanceColor.needsUpdate = true;
+  // 바닥 색: 테마 안개색을 약간 밝힌 돌색
+  A.floorMat.color.copy(fogC).lerp(new THREE.Color(0x9a8a8e), 0.72).multiplyScalar(0.92);
+  // 포탈 색: 테마 강조색
+  A.portalMat.color.copy(acc).lerp(new THREE.Color(0xfff0c8), 0.25);
+  if (MAZE.portalGlow && MAZE.portalGlow.material) MAZE.portalGlow.material.color.copy(acc);
+}
+
+/* ---------- 시야 가림 벽 투명화 (카메라~영웅 선분 가로막는 벽 인스턴스 → 반투명 쌍둥이로 이전) ---------- */
+function mazeUpdateFade() {
+  if (!mazeActive()) return;
+  const mz = G.lairMaze; if (!mz || !mz.wallTiles || !mz.wallTiles.length) return;
+  const cam = camera, h = G.hero; if (!cam || !h) return;
+  const cx = cam.position.x, cz = cam.position.z, hx = h.pos.x, hz = h.pos.z;
+  const N = mz.n, T = mz.T, ox = MAZE_OX(), oz = MAZE_OZ();
+  const dist = Math.hypot(hx - cx, hz - cz);
+  const steps = Math.max(3, Math.ceil(dist / 1.1));
+  const want = [];
+  for (let s = 1; s < steps; s++) {
+    const t = s / steps;
+    const px = cx + (hx - cx) * t, pz = cz + (hz - cz) * t;
+    const gx = Math.floor((px - ox) / T), gz = Math.floor((pz - oz) / T);
+    if (gx < 0 || gz < 0 || gx >= N || gz >= N) continue;
+    const ti = gz * N + gx;
+    if (mz.wallIdxOf[ti] === undefined) continue;
+    if (want.indexOf(ti) < 0) want.push(ti);
+  }
+  const key = want.slice().sort((a, b) => a - b).join(',');
+  if (key === mz._fadeKey) return;
+  mz._fadeKey = key;
+  const wo = MAZE.wallOpaque, wf = MAZE.wallFade; if (!wo || !wf) return;
+  const wt = mz.wallTiles, mats = mz.wallMats;
+  for (let i = 0; i < wt.length; i++) {
+    const on = want.indexOf(wt[i]) >= 0;
+    if (on) { wo.setMatrixAt(i, MAZE_HIDDEN_M4); wf.setMatrixAt(i, mats[i]); }
+    else { wo.setMatrixAt(i, mats[i]); wf.setMatrixAt(i, MAZE_HIDDEN_M4); }
+  }
+  wo.instanceMatrix.needsUpdate = true; wf.instanceMatrix.needsUpdate = true;
+}
+
+/* ---------- 던전 전용 전장의 안개 (걸어간 방·복도만 공개) ---------- */
+function mazeRevealEntrance(mz) {
+  mz = mz || G.lairMaze; if (!mz) return;
+  const r = mz.entrance; if (!r) return;
+  for (let gz = r.gz0; gz <= r.gz1; gz++) for (let gx = r.gx0; gx <= r.gx1; gx++) mz.seen[gz * mz.n + gx] = 1;
+  r.seen = true;
+  mz._lastTile = mz.entrance.czTile * mz.n + mz.entrance.cxTile;
+}
+function mazeRevealAt(wx, wz) {
+  const mz = G.lairMaze; if (!mz || !mz.grid) return 0;
+  const N = mz.n;
+  const t = mazeTileOf(wx, wz);
+  if (t.gx < 0 || t.gz < 0 || t.gx >= N || t.gz >= N) return 0;
+  let changed = 0;
+  const ti = t.gz * N + t.gx;
+  // 1) 방에 들어가면 그 방 전체 공개 + 첫 방문 배너
+  const rt = mz.roomOf[ti];
+  if (rt >= 0) {
+    const r = mz.rooms[rt];
+    for (let gz = r.gz0; gz <= r.gz1; gz++) for (let gx = r.gx0; gx <= r.gx1; gx++) { const i = gz * N + gx; if (mz.grid[i] && !mz.seen[i]) { mz.seen[i] = 1; changed++; } }
+    if (!r.seen) {
+      r.seen = true;
+      if (r.role === 'boss' && !mz.bossFound) {
+        mz.bossFound = true;
+        const bn = (mz.run && mz.run.bossName) || (mz.boss && mz.boss.name) || '우두머리';
+        if (typeof showBanner === 'function') showBanner('우두머리의 방 — ' + bn + '이(가) 기다린다!', 2800);
+        try { if (typeof SFX !== 'undefined' && SFX.growl) SFX.growl(); } catch (e) {}
+      } else if (r.role === 'treasure' && !mz.treasureFound) {
+        mz.treasureFound = true;
+        if (typeof showBanner === 'function') showBanner('곁길 보물 방 발견! 황금 보물상자를 열어라', 2400);
+        try { if (typeof SFX !== 'undefined' && SFX.safe) SFX.safe(); } catch (e) {}
+      }
+    }
+  }
+  // 2) 복도/시야 주변 2타일(18m) — LOS 가 닿는 바닥 타일만 공개
+  for (let dz = -2; dz <= 2; dz++) for (let dx = -2; dx <= 2; dx++) {
+    const gx = t.gx + dx, gz = t.gz + dz; if (gx < 0 || gz < 0 || gx >= N || gz >= N) continue;
+    const i = gz * N + gx; if (!mz.grid[i] || mz.seen[i]) continue;
+    if ((dx === 2 || dx === -2) && (dz === 2 || dz === -2)) continue;
+    const wx2 = mazeTileCX(gx), wz2 = mazeTileCZ(gz);
+    if (mazeHasLOS(wx, wz, wx2, wz2)) { mz.seen[i] = 1; changed++; }
+  }
+  return changed;
+}
+function mazeTileSeen(wx, wz) {
+  const mz = G.lairMaze; if (!mz || !mz.seen) return true;
+  const t = mazeTileOf(wx, wz);
+  if (t.gx < 0 || t.gz < 0 || t.gx >= mz.n || t.gz >= mz.n) return false;
+  return !!mz.seen[t.gz * mz.n + t.gx];
+}
+
+/* ---------- 황금 보물상자 ---------- */
+function mazeBuildChests(mz) {
+  const A = mazeAssets(); const g = mazeGroup(); if (!A || !g) return;
+  mazeClearChests();
+  const tr = mz.treasure; if (!tr) return;
+  const nChest = (Math.random() < 0.5 ? 1 : 2);
+  const offs = nChest === 1 ? [[0, 0]] : [[-3.2, 0.8], [3.2, -0.8]];
+  for (let i = 0; i < nChest; i++) {
+    const x = tr.cx + offs[i][0], z = tr.cz + offs[i][1];
+    const grp = new THREE.Group(); grp.position.set(x, 0, z);
+    const body = new THREE.Mesh(A.chestGeo, A.chestMat); body.position.y = 0.42; grp.add(body);
+    const lid = new THREE.Mesh(A.chestLidGeo, A.chestMat); lid.position.y = 0.95; lid.rotation.x = -0.12; grp.add(lid);
+    const band = new THREE.Mesh(new THREE.BoxGeometry(1.08, 0.16, 0.99), A.chestDarkMat); band.position.y = 0.42; grp.add(band);
+    const glow = new THREE.Sprite(A.chestGlowMat); glow.scale.set(2.6, 2.6, 1); glow.position.y = 0.9; grp.add(glow);
+    g.add(grp);
+    mz.chests.push({ x: x, z: z, grp: grp, glow: glow, opened: false, i: i });
+  }
+}
+function mazeClearChests() {
+  const mz = G.lairMaze; if (!mz || !mz.chests) return;
+  for (const ch of mz.chests) {
+    const grp = ch.grp; if (!grp) continue;
+    grp.traverse(o => { if (o.geometry && o.geometry !== (MAZE.assets && MAZE.assets.chestGeo) && o.geometry !== (MAZE.assets && MAZE.assets.chestLidGeo)) { try { o.geometry.dispose(); } catch (e) {} } });
+    if (grp.parent) grp.parent.remove(grp);
+  }
+  mz.chests.length = 0;
+}
+function mazeOpenChest(ch) {
+  if (!ch || ch.opened) return;
+  ch.opened = true;
+  if (ch.grp) { ch.grp.visible = false; }
+  const h = G.hero;
+  const gy = 0;
+  spawnRing({ pos: new THREE.Vector3(ch.x, gy + 0.07, ch.z), r0: 0.5, r1: 3.4, color: 0xffc24a, life: 0.5 });
+  for (let k = 0; k < 22; k++) { const a = rand(0, TAU), rr = rand(0.2, 1.4); spawnSprite({ pos: new THREE.Vector3(ch.x + Math.cos(a) * rr, gy + rand(0.3, 1.3), ch.z + Math.sin(a) * rr), vel: new THREE.Vector3(Math.cos(a) * rand(0.6, 2.6), rand(2, 5.5), Math.sin(a) * rand(0.6, 2.6)), color: pick([0xffd45a, 0xfff0b0, 0xffb23c]), scale: rand(0.25, 0.6), endScale: 0.02, life: rand(0.45, 0.9), gravity: 4, drag: 1.2 }); }
+  try { if (typeof SFX !== 'undefined' && SFX.pickup) SFX.pickup(); } catch (e) {}
+  const lv = (S.hero && S.hero.level) || 1;
+  try {
+    spawnLoot({ kind: 'gold', amount: rint(120, 260), x: ch.x, z: ch.z + 1.1 });
+    spawnLoot({ kind: 'stone', amount: rint(3, 6), x: ch.x - 1.0, z: ch.z, big: true });
+    const it = rollGearItem({ gradeMin: 2, ilvl: lv + 1, plusMax: 3 });
+    spawnLoot({ kind: 'gear', item: it, x: ch.x + 1.0, z: ch.z, big: true });
+    if (Math.random() < 0.55) spawnLoot({ kind: 'gem', amount: 1, x: ch.x, z: ch.z - 1.1 });
+  } catch (e) { try { G.errors.push('chestLoot: ' + (e && e.message || e)); } catch (_) {} }
+  if (typeof showBanner === 'function') showBanner('황금 보물상자 개방 — 골드 · 강화석 · 장비!', 2000);
+  try { if (typeof toast === 'function') toast('황금 보물상자를 열었습니다!', 1800); } catch (e) {}
+}
+
+/* ---------- 매 프레임(소굴 미로 전용): 안개 공개 · 상자 개방 · 연출 ---------- */
+function mazeUpdate(dt) {
+  if (!mazeActive()) return;
+  const mz = G.lairMaze, h = G.hero; if (!mz || !h) return;
+  const t = mazeTileOf(h.pos.x, h.pos.z);
+  const ti = (t.gx >= 0 && t.gz >= 0 && t.gx < mz.n && t.gz < mz.n) ? (t.gz * mz.n + t.gx) : -1;
+  if (ti !== mz._lastTile) { mz._lastTile = ti; mazeRevealAt(h.pos.x, h.pos.z); }
+  for (const ch of mz.chests) {
+    if (ch.opened) continue;
+    if (ch.glow) ch.glow.material.opacity = 0.5 + 0.2 * Math.sin(G.time * 3 + ch.i * 1.7);
+    if (h.state !== 'dead' && Math.hypot(h.pos.x - ch.x, h.pos.z - ch.z) < 1.85) mazeOpenChest(ch);
+  }
+  if (MAZE.portal) MAZE.portal.rotation.z = G.time * 0.35;
+  if (MAZE.portalGlow) MAZE.portalGlow.material.opacity = 0.45 + 0.15 * Math.sin(G.time * 2.4);
+}
+
+/* ---------- 비밀 소굴 입장 시 미로 빌드 / 퇴장 시 숨김 ---------- */
+function lairMazeBuild(run) {
+  const mz = mazeGenerate();
+  if (!mz) return null;
+  mz.theme = run && run.theme ? run.theme : null;
+  mz.run = run;
+  G.lairMaze = mz;
+  if (typeof LAIR_RUN !== 'undefined' && LAIR_RUN.last) LAIR_RUN.last.mazeSig = mz.sig;
+  const g = mazeGroup();
+  if (!g) { G.lairMaze = null; return null; }
+  try { if (G.world && G.world.arena) G.world.arena.visible = false; } catch (e) {}   // 구 원형 아레나 숨김(무한 균열에선 다시 표시)
+  g.visible = true;
+  mazeApplyLayout(mz, mz.theme);
+  mazeBuildChests(mz);
+  return mz;
+}
+function lairMazeHide() {
+  if (MAZE.group) MAZE.group.visible = false;
+  try { if (G.world && G.world.arena) G.world.arena.visible = true; } catch (e) {}
+  try { mazeClearChests(); } catch (e) {}
+  G.lairMaze = null;
+}
+
+/* ---------- 미로 방 안 바닥 스폰 도우미 ---------- */
+function mazeRoomPoint(room, idx, total, rMin, rMax) {
+  const a = (idx / Math.max(1, total)) * TAU + rand(-0.3, 0.3);
+  const rr = rand(rMin, rMax);
+  let x = room.cx + Math.cos(a) * rr, z = room.cz + Math.sin(a) * rr;
+  const pad = 2.2;   // 방 벽에서 2.2m 안쪽 보장
+  x = clamp(x, Math.min(room.cx, mazeTileCX(room.gx0) - MAZE_TILE / 2 + pad), Math.max(room.cx, mazeTileCX(room.gx1) + MAZE_TILE / 2 - pad));
+  z = clamp(z, Math.min(room.cz, mazeTileCZ(room.gz0) - MAZE_TILE / 2 + pad), Math.max(room.cz, mazeTileCZ(room.gz1) + MAZE_TILE / 2 - pad));
+  const p = mazeResolve(x, z, 1.1);
+  return { x: p.x, z: p.z };
+}
+
+/* 미로 방 기반 소굴 몹 스폰 (lairSpawnRun 에서 호출) */
+function mazeSpawnRun(run) {
+  const mz = G.lairMaze; if (!mz || !mz.rooms) return [];
+  const L = ALL_LAIRS[run.lairId]; const reg = run.region; const affix = run.affix;
+  const made = [];
+  const applyAffix = (e) => {
+    if (!e) return e;
+    if (affix.hpMul) { e.maxHp = Math.round(e.maxHp * affix.hpMul); e.hp = e.maxHp; }
+    if (affix.atkMul) e.dmg *= affix.atkMul;
+    if (affix.spdMul) e.speed *= affix.spdMul;
+    if (affix.goldMul) e.gold = [Math.round(e.gold[0] * affix.goldMul), Math.round(e.gold[1] * affix.goldMul)];
+    if (affix.expMul) e.exp = Math.round(e.exp * affix.expMul);
+    if (affix.dropLucky) e.dropLucky = true;
+    return e;
+  };
+  const mk = (cfg) => {
+    cfg.lair = true; cfg.lairId = L.id; cfg.pack = 'lair'; cfg.region = reg;
+    let e = null;
+    try { e = createEnemy(cfg); } catch (err) { console.warn('[LAIR] maze spawn failed', cfg.kind, err); }
+    if (e) { e.active = true; e.dead = false; if (e.root) e.root.visible = true; if (e.label) e.label.style.display = ''; applyAffix(e); updateEnemyBar(e); made.push(e); }
+    return e;
+  };
+  const normals = mz.rooms.filter(r => r.role === 'normal');
+  const bossRoom = mz.boss, treRoom = mz.treasure;
+  const AFF_KEYS = ['fire', 'lightning', 'armor', 'frost', 'berserk'];
+  const mkChamp = (room, idx, forceName, forceAff) => {
+    const kind = run.mobKinds[Math.floor(Math.random() * run.mobKinds.length)];
+    const def = MOB_DEFS[kind]; if (!def) return null;
+    const aff = forceAff || [AFF_KEYS[Math.floor(Math.random() * AFF_KEYS.length)]];
+    if (!forceAff && Math.random() < 0.45) { const a2 = AFF_KEYS[Math.floor(Math.random() * AFF_KEYS.length)]; if (aff.indexOf(a2) < 0) aff.push(a2); }
+    const nm = forceName || ((AFFIXES[aff[0]] ? AFFIXES[aff[0]].name : '강화') + '의 ' + def.name);
+    const pt = mazeRoomPoint(room, idx, 6, 2.5, 6.0);
+    return mk({ kind: kind, x: pt.x, z: pt.z, champion: { id: 'lairch' + idx, kind: kind, affixes: aff, name: nm, respawn: [80, 95] } });
+  };
+
+  // 1) 일반 방 3~4곳: 랜덤 몹 팩(2~3종) 분산 배치
+  if (normals.length) {
+    const total = run.normalCount || 10;
+    for (let i = 0; i < total; i++) {
+      const room = normals[i % normals.length];
+      const kind = run.mobKinds[i % run.mobKinds.length];
+      const pt = mazeRoomPoint(room, i, total, 2.2, 7.4);
+      mk({ kind: kind, x: pt.x, z: pt.z });
+    }
+  }
+  // 2) 정예(챔피언) 1~2+α — 일반 방에 고르게 1마리씩 (방이 모자라면 보스 방 호위)
+  const nChamp = run.champCount || 1;
+  const champRooms = normals.slice();
+  for (let i = champRooms.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = champRooms[i]; champRooms[i] = champRooms[j]; champRooms[j] = t; }
+  for (let i = 0; i < nChamp; i++) {
+    const isTreasure = !!(affix.treasure && i === nChamp - 1);
+    if (isTreasure) { const room = treRoom || (normals[i % Math.max(1, normals.length)] || mz.rooms[0]); mkChamp(room, i, '황금 고블린', ['berserk']); }
+    else { const room = champRooms[i % Math.max(1, champRooms.length)] || bossRoom; mkChamp(room, i); }
+  }
+  // 3) 곁길 보물 방: 수호 몹 2~3마리
+  if (treRoom) {
+    const nGuard = 2 + (Math.random() < 0.5 ? 1 : 0);
+    for (let i = 0; i < nGuard; i++) { const kind = run.mobKinds[(i + 1) % run.mobKinds.length]; const pt = mazeRoomPoint(treRoom, i, nGuard, 4.5, 8.5); mk({ kind: kind, x: pt.x, z: pt.z }); }
+  }
+  // 4) 소굴 보스 1마리 — 맨 끝 보스 방 중앙 (+ 호위 2~3마리) — 다른 지역 보스면 이 소굴 기준 HP/ATK 정규화
+  if (bossRoom) {
+    const baseDef = MOB_DEFS[L.bossKind], bdef = MOB_DEFS[run.bossKind];
+    let hpMul, dmgMul;
+    if (baseDef && bdef && baseDef !== bdef && bdef.hp > 0 && bdef.dmg > 0) {
+      hpMul = clamp(baseDef.hp / bdef.hp, 0.05, 20);
+      dmgMul = clamp(baseDef.dmg / bdef.dmg, 0.05, 20);
+    }
+    const bcx = bossRoom.cx, bcz = bossRoom.cz;
+    const bossCfg = { kind: run.bossKind, x: bcx, z: bcz, bossId: L.bossKind };
+    if (hpMul) bossCfg.hpMul = hpMul;
+    if (dmgMul) bossCfg.dmgMul = dmgMul;
+    mk(bossCfg);
+    const nGuard = 2 + (Math.random() < 0.5 ? 1 : 0);
+    for (let i = 0; i < nGuard; i++) { const kind = run.mobKinds[i % run.mobKinds.length]; const pt = mazeRoomPoint(bossRoom, i, nGuard, 5.5, 9.5); mk({ kind: kind, x: pt.x, z: pt.z }); }
+    // 보스 방 중앙 룬 원 표식
+    if (typeof spawnDecal === 'function') spawnDecal({ tex: TEX.runeCircleRed, pos: new THREE.Vector3(bcx, 0.06, bcz), size: 9.5, life: 4.2, opacity: 0.6, hold: 0.72, scaleFrom: 0.2, spin: 0.35, color: (mz.theme && mz.theme.acc) || 0xff4a3a });
+  }
+  return made;
+}
+
+/* ---------- 미니맵 ---------- */
+function mazeMinimapScale() { return 1.0; }   // 99m 미궁 전체가 미니맵 반경(108px) 안에 들어오도록
+function mazeDrawMinimap(ctx, c, k, SZ, h) {
+  const mz = G.lairMaze; if (!mz || !mz.grid) return;
+  const N = mz.n, T = mz.T, cell = T * k;
+  const th = mz.theme || {};
+  const cr = th.acc ? ((th.acc >> 16) & 255) : 170, cg = th.acc ? ((th.acc >> 8) & 255) : 120, cb = th.acc ? (th.acc & 255) : 120;
+  const floorCol = 'rgba(' + Math.round(120 + cr * 0.42) + ',' + Math.round(96 + cg * 0.38) + ',' + Math.round(92 + cb * 0.34) + ',0.86)';
+  const corridorCol = 'rgba(' + Math.round(74 + cr * 0.22) + ',' + Math.round(62 + cg * 0.2) + ',' + Math.round(66 + cb * 0.18) + ',0.72)';
+  for (let gz = 0; gz < N; gz++) for (let gx = 0; gx < N; gx++) {
+    const i = gz * N + gx;
+    if (!mz.grid[i] || !mz.seen[i]) continue;
+    const mx = c + (mazeTileCX(gx) - h.pos.x) * k, my = c + (mazeTileCZ(gz) - h.pos.z) * k;
+    ctx.fillStyle = mz.roomOf[i] >= 0 ? floorCol : corridorCol;
+    ctx.fillRect(mx - cell / 2 - 0.35, my - cell / 2 - 0.35, cell + 0.7, cell + 0.7);
+  }
+  // 방 표식 (공개된 방만)
+  for (const r of mz.rooms) {
+    if (!r.seen) continue;
+    const mx = c + (r.cx - h.pos.x) * k, my = c + (r.cz - h.pos.z) * k;
+    if (r.role === 'boss') {
+      ctx.strokeStyle = 'rgba(255,90,70,.95)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(mx, my, 4.5 * k, 0, TAU); ctx.stroke(); ctx.fillStyle = '#ff4a3a'; ctx.beginPath(); ctx.arc(mx, my, 5, 0, TAU); ctx.fill();
+    } else if (r.role === 'treasure') {
+      ctx.fillStyle = '#ffc24a'; ctx.shadowColor = '#ffc24a'; ctx.shadowBlur = 8; ctx.fillRect(mx - 5, my - 5, 10, 10); ctx.shadowBlur = 0; ctx.strokeStyle = '#fff0c0'; ctx.lineWidth = 1.4; ctx.strokeRect(mx - 5, my - 5, 10, 10);
+    } else if (r.role === 'entrance') {
+      ctx.strokeStyle = 'rgba(255,220,120,.9)'; ctx.lineWidth = 1.8; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.arc(mx, my, 3.4 * k, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+    }
+  }
+  // 소굴 탈출구(입구 방) 표식 — 이름표는 포탈 위쪽(하단 DOM 배지와 안 겹치게)
+  const px = c + (mz.portal.x - h.pos.x) * k, py = c + (mz.portal.z - h.pos.z) * k;
+  ctx.fillStyle = '#ffd45a'; ctx.beginPath(); ctx.arc(px, py, 4.2, 0, TAU); ctx.fill();
+  ctx.strokeStyle = 'rgba(20,10,4,.85)'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(px, py, 4.2, 0, TAU); ctx.stroke();
+  ctx.font = '700 10px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#ffe9b0'; ctx.fillText('탈출구', px, clamp(py - 12, 14, SZ - 26));
+  ctx.textBaseline = 'alphabetic';
+}
+
+/* ---------- 디버그/검증 요약 ---------- */
+function mazeRunInfo() {
+  const mz = G.lairMaze;
+  if (!mz) return { active: false, dbg: G._mazeDbg || null };
+  const rooms = mz.rooms.map(r => ({
+    idx: r.idx, role: r.role, gx0: r.gx0, gz0: r.gz0, gx1: r.gx1, gz1: r.gz1, deg: r.deg, distTiles: r.distTiles, seen: !!r.seen,
+    cx: +r.cx.toFixed(2), cz: +r.cz.toFixed(2), tile: [r.cxTile, r.czTile],
+  }));
+  const rows = [];
+  for (let gz = 0; gz < mz.n; gz++) { let s = ''; for (let gx = 0; gx < mz.n; gx++) s += mz.grid[gz * mz.n + gx] ? '.' : '#'; rows.push(s); }
+  let floorN = 0, seenN = 0; for (let i = 0; i < mz.grid.length; i++) { if (mz.grid[i]) floorN++; if (mz.seen[i]) seenN++; }
+  return {
+    active: mazeActive(), n: mz.n, tile: mz.T, size: mz.n * mz.T, sig: mz.sig, seed: mz.seed,
+    origin: { x: +MAZE_OX().toFixed(2), z: +MAZE_OZ().toFixed(2) },
+    rooms: rooms,
+    entrance: mz.entrance ? { idx: mz.entrance.idx, cx: +mz.entrance.cx.toFixed(2), cz: +mz.entrance.cz.toFixed(2), tile: [mz.entrance.cxTile, mz.entrance.czTile] } : null,
+    boss: mz.boss ? { idx: mz.boss.idx, cx: +mz.boss.cx.toFixed(2), cz: +mz.boss.cz.toFixed(2), tile: [mz.boss.cxTile, mz.boss.czTile], distTiles: mz.boss.distTiles } : null,
+    treasure: mz.treasure ? { idx: mz.treasure.idx, cx: +mz.treasure.cx.toFixed(2), cz: +mz.treasure.cz.toFixed(2), tile: [mz.treasure.cxTile, mz.treasure.czTile], distTiles: mz.treasure.distTiles } : null,
+    grid: rows, gridArr: Array.from(mz.grid),
+    floorTiles: floorN, seenTiles: seenN,
+    wallInstances: (mz.wallTiles || []).length, pillars: (mz.pillarTiles || []).length,
+    chests: (mz.chests || []).map(ch => ({ x: +ch.x.toFixed(2), z: +ch.z.toFixed(2), opened: !!ch.opened })),
+    fadeKey: mz._fadeKey || '', bossFound: !!mz.bossFound, treasureFound: !!mz.treasureFound,
+    cam: (typeof camera !== 'undefined' && camera && camera.position) ? { x: +camera.position.x.toFixed(2), y: +camera.position.y.toFixed(2), z: +camera.position.z.toFixed(2) } : null,
+    portal: { x: +mz.portal.x.toFixed(2), z: +mz.portal.z.toFixed(2) },
+  };
+}
+
+/* ==========================================================================
    05_hero.js — 6직업 영웅(.glb) · 직업별 무기/틴트 · 3콤보/원거리 · 4스킬 · 탈것(말) · 포션 · 지형 추종
    ========================================================================== */
 const Y_AXIS = new THREE.Vector3(0, 1, 0);
@@ -16035,6 +16804,10 @@ function heroLocalToWorld(v, out) {
 }
 function clampWorldPos(p) {
   if (G.zone === 'lair') {
+    if (typeof mazeResolve === 'function' && G.lairMaze && (G.lairId || 'lair_grom') !== 'rift') {
+      // 미로형 소굴: 돌벽 타일 AABB 슬라이딩 충돌(순간이동·돌진도 벽 안쪽 걸을 수 있는 타일로 클램프)
+      const q = mazeResolve(p.x, p.z, 0.62); p.x = q.x; p.z = q.z; p.y = 0; return;
+    }
     const dx = p.x - ARENA.x, dz = p.z - ARENA.z, d = Math.hypot(dx, dz);
     const R = ARENA.r - 1.4;
     if (d > R) { p.x = ARENA.x + dx / d * R; p.z = ARENA.z + dz / d * R; }
@@ -17385,6 +18158,30 @@ function spawnFireField(cx, cz, radius, lifeT, mult, def, st) {
     return true;
   } });
 }
+/* 독칼 폭풍(암살자) — 녹보라 독안개 장판: 장판 위 적에게 맹독+출혈 DoT·둔화 지속 피해 */
+function spawnVenomField(cx, cz, radius, lifeT, dmgPerTick, def, st) {
+  const gy = groundY(cx, cz);
+  spawnDecal({ tex: TEX.runeCircleCyan, pos: new THREE.Vector3(cx, gy + 0.05, cz), size: radius * 2.15, life: lifeT, opacity: 0.8, hold: 0.78, scaleFrom: 0.2, spin: 1.3, color: 0x7aff6a });
+  spawnDecal({ tex: TEX.glow, pos: new THREE.Vector3(cx, gy + 0.045, cz), size: radius * 2.3, life: lifeT, opacity: 0.5, hold: 0.75, scaleFrom: 0.25, color: 0x4a9a3a, normal: true });
+  spawnDecal({ tex: TEX.glow, pos: new THREE.Vector3(cx, gy + 0.04, cz), size: radius * 1.7, life: lifeT, opacity: 0.42, hold: 0.75, scaleFrom: 0.25, color: 0x9a5ae0, normal: true });
+  let tickT = 0.15, emT = 0;
+  addVfx({ t: 0, life: lifeT, update(dt) {
+    this.t += dt; const p = clamp(this.t / lifeT, 0, 1);
+    tickT -= dt; emT -= dt;
+    if (tickT <= 0) {
+      tickT = 0.5;
+      const r = skillAreaHit(cx, cz, radius, def, st, { mult: 0.16, kbPow: 0.3, kbTime: 0.06, type: 'skill', slowT: 0.9 });
+      if (r.hits) { applyBurnAround(cx, cz, radius, dmgPerTick, 3, 'poison'); shake(0.08); }
+    }
+    if (emT <= 0) {
+      emT = 0.1;
+      const a = rand(0, TAU), rr = Math.sqrt(Math.random()) * radius;
+      const px = cx + Math.cos(a) * rr, pz = cz + Math.sin(a) * rr, gy2 = groundY(px, pz);
+      spawnSprite({ pos: new THREE.Vector3(px, gy2 + 0.2, pz), vel: new THREE.Vector3(rand(-0.3, 0.3), rand(0.8, 2.2), rand(-0.3, 0.3)), color: pick([0x8aff6a, 0x5fd84a, 0xb88cff, 0xd0ffc0]), scale: rand(0.3, 0.7), endScale: 0.04, life: rand(0.45, 0.9), drag: 0.8 });
+    }
+    return p < 1;
+  } });
+}
 /* ---------- 2026-12-23 신규 스킬 보조 도우미 ---------- */
 /* 신성 결계(성기사) 반사 폭발 — 보호막 흡수/피격 시 주변 몹에게 황금 성광 반사 */
 function holyAegisRetaliate() {
@@ -17478,8 +18275,9 @@ function updateAllyRigged(a, dt) {
   const wantDist = ranged ? 7.0 : 2.1;
   if (a.atkT >= 0) {
     a.atkT += dt;
-    const k = clamp(a.atkT / 0.55, 0, 1);
-    setAllyAct(a, 'attack', 1.7, false);
+    const atkDur = a.rapid ? 0.32 : 0.55;   // 쌍그림자 분신(rapid) — 6초간 빠른 단검 연타
+    const k = clamp(a.atkT / atkDur, 0, 1);
+    setAllyAct(a, 'attack', a.rapid ? 2.2 : 1.7, false);
     if (!a.hitDone && k >= 0.45) {
       a.hitDone = true;
       if (tgt && !tgt.dead) {
@@ -17504,7 +18302,7 @@ function updateAllyRigged(a, dt) {
       setAllyAct(a, 'run', 1.3, true);
     } else {
       setAllyAct(a, 'idle', 1, true);
-      if (a.atkCd <= 0) { a.atkT = 0; a.hitDone = false; a.atkCd = ranged ? 1.15 : 0.9; }
+      if (a.atkCd <= 0) { a.atkT = 0; a.hitDone = false; a.atkCd = ranged ? 1.15 : (a.rapid ? 0.42 : 0.9); }
     }
   } else if (h) {
     const dx = h.pos.x - a.pos.x, dz = h.pos.z - a.pos.z, d = Math.hypot(dx, dz) || 0.01;
@@ -17516,7 +18314,10 @@ function updateAllyRigged(a, dt) {
     } else setAllyAct(a, 'idle', 1, true);
   }
   if (a.atkCd > 0) a.atkCd -= dt;
-  if (G.zone === 'lair' && Math.hypot(a.pos.x - ARENA.x, a.pos.z - ARENA.z) > ARENA.r - 1) { const ax = a.pos.x - ARENA.x, az = a.pos.z - ARENA.z, ad = Math.hypot(ax, az) || 1; a.pos.x = ARENA.x + ax / ad * (ARENA.r - 2); a.pos.z = ARENA.z + az / ad * (ARENA.r - 2); }
+  if (G.zone === 'lair') {
+    if (typeof mazeResolve === 'function' && G.lairMaze && (G.lairId || 'lair_grom') !== 'rift') { const q = mazeResolve(a.pos.x, a.pos.z, 0.55); a.pos.x = q.x; a.pos.z = q.z; }
+    else if (Math.hypot(a.pos.x - ARENA.x, a.pos.z - ARENA.z) > ARENA.r - 1) { const ax = a.pos.x - ARENA.x, az = a.pos.z - ARENA.z, ad = Math.hypot(ax, az) || 1; a.pos.x = ARENA.x + ax / ad * (ARENA.r - 2); a.pos.z = ARENA.z + az / ad * (ARENA.r - 2); }
+  }
   clampWorldPos(a.pos);
   a.pos.y = G.zone === 'lair' ? 0 : groundY(a.pos.x, a.pos.z);
   a.root.position.copy(a.pos); a.root.rotation.y = a.heading;
@@ -18539,148 +19340,183 @@ function updateSkill(dt) {
       }
     }
     if (finish(dur)) return;
-  } else if (fx === 'shadow_strike') {
-    /* 암살자 1 — 그림자 일섬: 타겟 등 뒤로 순간이동 + 잔상 치명 일격 */
-    const dur = 0.64;
-    if (!s.f1 && t >= 0.08) {
-      s.f1 = true; SFX.shadowStrike();
-      const tg = (s.tgtEnemy && !s.tgtEnemy.dead && enemyInActiveRegion(s.tgtEnemy)) ? s.tgtEnemy : skillFindTarget(14 * R, s.tgtEnemy);
-      const ox = hx, oz = hz;
-      if (tg) {
-        const bx = tg.pos.x - Math.sin(tg.heading) * 1.7, bz = tg.pos.z - Math.cos(tg.heading) * 1.7;
-        const tp = new THREE.Vector3(bx, hy, bz); clampWorldPos(tp);
-        h.pos.x = tp.x; h.pos.z = tp.z; clampWorldPos(h.pos); h.root.position.copy(h.pos);
-        const ah = Math.atan2(tg.pos.x - h.pos.x, tg.pos.z - h.pos.z);
-        h.heading = ah; h.targetHeading = ah; s.aimHeading = ah;
-        s.tgtEnemy = tg;
-        // 출발지·도착지 그림자 연기
-        spawnSmokeCloud(new THREE.Vector3(ox, hy, oz), 0x5a3a8a, { count: 10, radius: 1.4 });
-        spawnSmokeCloud(new THREE.Vector3(h.pos.x, hy, h.pos.z), 0x2a1444, { count: 10, radius: 1.4 });
-        for (let k = 0; k < 8; k++) { const q = k / 8; spawnSprite({ pos: new THREE.Vector3(lerp(ox, h.pos.x, q) + rand(-0.3, 0.3), hy + rand(0.6, 1.6), lerp(oz, h.pos.z, q) + rand(-0.3, 0.3)), color: pick([0x6a3c9a, 0xa66bff, 0x2a1444]), scale: rand(0.5, 1.0), endScale: 0.12, life: 0.28 + q * 0.06, opacity: 0.62, normal: true, fadePow: 1.6 }); }
-        h.invuln = Math.max(h.invuln, 0.32);
-      } else {
-        const dash = 5.5 * Math.min(1.1, R);
-        for (let k = 0; k < 6; k++) { const p = new THREE.Vector3(ox, hy, oz).addScaledVector(fwd, dash * (k / 6)); spawnSprite({ pos: new THREE.Vector3(p.x, hy + rand(0.6, 1.6), p.z), color: pick([0x6a3c9a, 0xa66bff, 0x2a1444]), scale: rand(0.8, 1.4), endScale: 0.2, life: 0.35 + k * 0.03, opacity: 0.6, normal: true, fadePow: 1.6 }); }
-        h.pos.x += fwd.x * dash; h.pos.z += fwd.z * dash; clampWorldPos(h.pos); h.root.position.copy(h.pos);
+  } else if (fx === 'gale_omnislash') {
+    /* 암살자 1 — 질풍 난무: 주변 적(최대 5마리 · 1마리뿐이면 같은 대상 연타) 사이를 지그재그 초고속 연쇄 순간이동하며 참격!
+       매 도약마다 보라/청자 잔상 링 + 날카로운 X자 검기 궤적 + 치명타 보너스. 종료 시 최근 타겟 옆 안전 착지. */
+    const dur = 0.98;
+    if (!s.f1 && t >= 0.05) {
+      s.f1 = true; SFX.galeOmni(); SFX.slash(3); shake(0.28);
+      const cands = [];
+      for (const e of G.enemies) {
+        if (e.dead || (e.isLair && !e.active) || !enemyInActiveRegion(e)) continue;
+        const d = Math.hypot(e.pos.x - hx, e.pos.z - hz);
+        if (d <= 9.5 * R + e.radius) cands.push({ e, d });
       }
+      cands.sort((a, b) => a.d - b.d);
+      const pool = cands.slice(0, 5).map(c => c.e);
+      const seq = [];
+      for (let k = 0; k < 5 && pool.length; k++) seq.push(pool[k % pool.length].id);
+      s.seq = seq; s.seqN = 0; s.landed = false;
+      spawnRing({ pos: new THREE.Vector3(hx, hy + 0.07, hz), r0: 0.4, r1: 3.0 * R, color: 0xb48cff, life: 0.34 });
+      spawnSmokeCloud(new THREE.Vector3(hx, hy, hz), 0x3a1f6a, { count: 8, radius: 1.3 });
     }
-    if (!s.f2 && t >= 0.2) {
-      s.f2 = true;
-      const tg = s.tgtEnemy;
-      const cx = h.pos.x, cz = h.pos.z;
-      for (let k = 0; k < 2; k++) spawnSlashArc({ _geo: ARC_GEO.c1, tex: TEX.arc1, color: k ? 0xffffff : col, pos: [cx, h.pos.y + 0.95, cz], rotX: 0.1, rotY: h.heading, startAngle: 1.3, sweep: -1.25, scaleFrom: 0.5, scaleTo: 0.95 * R, life: 0.25, bulge: 0.6, opacity: 0.95 });
-      const critChance = Math.min(0.95, (st.crit + 45) / 100);
-      let strikes = 0;
-      if (tg && !tg.dead && enemyInActiveRegion(tg)) {
-        const ddx = tg.pos.x - cx, ddz = tg.pos.z - cz, d = Math.hypot(ddx, ddz) || 1;
-        skillDamage(tg, def, st, 1.0, { crit: Math.random() < critChance, kbDir: new THREE.Vector3(ddx / d, 0, ddz / d), kbPow: 4.5, kbTime: 0.22, type: 'skill' });
-        strikes++;
-        const gyT = gY(tg.pos.x, tg.pos.z);
-        spawnDecal({ tex: TEX.runeCircleCyan, pos: new THREE.Vector3(tg.pos.x, gyT + 0.06, tg.pos.z), size: 3.2 * R, life: 0.5, opacity: 0.8, hold: 0.3, scaleFrom: 0.2, color: 0xb88cff });
-        spawnRing({ pos: new THREE.Vector3(tg.pos.x, gyT + 0.07, tg.pos.z), r0: 0.25, r1: 2.2 * R, color: 0xa66bff, life: 0.3, y: gyT + 0.07 });
-        for (let q = 0; q < 12; q++) spawnSprite({ pos: new THREE.Vector3(tg.pos.x, tg.pos.y + (tg.bodyH || 1.4) * 0.55, tg.pos.z), vel: new THREE.Vector3(rand(-4.5, 4.5), rand(0.5, 4.5), rand(-4.5, 4.5)), color: pick([0xb88cff, 0x4a2a6a, 0xffffff]), scale: rand(0.22, 0.5), endScale: 0.02, life: rand(0.2, 0.45), drag: 1.8 });
+    // 0.125초 간격 5연격 — 매 타격마다 대상 곁으로 순간이동(clampWorldPos → 미궁 벽 안쪽 보장)
+    const stride = 0.125;
+    while (s.seq && s.seqN < s.seq.length && t >= 0.11 + s.seqN * stride) {
+      const idx = s.seqN++;
+      const e = G.enemies[s.seq[idx]];
+      const px = h.pos.x, pz = h.pos.z;
+      if (!e || e.dead || !enemyInActiveRegion(e)) continue;
+      // 대상 곁(뒤·옆 교차) 착지점 — 벽 밖이면 clampWorldPos(mazeResolve)가 안쪽으로 밀어준다
+      const side = (idx % 2 ? 1 : -1) * (1.25 + (idx % 3) * 0.3);
+      let ax = e.pos.x - Math.sin(e.heading) * 1.35 + Math.cos(e.heading) * side;
+      let az = e.pos.z - Math.cos(e.heading) * 1.35 - Math.sin(e.heading) * side;
+      const p2 = new THREE.Vector3(ax, hy, az); clampWorldPos(p2);
+      if (Math.hypot(p2.x - e.pos.x, p2.z - e.pos.z) > 3.2) {   // 벽에 막혀 멀리 밀려났으면 대상 쪽으로 보정
+        p2.set(e.pos.x + (px - e.pos.x) * 0.14, hy, e.pos.z + (pz - e.pos.z) * 0.14); clampWorldPos(p2);
       }
-      const ar = skillAreaHit(cx, cz, 2.8 * R, def, st, { mult: 0.45, kbPow: 3.5, kbTime: 0.18, type: 'skill' });
-      spawnDecal({ tex: TEX.crackCyan, pos: new THREE.Vector3(cx, gY(cx, cz) + 0.05, cz), size: 4.0 * R, life: 0.8, opacity: 0.6, hold: 0.2, scaleFrom: 0.2, color: 0xb88cff });
-      if (strikes || ar.hits) { shake(0.4); hitstop(0.05); SFX.hit(true); }
+      // 출발지 잔상 링
+      spawnRing({ pos: new THREE.Vector3(px, hy + 0.06, pz), r0: 0.3, r1: 1.6 * R, color: 0x7a5cff, life: 0.28 });
+      for (let q = 0; q < 5; q++) { const qq = q / 5; spawnSprite({ pos: new THREE.Vector3(lerp(px, p2.x, qq) + rand(-0.25, 0.25), hy + rand(0.5, 1.7), lerp(pz, p2.z, qq) + rand(-0.25, 0.25)), color: pick([0x6a3c9a, 0xa66bff, 0x8fd0ff]), scale: rand(0.45, 0.95), endScale: 0.14, life: 0.24 + qq * 0.05, opacity: 0.62, normal: true, fadePow: 1.6 }); }
+      // 도착지: 보라/청자 잔상(애프터이미지) 링 + 연기
+      spawnRing({ pos: new THREE.Vector3(p2.x, hy + 0.06, p2.z), r0: 0.5, r1: 2.2 * R, color: 0xb48cff, life: 0.3 });
+      spawnRing({ pos: new THREE.Vector3(p2.x, hy + 0.07, p2.z), r0: 0.3, r1: 1.35 * R, color: 0xa8e4ff, life: 0.22 });
+      spawnSmokeCloud(new THREE.Vector3(p2.x, hy, p2.z), 0x2a1444, { count: 5, radius: 1.0 });
+      h.pos.x = p2.x; h.pos.z = p2.z; h.root.position.copy(h.pos);
+      const ah = Math.atan2(e.pos.x - h.pos.x, e.pos.z - h.pos.z);
+      h.heading = ah; h.targetHeading = ah; s.aimHeading = ah;
+      // 날카로운 X자 대각 검기 궤적 (보라 + 청자)
+      const ey = e.pos.y + (e.bodyH || 1.4) * 0.55;
+      for (let k = 0; k < 2; k++) {
+        spawnSlashArc({ _geo: ARC_GEO.c1, tex: TEX.arc1, color: k ? 0x9fe0ff : col, pos: [e.pos.x, ey, e.pos.z], rotX: k ? 0.5 : -0.5, rotY: (G.cam ? G.cam.yaw : 0) + (k ? 0.78 : -0.78), startAngle: 1.25, sweep: -2.1, scaleFrom: 0.35, scaleTo: 0.9 * R, life: 0.22, bulge: 0.62, opacity: 0.95 });
+      }
+      const critC = Math.min(0.95, (st.crit + 35) / 100);
+      const ddx = e.pos.x - h.pos.x, ddz = e.pos.z - h.pos.z, dd = Math.hypot(ddx, ddz) || 1;
+      skillDamage(e, def, st, 1.0, { crit: Math.random() < critC, kbDir: new THREE.Vector3(ddx / dd, 0, ddz / dd), kbPow: 2.6, kbTime: 0.14, type: 'skill' });
+      for (let q = 0; q < 6; q++) spawnSprite({ pos: new THREE.Vector3(e.pos.x, ey, e.pos.z), vel: new THREE.Vector3(rand(-4.5, 4.5), rand(0.5, 4.2), rand(-4.5, 4.5)), color: pick([0xb88cff, 0x9fe0ff, 0xffffff]), scale: rand(0.2, 0.45), endScale: 0.02, life: rand(0.18, 0.4), drag: 1.8 });
+      h.invuln = Math.max(h.invuln, 0.16);
+      shake(0.16); hitstop(0.016); SFX.hit(false);
+    }
+    // 종료: 가장 최근 타겟 옆 안전한 위치로 착지 + 지면 높이 보정 + 표시 가드(투명화 방지)
+    if (s.seq && s.seqN >= s.seq.length && !s.landed) {
+      s.landed = true;
+      const lastE = s.seq.length ? G.enemies[s.seq[s.seq.length - 1]] : null;
+      if (lastE && !lastE.dead) {
+        const ang = rand(0, TAU), rr = 1.9;
+        const p3 = new THREE.Vector3(lastE.pos.x + Math.cos(ang) * rr, hy, lastE.pos.z + Math.sin(ang) * rr); clampWorldPos(p3);
+        if (Math.hypot(p3.x - lastE.pos.x, p3.z - lastE.pos.z) < 4.2) { h.pos.x = p3.x; h.pos.z = p3.z; }
+      }
+      if (G.zone === 'lair') h.pos.y = 0; else h.pos.y = gY(h.pos.x, h.pos.z);
+      h.root.position.copy(h.pos);
+      spawnRing({ pos: new THREE.Vector3(h.pos.x, h.pos.y + 0.07, h.pos.z), r0: 0.4, r1: 2.3 * R, color: 0xb48cff, life: 0.3 });
+      heroVisibilityGuard(h);
+      shake(0.2);
     }
     if (finish(dur)) return;
-  } else if (fx === 'blade_fan') {
-    /* 암살자 2 — 칼날 부채: 360° 관통 표창 폭풍 + 출혈 DoT */
-    const dur = 0.98;
-    if (!s.f1 && t >= 0.06) {
-      s.f1 = true; SFX.bladeFan(); shake(0.24);
-      spawnRing({ pos: new THREE.Vector3(hx, hy + 0.07, hz), r0: 0.5, r1: 4.4 * R, color: col, life: 0.5 });
-      for (let k = 0; k < 4; k++) spawnSlashArc({ _geo: ARC_GEO.whirl, tex: TEX.arc1, color: col, pos: [hx, hy + 0.75 + k * 0.35, hz], rotX: -Math.PI / 2 + rand(-0.35, 0.35), rotY: 0, startAngle: rand(0, TAU), sweep: rand(8, 12), scaleFrom: 0.4, scaleTo: 1.02, life: 0.38, bulge: 0.4, opacity: 0.88, parent: scene });
+  } else if (fx === 'venom_blade_storm') {
+    /* 암살자 2 — 독칼 폭풍: 360° 회전 독표창·칼날 소용돌이 3연타 + 발밑 녹보라 독안개 장판(3.8초 · 맹독+출혈 DoT · 둔화) */
+    const dur = 1.04; spinFx(dur);
+    if (!s.f1 && t >= 0.05) {
+      s.f1 = true; SFX.venomStorm(); SFX.whirl(); shake(0.3);
+      const tc = new THREE.Vector3(hx, hy, hz);
+      spawnOrbitFx(tc, 0x8aff6a, { shape: 'blade', count: 6, radius: 2.8, y: 1.2, life: 1.0, spin: 12, matColor: 0xc0ff90 });
+      for (let k = 0; k < 5; k++) spawnSlashArc({ _geo: ARC_GEO.whirl, tex: TEX.arc2, color: k % 2 ? col : 0xc8ffa0, pos: [tc.x, hy + 0.55 + k * 0.36, tc.z], rotX: -Math.PI / 2 + rand(-0.35, 0.35), rotY: 0, startAngle: rand(0, TAU), sweep: rand(10, 15), scaleFrom: 0.42, scaleTo: 1.12 + k * 0.05, life: 0.44 + k * 0.05, bulge: 0.44, opacity: 0.95, parent: scene });
+      spawnRing({ pos: tc, r0: 0.5, r1: 5.0 * R, color: 0x8aff6a, life: 0.55 });
+      spawnRing({ pos: tc, r0: 0.4, r1: 3.6 * R, color: 0xc8ffb0, life: 0.34 });
+      // 발밑 녹보라 독안개 장판 (3.8초)
+      spawnVenomField(hx, hz, 4.4 * R, 3.8, Math.max(3, Math.round(h.stats.atk * 0.2 * def.mult)), def, st);
+      for (let k = 0; k < 24; k++) { const a = rand(0, TAU), rr = rand(0.6, 3.8); spawnSprite({ pos: new THREE.Vector3(tc.x + Math.cos(a) * rr, hy + rand(0.3, 2.0), tc.z + Math.sin(a) * rr), vel: new THREE.Vector3(-Math.sin(a) * rand(3, 6), rand(0.4, 1.8), Math.cos(a) * rand(3, 6)), color: pick([0x8aff6a, 0x5fd84a, 0xb88cff, 0xd0ffc0]), scale: rand(0.25, 0.6), endScale: 0.04, life: rand(0.3, 0.6), drag: 1.4 }); }
     }
-    const volleys = [0.1, 0.32, 0.54];
+    const volleys = [0.16, 0.42, 0.68];
     while (s.ticks < 3 && t >= volleys[s.ticks]) {
       const vi = s.ticks; s.ticks++;
+      // 360° 독표창 방출 (8방향 · 회전)
       for (let k = 0; k < 8; k++) {
-        const a = aimH + vi * 0.27 + (k / 8) * TAU + rand(-0.05, 0.05);
+        const a = (k / 8) * TAU + vi * 0.39;
         const dxu = Math.sin(a), dzu = Math.cos(a);
-        const from = new THREE.Vector3(h.pos.x + dxu * 0.5, h.pos.y + 1.25, h.pos.z + dzu * 0.5);
-        const to = new THREE.Vector3(h.pos.x + dxu * 8.8 * R, h.pos.y + 1.1, h.pos.z + dzu * 8.8 * R);
-        const tx = to.x, tz = to.z;
-        spawnOrbProj(from, to, 0xc09cff, {
-          size: 0.2, speed: 44, dur: 0.2,
+        const from = new THREE.Vector3(h.pos.x + dxu * 0.5, h.pos.y + 1.2, h.pos.z + dzu * 0.5);
+        const to = new THREE.Vector3(h.pos.x + dxu * 7.6 * R, h.pos.y + 1.05, h.pos.z + dzu * 7.6 * R);
+        spawnOrbProj(from, to, 0x9aff5a, {
+          size: 0.2, speed: 42, dur: 0.2,
           onHit: (tp) => {
             const g2 = gY(tp.x, tp.z);
-            spawnRing({ pos: new THREE.Vector3(tp.x, g2 + 0.07, tp.z), r0: 0.25, r1: 2.0 * R, color: col, life: 0.26, y: g2 + 0.07 });
-            for (let q = 0; q < 6; q++) spawnSprite({ pos: tp.clone(), vel: new THREE.Vector3(rand(-3.5, 3.5), rand(0.5, 3.5), rand(-3.5, 3.5)), color: pick([0xb88cff, 0x6a3c9a, 0xffffff]), scale: rand(0.2, 0.42), endScale: 0.02, life: rand(0.2, 0.4), drag: 1.8 });
-            const rr = skillAreaHit(tx, tz, 1.9 * R, def, st, { mult: 0.5, kbPow: 1.6, kbTime: 0.1, type: 'skill' });
-            if (rr.hits) applyBurnAround(tx, tz, 1.9 * R, Math.max(3, Math.round(h.stats.atk * 0.16 * def.mult)), 4, 'skill');
-            if (rr.hits) SFX.hit(false);
+            spawnRing({ pos: new THREE.Vector3(tp.x, g2 + 0.07, tp.z), r0: 0.2, r1: 1.6 * R, color: 0x8aff6a, life: 0.24, y: g2 + 0.07 });
+            for (let q = 0; q < 4; q++) spawnSprite({ pos: tp.clone(), vel: new THREE.Vector3(rand(-3, 3), rand(0.5, 3), rand(-3, 3)), color: pick([0x8aff6a, 0x5fd84a, 0xd0ffc0]), scale: rand(0.18, 0.4), endScale: 0.02, life: rand(0.18, 0.36), drag: 1.8 });
           }
         });
       }
-      const nearHit = skillAreaHit(h.pos.x, h.pos.z, 3.4 * R, def, st, { mult: 0.7, kbPow: 2.0, kbTime: 0.12, type: 'skill' });
-      if (nearHit.hits) { SFX.hit(false); shake(0.14); applyBurnAround(h.pos.x, h.pos.z, 3.4 * R, Math.max(3, Math.round(h.stats.atk * 0.16 * def.mult)), 4, 'skill'); }
+      const r = skillAreaHit(h.pos.x, h.pos.z, 4.6 * R, def, st, { kbPow: 2.2, kbTime: 0.12, type: 'skill', slowT: 2.0 });
+      if (r.hits) {
+        applyBurnAround(h.pos.x, h.pos.z, 4.6 * R, Math.max(3, Math.round(h.stats.atk * 0.16 * def.mult)), 5, 'poison');
+        shake(0.26); SFX.hit(false);
+      }
     }
     if (finish(dur)) return;
-  } else if (fx === 'shadow_clone') {
-    /* 암살자 3 — 그림자 분신: 연막+회피+체력 회복 + 5초간 따라다니며 같이 때리는 그림자 분신 */
+  } else if (fx === 'twin_shadow_clones') {
+    /* 암살자 3 — 쌍그림자 분신: 연막 폭발 + 체력 회복 + 영웅 양옆 그림자 분신 2체 6초 소환 · 이동 +22% · 회피 +35% */
     const dur = 0.86;
     if (!s.f1 && t >= 0.1) {
-      s.f1 = true; SFX.shadowClone(); SFX.dome(); shake(0.3);
-      spawnSmokeCloud(new THREE.Vector3(hx, hy, hz), 0x6a4c9a, { count: 22, radius: 3.0 });
-      spawnSmokeCloud(new THREE.Vector3(hx, hy, hz), 0x2a1a44, { count: 10, radius: 1.8 });
+      s.f1 = true; SFX.twinClones(); SFX.dome(); shake(0.34);
+      spawnSmokeCloud(new THREE.Vector3(hx, hy, hz), 0x6a4c9a, { count: 24, radius: 3.2 });
+      spawnSmokeCloud(new THREE.Vector3(hx, hy, hz), 0x1a0f30, { count: 12, radius: 2.0 });
       spawnRuneDome(new THREE.Vector3(hx, hy + 0.02, hz), 0x8a6ac8);
-      spawnRing({ pos: new THREE.Vector3(hx, hy + 0.06, hz), r0: 0.6, r1: 5.2 * R, color: 0x9a7ad8, life: 0.5 });
-      spawnDecal({ tex: TEX.runeCircleCyan, pos: new THREE.Vector3(hx, gY(hx, hz) + 0.07, hz), size: 8.5 * R, life: 1.0, opacity: 0.65, hold: 0.4, scaleFrom: 0.2, color: 0xb08cff });
-      healHero(h.maxHp * 0.15);
+      spawnRing({ pos: new THREE.Vector3(hx, hy + 0.06, hz), r0: 0.6, r1: 5.4 * R, color: 0x9a7ad8, life: 0.5 });
+      spawnDecal({ tex: TEX.runeCircleCyan, pos: new THREE.Vector3(hx, gY(hx, hz) + 0.07, hz), size: 9.5 * R, life: 1.0, opacity: 0.7, hold: 0.4, scaleFrom: 0.2, color: 0xb08cff });
+      healHero(h.maxHp * 0.18);
       if (def.buff) {
         if (def.buff.spd) { h.buffSpd = def.buff.spd; h.buffSpdT = 8; }
         if (def.buff.evade) { h.buffEvade = def.buff.evade; h.buffEvadeT = 8; }
         h._statsDirty = true;
       }
-      // 그림자 분신 1기 소환 (5.2초간 따라다니며 공격)
+      // 영웅 양옆에 그림자 분신 2체 동시 소환 (보라 반투명 리깅 모델 재사용 — 신규 셰이더 0 · 수명 종료 시 disposeAlly 정리)
       const side = new THREE.Vector3(fwd.z, 0, -fwd.x);
-      const ax = hx + side.x * 1.5, az = hz + side.z * 1.5;
-      spawnAllyUnit('shadow', ax, az, Math.max(8, h.stats.atk * 0.62), 5.2);
-      for (let q = 0; q < 14; q++) spawnSprite({ pos: new THREE.Vector3(ax + rand(-0.5, 0.5), gY(ax, az) + rand(0.1, 1.6), az + rand(-0.5, 0.5)), vel: new THREE.Vector3(rand(-0.6, 0.6), rand(1, 2.8), rand(-0.6, 0.6)), color: pick([0x9a6cff, 0xb88cff, 0x4a2a7a]), scale: rand(0.25, 0.55), endScale: 0.02, life: rand(0.4, 0.8), drag: 1.2 });
-      popup(new THREE.Vector3(hx, hy + 2.2, hz + 0.5), '그림자 분신! 5초간 함께 싸움 · 회피 상승', 'skill');
-      skillAreaHit(hx, hz, 4.6 * R, def, st, { mult: 0.7, kbPow: 3.5, kbTime: 0.18, type: 'skill' });
+      const cloneDmg = Math.max(8, h.stats.atk * 0.55);
+      for (const sgn of [1, -1]) {
+        const pp = new THREE.Vector3(hx + side.x * sgn * 1.9 + fwd.x * 0.6, hy, hz + side.z * sgn * 1.9 + fwd.z * 0.6);
+        clampWorldPos(pp);
+        const al = spawnAllyUnit('shadow', pp.x, pp.z, cloneDmg, 6.0);
+        if (al) { al.rapid = true; al.twin = true; al.heading = h.heading; al.atkCd = 0.1 + rand(0, 0.06); al.pos.copy(pp); if (al.root) al.root.position.copy(pp); }
+        for (let q = 0; q < 12; q++) spawnSprite({ pos: new THREE.Vector3(pp.x + rand(-0.5, 0.5), gY(pp.x, pp.z) + rand(0.1, 1.7), pp.z + rand(-0.5, 0.5)), vel: new THREE.Vector3(rand(-0.6, 0.6), rand(1, 3), rand(-0.6, 0.6)), color: pick([0x9a6cff, 0xb88cff, 0x4a2a7a]), scale: rand(0.25, 0.55), endScale: 0.02, life: rand(0.4, 0.9), drag: 1.2 });
+      }
+      popup(new THREE.Vector3(hx, hy + 2.2, hz + 0.5), '쌍그림자 분신! 6초간 2체 동시 연타 · 회피 +35%', 'skill');
+      skillAreaHit(hx, hz, 4.6 * R, def, st, { mult: 0.8, kbPow: 3.5, kbTime: 0.18, type: 'skill' });
     }
     if (finish(dur)) return;
-  } else if (fx === 'shadow_execution') {
-    /* 암살자 4 — 칠흑의 처형: 주변 몹 표식 → 0.5초 후 동시 보라빛 참격 대폭발 */
-    const dur = 1.12;
-    if (!s.f1 && t >= 0.08) {
-      s.f1 = true; SFX.execution(); shake(0.25);
-      const marks = [];
-      for (const e of G.enemies) {
-        if (e.dead || (e.isLair && !e.active) || !enemyInActiveRegion(e)) continue;
-        if (Math.hypot(e.pos.x - hx, e.pos.z - hz) > 7.8 * R + e.radius) continue;
-        if (marks.length >= 10) break;
-        marks.push(e);
-        const gyE = gY(e.pos.x, e.pos.z);
-        spawnDecal({ tex: TEX.runeCircleCyan, pos: new THREE.Vector3(e.pos.x, gyE + 0.07, e.pos.z), size: 2.8, life: 0.62, opacity: 0.95, hold: 0.9, scaleFrom: 0.2, spin: 3.0, color: 0xb040ff });
-        spawnRing({ pos: new THREE.Vector3(e.pos.x, gyE + 0.08, e.pos.z), r0: 0.4, r1: 1.8, color: 0xb040ff, life: 0.5, y: gyE + 0.08 });
-      }
-      s.marks = marks.map(e => e.id);
-      scheduleVfx(0.6, () => {
-        let hits = 0;
-        for (const id of (s.marks || [])) {
-          const e = G.enemies[id];
-          if (!e || e.dead || !enemyInActiveRegion(e)) continue;
-          const kd = new THREE.Vector3(e.pos.x - h.pos.x, 0, e.pos.z - h.pos.z); if (kd.lengthSq() < 0.01) kd.set(0, 0, 1); else kd.normalize();
-          const yb = e.pos.y + (e.bodyH || 1.4) * 0.55;
-          spawnSlashArc({ _geo: ARC_GEO.c3, tex: TEX.arc1, color: 0xd8b8ff, pos: [e.pos.x, yb, e.pos.z], rotX: 0, rotY: rand(0, TAU), startAngle: 1.6, sweep: -1.6, scaleFrom: 0.4, scaleTo: 1.15 * R, life: 0.26, bulge: 0.55, opacity: 0.95 });
-          spawnSlashArc({ _geo: ARC_GEO.c3, tex: TEX.arc1, color: 0xb040ff, pos: [e.pos.x, yb, e.pos.z], rotX: 0.2, rotY: rand(0, TAU), startAngle: 1.3, sweep: -1.3, scaleFrom: 0.4, scaleTo: 1.05 * R, life: 0.24, bulge: 0.55, opacity: 0.9 });
-          skillDamage(e, def, st, 0.68, { crit: Math.random() < Math.min(0.95, (st.crit + 20) / 100), kbDir: kd, kbPow: 4.0, kbTime: 0.2, type: 'skill' });
-          const gyE = gY(e.pos.x, e.pos.z);
-          spawnRing({ pos: new THREE.Vector3(e.pos.x, gyE + 0.07, e.pos.z), r0: 0.3, r1: 2.6 * R, color: 0xb040ff, life: 0.3, y: gyE + 0.07 });
-          for (let q = 0; q < 10; q++) spawnSprite({ pos: new THREE.Vector3(e.pos.x, yb, e.pos.z), vel: new THREE.Vector3(rand(-5, 5), rand(0.5, 5), rand(-5, 5)), color: pick([0xb040ff, 0x6a2aa0, 0xe0c0ff, 0xffffff]), scale: rand(0.25, 0.6), endScale: 0.02, life: rand(0.25, 0.55), drag: 1.8 });
-          hits++;
+  } else if (fx === 'bloodmoon_xslash') {
+    /* 암살자 4 — 혈월 X참격: 거대한 진홍빛 붉은 달 룬(바닥 마법진) 전개 → 0.32초 예고 후 주변 몹 전체에 진홍·칠흑 교차 X참격 대폭발 */
+    const dur = 1.36;
+    if (!s.f1 && t >= 0.05) {
+      s.f1 = true; SFX.bloodmoonX(); shake(0.35);
+      const gy0 = gY(hx, hz);
+      const rc = new THREE.Vector3(hx, gy0 + 0.06, hz);
+      spawnDecal({ tex: TEX.runeCircleRed, pos: rc, size: 14.5 * R, life: 1.15, opacity: 0.95, hold: 0.55, scaleFrom: 0.15, spin: 1.6, color: 0xff1a2a });
+      spawnDecal({ tex: TEX.glow, pos: new THREE.Vector3(hx, gy0 + 0.05, hz), size: 15.5 * R, life: 1.1, opacity: 0.55, hold: 0.5, scaleFrom: 0.2, color: 0x8a0818, normal: true });
+      spawnRing({ pos: rc, r0: 0.6, r1: 7.6 * R, color: 0xff2a3a, life: 0.62 });
+      spawnRing({ pos: rc, r0: 0.4, r1: 8.8 * R, color: 0xff8090, life: 0.42 });
+      // 하늘에 진홍빛 붉은 달이 떠오르는 연출
+      spawnSprite({ pos: new THREE.Vector3(hx, gy0 + 5.2, hz), color: 0xff2436, scale: 1.2, endScale: 5.8 * R, life: 0.44, fadePow: 1.25, opacity: 0.95 });
+      spawnSprite({ pos: new THREE.Vector3(hx, gy0 + 5.0, hz), color: 0xff8090, scale: 0.6, endScale: 2.6 * R, life: 0.4, fadePow: 1.6, opacity: 0.8 });
+      for (let k = 0; k < 26; k++) { const a = rand(0, TAU), rr = rand(0.4, 7.0) * R; spawnSprite({ pos: new THREE.Vector3(hx + Math.cos(a) * rr, gy0 + rand(0.2, 1.2), hz + Math.sin(a) * rr), vel: new THREE.Vector3(0, rand(1.2, 3.4), 0), color: pick([0xff2030, 0xc01020, 0xff6a7a]), scale: rand(0.2, 0.5), endScale: 0.03, life: rand(0.45, 0.9), drag: 0.6 }); }
+      // 0.32초 예고 후 동시 작렬
+      scheduleVfx(0.32, () => {
+        const cx = hx, cz = hz, gy2 = gY(cx, cz);
+        shake(1.05); hitstop(0.07); SFX.meteorBoom();
+        // 화면을 찢는 진홍/칠흑 거대 교차 X참격 (4방향 대각 2쌍 · 화면 기준 X자)
+        const cy = (G.cam && isFinite(G.cam.yaw)) ? G.cam.yaw : 0;
+        for (let k = 0; k < 4; k++) {
+          const base = cy + (k < 2 ? 0.78 : -0.78) + (k % 2 ? Math.PI : 0);
+          spawnSlashArc({ _geo: ARC_GEO.c3, tex: TEX.arc1, color: k % 2 ? 0x1a0510 : 0xff2436, pos: [cx, gy2 + 1.15, cz], rotX: 0.18, rotY: base, startAngle: 1.55, sweep: -3.1, scaleFrom: 0.35, scaleTo: 4.6 * R, life: 0.44, bulge: 0.9, opacity: 0.98 });
+          spawnSlashArc({ _geo: ARC_GEO.c1, tex: TEX.arc1, color: 0xff8090, pos: [cx, gy2 + 1.3, cz], rotX: 0.1, rotY: base, startAngle: 1.4, sweep: -2.8, scaleFrom: 0.3, scaleTo: 3.8 * R, life: 0.36, bulge: 0.7, opacity: 0.95 });
+          spawnSlashArc({ _geo: ARC_GEO.c3, tex: TEX.arc2, color: 0xffe0e6, pos: [cx, gy2 + 1.22, cz], rotX: 0.12, rotY: base, startAngle: 1.5, sweep: -3.0, scaleFrom: 0.25, scaleTo: 3.4 * R, life: 0.28, bulge: 0.55, opacity: 0.9 });
         }
-        const gyH = gY(h.pos.x, h.pos.z);
-        spawnExplosion(new THREE.Vector3(h.pos.x, gyH, h.pos.z), 5.4 * R, { pal: [0x5a2cc8, 0xb040ff, 0xe0c0ff, 0xffffff], core: 0xf0e0ff, decalColor: 0xc090ff, sfx: 'none', crack: TEX.crackCyan });
-        spawnDecal({ tex: TEX.crackCyan, pos: new THREE.Vector3(h.pos.x, gyH + 0.05, h.pos.z), size: 11 * R, life: 1.7, opacity: 0.85, hold: 0.4, scaleFrom: 0.2, color: 0xb040ff });
-        spawnLightPillar(new THREE.Vector3(h.pos.x, gyH, h.pos.z), 0xb040ff, { radius: 1.8, height: 22, life: 0.55, ringR: 6.4 * R });
-        shake(0.95); SFX.meteorBoom(); if (hits) hitstop(0.06);
+        // 진홍·칠흑 대폭발: 파편 + 균열 데칼 + 가는 빛기둥
+        spawnExplosion(new THREE.Vector3(cx, gy2, cz), 7.4 * R, { pal: [0xff1a2a, 0xc01020, 0xff5a6a, 0xffd0d8], core: 0xffe8ec, decalColor: 0xff2a3a, crack: TEX.crackCyan, sfx: 'none' });
+        spawnDecal({ tex: TEX.crackCyan, pos: new THREE.Vector3(cx, gy2 + 0.05, cz), size: 15 * R, life: 1.8, opacity: 0.9, hold: 0.4, scaleFrom: 0.2, color: 0xff2030 });
+        spawnLightPillar(new THREE.Vector3(cx, gy2, cz), 0xff2436, { radius: 1.1, height: 17, life: 0.45, ringR: 7.2 * R });
+        for (let k = 0; k < 30; k++) { const a = rand(0, TAU), sp = rand(3, 12); spawnSprite({ pos: new THREE.Vector3(cx + rand(-1, 1), gy2 + rand(0.4, 2.0), cz + rand(-1, 1)), vel: new THREE.Vector3(Math.cos(a) * sp, rand(1.5, 7), Math.sin(a) * sp), color: pick([0xff1a2a, 0x8a0818, 0xff8090, 0x100208]), scale: rand(0.3, 0.8), endScale: 0.03, life: rand(0.35, 0.8), gravity: 4, drag: 1.3 }); }
+        const r = skillAreaHit(cx, cz, 7.2 * R, def, st, { kbPow: 7.0, kbTime: 0.3, type: 'skill' });
+        if (r.hits) hitstop(0.03);
       });
-      for (let k = 0; k < 18; k++) { const a = rand(0, TAU), rr = rand(0.5, 5.5); spawnSprite({ pos: new THREE.Vector3(hx + Math.cos(a) * rr, hy + rand(0.3, 2.2), hz + Math.sin(a) * rr), vel: new THREE.Vector3(0, rand(0.4, 1.6), 0), color: pick([0xb040ff, 0x6a2aa0, 0xe0c0ff]), scale: rand(0.2, 0.45), endScale: 0.03, life: rand(0.4, 0.8), drag: 0.8 }); }
     }
     if (finish(dur)) return;
   } else if (fx === 'explosive_pierce') {
@@ -19113,7 +19949,10 @@ function updateAllies(dt) {
     }
     if (a.atkCd > 0) a.atkCd -= dt;
     // 영웅이 소굴 밖으로 나가면 해골은 정리
-    if (G.zone === 'lair' && Math.hypot(a.pos.x - ARENA.x, a.pos.z - ARENA.z) > ARENA.r - 1) { const ax = a.pos.x - ARENA.x, az = a.pos.z - ARENA.z, ad = Math.hypot(ax, az) || 1; a.pos.x = ARENA.x + ax / ad * (ARENA.r - 2); a.pos.z = ARENA.z + az / ad * (ARENA.r - 2); }
+    if (G.zone === 'lair') {
+      if (typeof mazeResolve === 'function' && G.lairMaze && (G.lairId || 'lair_grom') !== 'rift') { const q = mazeResolve(a.pos.x, a.pos.z, 0.55); a.pos.x = q.x; a.pos.z = q.z; }
+      else if (Math.hypot(a.pos.x - ARENA.x, a.pos.z - ARENA.z) > ARENA.r - 1) { const ax = a.pos.x - ARENA.x, az = a.pos.z - ARENA.z, ad = Math.hypot(ax, az) || 1; a.pos.x = ARENA.x + ax / ad * (ARENA.r - 2); a.pos.z = ARENA.z + az / ad * (ARENA.r - 2); }
+    }
     clampWorldPos(a.pos);
     if (G.zone === 'lair') a.pos.y = 0;
     a.root.position.copy(a.pos); a.root.rotation.y = a.heading;
@@ -21135,8 +21974,12 @@ function applyDamage(e, o) {
     if (!isFinite(e.kbTo.x) || !isFinite(e.kbTo.z)) e.kbTo.copy(e.pos);
     // 300×300 확장 맵 실제 경계로 클램프 (예전 220×220 시절 -109..109 / -128 하드코딩 제거 — 외곽 몹 텔레포트 원인)
     if (G.zone === 'lair' && e.isLair) {
-      const dx = e.kbTo.x - ARENA.x, dz = e.kbTo.z - ARENA.z, d = Math.hypot(dx, dz);
-      if (d > ARENA.r - 1.6) { e.kbTo.x = ARENA.x + dx / d * (ARENA.r - 1.6); e.kbTo.z = ARENA.z + dz / d * (ARENA.r - 1.6); }
+      if (typeof mazeResolve === 'function' && G.lairMaze && (G.lairId || 'lair_grom') !== 'rift') {
+        const q = mazeResolve(e.kbTo.x, e.kbTo.z, Math.max(0.35, (e.radius || 0.6) * 0.85)); e.kbTo.x = q.x; e.kbTo.z = q.z;
+      } else {
+        const dx = e.kbTo.x - ARENA.x, dz = e.kbTo.z - ARENA.z, d = Math.hypot(dx, dz);
+        if (d > ARENA.r - 1.6) { e.kbTo.x = ARENA.x + dx / d * (ARENA.r - 1.6); e.kbTo.z = ARENA.z + dz / d * (ARENA.r - 1.6); }
+      }
     } else if ((e.region || 1) >= 2) {
       e.kbTo.x = clamp(e.kbTo.x, -REGION_FIELD.half - 2, REGION_FIELD.half + 2);
       e.kbTo.z = clamp(e.kbTo.z, REGION_FIELD.north - 0.5, REGION_FIELD.south);
@@ -21336,6 +22179,7 @@ function enterLair(lairId) {
   G.cam.yaw = 0; G.cam.snap = true;
   // ---- 비밀 소굴 랜덤 생성 (입장마다 테마·몹·정예·보스·변이 새로) · 무한 균열(rift)은 기존 고정 웨이브 유지 ----
   G.lairRun = null;
+  if (_L && _L.rift) { if (typeof lairMazeHide === 'function') { try { lairMazeHide(); } catch (eM) {} } }   // 무한 균열은 기존 원형 아레나 유지
   if (!(_L && _L.rift) && typeof lairRunGen === 'function') {
     try {
       // 안개 속에서 발견한 비밀 소굴이면 그때 본 변이(아픽스)로 입장 — 발견 배너와 실제 소굴 변이 일치
@@ -21345,9 +22189,13 @@ function enterLair(lairId) {
       G.lairRun = _run;
       if (_run) {
         lairEnemiesClear(_run.lairId || G.lairId || 'lair_grom');   // 정적 소굴 몹·직전 런 제거
+        // 2026-12-23 — 돌벽 미로형 랜덤 던전 빌드(입장마다 새 구조) → 방/복도 기반 스폰 · 영웅은 입구 방 중앙에 스폰
+        let _mz = null;
+        if (typeof lairMazeBuild === 'function') { try { _mz = lairMazeBuild(_run); } catch (errM) { try { G.errors.push('maze: ' + (errM && errM.message || errM)); } catch (_eM) {} _mz = null; } }
+        if (_mz && _mz.entry) { h.pos.set(_mz.entry.x, 0, _mz.entry.z); h.heading = Math.PI; h.targetHeading = Math.PI; G.cam.yaw = 0; G.cam.snap = true; h.root.position.copy(h.pos); }
         lairSpawnRun(_run);
         if (typeof lairThemeApply === 'function') lairThemeApply(_run.theme);
-      }
+      } else if (typeof lairMazeHide === 'function') lairMazeHide();
     } catch (err) { try { G.errors.push('lairRun: ' + (err && err.message || err)); } catch (_e) {} }
   }
   for (const e of G.enemies) if (e.isLair && e.lairId === (G.lairId || 'lair_grom')) {
@@ -21379,6 +22227,7 @@ function exitLair(silent) {
   const _cleared = !!G.lairCleared;
   G.zone = 'field'; G.lairId = 'lair_grom'; G.riftCleared = false; G.riftT = 0;
   G.world.setZone('field');
+  if (typeof lairMazeHide === 'function') { try { lairMazeHide(); } catch (eM2) {} }   // 미로형 소굴 숨김 + 구 아레나 복귀
   if (typeof applyRegionVisibility === 'function') applyRegionVisibility();
   if (typeof lairThemeRestore === 'function') { try { lairThemeRestore(); } catch (e) {} }   // 테마로 바꾼 라이트·룬 색 원복
   if (typeof applyRegionPalette === 'function') applyRegionPalette(G.region || 1);
@@ -21495,6 +22344,11 @@ function updateEnemies(dt) {
 
   for (const e of G.enemies) {
     if (e.isLair && !e.active) continue;
+    // 미로형 소굴: 거리와 무관하게 모든 활성 소굴 몹을 벽 바깥 바닥 타일로 보정(원경 몹 포함)
+    if (e.isLair && G.lairMaze && !e.dead && typeof mazeResolve === 'function' && (G.lairId || 'lair_grom') !== 'rift') {
+      const mq = mazeResolve(e.pos.x, e.pos.z, Math.max(0.35, (e.radius || 0.6) * 0.85));
+      if (mq.x !== e.pos.x || mq.z !== e.pos.z) { e.pos.x = mq.x; e.pos.z = mq.z; if (e.root) e.root.position.copy(e.pos); }
+    }
     const dHero = Math.hypot(e.pos.x - h.pos.x, e.pos.z - h.pos.z);
     if (!e.isLair && (e.region || 1) !== (G.region || 1)) { if (e.built) releaseEnemyModel(e); if (e.root.visible) e.root.visible = false; if (e.label.style.display !== 'none') e.label.style.display = 'none'; continue; }
 
@@ -21600,7 +22454,11 @@ function updateEnemies(dt) {
     if (e.state === 'idle') {
       setEnemyAct(e, 'idle', e.acts.idle, 1);
       if (dist < 18 && !heroDead) e.heading = angleLerp(e.heading, Math.atan2(ddx, ddz), 1 - Math.exp(-2.5 * dt));
-      if (!heroDead && !inSafe && dist < e.aggroR && e.stagger <= 0) aggroEnemy(e, true);
+      if (!heroDead && !inSafe && dist < e.aggroR && e.stagger <= 0) {
+        // 미로형 소굴: 벽 너머로는 어그로하지 않음(타일 LOS 검사)
+        if (e.isLair && G.lairMaze && typeof mazeHasLOS === 'function' && !mazeHasLOS(e.pos.x, e.pos.z, h.pos.x, h.pos.z)) { /* 벽 너머 — 대기 */ }
+        else aggroEnemy(e, true);
+      }
     } else if (e.state === 'chase') {
       // 리쉬 해제: 안전지대 진입 / 홈에서 26m 이탈 / 너무 멀어짐 → 어그로만 해제, 체력 유지
       if (inSafe || distHome > 26 || dist > 42 || heroDead) {
@@ -21728,8 +22586,12 @@ function updateEnemies(dt) {
     }
     // bounds + terrain height
     if (G.zone === 'lair' && e.isLair) {
-      const ax = e.pos.x - ARENA.x, az = e.pos.z - ARENA.z, ad = Math.hypot(ax, az);
-      if (ad > ARENA.r - 1.8) { e.pos.x = ARENA.x + ax / ad * (ARENA.r - 1.8); e.pos.z = ARENA.z + az / ad * (ARENA.r - 1.8); }
+      if (typeof mazeResolve === 'function' && G.lairMaze && (G.lairId || 'lair_grom') !== 'rift') {
+        const q = mazeResolve(e.pos.x, e.pos.z, Math.max(0.35, (e.radius || 0.6) * 0.85)); e.pos.x = q.x; e.pos.z = q.z;
+      } else {
+        const ax = e.pos.x - ARENA.x, az = e.pos.z - ARENA.z, ad = Math.hypot(ax, az);
+        if (ad > ARENA.r - 1.8) { e.pos.x = ARENA.x + ax / ad * (ARENA.r - 1.8); e.pos.z = ARENA.z + az / ad * (ARENA.r - 1.8); }
+      }
     } else {
       if ((e.region || 1) >= 2) { e.pos.x = clamp(e.pos.x, -142, 142); e.pos.z = clamp(e.pos.z, -184.5, 39.5); }
       else { e.pos.x = clamp(e.pos.x, -147, 147); e.pos.z = clamp(e.pos.z, -187.5, FENCE_Z - 1.0); }
@@ -21830,14 +22692,14 @@ const SKILL_ICONS = {
   ],
   /* ---------------- 암살자 (assassin) ---------------- */
   assassin: [
-    // 그림자 일섬 — 타겟 등 뒤 순간이동 + 잔상 치명 일격
-    `<svg viewBox="0 0 48 48"><path d="M30 22 C36 22 39 27 39 32 L39 40 L22 40 L22 32 C22 27 25 22 30 22 Z" fill="#3a1e66" stroke="#a66bff" stroke-width="1.8"/><path d="M5 42 L26 20 L32 17 L30 24 L11 44 Z" fill="#d8c8f8" stroke="#fff" stroke-width="1.4"/><path d="M9 43 L15 36" stroke="#a66bff" stroke-width="4" stroke-linecap="round"/><path d="M4 14 L16 22 M10 8 L22 16" stroke="#a66bff" stroke-width="2.8" stroke-linecap="round" opacity=".65"/><path d="M38 8 l-1.4 4.4 4.4 1.6 -4.4 1.6 -1.4 4.4 -1.4-4.4 -4.4-1.6 4.4-1.6z" fill="#e0c8ff"/><path d="M26 30 L36 34" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".9"/></svg>`,
-    // 칼날 부채 — 360° 관통 표창 폭풍 + 출혈
-    `<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18" fill="none" stroke="#b88cff" stroke-width="2.4" stroke-dasharray="5 4" opacity=".8"/><path d="M24 24 L43 13 L35 30 Z" fill="#c09cff" stroke="#f0e0ff" stroke-width="1.3"/><path d="M24 24 L5 13 L13 30 Z" fill="#9a6aff" stroke="#f0e0ff" stroke-width="1.3"/><path d="M24 24 L43 35 L30 38 Z" fill="#9a6aff" stroke="#f0e0ff" stroke-width="1.3"/><path d="M24 24 L5 35 L18 38 Z" fill="#c09cff" stroke="#f0e0ff" stroke-width="1.3"/><path d="M24 24 L24 4 L29 14 Z" fill="#d8b8ff" stroke="#f0e0ff" stroke-width="1.3"/><path d="M24 24 L24 44 L19 34 Z" fill="#d8b8ff" stroke="#f0e0ff" stroke-width="1.3"/><circle cx="24" cy="24" r="4" fill="#fff"/><path d="M39 40 l2 -3 2 4 -3 3z" fill="#ff4a6a"/><path d="M7 40 l-2 -3 -2 4 3 3z" fill="#ff4a6a"/></svg>`,
-    // 그림자 분신 — 연막 + 나란히 선 두 그림자 인영
-    `<svg viewBox="0 0 48 48"><path d="M16 8 C22 8 25 13 25 19 C25 23 23 26 21 29 L21 36 L9 36 L9 29 C7 26 6 23 6 19 C6 13 10 8 16 8 Z" fill="#2a1244" stroke="#a66bff" stroke-width="2"/><path d="M12 19 h3.4 M17 19 h3.4" stroke="#d8b8ff" stroke-width="2.4" stroke-linecap="round"/><path d="M33 11 C38 11 41 15 41 20 C41 24 39 26 37 29 L37 36 L27 36 L27 29 C25 26 24 24 24 20 C24 15 28 11 33 11 Z" fill="#4a2a7a" stroke="#d0b0ff" stroke-width="2" opacity=".95"/><path d="M29 20 h3 M34 20 h3" stroke="#f0e0ff" stroke-width="2.2" stroke-linecap="round"/><path d="M7 40 Q16 36 24 40 Q32 44 42 40" stroke="#8a6ac8" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M38 4 l1.4 3 3 1.4 -3 1.4 -1.4 3 -1.4-3 -3-1.4 3-1.4z" fill="#d8b8ff"/></svg>`,
-    // 칠흑의 처형 — 주변 몹 표식 → 동시 보라빛 참격 대폭발
-    `<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="#b040ff" opacity=".2"/><circle cx="24" cy="24" r="19" fill="none" stroke="#b040ff" stroke-width="2.6" stroke-dasharray="5 4"/><path d="M8 8 L40 40 M40 8 L8 40" stroke="#f0d8ff" stroke-width="4" stroke-linecap="round"/><path d="M24 24 L24 4 L29 17 L44 12 L32 24 L44 36 L29 31 L24 44 L19 31 L4 36 L16 24 L4 12 L19 17 Z" fill="none" stroke="#d8a8ff" stroke-width="2" stroke-linejoin="round" opacity=".85"/><circle cx="24" cy="24" r="6.6" fill="#1a0828" stroke="#e0b8ff" stroke-width="1.8"/><circle cx="24" cy="24" r="2.6" fill="#f0d8ff"/><circle cx="10" cy="12" r="2.6" fill="#c080ff"/><circle cx="38" cy="12" r="2.6" fill="#c080ff"/><circle cx="10" cy="36" r="2.6" fill="#c080ff"/><circle cx="38" cy="36" r="2.6" fill="#c080ff"/></svg>`,
+    // 질풍 난무 — 지그재그 연쇄 순간이동 + 보라·청자 잔상 링·X자 검기
+    `<svg viewBox="0 0 48 48"><path d="M5 40 L17 30 L9 24 L24 15 L18 9 L38 7" stroke="#8fd0ff" stroke-width="2.6" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4 3" opacity=".9"/><circle cx="8" cy="39" r="5" fill="none" stroke="#a66bff" stroke-width="2.2" opacity=".85"/><circle cx="26" cy="22" r="7.4" fill="none" stroke="#b48cff" stroke-width="2.4" opacity=".85"/><circle cx="26" cy="22" r="4.4" fill="#a66bff" opacity=".4"/><path d="M14 30 L30 22 M34 28 L22 16 M34 14 L18 34" stroke="#e8dcff" stroke-width="3" stroke-linecap="round"/><path d="M35 12 L44 4 L40 13 Z" fill="#c8f0ff" stroke="#fff" stroke-width="1.2"/><path d="M36 27 L45 35 L36 34 Z" fill="#b48cff" stroke="#f0e0ff" stroke-width="1.2"/><circle cx="10" cy="13" r="2.2" fill="#e0c8ff"/></svg>`,
+    // 독칼 폭풍 — 360° 독표창 소용돌이 + 녹보라 독안개 장판
+    `<svg viewBox="0 0 48 48"><circle cx="24" cy="26" r="19" fill="#5fd84a" opacity=".18"/><circle cx="24" cy="26" r="19" fill="none" stroke="#8aff6a" stroke-width="2.4" stroke-dasharray="5 4"/><path d="M24 26 m-14 0 a14 14 0 1 1 14 14" stroke="#8aff6a" stroke-width="2.8" fill="none" stroke-linecap="round" opacity=".85"/><path d="M24 26 L44 16 L36 30 Z" fill="#c8ffa0" stroke="#f0ffe0" stroke-width="1.3"/><path d="M24 26 L4 16 L12 30 Z" fill="#7ae85a" stroke="#f0ffe0" stroke-width="1.3"/><path d="M24 26 L42 36 L30 40 Z" fill="#7ae85a" stroke="#f0ffe0" stroke-width="1.3"/><path d="M24 26 L6 36 L18 40 Z" fill="#c8ffa0" stroke="#f0ffe0" stroke-width="1.3"/><path d="M24 26 L24 6 L29 16 Z" fill="#b8ff8a" stroke="#f0ffe0" stroke-width="1.3"/><circle cx="24" cy="26" r="4.4" fill="#1a3a14" stroke="#d0ffc0" stroke-width="1.8"/><path d="M12 42 Q18 37 24 42 Q30 46 38 41" stroke="#b88cff" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="15" cy="9" r="2.4" fill="#b0ff90"/><circle cx="38" cy="44" r="2" fill="#c8b0ff"/></svg>`,
+    // 쌍그림자 분신 — 연막 + 나란히 선 두 그림자 분신
+    `<svg viewBox="0 0 48 48"><path d="M16 6 C22 6 25 11 25 17 C25 21 23 24 21 27 L21 35 L9 35 L9 27 C7 24 6 21 6 17 C6 11 10 6 16 6 Z" fill="#2a1244" stroke="#b48cff" stroke-width="2"/><path d="M12 17 h3.4 M17 17 h3.4" stroke="#9fe0ff" stroke-width="2.4" stroke-linecap="round"/><path d="M35 9 C40 9 43 13 43 18 C43 22 41 24 39 27 L39 35 L29 35 L29 27 C27 24 26 22 26 18 C26 13 30 9 35 9 Z" fill="#4a2a7a" stroke="#d0b0ff" stroke-width="2"/><path d="M31 18 h3 M36 18 h3" stroke="#9fe0ff" stroke-width="2.2" stroke-linecap="round"/><path d="M5 39 Q14 35 24 39 Q34 43 44 39" stroke="#8a6ac8" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M6 43 Q16 40 24 43 Q32 46 42 43" stroke="#5a3a8a" stroke-width="2" fill="none" stroke-linecap="round" opacity=".8"/><path d="M40 3 l1.4 3 3 1.4 -3 1.4 -1.4 3 -1.4-3 -3-1.4 3-1.4z" fill="#d8c8ff"/><path d="M20 30 l3 3 -3 3 -3 -3z" fill="#b48cff"/></svg>`,
+    // 혈월 X참격 — 진홍빛 붉은 달 룬 + 진홍·칠흑 거대 교차 X참격
+    `<svg viewBox="0 0 48 48"><circle cx="24" cy="22" r="17" fill="#ff1a2a" opacity=".2"/><circle cx="24" cy="22" r="17" fill="none" stroke="#ff2a3a" stroke-width="2.4" stroke-dasharray="5 4"/><circle cx="24" cy="22" r="11" fill="#c01020" stroke="#ff8090" stroke-width="2"/><circle cx="20" cy="19" r="2.2" fill="#ffb0b8"/><circle cx="28" cy="25" r="1.6" fill="#8a0818"/><path d="M4 6 L44 40" stroke="#12040a" stroke-width="6.4" stroke-linecap="round"/><path d="M44 6 L4 40" stroke="#ff2436" stroke-width="6.4" stroke-linecap="round"/><path d="M4 6 L44 40" stroke="#ff8090" stroke-width="2" stroke-linecap="round"/><path d="M44 6 L4 40" stroke="#ffd0d8" stroke-width="2" stroke-linecap="round"/><circle cx="24" cy="23" r="3.6" fill="#fff0f2"/><path d="M8 44 L14 40 L20 44" stroke="#ff2a3a" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>`,
   ],
   /* ---------------- 레인저 (ranger) ---------------- */
   ranger: [
@@ -22012,7 +22874,7 @@ function drawMinimap() {
   const cv = $('#minimap'), ctx = cv.getContext('2d');
   const SZ = cv.width, c = SZ / 2, R = c - 2;
   const h = G.hero; if (!h) return;
-  const k = MM_K;
+  const k = (G.zone === 'lair' && typeof mazeActive === 'function' && mazeActive() && typeof mazeMinimapScale === 'function') ? mazeMinimapScale() : MM_K;
   if (!mmBlobs) {
     const rng = makeRng(77123);
     mmBlobs = [];
@@ -22030,10 +22892,15 @@ function drawMinimap() {
   const fieldFog = G.zone !== 'lair';   // 소굴/균열 내부에는 안개 미적용
   const explored = (x, z) => (!fieldFog || typeof fogIsExplored !== 'function') ? true : fogIsExplored(regNow, x, z);
   if (G.zone === 'lair') {
-    const [ax, ay] = toMap(ARENA.x, ARENA.z);
-    ctx.strokeStyle = 'rgba(150,120,120,.8)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(ax, ay, ARENA.r * k, 0, TAU); ctx.stroke();
-    ctx.fillStyle = 'rgba(120,30,30,.25)'; ctx.fill();
-    ctx.fillStyle = '#ffd45a'; ctx.font = '700 11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('소굴 탈출구', ax, ay + ARENA.r * k + 12);
+    if (typeof mazeActive === 'function' && mazeActive() && typeof mazeDrawMinimap === 'function') {
+      // 미로형 소굴: 실제 돌벽·복도·방 구조 + 던전 전용 전장의 안개(걸어간 곳만)
+      mazeDrawMinimap(ctx, c, k, SZ, h);
+    } else {
+      const [ax, ay] = toMap(ARENA.x, ARENA.z);
+      ctx.strokeStyle = 'rgba(150,120,120,.8)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(ax, ay, ARENA.r * k, 0, TAU); ctx.stroke();
+      ctx.fillStyle = 'rgba(120,30,30,.25)'; ctx.fill();
+      ctx.fillStyle = '#ffd45a'; ctx.font = '700 11px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('소굴 탈출구', ax, ay + ARENA.r * k + 12);
+    }
   } else {
     // 지형 블롭
     for (const b of mmBlobs) {
@@ -22065,6 +22932,7 @@ function drawMinimap() {
   for (const d of G.drops) {
     if (d.t < 0.3) continue;
     if (fieldFog && !explored(d.x, d.z)) continue;
+    if (G.zone === 'lair' && typeof mazeActive === 'function' && mazeActive() && typeof mazeTileSeen === 'function' && !mazeTileSeen(d.x, d.z)) continue;
     const [dx, dy] = toMap(d.x, d.z);
     if (Math.hypot(dx - c, dy - c) > R - 4) continue;
     ctx.fillStyle = '#' + d.color.toString(16).padStart(6, '0'); ctx.globalAlpha = 0.85; ctx.fillRect(dx - 1.5, dy - 1.5, 3, 3); ctx.globalAlpha = 1;
@@ -22075,6 +22943,7 @@ function drawMinimap() {
     if (G.zone === 'lair' && !e.isLair) continue;
     if (G.zone === 'field' && !e.isLair && (e.region || 1) !== (G.region || 1)) continue;
     if (fieldFog && !explored(e.pos.x, e.pos.z)) continue;   // 안개 속 몬스터는 표시하지 않음
+    if (G.zone === 'lair' && typeof mazeActive === 'function' && mazeActive() && typeof mazeTileSeen === 'function' && !mazeTileSeen(e.pos.x, e.pos.z)) continue;   // 미궁 안개: 밝혀진 타일의 몹만
     const [ex, ey] = toMap(e.pos.x, e.pos.z);
     if (Math.hypot(ex - c, ey - c) > R - 6) continue;
     ctx.fillStyle = e.isChampion ? '#ffc24a' : (e.aggro ? '#ff4a3a' : (e.isBoss ? '#ff7040' : '#d86a5a'));
@@ -23702,9 +24571,15 @@ function updateCamera(dt) {
   if (!isFinite(dx) || !isFinite(dy) || !isFinite(dz)) { dx = h.pos.x; dy = Math.max(0.32, h.pos.y + 2.4); dz = h.pos.z + 6; cam.snap = true; }
   // 지형 관통 방지 — 카메라 거리(cam.dist/targetDist)는 건드리지 않고 높이만 부드럽게 보정
   if (G.zone === 'lair') {
-    // 소굴 아레나: 카메라가 외벽 밖으로 나가 시야를 막지 않도록 아레나 안쪽으로 제한
-    const cdx = dx - ARENA.x, cdz = dz - ARENA.z, cd = Math.hypot(cdx, cdz), maxR = ARENA.r - 1.4;
-    if (cd > maxR) { dx = ARENA.x + cdx / cd * maxR; dz = ARENA.z + cdz / cd * maxR; }
+    if (typeof mazeActive === 'function' && mazeActive()) {
+      // 미로형 소굴: 카메라를 미궁 경계 밖으로 못 나가게만 제한 (벽 가림은 반투명 쌍둥이로 처리)
+      dx = clamp(dx, ARENA.x - MAZE_HALF - 3, ARENA.x + MAZE_HALF + 3);
+      dz = clamp(dz, ARENA.z - MAZE_HALF - 3, ARENA.z + MAZE_HALF + 3);
+    } else {
+      // 소굴 아레나: 카메라가 외벽 밖으로 나가 시야를 막지 않도록 아레나 안쪽으로 제한
+      const cdx = dx - ARENA.x, cdz = dz - ARENA.z, cd = Math.hypot(cdx, cdz), maxR = ARENA.r - 1.4;
+      if (cd > maxR) { dx = ARENA.x + cdx / cd * maxR; dz = ARENA.z + cdz / cd * maxR; }
+    }
   }
   const gy = groundY(dx, dz) + 0.45;
   const liftWant = Math.max(0, gy - dy);
@@ -23724,6 +24599,8 @@ function updateCamera(dt) {
   camera.updateMatrixWorld(true);
   // 카메라→영웅 시선을 가리는 나무·기둥·바위 반투명화 (셰이더 재컴파일 0 · 참조/인스턴스 교체만)
   try { if (typeof occlUpdate === 'function') occlUpdate(); } catch (e) {}
+  // 미로형 소굴: 카메라→영웅 선분을 가로막는 돌벽 인스턴스 반투명화
+  try { if (typeof mazeUpdateFade === 'function') mazeUpdateFade(); } catch (e) {}
   if (G.world && G.world.fill) {
     const fx = -Math.sin(cam.yaw) * 1.4, fz = -Math.cos(cam.yaw) * 1.4;
     G.world.fill.position.set(h.pos.x + ox * 0.55 + fx, h.pos.y + Math.max(1.2, 1.7 + cam.pitch * 2.2), h.pos.z + oz * 0.55 + fz);
@@ -23849,6 +24726,7 @@ function loopStep(now) {
   if (G.world) safeCall('world', () => G.world.update(dt, G.time));
   safeCall('zone', () => checkZoneRules());
   safeCall('fog', () => fogUpdate());
+  safeCall('maze', () => mazeUpdate(dt));
   safeCall('camera', () => updateCamera(dt));
   safeCall('hud', () => updateHUD());
   safeCall('guide', () => updateQuestGuide(dt));
@@ -24049,13 +24927,14 @@ window.DFGLB = {
         atkHold: { active: !!(G.atkHold && G.atkHold.active), id: G.atkHold ? G.atkHold.id : null },
         skill: h.skill ? { idx: h.skill.idx, kind: h.skill.kind, t: +h.skill.t.toFixed(3) } : null,
       } : null,
-      enemies: G.enemies.map(e => ({ id: e.id, kind: e.kind, name: e.name, lv: e.lv, pack: e.pack, champion: e.isChampion, boss: e.isBoss, lair: e.isLair, active: e.active, region: e.region || 1, lairId: e.lairId || null, hp: e.hp, maxHp: e.maxHp, dmg: +e.dmg.toFixed(1), kbT: +e.kbT.toFixed(3), kbDur: +e.kbDur.toFixed(3), state: e.state, aggro: e.aggro, dead: e.dead, slowT: +(e.slowT || 0).toFixed(2), respawnBase: +e.respawnBase.toFixed(1), respawnT: +e.respawnT.toFixed(1), pos: [+e.pos.x.toFixed(2), +e.pos.z.toFixed(2)], home: [+e.home.x.toFixed(2), +e.home.z.toFixed(2)] })),
+      enemies: G.enemies.map(e => ({ id: e.id, kind: e.kind, name: e.name, lv: e.lv, pack: e.pack, champion: e.isChampion, boss: e.isBoss, lair: e.isLair, active: e.active, region: e.region || 1, lairId: e.lairId || null, hp: e.hp, maxHp: e.maxHp, dmg: +e.dmg.toFixed(1), kbT: +e.kbT.toFixed(3), kbDur: +e.kbDur.toFixed(3), state: e.state, aggro: e.aggro, dead: e.dead, slowT: +(e.slowT || 0).toFixed(2), respawnBase: +e.respawnBase.toFixed(1), respawnT: +e.respawnT.toFixed(1), pos: [+e.pos.x.toFixed(2), +e.pos.z.toFixed(2)], y: +e.pos.y.toFixed(2), home: [+e.home.x.toFixed(2), +e.home.z.toFixed(2)] })),
       cam: { yaw: +G.cam.yaw.toFixed(4), pitch: +G.cam.pitch.toFixed(4), dist: +G.cam.dist.toFixed(3), targetDist: +G.cam.targetDist.toFixed(3), lift: +(G.cam.lift || 0).toFixed(3), dragAgo: +(G.time - G.cam.dragT).toFixed(2), lock: !!G.cam.lock, tgId: G.cam.tgId === undefined ? null : G.cam.tgId, tgSwitchT: +(G.cam.tgSwitchT || 0).toFixed(2) },
       autoTarget: (G.lastTarget && !G.lastTarget.dead) ? (() => { const tg = G.lastTarget, dx = tg.pos.x - G.hero.pos.x, dz = tg.pos.z - G.hero.pos.z; return { name: tg.name, kind: tg.kind, id: tg.id, dist: +Math.hypot(dx, dz).toFixed(2), yawWant: +Math.atan2(-dx, -dz).toFixed(4), age: +(G.time - G.lastTargetT).toFixed(2) }; })() : null,
       auto: { on: G.auto.on, tx: +G.auto.tx.toFixed(2), tz: +G.auto.tz.toFixed(2), r: +G.auto.r.toFixed(2), kind: G.auto.kind, custom: !!G.auto.custom, mounted: G.auto.mounted, stuckN: G.auto.stuckN || 0 },
       quest: { mainIdx: S.quest.mainIdx, mainProg: S.quest.mainProg, hunt: Object.assign({}, S.quest.hunt || {}), huntDone: Object.assign({}, S.quest.huntDone || {}), collected: S.quest.collected, tracked: S.quest.tracked, title: getTrackedQuest().q.title, need: getTrackedQuest().q.need, prog: getTrackedQuest().prog, type: getTrackedQuest().type },
       guide: G.guide ? { kind: G.guide.kind, tx: +G.guide.tx.toFixed(2), tz: +G.guide.tz.toFixed(2), visible: !!G.guide.visible && !!G.guide.ribbon.visible } : null,
       fog: (typeof fogInfo === 'function') ? fogInfo() : null,
+      maze: (typeof mazeRunInfo === 'function') ? mazeRunInfo() : null,
       drops: G.drops.map(d => ({ kind: d.kind, x: +d.x.toFixed(2), z: +d.z.toFixed(2), big: d.big, item: d.item ? itemFullName(d.item) : null, amount: d.amount })),
       fleeReset: !!G.fleeReset, statsLog: Object.assign({}, G.statsLog),
       slots, stashUsed: INV.store.filter(Boolean).length, bagUsed: INV.bag.filter(Boolean).length,
@@ -24103,7 +24982,7 @@ window.DFGLB = {
       G.time += d; G.dt = d;
       updateHero(d); updateAllies(d); updateEnemies(d); updateLoot(d); updateCamera(d); vfxUpdate(d);
       if (G.world) G.world.update(d, G.time);
-      checkZoneRules(); if (typeof fogUpdate === 'function') fogUpdate(); updateHUD(); updateQuestGuide(d);
+      checkZoneRules(); if (typeof fogUpdate === 'function') fogUpdate(); if (typeof mazeUpdate === 'function') mazeUpdate(d); updateHUD(); updateQuestGuide(d);
       left -= d;
     }
     drawMinimap();
@@ -24131,7 +25010,7 @@ window.DFGLB = {
         }
       }
       updateHero(d); updateAllies(d); updateEnemies(d); updateLoot(d); vfxUpdate(d); if (G.world) G.world.update(d, G.time);
-      checkZoneRules(); if (typeof fogUpdate === 'function') fogUpdate(); updateHUD(); updateQuestGuide(d);
+      checkZoneRules(); if (typeof fogUpdate === 'function') fogUpdate(); if (typeof mazeUpdate === 'function') mazeUpdate(d); updateHUD(); updateQuestGuide(d);
       left -= d;
     }
     drawMinimap(); return this.state();
@@ -24251,6 +25130,11 @@ window.DFGLB = {
   huntList() { return QUESTS_HUNT.map(h => ({ id: h.id, region: h.region, title: h.title, kinds: h.kinds, need: h.need, rw: h.rw, prog: huntProg(h), done: huntDone(h) })); },
   lairInfo() { return { id: G.lairId || '', zone: G.zone, active: G.enemies.filter(e => e.isLair && e.active).map(e => e.kind), bosses: G.enemies.filter(e => e.isLair && e.boss).map(e => e.kind), lairs: Object.keys(ALL_LAIRS) }; },
   lairRun() { return (typeof lairRunInfo === 'function') ? lairRunInfo() : null; },
+  mazeInfo() { return (typeof mazeRunInfo === 'function') ? mazeRunInfo() : null; },
+  mazeProbe(x, z, r) { const q = (typeof mazeResolve === 'function') ? mazeResolve(+x, +z, r === undefined ? 0.62 : +r) : null; return q ? { x: +q.x.toFixed(3), z: +q.z.toFixed(3), solid: (typeof mazeTileSolidAt === 'function') ? mazeTileSolidAt(q.x, q.z) : null } : null; },
+  mazeLos(x1, z1, x2, z2) { return (typeof mazeHasLOS === 'function') ? mazeHasLOS(+x1, +z1, +x2, +z2) : null; },
+  mazeTileSolid(x, z) { return (typeof mazeTileSolidAt === 'function') ? mazeTileSolidAt(+x, +z) : null; },
+  mazeTileCenter(gx, gz) { return { x: +mazeTileCX(+gx).toFixed(2), z: +mazeTileCZ(+gz).toFixed(2) }; },
   lairPortals() { return (typeof lairPortalDebug === 'function') ? lairPortalDebug() : null; },
   lairQuestBoss(lairId) { return (typeof lairQuestBossFor === 'function') ? lairQuestBossFor(lairId || G.lairId || 'lair_grom') : null; },
   questTarget() { return (typeof questGuideTarget === 'function') ? questGuideTarget() : null; },
