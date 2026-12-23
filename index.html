@@ -20867,7 +20867,125 @@ function spawnFieldPacks(rows, opt) {
   }
 }
 
+/* ---------- 2026-12-23 "마을 입구에서 부터 5렙 몹이나오네 입구부터 점점 높게해줘" — 거리별 몹 레벨·종류 그라데이션 ----------
+   각 지역 마을(safe) 중심에서의 정규화 거리 d(safe.r 바로 바깥 = 0.0 ~ 맵 최외곽 = 1.0)를 기준으로
+     · 내부 링(d < 0.28) = 해당 지역 최저 레벨 · 가장 약한 일반 몹만
+     · 중간 링(0.28 ≤ d < 0.62) = 중간 레벨 · 중급 몹
+     · 외곽 링(d ≥ 0.62) = 최고 레벨 · 강한 일반 몹 (정예·필드 보스도 외곽)
+   기존 팩 중심 좌표(슬롯)·반경·팩 크기는 그대로 두고, 종류별 총 개수는 1마리도 바꾸지 않은 채
+   (레벨, tier) 순으로 정렬한 몹을 마을에서 가까운 슬롯부터 차례로 채워 넣는다(좌표 순열 = 스폰 표 in-place 갱신
+   → 월드맵·퀘스트 안내·[토벌] 카운트 대상 kind 개수 모두 그대로). 레벨 순 목록을 팩 크기 단위로 끊어 넣으므로
+   한 팩 안에 Lv.1 과 Lv.5 가 섞이지 않는다. 정예(챔피언)는 외곽 링(d ≥ 0.62)의 팩 슬롯 옆으로 이동한다. */
+const LEVEL_GRADIENT = { inner: 0.28, outer: 0.62 };
+function regionFieldBounds(region) {
+  return (region | 0) === 1 ? { xMin: -FIELD_HALF + 2, xMax: FIELD_HALF - 2, zMin: -186, zMax: FENCE_Z - 3.5 }
+                            : { xMin: -138, xMax: 138, zMin: -180, zMax: 37 };
+}
+function regionSafeOf(region) {
+  const R = (typeof REGIONS !== 'undefined' && REGIONS[region]) ? REGIONS[region] : null;
+  return (R && R.safe) ? R.safe : { x: CAMP.x, z: CAMP.z, r: 8.8 };
+}
+function regionGradientMaxDist(region) {
+  const b = regionFieldBounds(region), s = regionSafeOf(region);
+  let m = 0;
+  for (const x of [b.xMin, b.xMax]) for (const z of [b.zMin, b.zMax]) m = Math.max(m, Math.hypot(x - s.x, z - s.z));
+  return m;
+}
+function regionNormDist(region, x, z) {
+  const s = regionSafeOf(region), maxD = regionGradientMaxDist(region);
+  return clamp((Math.hypot(x - s.x, z - s.z) - s.r) / Math.max(1, maxD - s.r), 0, 1);
+}
+/* 스폰 표(rows)를 거리순 그라데이션으로 재배치한 새 rows 반환 — 팩 이름·중심·반경·크기, 종류별 총 개수는 불변 */
+function buildLevelGradientSpawns(rows, region) {
+  if (!rows || !rows.length) return rows || [];
+  const safe = regionSafeOf(region);
+  // 1) 기존 팩 슬롯(중심·반경·크기) 추출
+  const slots = [], byPack = {};
+  for (const s of rows) {
+    const key = s.pack || ('__' + slots.length);
+    let g = byPack[key];
+    if (!g) { g = byPack[key] = { pack: key, x: s.x, z: s.z, r: s.r || 3.5, size: 0 }; slots.push(g); }
+    g.size += s.n;
+  }
+  // 2) 종류별 총 개수 유지 — (레벨, tier) 순 정렬, 같은 레벨 안에서는 종류를 번갈아 배치해 팩 구성 다양성 유지
+  const counts = {};
+  for (const s of rows) counts[s.kind] = (counts[s.kind] || 0) + s.n;
+  const byLevel = {};
+  for (const kind in counts) {
+    const def = MOB_DEFS[kind]; if (!def) continue;
+    const lv = mobBaseLevel(def, region);
+    (byLevel[lv] || (byLevel[lv] = [])).push({ kind: kind, n: counts[kind], tier: isFinite(def.tier) ? +def.tier : 0 });
+  }
+  const seq = [];
+  for (const lv of Object.keys(byLevel).map(Number).sort((a, b) => a - b)) {
+    const list = byLevel[lv].sort((a, b) => (a.tier - b.tier) || (a.kind < b.kind ? -1 : 1));
+    let left = list.reduce((a, e) => a + e.n, 0);
+    while (left > 0) for (const e of list) if (e.n > 0) { seq.push(e.kind); e.n--; left--; }
+  }
+  // 3) 마을에서 가까운 슬롯부터 약한 몹 순서대로 채워 넣는다 (팩 크기 단위 → 팩 내부 레벨 일관성)
+  slots.sort((a, b) => Math.hypot(a.x - safe.x, a.z - safe.z) - Math.hypot(b.x - safe.x, b.z - safe.z));
+  const out = [];
+  let i = 0;
+  for (const g of slots) {
+    const chunk = seq.slice(i, i + g.size); i += g.size;
+    let j = 0;
+    while (j < chunk.length) {
+      let k = j + 1; while (k < chunk.length && chunk[k] === chunk[j]) k++;
+      out.push({ pack: g.pack, kind: chunk[j], x: g.x, z: g.z, n: k - j, r: g.r });
+      j = k;
+    }
+  }
+  return out;
+}
+/* 정예(챔피언) 재배치 — 외곽 링(d ≥ 0.62)의 바깥쪽 팩 슬롯에서 접선 방향으로 11m 비켜 세운다(팩 링과 겹침 방지).
+   · 마을 입구 safe.r + 40m 이내 · 보스 아레나 · 소굴 포탈과 겹치지 않는다. res·name·kind 는 그대로. */
+function relocateChampions(list, region, spawnRows) {
+  if (!list || !list.length || !spawnRows || !spawnRows.length) return;
+  const safe = regionSafeOf(region), b = regionFieldBounds(region);
+  const boss = (region | 0) === 1 ? BOSS_POS : (REGION_BOSS[region] || REGION_BOSS_ARENA);
+  const R = REGIONS[region] || {}, portals = [];
+  if ((region | 0) === 1) portals.push(LAIR_PORTAL);
+  else { if (R.lairPortal) portals.push(R.lairPortal); if (R.riftPortal) portals.push(R.riftPortal); }
+  const seen = {}, cand = [];
+  for (const s of spawnRows) {
+    const key = s.pack || (s.x + ',' + s.z);
+    if (seen[key]) continue; seen[key] = 1;
+    if (regionNormDist(region, s.x, s.z) < LEVEL_GRADIENT.outer + 0.04) continue;   // 내부·중간 링 제외
+    if (Math.hypot(s.x - boss.x, s.z - boss.z) < 26) continue;                       // 보스 아레나 회피
+    if (portals.some(p => Math.hypot(s.x - p.x, s.z - p.z) < 18)) continue;          // 소굴/균열 포탈 회피
+    cand.push({ x: s.x, z: s.z, a: Math.atan2(s.z - safe.z, s.x - safe.x) });
+  }
+  if (!cand.length) return;
+  cand.sort((p, q) => p.a - q.a);
+  const n = list.length;
+  for (let i = 0; i < n; i++) {
+    const c = cand[Math.min(cand.length - 1, Math.floor((i + 0.5) * cand.length / n))];
+    const dx = c.x - safe.x, dz = c.z - safe.z, len = Math.hypot(dx, dz) || 1;
+    const px = -dz / len, pz = dx / len;   // 접선 방향
+    let best = null;
+    for (const off of [11, -11, 8, -8, 5, -5]) {
+      const x = clamp(c.x + px * off, b.xMin + 4, b.xMax - 4), z = clamp(c.z + pz * off, b.zMin + 4, b.zMax - 4);
+      const d = regionNormDist(region, x, z);
+      if (d < LEVEL_GRADIENT.outer + 0.005) continue;
+      if (Math.hypot(x - boss.x, z - boss.z) < 20) continue;
+      if (!portals.every(p => Math.hypot(x - p.x, z - p.z) >= 12)) continue;
+      best = { x: x, z: z }; break;
+    }
+    if (!best) best = { x: c.x, z: c.z };
+    list[i].x = +best.x.toFixed(1); list[i].z = +best.z.toFixed(1);
+  }
+}
+/* 스폰 표(1지역 + 2~6지역)를 제자리에서 갱신 — initEnemies 시작 시 1회 */
+function applyLevelGradientTables() {
+  const swap = (arr, next) => { arr.length = 0; for (const r of next) arr.push(r); };
+  swap(R1_SPAWNS, buildLevelGradientSpawns(R1_SPAWNS, 1));
+  for (let reg = 2; reg <= 6; reg++) if (REGION_SPAWNS[reg]) swap(REGION_SPAWNS[reg], buildLevelGradientSpawns(REGION_SPAWNS[reg], reg));
+  relocateChampions(R1_CHAMPIONS, 1, R1_SPAWNS);
+  for (let reg = 2; reg <= 6; reg++) relocateChampions(REGION_CHAMPS[reg] || [], reg, REGION_SPAWNS[reg] || []);
+}
+
 async function initEnemies() {
+  applyLevelGradientTables();   // 마을 입구=최저 레벨 · 멀수록 강한 몹 (전 지역 거리별 그라데이션)
   const gltf = await parseOrc();
   ORC_TPL = gltf.scene;
   const clips = {}; gltf.animations.forEach(c => clips[c.name] = c);
@@ -21109,11 +21227,13 @@ function dropLootFromEnemy(e) {
     return;
   }
   // 일반 몹: 장비 6% · 강화석 10% · 포션 6% (드랍률 상승 옵션 반영)
+  // 2026-12-23 "물약 겁나모자라" — 1지역 초반 물약 드롭률만 6% → 12%(+6%p)로 소폭 보강(2~6지역은 6% 유지, HP/MP 확률 65/35 그대로)
   const dm = 1 + Math.min(0.5, dropBoostPct() / 100);
   const lk = e.dropLucky ? 2.4 : 1;   // '강철 결계' 변이: 장비 드롭 확률 상승 + 희귀 이상 보장
   if (Math.random() < 0.06 * dm * lk) add({ kind: 'gear', item: rollGearItem(e.dropLucky ? { tier: e.tier, ilvl, gradeMin: 2 } : { tier: e.tier, ilvl }), r: 1.5 });
   if (Math.random() < 0.10 * dm) add({ kind: 'stone', amount: rint(1, 2), r: 1.4 });
-  if (Math.random() < 0.06 * dm) add({ kind: Math.random() < 0.65 ? 'potion' : 'potionMp', amount: 1, r: 1.3 });
+  const potRate = ((e.region || 1) === 1) ? 0.12 : 0.06;
+  if (Math.random() < potRate * dm) add({ kind: Math.random() < 0.65 ? 'potion' : 'potionMp', amount: 1, r: 1.3 });
 }
 
 function killEnemy(e) {
