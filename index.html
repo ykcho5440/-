@@ -8487,7 +8487,7 @@ function hasMountId(id) {
 function ownedMountList() { return MOUNTS.filter(m => hasMountId(m.id)); }
 function activeMount() { return mountById((S.hero && S.hero.mountEquipped) || 'horse'); }
 function mountSpeedMul() { return 1 + (activeMount().spdBonus || 0.70); }
-function mountSeatY() { const m = activeMount(); if (typeof mntGlbSeatY === 'function') { const gy = mntGlbSeatY(m.id); if (gy != null) return gy; } return m.seatY || 0.82; }
+function mountSeatY() { const m = activeMount(); const bob = (typeof mountBobY === 'function') ? mountBobY(m.id) : 0; if (typeof mntGlbSeatY === 'function') { const gy = mntGlbSeatY(m.id); if (gy != null) return gy + bob; } return (m.seatY || 0.82) + bob; }
 function mountUnlockText(m) {
   const u = m.unlock || {}, parts = [];
   if (u.gold) parts.push(u.gold.toLocaleString() + ' 골드');
@@ -15519,6 +15519,7 @@ function setMount(on) {
   if (h.mounted === on) return;
   if (on) ensureActiveMountModel();
   h.mounted = !!on;
+  h._dipY = 0;
   if (h.mount) h.mount.visible = h.mounted;
   h.vis.position.y = h.mounted ? (typeof mountSeatY === 'function' ? mountSeatY() : 0.82) : 0;
   if (h.mounted) {
@@ -15972,8 +15973,9 @@ function updateAttack(dt) {
   if (def.dip) {
     const h0 = def.hitAt * 0.55, h1 = def.dur * 0.9;
     const kd = t < h0 ? 0 : t > h1 ? 0 : Math.sin(Math.PI * clamp((t - h0) / Math.max(0.01, h1 - h0), 0, 1));
-    h.vis.position.y = (h.mounted ? mountSeatY() : 0) - def.dip * kd;
-  } else if (!h.mounted) h.vis.position.y = 0;
+    h._dipY = -def.dip * kd;
+    h.vis.position.y = (h.mounted ? mountSeatY() : 0) + h._dipY;
+  } else { h._dipY = 0; if (!h.mounted) h.vis.position.y = 0; }
   // slash arc (근접)
   if (!a.arcDone && t >= def.arcAt) {
     a.arcDone = true;
@@ -16004,7 +16006,7 @@ function updateAttack(dt) {
     if (h.trail) h.trail.active = false;
     if (h.curAct && !h.manualMove) stopHeroActions();
     if (a.queued) startComboAttack(a.combo >= 3 ? 1 : a.combo + 1);
-    else { h.state = 'idle'; h.attack = null; h.blend = 0; if (!h.mounted) h.vis.position.y = 0; else h.vis.position.y = mountSeatY(); }
+    else { h.state = 'idle'; h.attack = null; h.blend = 0; h._dipY = 0; if (!h.mounted) h.vis.position.y = 0; else h.vis.position.y = mountSeatY(); }
   }
 }
 
@@ -16044,7 +16046,7 @@ function respawnHero() {
   h.pos.set(G.spawn.x, groundY(G.spawn.x, G.spawn.z), G.spawn.z); h.heading = Math.PI; h.targetHeading = Math.PI;
   if (G.zone === 'lair') exitLair(true);
   refreshHeroStats(true);
-  h.shield = 0; h.shieldT = 0; h.state = 'idle'; h.deadT = 0; h.reflectT = 0; h.buffAspdT = 0; h.buffAtkT = 0; h.buffSpdT = 0; h.buffLeechT = 0; h.buffEvadeT = 0;
+  h.shield = 0; h.shieldT = 0; h.state = 'idle'; h.deadT = 0; h.reflectT = 0; h.buffAspdT = 0; h.buffAtkT = 0; h.buffSpdT = 0; h.buffLeechT = 0; h.buffEvadeT = 0; h._dipY = 0; h._sepX = 0; h._sepZ = 0;
   h.vis.rotation.x = 0; h.vis.position.y = 0; h.vis.rotation.y = 0;
   if (h.mounted) { h.mounted = false; if (h.mount) h.mount.visible = false; }
   h.skillCd = [0, 0, 0, 0];
@@ -18321,6 +18323,14 @@ function buildMountGroup(id) {
 
 /* ---------- 탑승 중 탈것 애니메이션 (날갯짓 · 호버링 · 갈퀴 · 꼬리 · 파티클) ---------- */
 const _mntV = new THREE.Vector3();
+/* 현재 탈것 비주얼의 부유(bob) 오프셋 — 영웅 안장 높이를 탈것과 같은 박자로 맞춘다 */
+function mountBobY(id) {
+  const h = G.hero; if (!h || !h.mounted || !h.mount) return 0;
+  const ud = h.mount.userData || {}; if (ud.id !== id) return 0;
+  if (ud.glb) return (ud.glb.wrap.position.y - ud.glb.baseY) || 0;
+  if (ud.parts && ud.parts.body) return ud.parts.body.position.y || 0;
+  return 0;
+}
 function updateMountAnim(dt) {
   const h = G.hero; if (!h || !h.mounted || !h.mount) return;
   const m = h.mount, ud = m.userData, P = ud.parts, t = G.time;
@@ -18383,6 +18393,8 @@ function updateMountAnim(dt) {
       }
     }
   }
+  // 절차 탈것(폴백)도 영웅 안장 높이를 body 부유와 매 프레임 동기화
+  h.vis.position.y = mountSeatY() + (h._dipY || 0);
 }
 
 /* ==========================================================================
@@ -18583,6 +18595,8 @@ function updateMountGlbAnim(h, m, dt) {
   g.wrap.position.y = g.baseY + bob + (moving ? 0.06 : 0);
   g.wrap.rotation.x = -0.02 - (moving ? 0.10 : 0) + Math.sin(t * 2.2 + ud.phase) * 0.02;
   g.wrap.rotation.z = Math.sin(t * 1.3 + ud.phase) * 0.015;
+  // 탑승 영웅 높이 = 드래곤 호버링(bob·이동 상승)과 매 프레임 동기화 — 영웅만 따로 떠 보이거나 떨리는 현상 방지
+  if (h && h.mounted && h.mount === m) h.vis.position.y = cfg.seatY + (g.wrap.position.y - g.baseY) + (h._dipY || 0);
   if (g.halo) { g.halo.rotation.z = t * 1.2; g.halo.position.y = g.haloY + Math.sin(t * 2.0) * 0.08; }
   if (g.aura) g.aura.material.opacity = (cfg.auraI || 0.2) * (0.82 + 0.18 * Math.sin(t * 2.6 + ud.phase));
   // 파티클 (서리 입김 · 흑요석 불씨 · 화염 잔불 · 황금 반짝임)
@@ -19953,14 +19967,14 @@ function updateEnemies(dt) {
     if (!heroDead && !farLod && e.state !== 'return') {
       const hpx = h.pos.x - e.pos.x, hpz = h.pos.z - e.pos.z, hpd = Math.hypot(hpx, hpz);
       const minHD = 0.72 + Math.min(0.45, e.radius * 0.35) + (e.isBoss ? 0.3 : 0);
-      if (hpd < minHD) {
-        const pen = minHD - hpd;
+      if (hpd < minHD - 0.05) {                       // 데드존 5cm: 경계에서 앞뒤로 튕기며 영웅 메쉬가 떨리는 현상 방지
+        const pen = (minHD - 0.05) - hpd;
         let nx, nz;
         if (hpd > 0.001) { nx = hpx / hpd; nz = hpz / hpd; }
         else { const a = rand(0, TAU); nx = Math.cos(a); nz = Math.sin(a); }
-        e.pos.x -= nx * pen * 0.78; e.pos.z -= nz * pen * 0.78;
-        h.pos.x += nx * pen * 0.22; h.pos.z += nz * pen * 0.22;
-        clampWorldPos(h.pos); h.root.position.copy(h.pos);
+        e.pos.x -= nx * pen * 0.9; e.pos.z -= nz * pen * 0.9;
+        // 영웅 밀침은 누적만 해두고 프레임 끝에서 한 번만 감쇠 적용 (다중 몹에 동시에 밀려도 덜컥거리지 않게)
+        h._sepX = (h._sepX || 0) + nx * pen * 0.1; h._sepZ = (h._sepZ || 0) + nz * pen * 0.1;
       }
     }
     // bounds + terrain height
@@ -19980,6 +19994,12 @@ function updateEnemies(dt) {
       if (e.isProc) updateProcAnim(e, adt); else if (e.mixer) e.mixer.update(adt);
     }
     if (e.aura) { e.aura.rotation.z = G.time * 0.6; e.aura.material.opacity = (e.isChampion ? 0.5 : 0.65) + 0.2 * Math.sin(G.time * 3 + e.id); }
+  }
+  // 영웅 ↔ 몹 소프트 분리 누적분을 한 번만 부드럽게 적용 (떨림 방지)
+  if (!heroDead && ((h._sepX || 0) !== 0 || (h._sepZ || 0) !== 0)) {
+    const k = 1 - Math.exp(-14 * dt);
+    h.pos.x += h._sepX * k; h.pos.z += h._sepZ * k; h._sepX = 0; h._sepZ = 0;
+    clampWorldPos(h.pos); h.root.position.copy(h.pos);
   }
   updateEnemyLabels();
   if (typeof updateRift === 'function') updateRift(dt);
@@ -21804,7 +21824,10 @@ function updateCamera(dt) {
   }
   // #12 camDist 설정값(targetDist)은 절대 덮어쓰지 않는다 · 최소 안전 거리 2.6m 보장
   cam.dist = lerp(cam.dist, clamp(cam.targetDist, CAM_DIST_MIN, CAM_DIST_MAX), 1 - Math.exp(-9 * dt));
-  const ty = h.pos.y + 1.50;
+  // 시선 높이 스무딩 — 지형 기복/경사에서 h.pos.y가 미세하게 계단처럼 변해도 카메라가 떨리지 않게 보간
+  const tyRaw = h.pos.y + 1.50;
+  cam.lookY = (cam.snap || cam.lookY === undefined) ? tyRaw : lerp(cam.lookY, tyRaw, 1 - Math.exp(-18 * dt));
+  const ty = cam.lookY;
   const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
   const ox = Math.sin(cam.yaw) * cp * cam.dist, oz = Math.cos(cam.yaw) * cp * cam.dist;
   const oy = sp * cam.dist + 0.32;
