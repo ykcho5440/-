@@ -8848,7 +8848,7 @@ function freshHeroState(classId, name) {
     classId,
     hero: {
       name: (name || '영종 기사').slice(0, 14), classId, level: 1, exp: 0, hp: 0, mp: 0,
-      gold: 150, gems: 5, stones: 8, protect: 0, potions: { hp: 5, mp: 3 },
+      gold: 150, gems: 5, stones: 8, protect: 0, potions: { hp: 10, mp: 10 },
       statPoints: 0, traitPoints: 0, kills: 0, playSec: 0, mountOwned: false, mountsOwned: [], mountEquipped: 'horse', maxRegion: 1,
       x: SPAWN_POS.x, z: SPAWN_POS.z, heading: Math.PI,
     },
@@ -15888,7 +15888,8 @@ function doAttack() {
   if (G.auto.on) stopAutoMove('manual');
   if (h.state === 'attack') {
     const a = h.attack;
-    if (a.t > a.def.dur * 0.25 && a.t < a.def.dur - a.def.dur * 0.08) { a.queued = true; a.holdQ = false; }
+    if (!a || !a.def) { h.state = 'idle'; h.attack = null; h.blend = 0; }   // null 가드: 공격 데이터 없이 attack 상태면 조용히 idle 복귀
+    else if (a.t > a.def.dur * 0.25 && a.t < a.def.dur - a.def.dur * 0.08) { a.queued = true; a.holdQ = false; }
     return;
   }
   if (h.state === 'skill') return;
@@ -15933,7 +15934,8 @@ function startComboAttack(combo) {
 }
 
 function applyAttackPose(dt) {
-  const h = G.hero, a = h.attack, def = a.def, t = a.t;
+  const h = G.hero, a = h.attack; if (!a || !a.def) return;   // null 가드
+  const def = a.def, t = a.t;
   // 하체: 이동 클립이 살아있으면 그 포즈 유지, 아니면 공격 포즈에서 기본 자세로 부드럽게 복귀
   if (!h.curAct) {
     if (h.blend < 1) {
@@ -16105,6 +16107,9 @@ function updateHero(dt) {
     if (h.moveSpd < 0.05) h.moveSpd = 0;
   }
 
+  // 상태 일관성 가드: attack/skill 상태인데 공격·스킬 데이터가 비어 있으면(스킬 캔슬·전환 타이밍 등) 안전하게 idle 복귀 — updateAttack/updateSkill/apply*Pose 의 null 참조 차단
+  if (h.state === 'attack' && (!h.attack || !h.attack.def)) { h.state = 'idle'; h.attack = null; h.blend = 0; h._dipY = 0; if (!h.mounted) h.vis.position.y = 0; }
+  else if (h.state === 'skill' && (!h.skill || !h.skill.def)) { h.state = 'idle'; h.skill = null; h.blend = 0; }
   if (typeof updateAttackHold === 'function') updateAttackHold();
   if (h.state === 'attack') updateAttack(dt);
   else if (h.state === 'skill') updateSkill(dt);
@@ -16237,7 +16242,9 @@ function heroAttackHit(def, combo) {
 }
 
 function updateAttack(dt) {
-  const h = G.hero, a = h.attack, def = a.def;
+  const h = G.hero, a = h.attack;
+  if (!a || !a.def) { h.state = 'idle'; h.attack = null; h.blend = 0; if (!h.mounted) h.vis.position.y = 0; return; }   // null 가드
+  const def = a.def;
   a.t += dt;
   const t = a.t;
   h.heading = angleLerp(h.heading, h.targetHeading, 1 - Math.exp(-22 * dt));
@@ -16610,14 +16617,16 @@ function castSkill(i) {
   const h = G.hero;
   if (!h || h.state === 'dead' || G.invOpen || G.panel || G.charOpen || G.hudEdit) return;
   SFX.unlock();
-  const def = classSkill(i);
+  const def = classSkill(i); if (!def) return;
   // 이동 중 스킬 즉시 시전: 이동(move)·공격(attack) 중에도 스킬을 바로 발동 (공격은 취소하고 스킬로 전환)
+  // ※ 쿨타임·마나 검증을 먼저 통과한 뒤에만 공격을 취소한다 — 검증 실패로 조기 return 하면서 h.attack=null 만 남기면
+  //    h.state==='attack' + h.attack===null 이 되어 updateHero→updateAttack/applyAttackPose 의 a.def 에서 터진다 (실기기 빨간 에러 배지의 원인)
   if (h.state === 'skill') return;
-  if (h.state === 'attack') { if (h.trail) h.trail.active = false; h.attack = null; h.blend = 0; try { stopHeroActions(); } catch (e) {} }
   if (h.skillCd[i] > 0) { toast(def.name + ' 쿨타임 ' + h.skillCd[i].toFixed(1) + '초'); return; }
   const st = h.stats;
   const mpCost = Math.max(1, Math.round(def.mp * (1 - Math.min(0.30, (st.mpred || 0) / 100))));
   if (h.mp < mpCost) { toast('마나가 부족합니다 (' + mpCost + ' 필요)'); return; }
+  if (h.state === 'attack') { if (h.trail) h.trail.active = false; h.attack = null; h.blend = 0; try { stopHeroActions(); } catch (e) {} }
   if (G.auto.on) stopAutoMove('manual');
   if (h.mounted) setMount(false);
   const keepLegs = !!h.manualMove || (h.state === 'move' && h.speed > 0.8);
@@ -16641,7 +16650,9 @@ function castSkill(i) {
 
 /* ---------- 스킬 업데이트 : fx 별 완전 고유 구현 ---------- */
 function updateSkill(dt) {
-  const h = G.hero, s = h.skill, i = s.idx, def = s.def, st = h.stats;
+  const h = G.hero, s = h.skill;
+  if (!s || !s.def) { h.state = 'idle'; h.skill = null; h.blend = 0; return; }   // null 가드
+  const i = s.idx, def = s.def, st = h.stats;
   s.t += dt; const t = s.t;
   // 스킬 중 타겟 재확인·재조준 — 타겟이 죽거나 사라졌으면 발밑~근접의 살아있는 적으로 즉시 재타겟팅
   {
@@ -22102,7 +22113,17 @@ function applyState(st) {
   S.classId = st.classId || (st.hero && st.hero.classId) || 'paladin';
   const f = freshHeroState(S.classId, st.name || (st.hero && st.hero.name) || '영종 기사');
   S.hero = Object.assign(f.hero, st.hero || {}); S.hero.classId = S.classId;
-  if (!S.hero.potions) S.hero.potions = { hp: 5, mp: 3 };
+  if (!S.hero.potions || typeof S.hero.potions !== 'object') S.hero.potions = { hp: 10, mp: 10 };
+  if (typeof S.hero.potions.hp !== 'number') S.hero.potions.hp = 10;
+  if (typeof S.hero.potions.mp !== 'number') S.hero.potions.mp = 10;
+  /* 초반 물약 10개 지급 패치(v1) — 초반 세이브(lv<=5)에 1회만, 10개 미만 물약을 10개로 채움 (이미 10개 이상이면 그대로 둠) */
+  if (!S.hero.pot10GiftV1) {
+    if ((+S.hero.level || 1) <= 5) {
+      S.hero.potions.hp = Math.max(S.hero.potions.hp, 10);
+      S.hero.potions.mp = Math.max(S.hero.potions.mp, 10);
+    }
+    S.hero.pot10GiftV1 = true;
+  }
   /* 탈것 7종 세이브 호환: 기본 말(mountOwned) → mountsOwned 목록 · 최고 도달 지역 기록 */
   if (!Array.isArray(S.hero.mountsOwned)) S.hero.mountsOwned = [];
   if (S.hero.mountOwned && S.hero.mountsOwned.indexOf('horse') < 0) S.hero.mountsOwned.push('horse');
