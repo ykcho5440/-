@@ -855,6 +855,20 @@ html,body{touch-action:none;overscroll-behavior:none}
 .mount-card .mount-row button{font-size:10.5px;font-weight:800;padding:5px 10px;border-radius:4px;border:1px solid var(--ma,#c79a44);color:#ffe9b0;background:linear-gradient(180deg,#3a2f18,#1a140b);cursor:pointer}
 .mount-card .mount-row button:disabled{opacity:.4;filter:grayscale(.5);cursor:default}
 .p-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font-size:10px;color:#a99a7a;flex-wrap:wrap}
+/* 실사 드래곤 썸네일 + 출처 · 초기화 확인 */
+.mount-card .mount-pic{position:relative;overflow:hidden}
+.mount-thumb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:6px;opacity:0;transition:opacity .18s;pointer-events:none}
+.mount-pic.has-thumb .mount-thumb{opacity:1}
+.mount-pic.has-thumb .mount-badge{display:none}
+.mount-card.locked .mount-thumb{filter:grayscale(.65) brightness(.78)}
+.mnt-credit{margin-top:8px;font-size:9px;line-height:1.4;color:#8f8268;text-align:right;letter-spacing:.1px}
+.reset-confirm{margin:0 0 10px;padding:9px 11px;border:1.5px solid #c98a3a;border-radius:6px;background:linear-gradient(180deg,rgba(120,64,18,.55),rgba(50,26,10,.7));color:#ffe9c8;font-size:11.5px;line-height:1.5;box-shadow:0 0 0 1px rgba(0,0,0,.5) inset,0 6px 18px rgba(0,0,0,.35)}
+.reset-confirm.danger{border-color:#d05a3a;background:linear-gradient(180deg,rgba(120,32,20,.6),rgba(48,14,10,.75))}
+.reset-confirm>b{display:block;font-size:12.5px;color:#ffe6a8;margin-bottom:3px}
+.reset-confirm.danger>b{color:#ffc2a8}
+.reset-confirm b{color:#ffe6a8}
+.reset-btns{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+.panel-body button.danger{border-color:#d05a3a;color:#ffd9c8;background:linear-gradient(180deg,#5a1c12,#260c08)}
 @media (max-width: 820px){ .mount-grid{grid-template-columns:minmax(0,1fr)} .mount-badge{width:54px;height:54px} .mount-badge svg{width:50px;height:50px} .mount-card .mount-pic{width:62px;height:62px} }
 </style>
 </head>
@@ -8283,16 +8297,16 @@ const MOUNTS = [
   { id: 'frost_wolf', name: '서리 늑대', short: '서리 늑대', cls: 'wolf', accent: '#9fe8ff', spdBonus: 0.95, hpBonus: 0.05, defBonus: 0.03, seatY: 0.86, hover: false,
     unlock: { gold: 6000 }, desc: '거대 백은·청회 늑대 · 서리 갈기 · 푸른 얼음 발자국. 이동속도 +95% · 체력 +5% · 방어 +3%.',
     badge: `<svg viewBox="0 0 64 64"><defs><linearGradient id="mfw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2fbff"/><stop offset="1" stop-color="#7fa8c8"/></linearGradient></defs><ellipse cx="32" cy="34" rx="27" ry="27" fill="#9fe8ff" opacity=".18"/><path d="M14 20 L20 8 L26 18 L30 10 L34 20 L42 12 L48 18 L46 26 L50 34 L42 38 L42 50 C34 54 26 54 20 50 L20 38 L14 32 Z" fill="url(#mfw)" stroke="#dff6ff" stroke-width="1.6"/><path d="M24 28 L28 30 M36 28 L40 30" stroke="#3a607a" stroke-width="2" fill="none"/><circle cx="26" cy="30" r="1.8" fill="#4fd0ff"/><circle cx="38" cy="30" r="1.8" fill="#4fd0ff"/><path d="M29 37 L32 40 L35 37 L32 44 Z" fill="#2a445a"/><path d="M18 46 l2 8 M26 50 l1 8 M36 50 l1 8 M44 46 l-2 8" stroke="#cfeeff" stroke-width="2.2" stroke-linecap="round"/></svg>` },
-  { id: 'obsidian_dragon', name: '흑요석 드래곤', short: '흑요석 용', cls: 'dragon', accent: '#b06cff', spdBonus: 1.08, hpBonus: 0.08, defBonus: 0.08, seatY: 1.14, hover: true,
+  { id: 'obsidian_dragon', name: '흑요석 드래곤', short: '흑요석 용', cls: 'dragon', accent: '#b06cff', spdBonus: 1.08, hpBonus: 0.08, defBonus: 0.08, seatY: 1.14, hover: true, thumb: './thumbs/mount_obsidian_dragon.webp',
     unlock: { gems: 25 }, desc: '검은 비늘·굽은 긴 목과 꼬리·뿔·펄럭이는 박쥐형 거대 날개 · 보라/주황 용암 눈 · 호버링. 이동속도 +108% · 체력/방어 +8%.',
     badge: `<svg viewBox="0 0 64 64"><defs><linearGradient id="mob" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a3a66"/><stop offset="1" stop-color="#0c0814"/></linearGradient></defs><ellipse cx="32" cy="34" rx="28" ry="28" fill="#b06cff" opacity=".18"/><path d="M8 22 Q18 28 22 40 Q18 34 12 34 Z" fill="#3a1e5a" stroke="#8a5cd0" stroke-width="1.2"/><path d="M56 22 Q46 28 42 40 Q46 34 52 34 Z" fill="#3a1e5a" stroke="#8a5cd0" stroke-width="1.2"/><path d="M30 56 C26 46 28 34 32 26 L27 14 L25 4 L34 12 L37 2 L42 14 L48 10 L45 24 C50 32 48 46 40 56 Z" fill="url(#mob)" stroke="#8a6ad0" stroke-width="1.6"/><path d="M36 28 L42 30" stroke="#ff8a3a" stroke-width="2.4"/><circle cx="36" cy="25" r="2.2" fill="#b45cff"/><circle cx="43" cy="27" r="1.8" fill="#ff8a3a"/><path d="M33 36 L41 39 L39 46 L34 48 Z" fill="#6a3ab0" opacity=".7"/></svg>` },
-  { id: 'frost_wyvern', name: '서리 와이번', short: '서리 와이번', cls: 'wyvern', accent: '#bfeaff', spdBonus: 1.16, hpBonus: 0.07, defBonus: 0.09, seatY: 1.16, hover: true,
+  { id: 'frost_wyvern', name: '서리 와이번', short: '서리 와이번', cls: 'wyvern', accent: '#bfeaff', spdBonus: 1.16, hpBonus: 0.07, defBonus: 0.09, seatY: 1.16, hover: true, thumb: './thumbs/mount_frost_wyvern.webp',
     unlock: { gems: 35, region: 5 }, desc: '청백 빙결 비룡 · 뾰족 얼음 뿔 · 펄럭이는 반투명 서리 날개 · 얼음 입김 파티클. 이동속도 +116% · 체력 +7% · 방어 +9%. (5지역 도달 + 보석 35)',
     badge: `<svg viewBox="0 0 64 64"><defs><linearGradient id="mwi" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2fdff"/><stop offset="1" stop-color="#5a9ac8"/></linearGradient></defs><ellipse cx="32" cy="34" rx="28" ry="28" fill="#bfeaff" opacity=".2"/><path d="M6 16 Q18 24 22 42 Q16 34 8 32 Z" fill="#bfeaff" opacity=".65" stroke="#e8fbff" stroke-width="1.2"/><path d="M58 16 Q46 24 42 42 Q48 34 56 32 Z" fill="#bfeaff" opacity=".65" stroke="#e8fbff" stroke-width="1.2"/><path d="M30 58 C27 46 29 34 33 26 L29 12 L28 2 L34 12 L36 4 L40 14 L46 8 L44 22 C48 32 47 46 40 58 Z" fill="url(#mwi)" stroke="#e8fbff" stroke-width="1.6"/><path d="M34 26 L30 18 M40 24 L44 16" stroke="#8fe0ff" stroke-width="2" stroke-linecap="round"/><circle cx="37" cy="26" r="2" fill="#2a8ad8"/><path d="M36 38 L42 40" stroke="#ffffff" stroke-width="1.8"/></svg>` },
-  { id: 'inferno_dragon', name: '지옥 화염룡', short: '화염룡', cls: 'dragon', accent: '#ff8a3a', spdBonus: 1.24, hpBonus: 0.10, defBonus: 0.10, seatY: 1.16, hover: true,
+  { id: 'inferno_dragon', name: '지옥 화염룡', short: '화염룡', cls: 'dragon', accent: '#ff8a3a', spdBonus: 1.24, hpBonus: 0.10, defBonus: 0.10, seatY: 1.16, hover: true, thumb: './thumbs/mount_inferno_dragon.webp',
     unlock: { gold: 15000, region: 6 }, desc: '검붉은 화산룡 · 붉은 날개 막 · 불꽃 등뼈 · 불씨 꼬리 트레일. 이동속도 +124% · 체력/방어 +10%. (6지역 도달 + 15,000골드)',
     badge: `<svg viewBox="0 0 64 64"><defs><linearGradient id="mif" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a02a1a"/><stop offset="1" stop-color="#2a0806"/></linearGradient></defs><ellipse cx="32" cy="34" rx="28" ry="28" fill="#ff6a2a" opacity=".2"/><path d="M6 18 Q18 26 22 42 Q16 34 8 32 Z" fill="#8a1c14" stroke="#ff8a3a" stroke-width="1.3"/><path d="M58 18 Q46 26 42 42 Q48 34 56 32 Z" fill="#8a1c14" stroke="#ff8a3a" stroke-width="1.3"/><path d="M30 58 C26 46 29 34 33 26 L28 14 L27 4 L34 12 L38 2 L42 14 L48 10 L45 24 C50 32 48 46 40 58 Z" fill="url(#mif)" stroke="#ff9a4a" stroke-width="1.6"/><path d="M34 30 l4 -8 l2 8 l5 -10" stroke="#ffb03a" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="37" cy="26" r="2.2" fill="#ffd05a"/><path d="M40 38 L46 42 L44 50" stroke="#ff7a2a" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>` },
-  { id: 'golden_dragon', name: '황금 성룡', short: '황금 성룡', cls: 'dragon', accent: '#ffd45a', spdBonus: 1.35, hpBonus: 0.12, defBonus: 0.12, seatY: 1.16, hover: true,
+  { id: 'golden_dragon', name: '황금 성룡', short: '황금 성룡', cls: 'dragon', accent: '#ffd45a', spdBonus: 1.35, hpBonus: 0.12, defBonus: 0.12, seatY: 1.16, hover: true, thumb: './thumbs/mount_golden_dragon.webp',
     unlock: { gems: 60, level: 30 }, desc: '신성한 황금빛 고룡 · 넓은 광채 날개 · 황금 오라. 이동속도 +135% · 체력/방어 +12%. (Lv.30 + 보석 60)',
     badge: `<svg viewBox="0 0 64 64"><defs><linearGradient id="mgd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff4c0"/><stop offset="1" stop-color="#a06a14"/></linearGradient></defs><ellipse cx="32" cy="34" rx="29" ry="29" fill="#ffd45a" opacity=".24"/><path d="M4 14 Q18 24 22 42 Q15 33 6 31 Z" fill="#ffe9a0" opacity=".8" stroke="#fff8d8" stroke-width="1.2"/><path d="M60 14 Q46 24 42 42 Q49 33 58 31 Z" fill="#ffe9a0" opacity=".8" stroke="#fff8d8" stroke-width="1.2"/><path d="M30 58 C26 46 29 34 33 26 L28 14 L27 4 L34 12 L38 2 L42 14 L48 10 L45 24 C50 32 48 46 40 58 Z" fill="url(#mgd)" stroke="#fff6c8" stroke-width="1.8"/><circle cx="37" cy="26" r="2.2" fill="#ffffff"/><path d="M32 8 l1.4 3 3 1.4 -3 1.4 -1.4 3 -1.4-3 -3-1.4 3-1.4z" fill="#ffffff"/><path d="M18 44 l1.2 2.6 2.6 1.2 -2.6 1.2 -1.2 2.6 -1.2-2.6 -2.6-1.2 2.6-1.2z" fill="#fff2b8"/></svg>` },
 ];
@@ -8306,7 +8320,7 @@ function hasMountId(id) {
 function ownedMountList() { return MOUNTS.filter(m => hasMountId(m.id)); }
 function activeMount() { return mountById((S.hero && S.hero.mountEquipped) || 'horse'); }
 function mountSpeedMul() { return 1 + (activeMount().spdBonus || 0.70); }
-function mountSeatY() { return activeMount().seatY || 0.82; }
+function mountSeatY() { const m = activeMount(); if (typeof mntGlbSeatY === 'function') { const gy = mntGlbSeatY(m.id); if (gy != null) return gy; } return m.seatY || 0.82; }
 function mountUnlockText(m) {
   const u = m.unlock || {}, parts = [];
   if (u.gold) parts.push(u.gold.toLocaleString() + ' 골드');
@@ -16741,6 +16755,8 @@ function buildMountGroup(id) {
   g.userData.legs = built.parts.legs || [];
   g.userData.emitT = 0;
   g.userData.phase = rand(0, 10);
+  // 실사 드래곤 GLB 탈것(4종): 해당 탈것 그룹 생성 시에만 지연 로딩 → 성공하면 절차 드래곤을 대체(실패 시 폴백)
+  if (typeof MNT_GLB_CFG !== 'undefined' && MNT_GLB_CFG[id]) mntGlbAttach(g, id);
   return g;
 }
 
@@ -16749,6 +16765,7 @@ const _mntV = new THREE.Vector3();
 function updateMountAnim(dt) {
   const h = G.hero; if (!h || !h.mounted || !h.mount) return;
   const m = h.mount, ud = m.userData, P = ud.parts, t = G.time;
+  if (ud.glb) { updateMountGlbAnim(h, m, dt); return; }   // 실사 드래곤 GLB (THREE.AnimationMixer + 호버링 + 파티클)
   const speed = h.speed || 0, moving = speed > 0.7;
   // 발/갈퀴
   if (P.legs && P.legs.length) {
@@ -16806,6 +16823,224 @@ function updateMountAnim(dt) {
         spawnSprite({ pos: w(rand(-1.0, 1.0), 1.6 + rand(0, 1.0), rand(-1.2, 0.8)), vel: new THREE.Vector3(rand(-0.3, 0.3), rand(0.3, 1.2), rand(-0.3, 0.3)), color: pick([0xffd45a, 0xfff2b8, 0xffb23c]), scale: rand(0.28, 0.6), endScale: 0.03, life: rand(0.5, 0.95), drag: 1.0 });
       }
     }
+  }
+}
+
+/* ==========================================================================
+   05d_mount_glb.js — 실사 드래곤 GLB 탈것 4종 (온디맨드 지연 로딩 + 캐싱)
+   · frost_wyvern    ← ./models/ashwing_wyvern.glb   "Ashwing Drake Lite" by Literock Studios (무료·상업이용)
+   · golden_dragon   ← ./models/ashwing_wyvern.glb   동일 모델 황금 메탈릭·에미시브 변형 + 황금 오라
+   · obsidian_dragon ← ./models/v_shadow_dragon.glb  "Shadow Dragon" by vinish.dev (CC BY 4.0)
+   · inferno_dragon  ← ./models/v_fire_dragon.glb    "Fire Dragon" by vinish.dev (CC BY 4.0)
+   · 해당 탈것을 장착/소환할 때만 로드(지연 + 캐시). 실패(file:// 단일 HTML 등) 시 기존 절차 드래곤으로 자동 폴백.
+   ========================================================================== */
+const MNT_GLB_CFG = {
+  frost_wyvern: {
+    url: './models/ashwing_wyvern.glb',
+    scale: 0.85, yOff: 0.0, zOff: 0.10, rotY: 0, seatY: 1.62,
+    tint: 0xa6d6ff, tintMix: 0.72, metal: 0.18, rough: 0.46, env: 1.0,
+    emis: 0x3a8ad0, emisI: 0.55, glowEmisI: 1.6,
+    aura: 0xbfeaff, auraI: 0.20, auraSize: [3.8, 3.0], halo: false,
+    emit: { kind: 'breath', pos: [0, 1.62, 1.80] },
+  },
+  golden_dragon: {
+    url: './models/ashwing_wyvern.glb',
+    scale: 0.92, yOff: 0.0, zOff: 0.10, rotY: 0, seatY: 1.78,
+    tint: 0xffc244, tintMix: 0.86, metal: 0.90, rough: 0.24, env: 1.35,
+    emis: 0xffb020, emisI: 0.38, glowEmisI: 1.7,
+    aura: 0xffd45a, auraI: 0.34, auraSize: [4.4, 3.4], halo: true,
+    emit: { kind: 'sparkle', pos: [0, 1.9, 0.0] },
+  },
+  obsidian_dragon: {
+    url: './models/v_shadow_dragon.glb',
+    scale: 0.52, yOff: 0.0, zOff: 0.05, rotY: 0, seatY: 1.86,
+    tint: null, tintMix: 0, metal: 0.12, rough: 0.44, env: 1.0,
+    emis: 0x5a2ad0, emisI: 0.20, glowEmisI: 1.9,
+    aura: 0xb06cff, auraI: 0.18, auraSize: [3.2, 2.6], halo: false,
+    emit: { kind: 'wisp', pos: [0, 1.95, -0.60] },
+  },
+  inferno_dragon: {
+    url: './models/v_fire_dragon.glb',
+    scale: 0.54, yOff: 0.0, zOff: 0.05, rotY: 0, seatY: 1.87,
+    tint: 0xffb27a, tintMix: 0.25, metal: 0.08, rough: 0.46, env: 1.0,
+    emis: 0xff5a1a, emisI: 0.32, glowEmisI: 2.0,
+    aura: 0xff7a2a, auraI: 0.22, auraSize: [3.3, 2.7], halo: false,
+    emit: { kind: 'embers', pos: [0, 1.55, -2.10] },
+  },
+};
+const MNT_GLB_CREDIT = '드래곤 모델: Ashwing Drake © Literock Studios · "Shadow/Fire Dragon" by vinish.dev (CC BY 4.0)';
+
+function mntGlbReady() {
+  const proto = (typeof location !== 'undefined' && location.protocol) || '';
+  return proto === 'http:' || proto === 'https:';
+}
+
+/* 원본 GLTF 캐시(URL당 1회 다운로드·파싱) */
+function mntGlbGet(url) {
+  if (!G.mntGlb) G.mntGlb = { items: {}, pending: {} };
+  if (G.mntGlb.items[url]) return Promise.resolve(G.mntGlb.items[url]);
+  if (G.mntGlb.pending[url]) return G.mntGlb.pending[url];
+  if (!mntGlbReady()) return Promise.resolve(null);
+  const p = new Promise(resolve => {
+    let done = false;
+    const finish = g => { if (done) return; done = true; delete G.mntGlb.pending[url]; if (g) G.mntGlb.items[url] = g; resolve(g || null); };
+    setTimeout(() => finish(null), 14000);
+    try {
+      const l = new THREE.GLTFLoader();
+      l.load(url, g => finish(g), undefined, e => { console.warn('[MNT] dragon glb unavailable:', url, e && (e.message || e)); finish(null); });
+    } catch (e) { console.warn('[MNT] loader error:', url, e); finish(null); }
+  });
+  G.mntGlb.pending[url] = p;
+  return p;
+}
+
+function mntGlbFindClips(animations) {
+  const out = {};
+  for (const c of animations || []) {
+    const n = (c.name || '').toLowerCase();
+    if (n.indexOf('idle') >= 0 && !out.idle) out.idle = c;
+    else if (n.indexOf('fly') >= 0 && !out.fly) out.fly = c;
+    else if (n.indexOf('walk') >= 0 && !out.walk) out.walk = c;
+    else if (n.indexOf('roar') >= 0 && !out.roar) out.roar = c;
+    else if (n.indexOf('takeoff') >= 0 && !out.takeoff) out.takeoff = c;
+  }
+  return out;
+}
+
+function mntGlbTuneMat(mm, cfg) {
+  const nm = (mm.name || '').toLowerCase();
+  const isGlow = /glow|eye/.test(nm);
+  if (cfg.tint != null && mm.color) mm.color.copy(new THREE.Color(1, 1, 1).lerp(new THREE.Color(cfg.tint), cfg.tintMix == null ? 0.7 : cfg.tintMix));
+  if (cfg.metal != null && mm.metalness != null) mm.metalness = cfg.metal;
+  if (cfg.rough != null && mm.roughness != null) mm.roughness = cfg.rough;
+  if (mm.envMapIntensity != null) mm.envMapIntensity = cfg.env == null ? 0.9 : cfg.env;
+  if (mm.emissive) {
+    if (isGlow) {
+      if (mm.emissive.getHex() === 0 && cfg.emis != null) mm.emissive.setHex(cfg.emis);
+      mm.emissiveIntensity = cfg.glowEmisI == null ? 1.6 : cfg.glowEmisI;
+    } else if (cfg.emis != null) {
+      mm.emissive = new THREE.Color(cfg.emis);
+      mm.emissiveIntensity = cfg.emisI == null ? 0.25 : cfg.emisI;
+      if (!mm.emissiveMap && mm.map) mm.emissiveMap = mm.map;   // 텍스처 디테일을 살린 은은한 자체발광
+    }
+  }
+  mm.needsUpdate = true;
+  return mm;
+}
+
+/* GLB → 탈것 비주얼 (wrap: 호버링·기울기 담당, model: 스케일·틴트, mixer: THREE.AnimationMixer) */
+function mntGlbBuildVisual(id, gltf) {
+  const cfg = MNT_GLB_CFG[id];
+  const model = cloneSkinned(gltf.scene);
+  model.scale.setScalar(cfg.scale || 0.7);
+  model.position.set(0, cfg.yOff || 0, cfg.zOff || 0);
+  model.rotation.y = cfg.rotY || 0;
+  model.traverse(o => {
+    if (!(o.isMesh || o.isSkinnedMesh)) return;
+    o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false;
+    if (Array.isArray(o.material)) o.material = o.material.map(m => m ? mntGlbTuneMat(m.clone(), cfg) : m);
+    else if (o.material) o.material = mntGlbTuneMat(o.material.clone(), cfg);
+  });
+  const wrap = new THREE.Group(); wrap.add(model);
+  const mixer = new THREE.AnimationMixer(model);
+  const clips = mntGlbFindClips(gltf.animations);
+  const acts = {};
+  for (const k of Object.keys(clips)) {
+    const a = mixer.clipAction(clips[k]);
+    a.setLoop(THREE.LoopRepeat, Infinity);
+    acts[k] = a;
+  }
+  const vis = { cfg, model, wrap, mixer, clips, acts, curAct: null, curKey: '', baseY: 0, halo: null, haloY: 0, aura: null };
+  // 황금 성룡 오라 + 고리
+  if (cfg.aura != null) {
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX.glow, color: cfg.aura, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: cfg.auraI || 0.2, toneMapped: false }));
+    const asz = cfg.auraSize || [3.4, 2.8];
+    sp.scale.set(asz[0], asz[1], 1); sp.position.set(0, 1.35, 0); wrap.add(sp); vis.aura = sp;
+  }
+  if (cfg.halo) {
+    const hb = (2.32 * cfg.scale) + 0.62;
+    const halo = new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.035, 8, 40), new THREE.MeshBasicMaterial({ color: cfg.aura, transparent: true, opacity: 0.65, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+    halo.rotation.x = Math.PI / 2; halo.position.set(0, hb, 0.0); wrap.add(halo);
+    vis.halo = halo; vis.haloY = hb;
+  }
+  return vis;
+}
+
+/* 정지 호버링 = Fly 루프 · 이동 = Fly 배속 상승 (다른 클립이 필요할 때만 교차 페이드) */
+function mntGlbPlay(g, key, ts, fade) {
+  let act = g.acts[key];
+  if (!act) act = g.acts.fly || g.acts.idle || g.acts.walk;
+  if (!act) return;
+  if (g.curAct === act) { g.curAct.timeScale = ts; return; }
+  const prev = g.curAct;
+  const f = fade === undefined ? 0.25 : fade;
+  act.reset(); act.setLoop(THREE.LoopRepeat, Infinity); act.timeScale = ts; act.enabled = true; act.setEffectiveWeight(1);
+  if (f > 0) act.fadeIn(f);
+  act.play();
+  if (prev && prev !== act) { try { prev.fadeOut(f); } catch (e) { } }
+  g.curAct = act; g.curKey = key;
+}
+
+/* 절차 드래곤 그룹에 GLB 비주얼 비동기 부착(성공 시 절차 파츠 숨김, 실패 시 절차 드래곤 유지) */
+function mntGlbAttach(g, id) {
+  const ud = g.userData;
+  if (ud.glb || ud.glbLoading) return;
+  const cfg = MNT_GLB_CFG[id]; if (!cfg) return;
+  ud.glbLoading = true;
+  mntGlbGet(cfg.url).then(gltf => {
+    ud.glbLoading = false;
+    if (!gltf) return;                 // 절차 드래곤 폴백 유지
+    if (!g.parent || g.userData.id !== id) return;
+    try {
+      if (ud.parts && ud.parts.body) ud.parts.body.visible = false;   // 절차 드래곤 본체/날개/꼬리 숨김
+      const vis = mntGlbBuildVisual(id, gltf);
+      g.add(vis.wrap);
+      ud.glb = vis;
+      mntGlbPlay(vis, 'fly', 0.85, 0);                                  // 첫 프레임부터 날갯짓
+      if (G.hero && G.hero.mount === g && G.hero.mounted) {
+        G.hero.vis.position.y = mountSeatY();                           // 안장 높이(GLB)로 영웅 위치 보정
+      }
+    } catch (e) { console.warn('[MNT] build visual failed:', id, e); }
+  });
+}
+
+/* GLB 탈것 활성 여부(장착 그룹에 glb가 붙어있으면 seatY를 GLB 값으로) */
+function mntGlbSeatY(id) {
+  const cfg = MNT_GLB_CFG[id]; if (!cfg) return null;
+  const h = G.hero;
+  if (h && h.mount && h.mount.userData.id === id && h.mount.userData.glb) return cfg.seatY;
+  return null;
+}
+
+/* 매 프레임 GLB 탈것 애니메이션 + 호버링 + 파티클 */
+const _mntGlbV = new THREE.Vector3();
+function updateMountGlbAnim(h, m, dt) {
+  const ud = m.userData, g = ud.glb, cfg = g.cfg, t = G.time;
+  const speed = h.speed || 0, moving = speed > 0.7;
+  const ts = moving ? clamp(0.95 + speed * 0.055, 1.0, 1.75) : 0.85;
+  mntGlbPlay(g, 'fly', ts);
+  g.mixer.update(dt);
+  const bob = Math.sin(t * 2.2 + ud.phase) * 0.10;
+  g.wrap.position.y = g.baseY + bob + (moving ? 0.06 : 0);
+  g.wrap.rotation.x = -0.02 - (moving ? 0.10 : 0) + Math.sin(t * 2.2 + ud.phase) * 0.02;
+  g.wrap.rotation.z = Math.sin(t * 1.3 + ud.phase) * 0.015;
+  if (g.halo) { g.halo.rotation.z = t * 1.2; g.halo.position.y = g.haloY + Math.sin(t * 2.0) * 0.08; }
+  if (g.aura) g.aura.material.opacity = (cfg.auraI || 0.2) * (0.82 + 0.18 * Math.sin(t * 2.6 + ud.phase));
+  // 파티클 (서리 입김 · 흑요석 불씨 · 화염 잔불 · 황금 반짝임)
+  ud.emitT -= dt;
+  if (ud.emitT > 0) return;
+  const kind = cfg.emit && cfg.emit.kind; if (!kind) return;
+  ud.emitT = moving ? 0.07 : 0.16;
+  const w = (x, y, z) => { _mntGlbV.set(x, y, z); m.localToWorld(_mntGlbV); return _mntGlbV.clone(); };
+  const p = (cfg.emit && cfg.emit.pos) || [0, 1.6, 0];
+  if (kind === 'breath') {
+    spawnSprite({ pos: w(p[0] + rand(-0.12, 0.12), p[1] + rand(-0.10, 0.10), p[2] + rand(-0.05, 0.12)), vel: new THREE.Vector3(rand(-0.4, 0.4), rand(-0.3, 0.2), rand(1.0, 2.4)), color: pick([0xd8f8ff, 0x9fe8ff, 0xffffff]), scale: rand(0.35, 0.7), endScale: 1.4, life: rand(0.5, 0.9), drag: 1.6, opacity: 0.55 });
+  } else if (kind === 'sparkle') {
+    spawnSprite({ pos: w(p[0] + rand(-1.0, 1.0), p[1] + rand(-0.8, 0.9), p[2] + rand(-1.2, 0.8)), vel: new THREE.Vector3(rand(-0.3, 0.3), rand(0.3, 1.2), rand(-0.3, 0.3)), color: pick([0xffd45a, 0xfff2b8, 0xffb23c]), scale: rand(0.28, 0.6), endScale: 0.03, life: rand(0.5, 0.95), drag: 1.0 });
+  } else if (kind === 'wisp') {
+    spawnSprite({ pos: w(p[0] + rand(-0.5, 0.5), p[1] + rand(-0.15, 0.4), p[2] + rand(-0.7, 0.5)), vel: new THREE.Vector3(rand(-0.5, 0.5), rand(0.5, 1.5), rand(-0.5, 0.5)), color: pick([0xb06cff, 0xff8a3a, 0x6a34d8]), scale: rand(0.3, 0.65), endScale: 0.03, life: rand(0.45, 0.85), drag: 1.0 });
+  } else if (kind === 'embers') {
+    spawnSprite({ pos: w(p[0] + rand(-0.18, 0.18), p[1] + rand(-0.15, 0.25), p[2] + rand(-0.45, 0.35)), vel: new THREE.Vector3(rand(-0.5, 0.5), rand(0.6, 1.8), rand(-0.8, 0.2)), color: pick([0xff8a2a, 0xff5a1a, 0xffd05a]), scale: rand(0.35, 0.75), endScale: 0.03, life: rand(0.4, 0.8), drag: 1.0 });
   }
 }
 
@@ -20014,6 +20249,8 @@ window.DFGLB = {
         allRegionsFieldCount: G.enemies.filter(e => !e.isLair).length,
         allKinds: [...new Set(G.enemies.filter(e => !e.isLair).map(e => e.kind))].sort() },
       modals: { panel: G.panel, inv: G.invOpen, char: G.charOpen, panelHidden: document.querySelector('#panelModal').classList.contains('hidden'), invHidden: document.querySelector('#invModal').classList.contains('hidden') },
+      panelConfirm: (typeof PANEL_CONFIRM !== 'undefined') ? PANEL_CONFIRM : null,
+      stashFirst: INV.store.filter(Boolean).slice(0, 4).map(itemFullName),
       statPoints: S.hero.statPoints, traitPoints: S.hero.traitPoints, stats: S.stats, traits: S.traits, kills: S.hero.kills,
       atk: +st.atk.toFixed(1), def: +st.def.toFixed(1), crit: +st.crit.toFixed(1), ranged: st.ranged, spd: +st.spd.toFixed(2), swing: +st.swing.toFixed(3),
       maxHp: st.maxHp, maxMp: st.maxMp, critMul: +(st.critMul || 1.75).toFixed(3), leech: +(st.leech || 0).toFixed(4), skillRange: +(st.skillRange || 1).toFixed(3), skill: +(st.skill || 1).toFixed(3),
@@ -20152,6 +20389,34 @@ window.DFGLB = {
   mountsInfo() { return { list: MOUNTS.map(m => ({ id: m.id, name: m.name, spd: m.spdBonus, hp: m.hpBonus, def: m.defBonus, seatY: m.seatY, unlock: m.unlock, owned: hasMountId(m.id) })), equipped: S.hero.mountEquipped || 'horse', mounted: !!(G.hero && G.hero.mounted), maxRegion: S.hero.maxRegion || 1 }; },
   mountVisual() { const h = G.hero; if (!h || !h.mount) return null; const ud = h.mount.userData, parts = ud.parts || {}; return { id: h.mountId, visible: h.mount.visible, kind: ud.kind, wings: !!(parts.wingL && parts.wingR), wingLz: parts.wingL ? +parts.wingL.rotation.z.toFixed(3) : null, wingRz: parts.wingR ? +parts.wingR.rotation.z.toFixed(3) : null, tail: !!parts.tail, legs: (parts.legs || []).length, bodyY: parts.body ? +parts.body.position.y.toFixed(3) : 0, visY: +h.vis.position.y.toFixed(3), seatY: mountSeatY(), spdMul: +mountSpeedMul().toFixed(3) }; },
   toggleMount() { if (G.hero.mounted) setMount(false); else setMount(true); },
+  bboxInfo() {
+    const h = G.hero; if (!h) return null;
+    const rp = h.root.position;
+    const visBox = obj => {
+      if (!obj) return null;
+      obj.updateMatrixWorld(true);
+      const bb = new THREE.Box3(); const tmp = new THREE.Box3(); let any = false;
+      const walk = o => {
+        if (!o.visible) return;
+        if (o.isMesh || o.isSkinnedMesh) { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); tmp.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld); bb.union(tmp); any = true; }
+        for (const c of o.children) walk(c);
+      };
+      walk(obj);
+      if (!any) return null;
+      return { min: [+(bb.min.x - rp.x).toFixed(2), +(bb.min.y - rp.y).toFixed(2), +(bb.min.z - rp.z).toFixed(2)], max: [+(bb.max.x - rp.x).toFixed(2), +(bb.max.y - rp.y).toFixed(2), +(bb.max.z - rp.z).toFixed(2)] };
+    };
+    const g = h.mount && h.mount.userData.glb;
+    return { visY: +h.vis.position.y.toFixed(3), seatY: mountSeatY(), vis: visBox(h.vis), mount: visBox(h.mount), glb: g ? visBox(g.wrap) : null, glbCur: g ? g.curKey : null, glbClips: g ? Object.keys(g.acts) : null };
+  },
+  mountGlbInfo() {
+    const h = G.hero, m = h && h.mount, ud = m && m.userData, g = ud && ud.glb;
+    const clip = g && g.curAct ? g.curAct.getClip() : null;
+    return { id: h && h.mountId, hasGlb: !!g, cache: Object.keys((G.mntGlb && G.mntGlb.items) || {}), pending: Object.keys((G.mntGlb && G.mntGlb.pending) || {}),
+      cur: g ? g.curKey : null, ts: g && g.curAct ? +g.curAct.timeScale.toFixed(2) : null, clips: g ? Object.keys(g.acts) : null, scale: g ? g.model.scale.x : null,
+      t: g && clip ? +(g.curAct.time % (clip.duration || 1)).toFixed(2) : null, dur: clip ? +clip.duration.toFixed(2) : null };
+  },
+  resetPoints() { return resetPoints(); },
+  resetCharacter() { return resetCharacter(); },
   allocStat(id) { return allocStat(id); },
   buyTrait(id) { return buyTrait(id); },
   claimAch(id) { return claimAch(id); },
@@ -20362,6 +20627,7 @@ const PANEL_TITLES = {
   quest: '📜 퀘스트 · 토벌', enhance: '⚒ 대장장 — 장비 강화 (+0 → +15)', trait: '★ 특성 투자',
   mount: '🐉 탈것 — 군마 · 명품 야수 · 용 4종', achieve: '🏆 업적', stats: '📊 능력치', settings: '⚙ 설정', shop: '🧙 마법 상점', map: '🗺 월드맵 · 300×300',
 };
+let PANEL_CONFIRM = null;   // 초기화 2단계 확인 상태 ('points' | 'char' | null)
 function handleTab(tab) {
   if (tab === 'inventory') { openInventory(); return; }
   if (tab === 'class') { openCharSelect(); return; }
@@ -20381,7 +20647,7 @@ function openPanel(name) {
   SFX.click();
 }
 function closePanel() {
-  G.panel = null;
+  G.panel = null; PANEL_CONFIRM = null;
   $('#panelModal').classList.add('hidden');
   $$('.tabbar button').forEach(x => { if (x.dataset.tab !== 'inventory') x.classList.remove('active'); });
   saveSoon();
@@ -20409,6 +20675,7 @@ function renderPanel() {
   const body = $('#panelBody'); if (!body) return;
   const name = G.panel;
   let html = '';
+  if (PANEL_CONFIRM) html += panelConfirmHtml();
   if (name === 'quest') {
     const tracked = getTrackedQuest();
     const mainDone = mainQuestDone();
@@ -20474,6 +20741,7 @@ function renderPanel() {
         <button data-act="trait" data-id="${t.id}" ${lv >= t.max || h.traitPoints <= 0 ? 'disabled' : ''}>특성 +1</button></div>`;
     }
     html += `</div>`;
+    html += `<div class="p-foot"><button class="ghost" data-act="resetsetup" data-kind="points">★ 특성 포인트 초기화 (전액 반환)</button><span>남은 특성 포인트: ${h.traitPoints}</span></div>`;
   } else if (name === 'mount') {
     const h = S.hero;
     const cur = activeMount();
@@ -20489,7 +20757,7 @@ function renderPanel() {
       const costTxt = u.gold ? `해금 — ${u.gold.toLocaleString()}G${u.gems ? ' + ◆' + u.gems : ''}` : (u.gems ? `해금 — ◆${u.gems}` : '해금');
       const extra = [u.region ? `${u.region}지역 도달` : '', u.level ? `Lv.${u.level}` : ''].filter(Boolean).join(' · ');
       html += `<div class="mount-card ${eq ? 'eq' : ''} ${owned ? 'owned' : 'locked'}" style="--ma:${m.accent}">
-        <div class="mount-pic"><div class="mount-badge">${m.badge}</div></div>
+        <div class="mount-pic">${m.thumb ? `<img class="mount-thumb" src="${m.thumb}" alt="" decoding="async" draggable="false">` : ''}<div class="mount-badge">${m.badge}</div></div>
         <div class="mount-info">
           <div class="mount-name">${m.name} ${eq ? '<em class="mt-eq">장착 중</em>' : (owned ? '<em class="mt-own">보유</em>' : '<em class="mt-lock">미해금</em>')}</div>
           <div class="mount-desc">${m.desc}</div>
@@ -20500,6 +20768,7 @@ function renderPanel() {
         </div></div>`;
     }
     html += `</div>`;
+    html += `<div class="mnt-credit">${typeof MNT_GLB_CREDIT !== 'undefined' ? MNT_GLB_CREDIT : ''}</div>`;
     html += `<div class="p-foot"><label class="p-chk"><input type="checkbox" data-act="automount" ${S.settings.autoMount ? 'checked' : ''}> 먼 거리 자동 이동 시 자동 소환 (32m+)</label><span>단축키 M: 탑승/하차</span></div>`;
   } else if (name === 'achieve') {
     html += `<div class="p-note">조건을 달성하면 [보상받기]로 보석을 받으세요.</div><div class="ach-list">`;
@@ -20532,7 +20801,7 @@ function renderPanel() {
     html += `<div class="p-sec">장비 랜덤 옵션 합산 <small>전체 합산 hard cap 적용 — 초과분은 잘립니다</small></div><div class="st-sum aff-sum">`;
     for (const r of capRows) html += `<span>${r[0]} <b>${r[1]}</b> <small>/ 상한 ${r[2]}</small></span>`;
     html += `<span>스킬 범위 <b>+${Math.round(((st.skillRange || 1) - 1) * 100)}%</b> <small>/ 상한 +25% (마력의 샘)</small></span><span>치명타 배율 <b>×${(st.critMul || 1.75).toFixed(2)}</b></span></div>`;
-    html += `<div class="p-foot"><button class="ghost" data-act="resetstats" ${h.gems < 5 ? 'disabled' : ''}>능력치 초기화 (보석 5)</button><span>보유 보석 ◆ ${h.gems}</span></div>`;
+    html += `<div class="p-foot"><button class="ghost" data-act="resetstats" ${h.gems < 5 ? 'disabled' : ''}>능력치 초기화 (보석 5)</button><button class="ghost" data-act="resetsetup" data-kind="points">능력치·특성 초기화 (무료)</button><span>보유 보석 ◆ ${h.gems}</span></div>`;
   } else if (name === 'settings') {
     const hpOpts = [30, 50, 70].map(v => `<option value="${v}" ${+S.settings.autoPotHp === v ? 'selected' : ''}>${v}% 이하</option>`).join('');
     const mpOpts = [20, 35, 50].map(v => `<option value="${v}" ${+S.settings.autoPotMp === v ? 'selected' : ''}>${v}% 이하</option>`).join('');
@@ -20556,6 +20825,9 @@ function renderPanel() {
       <div class="set-row"><div><b>HUD 기본 위치 초기화</b><small>저장된 버튼 배치(dfglb.hudLayout)를 지우고 기본 배치로</small></div><button class="ghost" data-act="hudreset">↺ 기본 위치 초기화</button></div>
       <div class="set-row"><div><b>전체 화면</b><small>⛶ 주소창을 숨기고 가득 채우기</small></div><button class="ghost" data-act="fs">⛶ 전체 화면 전환</button></div>
       <div class="set-row"><div><b>저장</b><small>직업별 독립 슬롯(dfglb.slot.직업) · 공용 창고 300칸(dfglb.stash) · 8초마다 자동 저장</small></div><button class="ghost" data-act="save">지금 저장</button></div>
+      <div class="p-sec">캐릭터 초기화 <small>2단계 확인 후 실행 · 공용 창고·보유 탈것·업적은 유지</small></div>
+      <div class="set-row"><div><b>능력치·특성 포인트 초기화</b><small>현재 레벨·장비는 그대로 두고 투자한 능력치·특성 포인트를 전액 반환합니다 (무료 · 바로 재분배 가능)</small></div><button class="ghost" data-act="resetsetup" data-kind="points">초기화</button></div>
+      <div class="set-row"><div><b>현재 캐릭터 처음부터 초기화 (Lv.1)</b><small>지금 선택 중인 직업 슬롯만 Lv.1 · 기본 장비 · 1지역 전초기지로 되돌립니다. 공용 창고(dfglb.stash)·보유 탈것·업적·보스/소굴 기록은 삭제되지 않습니다</small></div><button class="ghost danger" data-act="resetsetup" data-kind="char">캐릭터 초기화</button></div>
     </div>`;
   } else if (name === 'shop') {
     const h = S.hero;
@@ -20575,6 +20847,20 @@ function renderPanel() {
       <div class="map-legend"><span><i class="lg camp"></i>거점(결계)</span><span><i class="lg pack"></i>몬스터 팩</span><span><i class="lg champ"></i>정예 챔피언</span><span><i class="lg boss"></i>필드 보스</span><span><i class="lg lair"></i>비밀 소굴</span><span><i class="lg crate"></i>보급 상자</span><span><i class="lg hero"></i>영웅</span></div></div>`;
   }
   body.innerHTML = html;
+  if (name === 'mount') {
+    // 실사 드래곤 썸네일 로드 완료 시 SVG 배지 → 이미지 전환 (파일이 없으면(file://) SVG 배지 유지)
+    const syncThumbs = () => {
+      body.querySelectorAll('.mount-thumb').forEach(im => {
+        if (im.parentNode && !im.parentNode.classList.contains('has-thumb') && im.complete && im.naturalWidth > 0) im.parentNode.classList.add('has-thumb');
+      });
+    };
+    body.querySelectorAll('.mount-thumb').forEach(im => {
+      im.addEventListener('load', syncThumbs);
+      im.addEventListener('error', () => { if (im.parentNode) im.remove(); });
+    });
+    syncThumbs();
+    setTimeout(syncThumbs, 60); setTimeout(syncThumbs, 250); setTimeout(syncThumbs, 900);
+  }
   if (name === 'map') {
     const wcv = $('#worldMapCanvas');
     drawWorldMap(wcv);
@@ -20758,6 +21044,82 @@ function allocStat(id) {
   refreshPanelIfOpen(); updateHUD(); saveSoon();
   return true;
 }
+/* ---------- 초기화 (2단계 확인 모달 인라인) ---------- */
+function panelConfirmHtml() {
+  if (PANEL_CONFIRM === 'points') {
+    const h = S.hero || {};
+    const pts = ['str', 'agi', 'vit', 'ene'].reduce((n, k) => n + Math.max(0, (S.stats[k] || 5) - 5), 0);
+    const tr = Object.keys(S.traits).reduce((n, k) => n + (S.traits[k] || 0), 0);
+    return `<div class="reset-confirm" id="resetConfirmBox"><b>⚠ 정말 초기화할까요? — 능력치·특성 포인트</b>
+      <div>투자한 능력치 <b>${pts}</b>포인트 + 특성 <b>${tr}</b>포인트가 반환됩니다(현재 남은 포인트 ${h.statPoints || 0} / ${h.traitPoints || 0}에 합산). 레벨·장비·골드·퀘스트는 그대로 유지되며, 반환된 포인트로 바로 재분배할 수 있습니다.</div>
+      <div class="reset-btns"><button class="ghost" data-act="resetcancel">취소</button><button class="danger" data-act="resetconfirm" data-kind="points">네, 초기화</button></div></div>`;
+  }
+  if (PANEL_CONFIRM === 'char') {
+    const cls = classById(S.classId);
+    return `<div class="reset-confirm danger" id="resetConfirmBox"><b>⚠ 정말 초기화할까요? — ${cls.name} 「${S.hero.name}」 Lv.${S.hero.level}</b>
+      <div>지금 선택 중인 직업 슬롯만 <b>Lv.1 · 기본 장비 · 1지역 전초기지</b>로 처음부터 다시 시작합니다. 투자한 능력치·특성, 퀘스트 진행, 가방·장착 장비, 골드·보석·강화석이 초기화됩니다.<br><b>공용 창고(dfglb.stash) · 보유 탈것 · 업적 · 보스/소굴 기록은 그대로 유지</b>됩니다. 되돌릴 수 없습니다.</div>
+      <div class="reset-btns"><button class="ghost" data-act="resetcancel">취소</button><button class="danger" data-act="resetconfirm" data-kind="char">네, Lv.1로 초기화</button></div></div>`;
+  }
+  return '';
+}
+
+/* 능력치·특성 포인트 초기화 (무료) — 레벨 유지, 투자 포인트 전액 반환 */
+function resetPoints() {
+  const h = S.hero; if (!h) return { ok: false };
+  let st = 0, tr = 0;
+  for (const k of ['str', 'agi', 'vit', 'ene']) { const v = S.stats[k] || 5; if (v > 5) { st += v - 5; S.stats[k] = 5; } }
+  for (const k of Object.keys(S.traits)) { const v = S.traits[k] || 0; if (v > 0) { tr += v; S.traits[k] = 0; } }
+  h.statPoints = (h.statPoints || 0) + st;
+  h.traitPoints = (h.traitPoints || 0) + tr;
+  if (G.hero) refreshHeroStats(false);
+  PANEL_CONFIRM = null;
+  SFX.heal();
+  toast('능력치·특성 초기화 완료 — 능력치 ' + st + ' · 특성 ' + tr + ' 포인트 반환 (현재 능력치 ' + h.statPoints + ' · 특성 ' + h.traitPoints + ')', 2600);
+  refreshPanelIfOpen(); updateHUD(); refreshHUDCurrency(); saveSoon();
+  return { ok: true, stat: st, trait: tr, statPoints: h.statPoints, traitPoints: h.traitPoints };
+}
+
+/* 현재 캐릭터 처음부터 초기화 (Lv.1) — 현재 직업 슬롯만 리셋.
+   공용 창고(INV.store / dfglb.stash) · 보유 탈것 · 최고 지역 · 업적 · 보스/소굴 기록은 절대 삭제하지 않고 유지 */
+function resetCharacter() {
+  const h0 = G.hero; if (!h0 || !S.hero) return false;
+  const classId = S.classId, name = S.hero.name;
+  const keep = {
+    mountsOwned: (S.hero.mountsOwned || []).slice(), mountOwned: !!S.hero.mountOwned,
+    mountEquipped: S.hero.mountEquipped || 'horse', maxRegion: S.hero.maxRegion || 1,
+  };
+  if (G.zone === 'lair') { G.zone = 'field'; G.world.setZone('field'); G.lairId = 'lair_grom'; }
+  const st = freshSlotState(classId, name);
+  st.hero.mountsOwned = keep.mountsOwned; st.hero.mountOwned = keep.mountOwned;
+  st.hero.mountEquipped = keep.mountEquipped; st.hero.maxRegion = keep.maxRegion;
+  st.ach = S.ach || {}; st.bossKills = S.bossKills || {}; st.lair = S.lair || {};
+  G.region = 1; if (S.hero) S.hero.region = 1;
+  if (typeof applyRegionVisibility === 'function') { applyRegionVisibility(); applyRegionPalette(1); }
+  applyState(st);            // S.hero/stats/traits/장착·가방/quest → 새 시작 상태 (INV.store 공용 창고는 손대지 않음)
+  G.auto.on = false; G.fleeReset = false; G.portalCd = 2.0; G.lairCleared = false; G.riftFloor = 0; G.riftCleared = false; G.riftT = 0;
+  resetAllEnemies('switch');
+  const h = G.hero;
+  if (h) {
+    if (h.mounted) { h.mounted = false; if (h.mount) h.mount.visible = false; h.vis.position.y = 0; }
+    if (typeof ensureActiveMountModel === 'function') ensureActiveMountModel();
+    h.pos.set(SPAWN_POS.x, groundY(SPAWN_POS.x, SPAWN_POS.z), SPAWN_POS.z); h.heading = Math.PI; h.targetHeading = Math.PI;
+    h.root.position.copy(h.pos); h.root.rotation.y = h.heading;
+    h.state = 'idle'; h.attack = null; h.skill = null; h.speed = 0; h.comboNext = 1; h.skillCd = [0, 0, 0, 0]; h.deadT = 0;
+    h.shield = 0; h.shieldT = 0; h.buffAtkT = 0; h.buffSpdT = 0; h.buffLeechT = 0; h.buffEvadeT = 0; h.invuln = 2.0;
+    h.vis.rotation.x = 0; h.vis.rotation.y = 0; h.vis.position.y = 0;
+    applyClassVisuals(classId);
+    refreshHeroStats(false);
+    h.hp = h.maxHp; h.mp = h.maxMp; S.hero.hp = Math.round(h.hp); S.hero.mp = Math.round(h.mp);
+  } else refreshHeroStats(false);
+  G.cam.yaw = 0; G.cam.pitch = 0.155; G.cam.targetDist = CAM_DIST_DEFAULT; G.cam.dist = CAM_DIST_DEFAULT; G.cam.snap = true;
+  PANEL_CONFIRM = null;
+  refreshHUDLevel(); refreshSkillButtons(); refreshHUDCurrency(); updateQuestHud(); updateHUD(); refreshInventory(); drawMinimap();
+  saveNow();   // 현재 슬롯 새 상태 저장 + 설정·창고 저장(공용 창고는 같은 데이터 그대로 유지)
+  showBanner(classById(classId).name + ' 초기화 완료 — Lv.1 · 1지역 전초기지부터 다시 시작! (공용 창고·탈것 유지)', 2600);
+  refreshPanelIfOpen();
+  return true;
+}
+
 function resetStats() {
   const h = S.hero;
   if (h.gems < 5) { toast('보석이 부족합니다 (5 필요)'); return false; }
@@ -20864,6 +21226,12 @@ function updateMountBtn() { refreshPanelIfOpen(); }
       if (it) enhanceItem(it);
     } else if (act === 'stat') allocStat(t.dataset.id);
     else if (act === 'resetstats') resetStats();
+    else if (act === 'resetsetup') { PANEL_CONFIRM = t.dataset.kind || 'points'; SFX.click(); renderPanel(); const pb = $('#panelBody'); if (pb) pb.scrollTop = 0; }
+    else if (act === 'resetcancel') { PANEL_CONFIRM = null; SFX.click(); renderPanel(); }
+    else if (act === 'resetconfirm') {
+      const kind = t.dataset.kind || PANEL_CONFIRM;
+      if (kind === 'char') resetCharacter(); else resetPoints();
+    }
     else if (act === 'trait') buyTrait(t.dataset.id);
     else if (act === 'ach') claimAch(t.dataset.id);
     else if (act === 'buy') buyShop(t.dataset.id);
