@@ -133,7 +133,15 @@ html,body{margin:0;height:100%;background:#05070a;overflow:hidden;user-select:no
 #enemyOverlay,#dmgLayer{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .etag{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:none;will-change:transform}
 .etag .dia{width:11px;height:11px;transform:rotate(45deg);border:2px solid #ffd05a;background:rgba(255,180,40,.28);box-shadow:0 0 8px #ffb040}
-.etag .nm{font-size:10px;font-weight:800;color:#fff;text-shadow:0 1px 2px #000,0 0 6px #000;letter-spacing:.3px}
+.etag .nm{font-size:10px;font-weight:800;color:#fff;text-shadow:0 1px 2px #000,0 0 6px #000;letter-spacing:.3px;white-space:nowrap}
+/* 몬스터 레벨 배지 — 내 레벨 대비 색상: 위험 빨강 / 주의 주황 / 쉬움 회색 / 적정 기본 톤 */
+.etag .nm .mlv{display:inline-block;margin-right:2px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:0}
+.etag.lv-hard .nm .mlv{color:#ff6b6b}
+.etag.lv-warn .nm .mlv{color:#ffb357}
+.etag.lv-easy .nm .mlv{color:#a8b0bc}
+.etag.lv-hard:not(.boss):not(.champ) .nm{color:#ff6b6b}
+.etag.lv-warn:not(.boss):not(.champ) .nm{color:#ffb357}
+.etag.lv-easy:not(.boss):not(.champ) .nm{color:#a8b0bc}
 .etag .ebar{width:92px;height:8px;border-radius:2px;border:1px solid #1a0e0e;background:#221010;box-shadow:0 1px 4px rgba(0,0,0,.8),inset 0 1px 2px #000;overflow:hidden;position:relative}
 .etag .ebar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(180deg,#ff6a58,#c62222 55%,#7c0d0d);transition:width .12s}
 .etag .ebar em{position:absolute;left:0;top:0;bottom:0;background:rgba(255,255,255,.5);transition:width .7s ease-out}
@@ -414,6 +422,10 @@ html,body{margin:0;height:100%;background:#05070a;overflow:hidden;user-select:no
 .bb-top{display:flex;justify-content:center;align-items:center;gap:8px;margin-bottom:3px}
 .bb-tag{font-size:9.5px;font-weight:800;color:#ffcf9a;background:rgba(60,12,8,.85);border:1px solid #c04a2a;border-radius:8px;padding:1px 7px;letter-spacing:.5px}
 .bb-name{font-size:14px;font-weight:900;color:#ffe6c8;text-shadow:0 2px 3px #000,0 0 8px rgba(255,80,30,.6);letter-spacing:.5px}
+.bb-name .blv{display:inline-block;margin-right:5px;font-variant-numeric:tabular-nums}
+.bb-name .blv.lv-hard{color:#ff6b6b}
+.bb-name .blv.lv-warn{color:#ffb357}
+.bb-name .blv.lv-easy{color:#a8b0bc}
 .bb-bar{position:relative;height:14px;border-radius:4px;overflow:hidden;background:linear-gradient(#1a0c0c,#2a1212);border:1.5px solid #c98a4a;box-shadow:0 0 0 1px #2a1408,0 3px 12px rgba(0,0,0,.8),inset 0 2px 4px #000}
 .bb-bar i{position:absolute;left:0;top:0;bottom:0;width:100%;background:linear-gradient(180deg,#ff7a5a 0%,#d62a1a 50%,#7a0e08 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 0 10px rgba(255,60,30,.6);transition:width .15s ease-out}
 .bb-bar:after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0,transparent 9.5%,rgba(0,0,0,.35) 9.5%,rgba(0,0,0,.35) 10%)}
@@ -15530,7 +15542,7 @@ const IDLE_POLE = [-1.02, 0.98, -0.25], IDLE_LPOLE = [1.02, 0.98, -0.25];
 const COMBO_BASE = [
   {
     title: '대각 참격', dur: 0.50, hitAt: 0.205, arcAt: 0.15, lunge: 1.15, lungeWin: [0.06, 0.28],
-    mult: 1.05, kb: 4.8, sfxCombo: 1,
+    mult: 1.05, kb: 0.9, sfxCombo: 1,
     hand: [[0.0, IDLE_HAND], [0.10, [-0.62, 1.95, -0.12]], [0.16, [-0.38, 1.88, 0.42]], [0.205, [-0.02, 1.46, 0.98]], [0.265, [0.44, 0.80, 0.86]], [0.50, IDLE_HAND]],
     pole: [[0.0, IDLE_POLE], [0.10, [-1.18, 1.72, -0.45]], [0.205, [-0.78, 1.02, 0.30]], [0.50, IDLE_POLE]],
     twist: [[0.0, 0], [0.10, -0.6], [0.16, -0.3], [0.265, 0.52], [0.50, 0]],
@@ -15540,7 +15552,7 @@ const COMBO_BASE = [
   },
   {
     title: '역회전 베기', dur: 0.50, hitAt: 0.205, arcAt: 0.15, lunge: 1.15, lungeWin: [0.06, 0.28],
-    mult: 1.25, kb: 5.5, sfxCombo: 2,
+    mult: 1.25, kb: 1.25, sfxCombo: 2,
     hand: [[0.0, IDLE_HAND], [0.11, [0.26, 1.52, 0.42]], [0.17, [-0.06, 1.40, 1.02]], [0.205, [-0.36, 1.34, 1.02]], [0.27, [-0.68, 1.26, 0.42]], [0.50, IDLE_HAND]],
     pole: [[0.0, IDLE_POLE], [0.11, [-0.92, 1.12, 0.72]], [0.205, [-1.05, 1.28, -0.05]], [0.50, IDLE_POLE]],
     twist: [[0.0, 0], [0.11, 0.58], [0.17, 0.25], [0.27, -0.55], [0.50, 0]],
@@ -15551,7 +15563,7 @@ const COMBO_BASE = [
   {
     // 3타: 점프 없이 두 발 접지 — 상체/골반을 젖히며 검을 머리 위로 크게 올렸다가 한 발 전진 런지와 함께 묵직하게 내려찍는다
     title: '대지 강타', dur: 0.68, hitAt: 0.32, arcAt: 0.27, lunge: 2.05, lungeWin: [0.12, 0.34],
-    mult: 1.8, kb: 7.5, sfxCombo: 3, dip: 0.07, impact: true, heavy: true,
+    mult: 1.8, kb: 1.8, sfxCombo: 3, dip: 0.07, impact: true, heavy: true,
     hand: [[0.0, IDLE_HAND], [0.11, [-0.42, 1.66, 0.12]], [0.20, [-0.32, 2.2, 0.02]], [0.26, [-0.16, 2.32, 0.22]], [0.30, [-0.06, 1.62, 0.80]], [0.32, [-0.02, 0.62, 1.02]], [0.44, [-0.08, 0.5, 1.0]], [0.68, IDLE_HAND]],
     pole: [[0.0, IDLE_POLE], [0.20, [-1.1, 1.92, -0.30]], [0.32, [-0.86, 0.78, 0.32]], [0.44, [-0.9, 0.7, 0.3]], [0.68, IDLE_POLE]],
     lhand: [[0.0, IDLE_LHAND], [0.11, [-0.08, 1.5, 0.28]], [0.20, [0.06, 2.08, 0.04]], [0.26, [0.06, 2.2, 0.24]], [0.30, [0.06, 1.58, 0.78]], [0.32, [0.04, 0.66, 0.98]], [0.44, [0.08, 0.52, 0.98]], [0.68, IDLE_LHAND]],
@@ -16203,14 +16215,14 @@ function heroAttackHit(def, combo) {
       const amount = Math.round((st.atk * 0.95 + 6) * def.mult);
       const crit = Math.random() < critChance;
       spawnBolt(handPos, new THREE.Vector3(tgt.pos.x, tgt.pos.y + tgt.bodyH * 0.62, tgt.pos.z), cls.glow, combo === 3);
-      applyDamage(tgt, { amount, crit, type: combo === 3 ? 'skill' : 'norm', kbDir: new THREE.Vector3(tgt.pos.x - h.pos.x, 0, tgt.pos.z - h.pos.z).normalize(), kbPow: def.kb || 2.2, kbTime: 0.12, src: h.pos });
+      applyDamage(tgt, { amount, crit, type: combo === 3 ? 'skill' : 'norm', kbDir: new THREE.Vector3(tgt.pos.x - h.pos.x, 0, tgt.pos.z - h.pos.z).normalize(), kbPow: def.kb || 1.1, kbTime: 0.09, src: h.pos });
       totalDmg += amount * (crit ? st.critMul : 1); hits++;
       // 스플래시 (원거리 광역)
       for (const e of G.enemies) {
         if (e.dead || e === tgt || !enemyInActiveRegion(e)) continue;
         if (Math.hypot(e.pos.x - tgt.pos.x, e.pos.z - tgt.pos.z) < 2.4) {
           const a2 = Math.round(amount * 0.32);
-          applyDamage(e, { amount: a2, crit: false, type: 'skill', kbDir: new THREE.Vector3(e.pos.x - tgt.pos.x, 0, e.pos.z - tgt.pos.z).normalize(), kbPow: 1.2, kbTime: 0.1, src: tgt.pos });
+          applyDamage(e, { amount: a2, crit: false, type: 'skill', kbDir: new THREE.Vector3(e.pos.x - tgt.pos.x, 0, e.pos.z - tgt.pos.z).normalize(), kbPow: 0.5, kbTime: 0.08, src: tgt.pos });
           totalDmg += a2; hits++;
         }
       }
@@ -16228,7 +16240,7 @@ function heroAttackHit(def, combo) {
       if (dot < Math.cos(halfAngle) && d > 1.25) continue;
       const amount = Math.round((st.atk * 0.95 + 6) * def.mult * (combo === 3 ? 1.04 : 1));
       const crit = Math.random() < critChance;
-      applyDamage(e, { amount, crit, type: 'norm', kbDir: new THREE.Vector3(ddx, 0, ddz).normalize(), kbPow: def.kb ? def.kb * 0.35 : 1.8, kbTime: 0.14, src: h.pos });
+      applyDamage(e, { amount, crit, type: 'norm', kbDir: new THREE.Vector3(ddx, 0, ddz).normalize(), kbPow: def.kb ? def.kb : 1.0, kbTime: 0.1, src: h.pos });
       totalDmg += amount * (crit ? st.critMul : 1); hits++;
     }
   }
@@ -19511,9 +19523,76 @@ function updateProcAnim(e, dt) {
   }
 }
 
+/* ---------- 몬스터 레벨 (이름표 · 보스 HP바 공통) ----------
+   · 지역 레벨 범위(REGIONS[r].lv — 예: 'Lv 1~10')와 그 지역 일반 몹 tier(난이도 계수) 분포로 산출
+   · 일반 몹: 지역 최소 ~ (최대-2) 구간을 tier 순위대로 균등 분배
+   · 정예(챔피언): 기본 +1 · 필드 보스: 지역 최대 · 소굴 보스: 지역 최대 +2
+   · 무한 균열: 6지역 기준 레벨 + (층-1)×2 (층이 오를수록 +2씩)
+   · 이름에 이미 'Lv.' 가 붙어 있으면 이름표에서 중복 표기하지 않는다 */
+const REGION_LV_RANGE = (function () {
+  const out = {};
+  for (const k in REGIONS) {
+    const m = /(\d+)\s*~\s*(\d+)/.exec(REGIONS[k].lv || '');
+    if (m) out[k] = [+m[1], +m[2]];
+  }
+  return out;
+})();
+const REGION_TIER_SPAN = (function () {
+  const out = {};
+  for (const kind in MOB_DEFS) {
+    const d = MOB_DEFS[kind]; if (!d || d.boss || (d.tags && d.tags.indexOf('rift') >= 0)) continue;
+    const t = +d.tier; if (!isFinite(t)) continue;
+    const rg = d.reg || 1;
+    if (!out[rg]) out[rg] = [t, t];
+    else { if (t < out[rg][0]) out[rg][0] = t; if (t > out[rg][1]) out[rg][1] = t; }
+  }
+  return out;
+})();
+function regionLvRange(region) { return REGION_LV_RANGE[region] || REGION_LV_RANGE[1] || [1, 10]; }
+function mobBaseLevel(def, region) {
+  const rg = regionLvRange(region), lo = rg[0], hi = rg[1], top = Math.max(lo, hi - 2);
+  const span = REGION_TIER_SPAN[region] || [0.3, 1.5];
+  const t = (def && isFinite(def.tier)) ? +def.tier : span[0];
+  const tn = span[1] > span[0] ? clamp((t - span[0]) / (span[1] - span[0]), 0, 1) : 0;
+  return Math.round(lo + (top - lo) * tn);
+}
+function mobLevelOf(def, region, opt) {
+  opt = opt || {};
+  const hi = regionLvRange(region)[1];
+  let lv = mobBaseLevel(def, region);
+  if (opt.boss) lv = (def && def.lair) ? hi + 2 : hi;
+  else if (opt.champion) lv += 1;
+  if (opt.riftFloor) lv = mobBaseLevel(def, region) + (Math.max(1, opt.riftFloor | 0) - 1) * 2 + (opt.champion ? 1 : 0);
+  return Math.max(1, lv);
+}
+function hasLvPrefix(name) { return /^\s*Lv\.?\s*\d/i.test(name || ''); }
+function enemyLv(e) { return Math.max(1, Math.round((e && e.lv) || 1)); }
+/* 내 레벨 대비 이름표 색상 등급 — 위험(빨강) / 주의(주황) / 쉬움(회색) / 적정(기본 흰색) */
+function enemyLevelClass(lv, heroLv) {
+  lv = +lv || 1; heroLv = +heroLv || 1;
+  if (lv >= heroLv + 4) return 'lv-hard';
+  if (lv >= heroLv + 2) return 'lv-warn';
+  if (lv <= heroLv - 4) return 'lv-easy';
+  return '';
+}
 function enemyTitle(e) {
-  if (e.isChampion) return '[정예] ' + e.name;
-  return e.name;
+  const pref = e.isChampion ? '[정예] ' : '';
+  if (hasLvPrefix(e.name)) return (pref + e.name).trim();
+  return 'Lv.' + enemyLv(e) + ' ' + pref + e.name;
+}
+function enemyTitleHtml(e) {
+  const pref = e.isChampion ? '[정예] ' : '';
+  if (hasLvPrefix(e.name)) return pref + e.name;   // 이미 Lv.이 붙은 이름은 중복 금지
+  return '<span class="mlv">Lv.' + enemyLv(e) + '</span> ' + pref + e.name;
+}
+function syncEnemyLvClass(e, force) {
+  if (!e || !e.label) return;
+  const hLv = (typeof S !== 'undefined' && S.hero && S.hero.level) || 1;
+  const cls = enemyLevelClass(enemyLv(e), hLv);
+  if (!force && e._lvCls === cls) return;
+  e._lvCls = cls;
+  e.label.classList.remove('lv-hard', 'lv-warn', 'lv-easy');
+  if (cls) e.label.classList.add(cls);
 }
 
 /* ---------- 난이도 추가 상향 (1~6지역 전역 1회 일괄 적용) ----------
@@ -19526,6 +19605,19 @@ const DIFF_UP = {
   champ: { hp: 1.30, dmg: 1.25 * 1.40 },
   boss:  { hp: 1.35, dmg: 1.27 * 1.42 },
 };
+
+/* ---------- 2026-12-23 "애들이 너무안죽어" — HP만 완화(공격력·ATK 배수는 1도 건드리지 않음) ----------
+   · 일반 몹(R1~R6): ×0.72 (-28%)
+   · 정예(챔피언) R2~R6: ×0.66 (-34%) · 1지역 정예: ×0.55 (-45%)
+   · 보스 R2~R6: ×0.70 (-30%) · 무한 균열: ×0.70 (-30%)
+   · 1지역 초반 퀘스트 대상(필드 보스 정찰대장 오크 · 소굴 보스 피갑옷 족장 그롬): ×0.55 (-45%) */
+function enemyHpRelief(def, region, isChamp, isRift) {
+  if (isRift) return 0.70;
+  if ((region | 0) === 1) return (isChamp || (def && def.boss)) ? 0.55 : 0.72;
+  if (isChamp) return 0.66;
+  if (def && def.boss) return 0.70;
+  return 0.72;
+}
 
 /* ---------- 리깅 몹 액션 타임스케일 도우미 ---------- */
 function mobActDuration(e, name) {
@@ -19649,8 +19741,10 @@ function createEnemy(cfg) {
   const bhF = def.model === 'wolf' ? 0.85 : (def.model === 'goblin' || def.model === 'goblin_archer' ? 0.98 : 1.05);
   const atkTim = vis ? (MOB_ATTACK_TIMING[vis.model] || [0.42, 0.64]) : [def.model === 'goblin' || def.model === 'goblin_archer' ? 0.3 : (def.model === 'golem' ? 0.6 : 0.44), def.model === 'goblin' || def.model === 'goblin_archer' ? 0.46 : (def.model === 'golem' ? 0.95 : 0.64)];
   const bodyH = vis ? 0.95 * scale * (vis.scaleMul || 1) : bhF * scale;
+  const isRift = !!(cfg.lair && (cfg.lairId || G.lairId) === 'rift');
+  const mobLv = mobLevelOf(def, region, { champion: isChamp, boss: !!def.boss, riftFloor: isRift ? (G.riftFloor || 1) : 0 });
   const e = {
-    id: G.enemies.length, kind: cfg.kind, def, name: champ ? champ.name : def.name,
+    id: G.enemies.length, kind: cfg.kind, def, name: champ ? champ.name : def.name, lv: mobLv,
     pack: cfg.pack || null, isChampion: isChamp, isBoss: !!def.boss, isLair: !!cfg.lair,
     affixes: champ ? champ.affixes.slice() : [], bossId: cfg.bossId || def.tags && def.tags[0],
     root, model: null, mixer: null, acts: null, mats: [], procAnim: null, isProc: false, isDpGob: false, ownGeo: false, rigged: false, built: false,
@@ -19680,6 +19774,11 @@ function createEnemy(cfg) {
   }
   if (cfg.hpMul) { e.maxHp = Math.round(e.maxHp * cfg.hpMul); e.hp = e.maxHp; }
   if (cfg.dmgMul) e.dmg *= cfg.dmgMul;
+  // HP만 추가 완화(ATK·dmg 배수는 불변) — 일반 ×0.72 · 정예 R2~6 ×0.66/R1 ×0.55 · 보스 ×0.70(R1 초반 퀘스트 보스 ×0.55) · 무한 균열 ×0.70
+  {
+    const relief = enemyHpRelief(def, region, isChamp, isRift);
+    e.maxHp = Math.max(1, Math.round(e.maxHp * relief)); e.hp = e.maxHp;
+  }
 
   // 정예 황금 룬 오라 / 보스 붉은 룬 오라
   if (isChamp || e.isBoss) {
@@ -19698,9 +19797,10 @@ function createEnemy(cfg) {
   // DOM 이름표/체력바
   const el = document.createElement('div');
   el.className = 'etag' + (e.isBoss ? ' boss' : '') + (isChamp ? ' champ' : '');
-  el.innerHTML = `<div class="dia"></div><div class="nm">${enemyTitle(e)}</div><div class="ebar"><em></em><i></i></div><div class="st"></div>`;
+  el.innerHTML = `<div class="dia"></div><div class="nm">${enemyTitleHtml(e)}</div><div class="ebar"><em></em><i></i></div><div class="st"></div>`;
   $('#enemyOverlay').appendChild(el);
   e.label = el; e.barFill = el.querySelector('.ebar i'); e.barGhost = el.querySelector('.ebar em'); e.stateChip = el.querySelector('.st');
+  syncEnemyLvClass(e, true);
 
   e.id = G.enemies.length;
   G.enemies.push(e);
@@ -19865,16 +19965,39 @@ function applyDamage(e, o) {
   e.hp = Math.max(0, e.hp - amount);
   e.flash = 0.11;
   e.stagger = Math.max(e.stagger, (crit ? 0.24 : 0.15) * (e.isChampion ? 0.35 : (e.isBoss ? 0.22 : 1)));
-  e.kbT = 0; e.kbDur = o.kbTime || 0.16;
-  // NaN 방어: 좌표/노크백 방향이 비정상 값이면 홈으로 복귀시키고 넉백은 생략
-  if (!isFinite(e.pos.x) || !isFinite(e.pos.z)) e.pos.copy(e.home);
-  e.kbFrom.copy(e.pos);
-  const _kd = (o.kbDir && isFinite(o.kbDir.x) && isFinite(o.kbDir.y) && isFinite(o.kbDir.z)) ? o.kbDir : null;
-  if (_kd) e.kbTo.copy(e.pos).addScaledVector(_kd, (o.kbPow || 4) * (crit ? 1.25 : 1) * 0.32 * (e.def.boss ? 0.25 : (e.isChampion ? 0.45 : 1)));
-  else e.kbTo.copy(e.pos);
-  if (!isFinite(e.kbTo.x) || !isFinite(e.kbTo.z)) e.kbTo.copy(e.pos);
-  e.kbTo.x = clamp(e.kbTo.x, -109, 109); e.kbTo.z = clamp(e.kbTo.z, -128, FENCE_Z - 1.0);
-  if (G.zone === 'lair' && e.isLair) { const dx = e.kbTo.x - ARENA.x, dz = e.kbTo.z - ARENA.z, d = Math.hypot(dx, dz); if (d > ARENA.r - 1.6) { e.kbTo.x = ARENA.x + dx / d * (ARENA.r - 1.6); e.kbTo.z = ARENA.z + dz / d * (ARENA.r - 1.6); } }
+  /* ---------- 넉백 (2026-12-23 "애들이 팅겨나가" — 대폭 축소 + 구맵 경계 버그 수정) ----------
+     · kbPow <= 0 (DoT 틱 등)이면 kb 상태를 아예 건드리지 않음(진행 중 넉백 유지)
+     · 1.8 초과 스킬 kbPow(2~9.5)는 ×0.30 → 최대 1.8 로 완화 (일반 몹 실효 0.9~1.8)
+     · 정예 ×0.22 (실효 0.15~0.4) · 보스 ×0.12 (≤0.2) → 사실상 제자리 으쓱
+     · 이동거리 = 실효 kbPow × 0.16m(기존 0.32의 절반) · 1회 하드 캡(일반 0.30m / 정예·보스 0.10m)
+     · kbTime × 0.5 (빠른 감쇠) + 프레임당 넉백 이동 0.10m 상한(최대 속도 축소)
+     · kbTo 경계는 300×300 확장 맵 실제 경계(1지역 FIELD_HALF / 2~6지역 REGION_FIELD / 소굴 ARENA)로 클램프 */
+  if (o.kbPow > 0) {
+    const kbElite = !!(e.def && e.def.boss) || e.isChampion;
+    const kbPow = Math.min(1.8, o.kbPow > 1.8 ? o.kbPow * 0.30 : o.kbPow) * ((e.def && e.def.boss) ? 0.12 : (e.isChampion ? 0.22 : 1));
+    let kbDist = kbPow * (crit ? 1.25 : 1) * 0.16;
+    const kbCap = kbElite ? 0.10 : 0.30;
+    if (kbDist > kbCap) kbDist = kbCap;
+    e.kbT = 0; e.kbDur = Math.max(0.05, (o.kbTime || 0.16) * 0.5);
+    // NaN 방어: 좌표/노크백 방향이 비정상 값이면 홈으로 복귀시키고 넉백은 생략
+    if (!isFinite(e.pos.x) || !isFinite(e.pos.z)) e.pos.copy(e.home);
+    e.kbFrom.copy(e.pos);
+    const _kd = (o.kbDir && isFinite(o.kbDir.x) && isFinite(o.kbDir.y) && isFinite(o.kbDir.z)) ? o.kbDir : null;
+    if (_kd) e.kbTo.copy(e.pos).addScaledVector(_kd, kbDist);
+    else e.kbTo.copy(e.pos);
+    if (!isFinite(e.kbTo.x) || !isFinite(e.kbTo.z)) e.kbTo.copy(e.pos);
+    // 300×300 확장 맵 실제 경계로 클램프 (예전 220×220 시절 -109..109 / -128 하드코딩 제거 — 외곽 몹 텔레포트 원인)
+    if (G.zone === 'lair' && e.isLair) {
+      const dx = e.kbTo.x - ARENA.x, dz = e.kbTo.z - ARENA.z, d = Math.hypot(dx, dz);
+      if (d > ARENA.r - 1.6) { e.kbTo.x = ARENA.x + dx / d * (ARENA.r - 1.6); e.kbTo.z = ARENA.z + dz / d * (ARENA.r - 1.6); }
+    } else if ((e.region || 1) >= 2) {
+      e.kbTo.x = clamp(e.kbTo.x, -REGION_FIELD.half - 2, REGION_FIELD.half + 2);
+      e.kbTo.z = clamp(e.kbTo.z, REGION_FIELD.north - 0.5, REGION_FIELD.south);
+    } else {
+      e.kbTo.x = clamp(e.kbTo.x, -FIELD_HALF - 1, FIELD_HALF + 1);
+      e.kbTo.z = clamp(e.kbTo.z, -187.5, FENCE_Z - 1.0);
+    }
+  }
   if (!o.byAlly) { G.lastTarget = e; G.lastTargetT = G.time; }
   if (!e.aggro) aggroEnemy(e, true);
   const top = new THREE.Vector3(e.pos.x + rand(-0.25, 0.25), e.pos.y + e.bodyH + 0.95 + rand(-0.1, 0.15), e.pos.z);
@@ -20248,7 +20371,13 @@ function updateEnemies(dt) {
     }
     if (e.kbT < e.kbDur) {
       e.kbT += dt; const k = easeOut(clamp(e.kbT / e.kbDur, 0, 1));
-      if (isFinite(e.kbFrom.x) && isFinite(e.kbFrom.z) && isFinite(e.kbTo.x) && isFinite(e.kbTo.z)) { e.pos.x = lerp(e.kbFrom.x, e.kbTo.x, k); e.pos.z = lerp(e.kbFrom.z, e.kbTo.z, k); }
+      if (isFinite(e.kbFrom.x) && isFinite(e.kbFrom.z) && isFinite(e.kbTo.x) && isFinite(e.kbTo.z)) {
+        const kx = lerp(e.kbFrom.x, e.kbTo.x, k), kz = lerp(e.kbFrom.z, e.kbTo.z, k);
+        const sdx = kx - e.pos.x, sdz = kz - e.pos.z, sd = Math.hypot(sdx, sdz);
+        // 최대 속도 상한: 프레임당 넉백 이동 0.10m 이하 (저fps에서도 폭발적 튕김 방지)
+        if (sd > 0.10) { e.pos.x += sdx / sd * 0.10; e.pos.z += sdz / sd * 0.10; }
+        else { e.pos.x = kx; e.pos.z = kz; }
+      }
       else { e.kbT = e.kbDur; e.pos.copy(e.home); }
     }
     // DoT(화상·독) 틱 — applyDamage 단일 경로 → killEnemy → recordQuestKill
@@ -20388,7 +20517,7 @@ function updateEnemies(dt) {
       const ox = e.pos.x - o.pos.x; if (ox >= minD || ox <= -minD) continue;
       const oz = e.pos.z - o.pos.z; if (oz >= minD || oz <= -minD) continue;
       const od = Math.sqrt(ox * ox + oz * oz);
-      if (od > 0.001) { const push = (minD - od) * 0.5; e.pos.x += (ox / od) * push; e.pos.z += (oz / od) * push; }
+      if (od > 0.001) { const push = Math.min((minD - od) * 0.5, 0.08); e.pos.x += (ox / od) * push; e.pos.z += (oz / od) * push; }
       else { e.pos.x += rand(-0.15, 0.15); e.pos.z += rand(-0.15, 0.15); }   // 완전히 같은 좌표면 살짝 비켜서게
     }
     // 영웅 ↔ 몬스터 소프트 분리 — 추격·공격 중 영웅 발밑까지 파고들어 한 점(0~0.5m)으로 겹치지 않게 살짝 밀어낸다
@@ -20401,7 +20530,8 @@ function updateEnemies(dt) {
         let nx, nz;
         if (hpd > 0.001) { nx = hpx / hpd; nz = hpz / hpd; }
         else { const a = rand(0, TAU); nx = Math.cos(a); nz = Math.sin(a); }
-        e.pos.x -= nx * pen * 0.9; e.pos.z -= nz * pen * 0.9;
+        const sepE = Math.min(pen * 0.9, 0.14);   // 프레임당 최대 14cm — 부딪힐 때 폭발적 밀침 방지
+        e.pos.x -= nx * sepE; e.pos.z -= nz * sepE;
         // 영웅 밀침은 누적만 해두고 프레임 끝에서 한 번만 감쇠 적용 (다중 몹에 동시에 밀려도 덜컥거리지 않게)
         h._sepX = (h._sepX || 0) + nx * pen * 0.1; h._sepZ = (h._sepZ || 0) + nz * pen * 0.1;
       }
@@ -20445,6 +20575,7 @@ function updateEnemyLabels() {
     v.set(e.pos.x, e.pos.y + e.bodyH + 1.25, e.pos.z).project(camera);
     if (v.z > 1 || v.z < -1) { e.label.style.display = 'none'; continue; }
     e.label.style.display = '';
+    syncEnemyLvClass(e);
     e.label.style.left = ((v.x * 0.5 + 0.5) * W) + 'px';
     e.label.style.top = ((-v.y * 0.5 + 0.5) * H) + 'px';
     const st = e.stateChip;
@@ -20634,10 +20765,16 @@ function updateHUD() {
     const b = activeBossEnemy();
     if (b) {
       bb.classList.remove('hidden');
-      $('#bossName').textContent = (b.isChampion ? '[정예] ' : '') + b.name + '  Lv.' + (b.kind === 'lair_grom' ? 8 : 6);
+      const bLv = enemyLv(b), bCls = enemyLevelClass(bLv, S.hero.level || 1);
+      const bPref = b.isChampion ? '[정예] ' : '';
+      const bKey = bLv + '|' + bCls + '|' + bPref + b.name;
+      if (bb._nmKey !== bKey) {
+        bb._nmKey = bKey;
+        $('#bossName').innerHTML = hasLvPrefix(b.name) ? (bPref + b.name) : ('<span class="blv ' + bCls + '">Lv.' + bLv + '</span> ' + bPref + b.name);
+      }
       $('#bossTag').textContent = b.kind === 'lair_grom' ? '소굴 보스' : '필드 보스';
       $('#bossFill').style.width = clamp(b.hp / b.maxHp, 0, 1) * 100 + '%';
-    } else bb.classList.add('hidden');
+    } else { bb.classList.add('hidden'); bb._nmKey = ''; }
   }
   // 물약 퀵버튼 쿨타임/잔여 수량
   const pb1 = $('#potHpBtn'), pb2 = $('#potMpBtn');
@@ -22633,7 +22770,7 @@ window.DFGLB = {
         atkHold: { active: !!(G.atkHold && G.atkHold.active), id: G.atkHold ? G.atkHold.id : null },
         skill: h.skill ? { idx: h.skill.idx, kind: h.skill.kind, t: +h.skill.t.toFixed(3) } : null,
       } : null,
-      enemies: G.enemies.map(e => ({ id: e.id, kind: e.kind, name: e.name, pack: e.pack, champion: e.isChampion, boss: e.isBoss, lair: e.isLair, active: e.active, region: e.region || 1, lairId: e.lairId || null, hp: e.hp, maxHp: e.maxHp, state: e.state, aggro: e.aggro, dead: e.dead, slowT: +(e.slowT || 0).toFixed(2), respawnBase: +e.respawnBase.toFixed(1), respawnT: +e.respawnT.toFixed(1), pos: [+e.pos.x.toFixed(2), +e.pos.z.toFixed(2)], home: [+e.home.x.toFixed(2), +e.home.z.toFixed(2)] })),
+      enemies: G.enemies.map(e => ({ id: e.id, kind: e.kind, name: e.name, lv: e.lv, pack: e.pack, champion: e.isChampion, boss: e.isBoss, lair: e.isLair, active: e.active, region: e.region || 1, lairId: e.lairId || null, hp: e.hp, maxHp: e.maxHp, dmg: +e.dmg.toFixed(1), kbT: +e.kbT.toFixed(3), kbDur: +e.kbDur.toFixed(3), state: e.state, aggro: e.aggro, dead: e.dead, slowT: +(e.slowT || 0).toFixed(2), respawnBase: +e.respawnBase.toFixed(1), respawnT: +e.respawnT.toFixed(1), pos: [+e.pos.x.toFixed(2), +e.pos.z.toFixed(2)], home: [+e.home.x.toFixed(2), +e.home.z.toFixed(2)] })),
       cam: { yaw: +G.cam.yaw.toFixed(4), pitch: +G.cam.pitch.toFixed(4), dist: +G.cam.dist.toFixed(3), targetDist: +G.cam.targetDist.toFixed(3), lift: +(G.cam.lift || 0).toFixed(3), dragAgo: +(G.time - G.cam.dragT).toFixed(2) },
       autoTarget: (G.lastTarget && !G.lastTarget.dead) ? (() => { const tg = G.lastTarget, dx = tg.pos.x - G.hero.pos.x, dz = tg.pos.z - G.hero.pos.z; return { name: tg.name, kind: tg.kind, id: tg.id, dist: +Math.hypot(dx, dz).toFixed(2), yawWant: +Math.atan2(-dx, -dz).toFixed(4), age: +(G.time - G.lastTargetT).toFixed(2) }; })() : null,
       auto: { on: G.auto.on, tx: +G.auto.tx.toFixed(2), tz: +G.auto.tz.toFixed(2), r: +G.auto.r.toFixed(2), kind: G.auto.kind, custom: !!G.auto.custom, mounted: G.auto.mounted, stuckN: G.auto.stuckN || 0 },
@@ -22715,7 +22852,7 @@ window.DFGLB = {
     drawMinimap(); return this.state();
   },
   // ---- 몬스터 ----
-  enemy(i) { const e = G.enemies[i]; return e ? { kind: e.kind, name: e.name, hp: e.hp, maxHp: e.maxHp, dmg: +e.dmg.toFixed(2), champion: !!e.isChampion, boss: !!e.isBoss, region: e.region || 1, lair: !!e.isLair, state: e.state, aggro: e.aggro, dead: e.dead, pos: [e.pos.x, e.pos.z], home: [e.home.x, e.home.z] } : null; },
+  enemy(i) { const e = G.enemies[i]; return e ? { kind: e.kind, name: e.name, lv: e.lv, hp: e.hp, maxHp: e.maxHp, dmg: +e.dmg.toFixed(2), kbT: +e.kbT.toFixed(3), kbDur: +e.kbDur.toFixed(3), champion: !!e.isChampion, boss: !!e.isBoss, region: e.region || 1, lair: !!e.isLair, state: e.state, aggro: e.aggro, dead: e.dead, pos: [e.pos.x, e.pos.z], home: [e.home.x, e.home.z] } : null; },
   setEnemyPos(i, x, z) { const e = G.enemies[i]; if (e) { e.pos.set(x, groundY(x, z), z); e.home.set(x, groundY(x, z), z); } },
   setEnemyHp(i, hp) { const e = G.enemies[i]; if (e) { e.hp = hp; updateEnemyBar(e); } },
   forceAggro(i) { const e = G.enemies[i]; if (e) aggroEnemy(e, true); },
