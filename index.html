@@ -15739,6 +15739,13 @@ function applyAttackPose(dt) {
 
 function updateHero(dt) {
   const h = G.hero; if (!h) return;
+  // NaN 방어: 좌표·방향이 비정상 값이면 안전구역으로 복귀 (블랙 프레임·루프 오염 방지)
+  if (!isFinite(h.pos.x) || !isFinite(h.pos.y) || !isFinite(h.pos.z)) {
+    const _fx = (G.safeZone && isFinite(G.safeZone.x)) ? G.safeZone.x : SPAWN_POS.x, _fz = (G.safeZone && isFinite(G.safeZone.z)) ? G.safeZone.z : SPAWN_POS.z;
+    h.pos.set(_fx, groundY(_fx, _fz), _fz); if (h.root) h.root.position.copy(h.pos); G.cam.snap = true;
+  }
+  if (!isFinite(h.heading)) h.heading = 0;
+  if (!isFinite(h.speed)) h.speed = 0;
   for (let i = 0; i < 4; i++) if (h.skillCd[i] > 0) h.skillCd[i] = Math.max(0, h.skillCd[i] - dt);
   if (h.invuln > 0) h.invuln -= dt;
   if (G.potionCd > 0) G.potionCd -= dt;
@@ -19594,8 +19601,13 @@ function applyDamage(e, o) {
   e.flash = 0.11;
   e.stagger = Math.max(e.stagger, (crit ? 0.24 : 0.15) * (e.isChampion ? 0.35 : (e.isBoss ? 0.22 : 1)));
   e.kbT = 0; e.kbDur = o.kbTime || 0.16;
+  // NaN 방어: 좌표/노크백 방향이 비정상 값이면 홈으로 복귀시키고 넉백은 생략
+  if (!isFinite(e.pos.x) || !isFinite(e.pos.z)) e.pos.copy(e.home);
   e.kbFrom.copy(e.pos);
-  e.kbTo.copy(e.pos).addScaledVector(o.kbDir, (o.kbPow || 4) * (crit ? 1.25 : 1) * 0.32 * (e.def.boss ? 0.25 : (e.isChampion ? 0.45 : 1)));
+  const _kd = (o.kbDir && isFinite(o.kbDir.x) && isFinite(o.kbDir.y) && isFinite(o.kbDir.z)) ? o.kbDir : null;
+  if (_kd) e.kbTo.copy(e.pos).addScaledVector(_kd, (o.kbPow || 4) * (crit ? 1.25 : 1) * 0.32 * (e.def.boss ? 0.25 : (e.isChampion ? 0.45 : 1)));
+  else e.kbTo.copy(e.pos);
+  if (!isFinite(e.kbTo.x) || !isFinite(e.kbTo.z)) e.kbTo.copy(e.pos);
   e.kbTo.x = clamp(e.kbTo.x, -109, 109); e.kbTo.z = clamp(e.kbTo.z, -128, FENCE_Z - 1.0);
   if (G.zone === 'lair' && e.isLair) { const dx = e.kbTo.x - ARENA.x, dz = e.kbTo.z - ARENA.z, d = Math.hypot(dx, dz); if (d > ARENA.r - 1.6) { e.kbTo.x = ARENA.x + dx / d * (ARENA.r - 1.6); e.kbTo.z = ARENA.z + dz / d * (ARENA.r - 1.6); } }
   if (!o.byAlly) { G.lastTarget = e; G.lastTargetT = G.time; }
@@ -19971,7 +19983,8 @@ function updateEnemies(dt) {
     }
     if (e.kbT < e.kbDur) {
       e.kbT += dt; const k = easeOut(clamp(e.kbT / e.kbDur, 0, 1));
-      e.pos.x = lerp(e.kbFrom.x, e.kbTo.x, k); e.pos.z = lerp(e.kbFrom.z, e.kbTo.z, k);
+      if (isFinite(e.kbFrom.x) && isFinite(e.kbFrom.z) && isFinite(e.kbTo.x) && isFinite(e.kbTo.z)) { e.pos.x = lerp(e.kbFrom.x, e.kbTo.x, k); e.pos.z = lerp(e.kbFrom.z, e.kbTo.z, k); }
+      else { e.kbT = e.kbDur; e.pos.copy(e.home); }
     }
     // DoT(화상·독) 틱 — applyDamage 단일 경로 → killEnemy → recordQuestKill
     if (e.dotT > 0) {
