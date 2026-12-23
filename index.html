@@ -64,8 +64,8 @@ html,body{margin:0;height:100%;background:#05070a;overflow:hidden;user-select:no
 .minimap{position:relative;width:148px;height:148px;border-radius:50%;border:3px solid #a9853f;
   box-shadow:0 0 0 2px #2a2114,0 0 0 4px rgba(0,0,0,.45),inset 0 0 22px #000,0 4px 16px rgba(0,0,0,.7);overflow:hidden;background:#0e1710}
 .minimap canvas{width:100%;height:100%;display:block;border-radius:50%}
-.mm-range{position:absolute;right:6px;top:6px;background:rgba(10,10,10,.72);border:1px solid #5b4a2a;border-radius:9px;
-  font-size:10px;padding:1px 6px;color:#ffe6a8;font-weight:700}
+.mm-range{position:absolute;right:20px;top:28px;background:rgba(10,10,10,.72);border:1px solid #5b4a2a;border-radius:9px;
+  font-size:10px;padding:1px 6px;color:#ffe6a8;font-weight:700;line-height:1.25;z-index:2;pointer-events:none}
 .mm-n{position:absolute;left:50%;top:3px;transform:translateX(-50%);font-size:10px;font-weight:800;color:#ffe6a8;text-shadow:0 1px 2px #000}
 .mm-place{position:absolute;left:50%;bottom:7px;transform:translateX(-50%);font-size:10px;font-weight:700;background:rgba(8,8,8,.78);
   padding:1px 8px;border-radius:8px;border:1px solid #4c4128;white-space:nowrap;color:#f2e7c9}
@@ -323,7 +323,7 @@ html,body{margin:0;height:100%;background:#05070a;overflow:hidden;user-select:no
   .cur i{font-size:9.5px}
   .mm-wrap{gap:4px}
   .minimap{width:102px;height:102px;border-width:2px;box-shadow:0 0 0 1.5px #2a2114,0 0 0 3px rgba(0,0,0,.45),inset 0 0 16px #000,0 3px 12px rgba(0,0,0,.7)}
-  .mm-range{right:4px;top:4px;font-size:8.5px;padding:0 4px}
+  .mm-range{right:13px;top:19px;font-size:8.5px;padding:0 4px}
   .mm-n{font-size:8.5px;top:1px}
   .mm-place{font-size:8.5px;bottom:4px;padding:0 5px}
   .side-btns{gap:3px}
@@ -19595,15 +19595,15 @@ function syncEnemyLvClass(e, force) {
   if (cls) e.label.classList.add(cls);
 }
 
-/* ---------- 난이도 추가 상향 (1~6지역 전역 1회 일괄 적용) ----------
-   ad2d279: HP +28/30/35% · ATK +24/25/27% → HP 배율은 그대로 보존(HP 는 1도 안 올림!)
-   2026-12-23 사용자 지시 "hp는 놔두고 데미지 쫌 쌔게": ATK 배율에만 +38% / +40% / +42% 를 정확히 한 번 더 곱한다.
-   · 일반 ×1.24×1.38 = ×1.7112 · 정예 ×1.25×1.40 = ×1.75 · 보스 ×1.27×1.42 = ×1.8034
-   · HP 는 42be888 과 완전 동일(norm 1.28 · champ 1.30 · boss 1.35 = ×1.00) — 중복 곱셈 없음 */
+/* ---------- 난이도 상향 (1~6지역 전역 1회 일괄 적용) ----------
+   HP: ad2d279 기준 그대로 (norm 1.28 · champ 1.30 · boss 1.35) — 1도 안 바꿈.
+   ATK: 2026-12-23 "몹 너무아파" 피드백 — ad2d279(+24/25/27%) 와 b8fee51(+38/40/42%) 가 이중으로 곱해져
+        ×1.7112 / ×1.75 / ×1.8034 까지 오르던 것을 단일 배율로 정상화(당시 대비 약 −30%).
+   · 일반 ×1.18 · 정예 ×1.22 · 보스 ×1.25  (원래보다 약간 매콤한 하드코어, 스치면 즉사는 아닌 선) */
 const DIFF_UP = {
-  norm:  { hp: 1.28, dmg: 1.24 * 1.38 },
-  champ: { hp: 1.30, dmg: 1.25 * 1.40 },
-  boss:  { hp: 1.35, dmg: 1.27 * 1.42 },
+  norm:  { hp: 1.28, dmg: 1.18 },
+  champ: { hp: 1.30, dmg: 1.22 },
+  boss:  { hp: 1.35, dmg: 1.25 },
 };
 
 /* ---------- 2026-12-23 "애들이 너무안죽어" — HP만 완화(공격력·ATK 배수는 1도 건드리지 않음) ----------
@@ -19617,6 +19617,17 @@ function enemyHpRelief(def, region, isChamp, isRift) {
   if (isChamp) return 0.66;
   if (def && def.boss) return 0.70;
   return 0.72;
+}
+
+/* ---------- 2026-12-23 "몹 너무아파" — 1지역 정예·보스 ATK만 소폭 추가 완화 ----------
+   · 1지역 정예(챔피언): ×0.74 · 1지역 보스(정찰대장 오크 · 피갑옷 족장 그롬): ×0.72
+   · 그 외(1지역 일반 몹 · 2~6지역 · 무한 균열)는 ×1.00 — hellScaleOf 계단식 하드코어는 그대로 유지 */
+function enemyAtkRelief(def, region, isChamp, isRift) {
+  if (isRift) return 1.0;
+  if ((region | 0) !== 1) return 1.0;
+  if (def && def.boss) return 0.72;
+  if (isChamp) return 0.74;
+  return 1.0;
 }
 
 /* ---------- 리깅 몹 액션 타임스케일 도우미 ---------- */
@@ -19778,6 +19789,11 @@ function createEnemy(cfg) {
   {
     const relief = enemyHpRelief(def, region, isChamp, isRift);
     e.maxHp = Math.max(1, Math.round(e.maxHp * relief)); e.hp = e.maxHp;
+  }
+  // ATK 추가 완화 — 1지역 정예 · 보스 한정(그 외 ×1.00). hellScaleOf·DIFF_UP 뒤에 1회만 곱한다.
+  {
+    const atkRel = enemyAtkRelief(def, region, isChamp, isRift);
+    e.dmg *= atkRel; e.atkRelief = atkRel;
   }
 
   // 정예 황금 룬 오라 / 보스 붉은 룬 오라
@@ -20892,7 +20908,8 @@ function drawMinimap() {
   // 카메라 시야 콘
   {
     const yaw = G.cam.yaw; const dirx = -Math.sin(yaw), dirz = -Math.cos(yaw);
-    const ang = Math.atan2(dirx, dirz);
+    // 캔버스(+x→오른쪽, +z→아래)에서 화살표 기본 자세는 위(−y = 북쪽 −z). 회전각은 atan2(dx, −dz)로 매핑해야 실제 월드 방향과 일치한다.
+    const ang = Math.atan2(dirx, -dirz);
     ctx.save(); ctx.translate(c, c); ctx.rotate(ang);
     const g = ctx.createLinearGradient(0, 0, 0, -70);
     g.addColorStop(0, 'rgba(255,240,200,.35)'); g.addColorStop(1, 'rgba(255,240,200,0)');
@@ -20903,7 +20920,7 @@ function drawMinimap() {
   {
     ctx.save(); ctx.translate(c, c);
     const fx = Math.sin(h.heading), fz = Math.cos(h.heading);
-    ctx.rotate(Math.atan2(fx, fz));
+    ctx.rotate(Math.atan2(fx, -fz));
     ctx.fillStyle = '#ffe9b0'; ctx.strokeStyle = '#2a1c08'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.moveTo(0, -11); ctx.lineTo(7.5, 8); ctx.lineTo(0, 4); ctx.lineTo(-7.5, 8); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.restore();
