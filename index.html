@@ -9112,13 +9112,15 @@ const LAIR = {
   reward: { gold: 420, exp: 1200, stones: 10, gems: 4, protect: 1 },
 };
 
-/* ---------- 1지역 메인 퀘스트 5종 (반복 현상금 제거 · [토벌]은 02c_regions.js QUESTS_HUNT) ---------- */
+/* ---------- 1지역 메인 퀘스트 5종 (반복 현상금 제거 · [토벌]은 02c_regions.js QUESTS_HUNT)
+   2026-12-24: '소굴 찾아가기' 퀘스트 전부 삭제 — 퀘스트는 몹 처치(kill)와 보급 상자 줍기(collect)뿐.
+   기존 m4(강화)·m5(소굴 정화)는 같은 지역 몹 처치 퀘스트로 교체(migrated: 기존 세이브 진행도 초기화 표식). ---------- */
 const QUESTS_MAIN = [
   { id: 'm1', title: '전초기지의 오크들을 처치하세요', type: 'kill', kinds: ['orc', 'orc_brute'], need: 8, rw: { gold: 140, exp: 260, stones: 4 }, hint: '성문 밖 푸른 숲의 오크 무리' },
   { id: 'm2', title: '보급 상자를 회수하세요', type: 'collect', key: 'supply', need: 3, rw: { gold: 160, exp: 320, stones: 4, potHp: 2 }, hint: '필드 곳곳의 황금 빛 보급 상자' },
   { id: 'm3', title: '정찰대장 오크를 처치하세요', type: 'kill', kinds: ['scoutchief'], need: 1, rw: { gold: 280, exp: 760, gems: 3, stones: 6, chest: 2 }, hint: '북쪽 필드 보스 아레나' },
-  { id: 'm4', title: '장비를 +3까지 강화하세요', type: 'enhance', need: 3, rw: { gold: 220, exp: 300, stones: 8 }, hint: '전초기지 대장간 · 가방 툴팁 [강화]' },
-  { id: 'm5', title: '피의 오크 소굴을 정화하세요', type: 'kill', kinds: ['lair_grom'], need: 1, rw: { gold: 420, exp: 1200, gems: 4, stones: 10, protect: 1, chest: 1 }, hint: '붉은 소굴 포탈 입구' },
+  { id: 'm4', title: '고블린과 해골 무리를 처치하세요', type: 'kill', region: 1, kinds: ['goblin', 'goblin_archer', 'goblin_shaman', 'skeleton_archer'], need: 12, rw: { gold: 220, exp: 300, stones: 8 }, hint: '성문 밖 푸른 숲 · 고블린·해골 무리', migrated: true },
+  { id: 'm5', title: '늑대 무리와 가시나무 골렘을 처치하세요', type: 'kill', region: 1, kinds: ['wolf', 'black_wolf', 'dire_wolf', 'thorn_golem'], need: 12, rw: { gold: 420, exp: 1200, gems: 4, stones: 10, protect: 1, chest: 1 }, hint: '푸른 숲 깊은 곳', migrated: true },
 ];
 /* 반복 현상금(QUESTS_BOUNTY)은 제거됨 → 신규 몹 1회성 [토벌] 퀘스트 QUESTS_HUNT(02c_regions.js)로 교체 */
 const SUPPLY_POS = [[18, 30], [-24, 16], [26, -8]];
@@ -11234,22 +11236,22 @@ QUESTS_MAIN.push(
   { id: 'm6', title: '[고대 유적 숲] 유적의 몬스터를 처치하세요', type: 'kill', kinds: ['moss_stalker', 'ruin_archer', 'glade_wisp'], need: 10, rw: { gold: 520, exp: 1600, stones: 8 }, hint: '북쪽 게이트 → 고대 유적 숲', region: 2 },
   { id: 'm7', title: '[고대 유적 숲] 유적 나무정령과 석상을 부수세요', type: 'kill', kinds: ['ruin_treant', 'stone_sentinel', 'vine_cultist'], need: 8, rw: { gold: 640, exp: 2200, stones: 10, gems: 3 }, hint: '유적 숲 깊은 곳', region: 2 },
   { id: 'm8', title: '[고대 유적 숲] 유적의 거상 처치', type: 'kill', kinds: ['ruin_colossus'], need: 1, rw: { gold: 900, exp: 3200, gems: 4, stones: 12, chest: 2 }, hint: '북서쪽 필드 보스 아레나', region: 2 },
-  { id: 'm9', title: '[고대 유적 숲] 이끼 뒤덮인 유적 지하 정화', type: 'kill', kinds: ['lair_sylvan'], need: 1, rw: { gold: 1100, exp: 4200, gems: 5, stones: 16, protect: 1, chest: 1 }, hint: '유적 지하 포탈 입구', region: 2 },
+  { id: 'm9', title: '[고대 유적 숲] 이끼 잠복자와 룬 파수병을 처치하세요', type: 'kill', kinds: ['moss_lurker', 'rune_sentinel', 'glade_warden', 'glade_wisp'], need: 12, rw: { gold: 1100, exp: 4200, gems: 5, stones: 16, protect: 1, chest: 1 }, hint: '고대 유적 숲 곳곳', region: 2, migrated: true },
   { id: 'm10', title: '[저주받은 황야 묘지] 저주받은 사냥개와 미라 처치', type: 'kill', kinds: ['cursed_hound', 'crypt_mummy', 'bone_archer'], need: 12, rw: { gold: 1400, exp: 5600, stones: 14 }, hint: '북쪽 게이트 → 저주받은 황야 묘지', region: 3 },
   { id: 'm11', title: '[저주받은 황야 묘지] 원귀와 가고일을 정화하세요', type: 'kill', kinds: ['grave_banshee', 'tomb_gargoyle', 'grave_caller'], need: 10, rw: { gold: 1700, exp: 7200, stones: 16, gems: 4 }, hint: '황야 묘지 곳곳', region: 3 },
   { id: 'm12', title: '[저주받은 황야 묘지] 고분의 왕 처치', type: 'kill', kinds: ['barrow_king'], need: 1, rw: { gold: 2300, exp: 9600, gems: 5, stones: 18, chest: 2 }, hint: '북서쪽 필드 보스 아레나', region: 3 },
-  { id: 'm13', title: '[저주받은 황야 묘지] 저주받은 지하 납골당 정화', type: 'kill', kinds: ['lair_lich'], need: 1, rw: { gold: 2800, exp: 12000, gems: 6, stones: 22, protect: 1, chest: 1 }, hint: '납골당 포탈 입구', region: 3 },
+  { id: 'm13', title: '[저주받은 황야 묘지] 역병 구울과 무덤 박쥐를 정화하세요', type: 'kill', kinds: ['plague_ghoul', 'tomb_bat', 'crypt_mummy', 'crypt_seer'], need: 12, rw: { gold: 2800, exp: 12000, gems: 6, stones: 22, protect: 1, chest: 1 }, hint: '저주받은 황야 묘지 깊은 곳', region: 3, migrated: true },
   { id: 'm14', title: '[붉은 모래 협곡] 모래전갈과 약탈자 처치', type: 'kill', kinds: ['sand_scorpion', 'dune_raider', 'dust_vulture'], need: 14, rw: { gold: 3400, exp: 15000, stones: 20 }, hint: '북쪽 게이트 → 붉은 모래 협곡', region: 4 },
   { id: 'm15', title: '[붉은 모래 협곡] 오거와 신관을 쓰러뜨리세요', type: 'kill', kinds: ['canyon_ogre', 'sand_priest', 'sand_golem'], need: 10, rw: { gold: 4000, exp: 18000, stones: 22, gems: 5 }, hint: '협곡 깊은 곳', region: 4 },
   { id: 'm16', title: '[붉은 모래 협곡] 모래 거신 처치', type: 'kill', kinds: ['sand_titan'], need: 1, rw: { gold: 5200, exp: 23000, gems: 6, stones: 26, chest: 2 }, hint: '북서쪽 필드 보스 아레나', region: 4 },
-  { id: 'm17', title: '[붉은 모래 협곡] 모래 밑 전갈 둥지 정화', type: 'kill', kinds: ['lair_scorpion'], need: 1, rw: { gold: 6200, exp: 28000, gems: 7, stones: 30, protect: 2, chest: 1 }, hint: '전갈 둥지 포탈 입구', region: 4 },
+  { id: 'm17', title: '[붉은 모래 협곡] 모래 암살자와 협곡 랩터를 처치하세요', type: 'kill', kinds: ['sand_assassin', 'canyon_raptor', 'dune_raider', 'sand_scorpion'], need: 14, rw: { gold: 6200, exp: 28000, gems: 7, stones: 30, protect: 2, chest: 1 }, hint: '붉은 모래 협곡 깊은 곳', region: 4, migrated: true },
   { id: 'm18', title: '[서리 송곳니 설원] 서리 늑대와 궁수 처치', type: 'kill', kinds: ['frost_wolf', 'frost_archer', 'glacier_shaman'], need: 16, rw: { gold: 7600, exp: 34000, stones: 26 }, hint: '북쪽 게이트 → 서리 송곳니 설원', region: 5 },
   { id: 'm19', title: '[서리 송곳니 설원] 트롤과 예티를 베어내세요', type: 'kill', kinds: ['ice_troll', 'snow_yeti', 'crystal_golem'], need: 12, rw: { gold: 8800, exp: 40000, stones: 30, gems: 6 }, hint: '설원 깊은 곳', region: 5 },
   { id: 'm20', title: '[서리 송곳니 설원] 서리 영주 처치', type: 'kill', kinds: ['frost_jarl'], need: 1, rw: { gold: 11000, exp: 50000, gems: 7, stones: 34, chest: 2 }, hint: '북서쪽 필드 보스 아레나', region: 5 },
-  { id: 'm21', title: '[서리 송곳니 설원] 얼어붙은 송곳니 동굴 정화', type: 'kill', kinds: ['lair_frostking'], need: 1, rw: { gold: 13000, exp: 60000, gems: 8, stones: 40, protect: 2, chest: 1 }, hint: '송곳니 동굴 포탈 입구', region: 5 },
+  { id: 'm21', title: '[서리 송곳니 설원] 서리 망령과 설원 하피를 처치하세요', type: 'kill', kinds: ['frost_revenant', 'snow_harpy', 'frost_wolf', 'frost_boar'], need: 14, rw: { gold: 13000, exp: 60000, gems: 8, stones: 40, protect: 2, chest: 1 }, hint: '서리 송곳니 설원 깊은 곳', region: 5, migrated: true },
   { id: 'm22', title: '[잿빛 화산 성채] 잿빛 기사와 임프 처치', type: 'kill', kinds: ['ash_knight', 'lava_imp', 'ember_drake'], need: 18, rw: { gold: 16000, exp: 76000, stones: 34 }, hint: '북쪽 게이트 → 잿빛 화산 성채', region: 6 },
   { id: 'm23', title: '[잿빛 화산 성채] 용암 골렘과 망령을 정화하세요', type: 'kill', kinds: ['magma_golem', 'cinder_wraith', 'flame_cultist'], need: 12, rw: { gold: 19000, exp: 90000, stones: 40, gems: 8 }, hint: '성채 깊은 곳', region: 6 },
-  { id: 'm24', title: '[잿빛 화산 성채] 화산 군주 처치 · 잿빛 화산 심장부 정화', type: 'kill', kinds: ['volcano_lord', 'lair_ashlord'], need: 2, rw: { gold: 26000, exp: 130000, gems: 12, stones: 60, protect: 3, chest: 3 }, hint: '화산 군주 → 심장부의 잿빛 군주', region: 6 },
+  { id: 'm24', title: '[잿빛 화산 성채] 화산 군주를 처치하세요', type: 'kill', kinds: ['volcano_lord'], need: 1, rw: { gold: 26000, exp: 130000, gems: 12, stones: 60, protect: 3, chest: 3 }, hint: '북서쪽 필드 보스 아레나', region: 6, migrated: true },
 );
 /* ==========================================================================
    [토벌] 신규 몹 1회성 처치 퀘스트 25종 (반복 현상금 제거 후 그 자리 교체)
@@ -16468,12 +16470,13 @@ function onSupplyCollected(idx) {
   saveSoon();
 }
 
-/* ---------- 퀘스트 길안내 목표 (추적 퀘스트 기준) ---------- */
-function isLairQuestKind(k) { return (typeof LAIR_BOSS_KINDS !== 'undefined' && LAIR_BOSS_KINDS.indexOf(k) >= 0) || k === 'lair_orc' || k === 'lair_berserk'; }
+/* ---------- 퀘스트 길안내 목표 (추적 퀘스트 기준) ----------
+   2026-12-24: '소굴 찾아가기' 퀘스트 전부 삭제 — 길안내·자동이동은 몹 처치·보급 상자만 가리킨다.
+   (비밀 소굴 포탈 좌표를 찍는 경로 0 — 자동이동 스포일러 방지) */
 function questRegionOf(q) {
   if (!q) return 1;
   if (q.region) return q.region;
-  if (q.kinds) for (const k of q.kinds) { if (typeof LAIR_BY_BOSS !== 'undefined' && LAIR_BY_BOSS[k]) return LAIR_BY_BOSS[k].region; if (typeof MOB_DEFS[k] !== 'undefined' && MOB_DEFS[k].reg) return MOB_DEFS[k].reg; }
+  if (q.kinds) for (const k of q.kinds) { if (typeof MOB_DEFS[k] !== 'undefined' && MOB_DEFS[k].reg) return MOB_DEFS[k].reg; }
   return 1;
 }
 function nearestLivingByKinds(kinds) {
@@ -16504,10 +16507,8 @@ function nearestSpawnHomeFor(kinds) {
     for (const c of (REGION_CHAMPS[curReg] || [])) if (kinds.includes('champion') || spawnKindMatches(c.kind, kinds)) consider(c.x, c.z, 'enemy');
     const rb = REGION_BOSS[curReg]; if (rb && spawnKindMatches(rb.kind, kinds)) consider(rb.x, rb.z, 'boss');
     for (const sp of (REGION_SPAWNS[curReg] || [])) if (spawnKindMatches(sp.kind, kinds)) consider(sp.x, sp.z, 'enemy');
-    for (const k of kinds) { const LB = (typeof LAIR_BY_BOSS !== 'undefined') && LAIR_BY_BOSS[k]; if (LB && LB.portal) consider(LB.portal.x, LB.portal.z, 'portal'); }
     if (best) return best;
   }
-  if (kinds.includes('lair_grom')) consider(LAIR_PORTAL.x, LAIR_PORTAL.z, 'portal');
   if (kinds.includes('scoutchief')) consider(R1_BOSS.x, R1_BOSS.z, 'boss');
   for (const c of R1_CHAMPIONS) if (kinds.includes('champion')) consider(c.x, c.z, 'enemy');
   for (const s of R1_SPAWNS) {
@@ -16549,26 +16550,15 @@ function questGuideTarget() {
       : { x: 0, z: 42.6, kind: 'gate', r: 0.5, label };
   }
   if (q.type === 'kill') {
-    const fieldKinds = q.kinds.filter(k => !isLairQuestKind(k));
-    const needsLair = q.kinds.some(isLairQuestKind);
-    if (fieldKinds.length) {
-      const alive = nearestLivingByKinds(fieldKinds);
-      if (alive) {
-        const p = clampGuidePoint(alive.pos.x, alive.pos.z);
-        return { x: p.x, z: p.z, kind: alive.isBoss ? 'boss' : 'enemy', r: 2.2, label: alive.name };
-      }
+    const alive = nearestLivingByKinds(q.kinds);
+    if (alive) {
+      const p = clampGuidePoint(alive.pos.x, alive.pos.z);
+      return { x: p.x, z: p.z, kind: alive.isBoss ? 'boss' : 'enemy', r: 2.2, label: alive.name };
     }
-    // 소굴 목표(피갑옷 족장 그롬 등): 필드에서는 반드시 소굴 포탈(LAIR_PORTAL 30,-14)로 안내!
-    if (needsLair) {
-      const lk = q.kinds.find(k => isLairQuestKind(k) && k !== 'lair_orc' && k !== 'lair_berserk');
-      const LBz = (typeof LAIR_BY_BOSS !== 'undefined' && lk) ? LAIR_BY_BOSS[lk] : null;
-      const po = LBz ? LBz.portal : LAIR_PORTAL;
-      return { x: po.x, z: po.z, kind: 'portal', r: 3.0, label: LBz ? LBz.name + ' 입구' : '피의 오크 소굴 입구' };
-    }
-    const home = nearestSpawnHomeFor(fieldKinds);
+    const home = nearestSpawnHomeFor(q.kinds);
     if (home) {
       const p = clampGuidePoint(home.x, home.z);
-      return { x: p.x, z: p.z, kind: home.kind, r: home.kind === 'portal' ? 3.0 : 2.6 };
+      return { x: p.x, z: p.z, kind: home.kind === 'boss' ? 'boss' : 'enemy', r: 2.6 };
     }
     return null;
   }
@@ -16584,6 +16574,36 @@ function questGuideTarget() {
   }
   if (q.type === 'enhance') { const p = clampGuidePoint(FORGE_POS.x, FORGE_POS.z); return { x: p.x, z: p.z, kind: 'forge', r: 2.6, label: '대장간' }; }
   return null;
+}
+
+/* ---------- 퀘스트 세이브 정리 (2026-12-24 소굴 퀘스트 전부 삭제) ----------
+   · 기존 세이브가 삭제된(교체된) 퀘스트 인덱스에 머물러 있으면 같은 자리의 새 몹 처치 퀘스트로 안전 이관 + 진행도 초기화
+   · 인덱스가 범위를 벗어나거나 진행도가 깨져 있으면 0으로 클램프 — 멈춤·빈 퀘스트·에러 0 */
+function sanitizeQuestState() {
+  if (!S.quest || typeof S.quest !== 'object') S.quest = { mainIdx: 0, mainProg: 0, hunt: {}, huntDone: {}, collected: {}, tracked: { type: 'main' } };
+  const Q = S.quest;
+  if (!Q.hunt || typeof Q.hunt !== 'object') Q.hunt = {};
+  if (!Q.huntDone || typeof Q.huntDone !== 'object') Q.huntDone = {};
+  if (!Q.collected || typeof Q.collected !== 'object') Q.collected = {};
+  let idx = Q.mainIdx | 0;
+  if (!(idx >= 0)) idx = 0;
+  if (idx > QUESTS_MAIN.length) idx = QUESTS_MAIN.length;
+  let prog = Q.mainProg | 0; if (!(prog >= 0)) prog = 0;
+  if (!Q.lairQuestsRemovedV2) {
+    Q.lairQuestsRemovedV2 = true;
+    const q = QUESTS_MAIN[idx];
+    if (q && q.migrated) {   // 소굴 정화·강화 퀘스트 자리를 새 몹 처치 퀘스트로 교체한 자리 — 진행도 초기화
+      prog = 0;
+      try { G._questMigrated = q.id; } catch (e) {}
+    }
+  }
+  if (idx < QUESTS_MAIN.length) { const need = QUESTS_MAIN[idx].need || 1; if (prog > need) prog = need; }
+  else prog = 0;
+  Q.mainIdx = idx; Q.mainProg = prog;
+  // 소굴 퀘스트 잔재(예전 추적/토벌) 정리
+  if (!Q.tracked || typeof Q.tracked !== 'object') Q.tracked = { type: 'main' };
+  if (Q.tracked.type === 'hunt') { const h = huntQuestById(Q.tracked.id); if (!h || huntDone(h)) Q.tracked = { type: 'main' }; }
+  if (Q.tracked.type !== 'main' && Q.tracked.type !== 'hunt') Q.tracked = { type: 'main' };
 }
 
 /* ---------- 자동 이동 ---------- */
@@ -17201,26 +17221,10 @@ function lairMobPool(reg) {
   return kinds;
 }
 
-/* 활성(미완료) 메인/토벌 퀘스트가 요구하는 이 소굴의 보스 kind (없으면 null) → 100% 보장 */
-function lairQuestBossFor(lairId) {
-  const L = (typeof ALL_LAIRS !== 'undefined') ? ALL_LAIRS[lairId] : null;
-  if (!L || !L.bossKind || L.rift) return null;
-  const bk = L.bossKind;
-  const has = (kinds) => !!kinds && kinds.indexOf(bk) >= 0;
-  try {
-    if (typeof QUESTS_MAIN !== 'undefined' && S && S.quest) {
-      const q = QUESTS_MAIN[S.quest.mainIdx];
-      if (q && q.type === 'kill' && has(q.kinds) && (S.quest.mainProg || 0) < q.need) return bk;
-      if (typeof QUESTS_HUNT !== 'undefined') {
-        for (const h of QUESTS_HUNT) {
-          if (S.quest.huntDone && S.quest.huntDone[h.id]) continue;
-          if (h.type === 'kill' && has(h.kinds)) return bk;
-        }
-      }
-    }
-  } catch (e) {}
-  return null;
-}
+/* 활성(미완료) 메인/토벌 퀘스트가 요구하는 이 소굴의 보스 kind (없으면 null) → 100% 보장
+   2026-12-24: '소굴 찾아가기' 퀘스트 전부 삭제 — 이제 소굴 보스를 요구하는 퀘스트가 없으므로 항상 null.
+   (기존 세이브 호환·디버그 API(lairQuestBoss) 위해 함수는 유지) */
+function lairQuestBossFor(lairId) { return null; }
 
 function _lairPickAvoid(list, key, avoid) {
   if (!list || !list.length) return null;
@@ -17658,169 +17662,206 @@ function fogInfo() {
 }
 
 /* ==========================================================================
-   04h_lair_maze.js — 비밀 소굴 '돌벽 미로형 랜덤 던전' (2026-12-23)
+   04h_lair_maze.js — 비밀 소굴 '디아2식 굽이치는 길 미로' 랜덤 던전 (2026-12-24)
    · 대상: 비밀 소굴(lair)만. 무한 균열(rift)은 기존 원형 아레나·고정 웨이브 그대로.
-   · 절차적 11×11 타일 그리드(타일 9m → 99×99m): 방 6~7개(3×3 타일 = 27×27m) + 1타일 돌벽 복도(L자형)
-       - 입구 방: 영웅 스폰 + 소굴 탈출구 포탈(안전구역 · 몹 0)
-       - 일반 방 3~4곳: 랜덤 몹 팩 + 정예(챔피언) 1~2(+α)
-       - 곁길 보물 방 1곳: 황금 보물상자 1~2개(열면 골드·강화석·장비 드롭) + 수호 몹
-       - 맨 끝 보스 방: 입구에서 타일 BFS 최단거리가 가장 먼 방 — 보스 1 + 호위 + 중앙 룬 원
-   · 3D 돌벽: 기존 envChiselBox 지오 + 기존 유적 돌 재질 복제 → InstancedMesh 2~3개(드로우콜 최소).
-       신규 셰이더 0개(warmupShaders 에서 mazeWarmupAdd 로 선컴파일) · PointLight 추가 0개(4개 고정 유지).
-   · 벽 충돌: mazeResolve(x,z,r) 타일 AABB 원-충돌 슬라이딩 — 영웅·몹·분신·넉백·순간이동 모두 적용.
-   · 시야 가림: 카메라~영웅 선분을 가로막는 돌벽 인스턴스를 미리 만든 반투명 쌍둥이(같은 지오, opacity 0.17)로 이전.
-   · 던전 전용 전장의 안개: 걸어간 방·복도만 미니맵에 공개(입구 방은 시작부터 공개, 보물/보스방은 찾아가며 공개).
+   · '네모 방 여러 개' 구조 폐기 — 17×17 또는 19×19 타일(타일 8.0~8.6m → 146~152m)의 진짜 길 미로.
+       - 폭 8~9m짜리 1타일 복도가 굽이치고 갈라지는 구조(세포 3타일 간격 → 교차로·통로 2타일·막다른 길).
+       - 랜덤화 DFS(Recursive Backtracker) 완벽 미로 → 순환로 15~25% 브레이딩 → 막다른 갈래길 다수.
+       - 입구: 경계 세포 1곳 — 입구 아치 + 탈출구 룬 포탈 · 주변 몹 0(안전 반경 4타일).
+       - 막다른 길: 황금 보물상자 2~4곳 + 정예 매복 팩 1곳.
+       - 중간 길목(교차로): 무리당 5~8마리 몹 팩이 길을 막는다.
+       - 맨 끝(입구에서 타일 BFS 최장거리 막다른 길): 3×3 타일(≈24~26m) 보스 결전 터 —
+         보스 1.55배 + 이중 오라 + 호위 + 룬 원.
+   · 벽: 지역별 자연 절벽(envRockGeo · envMaterials(reg) · envInstanced 방식 재사용) InstancedMesh.
+       높이 5.5~8m(뒷층 8~10m) 불규칙 바위 절벽 + 지역별 장식(1 이끼 암벽+나무 / 2 유적 석주 /
+       3 암흑 철책 / 4 사암 협곡 / 5 얼음 빙벽 / 6 현무암 주상절리). 신규 셰이더 0 · PointLight 0.
+       충돌: 타일 AABB 원-슬라이딩(mazeResolve) — 영웅·몹·분신·넉백·순간이동 모두.
+       LOS: 타일 스텝(0.5m) — 벽 너머 어그로 차단.
+       시야 가림: 카메라~영웅 선분을 가로막는 절벽 타일만 반투명 쌍둥이(opacity 0.17)로 교체(mazeUpdateFade).
+   · 미니맵 던전 안개: 시작은 완전히 깜깜(입구 타일만) — 걸어간 타일만 굽이치는 길 모양 그대로 공개.
+       보스 결전 터·보물상자는 직접 걸어가 발견하기 전까지 숨김.
    ========================================================================== */
 
-const MAZE_N = 11;                 // 11×11 타일
-const MAZE_TILE = 9;               // 타일 1칸 = 9m → 전체 99×99m
-const MAZE_H = 3.7;                // 돌벽 높이(m) — 3.4~3.8m
-const MAZE_HALF = MAZE_N * MAZE_TILE / 2;
-const MAZE_OX = () => ARENA.x - MAZE_HALF;   // 월드 최소 x (타일 0 경계)
-const MAZE_OZ = () => ARENA.z - MAZE_HALF;   // 월드 최소 z
+let MAZE_N = 17;                    // 세션 중 마지막 생성 크기(디버그용)
+let MAZE_TILE = 8.6;
+let MAZE_HALF = 17 * 8.6 / 2;       // 09_main 카메라 클램프가 읽는 전역 — lairMazeBuild 때 mz.half 로 갱신
 
-const MAZE = { assets: null, group: null, dummy: null, mz: null, white: null };
+const MAZE_CELL0 = 2;               // 세포 타일 시작 좌표 (가장자리 2타일 여백 → 외곽 절벽 링)
+const MAZE_STEP = 3;                // 세포 간격(타일): 세포 1 + 통로 2
+const MAZE_H_MIN = 5.5, MAZE_H_MAX = 8.0;   // 절벽 높이(m)
+
+const MAZE = { shared: null, assetsByReg: {}, regions: {}, group: null, white: null, dummy: null };
 const MAZE_HIDDEN_M4 = new THREE.Matrix4().compose(new THREE.Vector3(0, -3000, 0), new THREE.Quaternion(), new THREE.Vector3(0.00001, 0.00001, 0.00001));
 
-function mazeTileCX(gx) { return ARENA.x + (gx - MAZE_N / 2 + 0.5) * MAZE_TILE; }
-function mazeTileCZ(gz) { return ARENA.z + (gz - MAZE_N / 2 + 0.5) * MAZE_TILE; }
+function mazeHash(a, b, seed) { const v = Math.sin(a * 127.1 + b * 311.7 + (seed || 0) * 74.7) * 43758.5453; return v - Math.floor(v); }
+function mazeRint(r, a, b) { return a + Math.floor(r * (b - a + 1)); }
+
+/* ---------- 타일 좌표 ↔ 월드 좌표 ---------- */
+function mazeOxOf() { const mz = G.lairMaze; const n = mz ? mz.n : MAZE_N, T = mz ? mz.T : MAZE_TILE; return ARENA.x - n * T / 2; }
+function mazeOzOf() { const mz = G.lairMaze; const n = mz ? mz.n : MAZE_N, T = mz ? mz.T : MAZE_TILE; return ARENA.z - n * T / 2; }
+function mazeTileCX(gx) { const mz = G.lairMaze; const n = mz ? mz.n : MAZE_N, T = mz ? mz.T : MAZE_TILE; return ARENA.x + (gx - n / 2 + 0.5) * T; }
+function mazeTileCZ(gz) { const mz = G.lairMaze; const n = mz ? mz.n : MAZE_N, T = mz ? mz.T : MAZE_TILE; return ARENA.z + (gz - n / 2 + 0.5) * T; }
 function mazeTileOf(wx, wz) {
-  return { gx: Math.floor((wx - MAZE_OX()) / MAZE_TILE), gz: Math.floor((wz - MAZE_OZ()) / MAZE_TILE) };
+  const mz = G.lairMaze; const n = mz ? mz.n : MAZE_N, T = mz ? mz.T : MAZE_TILE;
+  const ox = ARENA.x - n * T / 2, oz = ARENA.z - n * T / 2;
+  return { gx: Math.floor((wx - ox) / T), gz: Math.floor((wz - oz) / T) };
 }
 function mazeActive() { return !!(G.zone === 'lair' && G.lairMaze && (G.lairId || 'lair_grom') !== 'rift'); }
-function mazeHash(a, b, seed) { const v = Math.sin(a * 127.1 + b * 311.7 + (seed || 0) * 74.7) * 43758.5453; return v - Math.floor(v); }
 
-/* ---------- 절차적 미로 생성 (입장마다 새 랜덤 · 직전 레이아웃 회피) ---------- */
+/* ==========================================================================
+   절차적 '굽이치는 길' 미로 생성 (입장마다 새 랜덤 · 직전 레이아웃 회피)
+   ========================================================================== */
 function mazeGenerate() {
-  const N = MAZE_N;
   const prevSig = (typeof LAIR_RUN !== 'undefined' && LAIR_RUN.last && LAIR_RUN.last.mazeSig) ? LAIR_RUN.last.mazeSig : '';
-  for (let attempt = 0; attempt < 80; attempt++) {
-    const nRooms = 6 + (Math.random() < 0.6 ? 1 : 0);          // 6 or 7 rooms
-    const slots = [];
-    for (let sr = 0; sr < 3; sr++) for (let sc = 0; sc < 3; sc++) slots.push({ sc: sc, sr: sr });
-    for (let i = slots.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = slots[i]; slots[i] = slots[j]; slots[j] = t; }
-    const chosen = slots.slice(0, nRooms);
-    const skey = (sc, sr) => sr * 3 + sc;
-    const chosenByKey = {}; for (const s of chosen) chosenByKey[skey(s.sc, s.sr)] = s;
-    const adjOf = (s) => {
-      const out = [];
-      for (const d of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = skey(s.sc + d[0], s.sr + d[1]); if (chosenByKey[k]) out.push(k); }
-      return out;
-    };
-    // 룸 간 완전연결(맨해튼 거리 기반 — 직선/L자 복도 어디든 연결 가능하니 항상 연결됨). 최소 스패닝 트리: 짧은 연결 우선(랜덤 가중)
-    const roomDist = (a, b) => Math.abs(a.sc - b.sc) + Math.abs(a.sr - b.sr);
-    const inTree = {}; const edges = [];
-    const first = chosen[Math.floor(Math.random() * chosen.length)];
-    inTree[skey(first.sc, first.sr)] = true;
-    while (Object.keys(inTree).length < nRooms) {
-      const cand = [];
-      for (const k in inTree) {
-        const a = chosenByKey[k];
-        for (const b of chosen) {
-          if (inTree[skey(b.sc, b.sr)]) continue;
-          const dd = roomDist(a, b);
-          cand.push({ a: a, b: b, w: (dd === 1 ? 1 : (dd === 2 ? 2.4 : 3.4)) + Math.random() * 1.6 });
-        }
-      }
-      cand.sort((p, q) => p.w - q.w);
-      const e = cand[Math.floor(Math.random() * Math.min(3, cand.length))];
-      inTree[skey(e.b.sc, e.b.sr)] = true;
-      edges.push([e.a, e.b]);
-    }
-    // 가끔 순환로 1개 추가 (디아블로식 우회로)
-    if (Math.random() < 0.55 && nRooms >= 6) {
-      const all = [];
-      for (let i = 0; i < chosen.length; i++) for (let j = i + 1; j < chosen.length; j++) {
-        const a = chosen[i], b = chosen[j];
-        if (roomDist(a, b) > 2) continue;
-        if (edges.some(e => (e[0] === a && e[1] === b) || (e[0] === b && e[1] === a))) continue;
-        all.push([a, b]);
-      }
-      if (all.length) edges.push(all[Math.floor(Math.random() * all.length)]);
-    }
-    // 그리드(0=벽, 1=바닥) : 방 3×3 타일(27×27m) + L자 복도(1타일 폭)
+  for (let attempt = 0; attempt < 220; attempt++) {
+    const N = (Math.random() < 0.5) ? 17 : 19;          // 17×17(146.2m) 또는 19×19(152.0m)
+    const T = N === 17 ? 8.6 : 8.0;
+    const C = N === 17 ? 5 : 6;                          // 세포 5×5 또는 6×6
+    const half = N * T / 2;
+    const ox = ARENA.x - half, oz = ARENA.z - half;
+    const tcx = (gx) => ARENA.x + (gx - N / 2 + 0.5) * T;
+    const tcz = (gz) => ARENA.z + (gz - N / 2 + 0.5) * T;
+
     const grid = new Uint8Array(N * N);
-    const roomOf = new Int8Array(N * N).fill(-1);
-    const rooms = chosen.map((s, i) => ({
-      idx: i, sc: s.sc, sr: s.sr, role: 'normal',
-      gx0: s.sc * 4, gz0: s.sr * 4, gx1: s.sc * 4 + 2, gz1: s.sr * 4 + 2,
-      cxTile: s.sc * 4 + 1, czTile: s.sr * 4 + 1,
-      cx: mazeTileCX(s.sc * 4 + 1), cz: mazeTileCZ(s.sr * 4 + 1),
-      seen: false, deg: 0,
-    }));
-    for (const r of rooms) {
-      for (let gz = r.gz0; gz <= r.gz1; gz++) for (let gx = r.gx0; gx <= r.gx1; gx++) { grid[gz * N + gx] = 1; roomOf[gz * N + gx] = r.idx; }
-      r.deg = adjOf(r).length;
+    const cellOf = new Int16Array(N * N).fill(-1);
+    const cells = [];
+    for (let j = 0; j < C; j++) for (let i = 0; i < C; i++) {
+      const gx = MAZE_CELL0 + i * MAZE_STEP, gz = MAZE_CELL0 + j * MAZE_STEP;
+      cells.push({ idx: j * C + i, i: i, j: j, gx: gx, gz: gz, cx: tcx(gx), cz: tcz(gz), deg: 0, distTiles: -1, role: 'normal', seen: false, edges: [] });
     }
-    // 복도 경로: 방-방 직선 관통 대신 '방 사이 복도 레인(행3/7 · 열3/7)'을 따라 꺾어 들어가는 미로형 통로
-    const carveH = (gz, c0, c1) => { for (let c = Math.min(c0, c1); c <= Math.max(c0, c1); c++) { const i = gz * N + c; if (!grid[i]) grid[i] = 1; } };
-    const carveV = (gx, r0, r1) => { for (let r = Math.min(r0, r1); r <= Math.max(r0, r1); r++) { const i = r * N + gx; if (!grid[i]) grid[i] = 1; } };
-    for (const e of edges) {
-      const scA = e[0].sc, srA = e[0].sr, scB = e[1].sc, srB = e[1].sr;
-      const ca = scA * 4 + 1, ra = srA * 4 + 1, cb = scB * 4 + 1, rb = srB * 4 + 1;
-      if (srA === srB) {
-        // 같은 행 — 위/아래 레인(행 3 또는 7) 경유
-        let lr;
-        if (srA === 0) lr = 3; else if (srA === 2) lr = 7; else lr = (Math.random() < 0.5 ? 3 : 7);
-        carveV(ca, ra, lr); carveH(lr, ca, cb); carveV(cb, lr, rb);
-      } else if (scA === scB) {
-        // 같은 열 — 좌/우 레인(열 3 또는 7) 경유
-        let lc;
-        if (scA === 0) lc = 3; else if (scA === 2) lc = 7; else lc = (Math.random() < 0.5 ? 3 : 7);
-        carveH(ra, ca, lc); carveV(lc, ra, rb); carveH(rb, lc, cb);
-      } else {
-        // 대각 — 사이 레인 교차점을 경유하는 Z자 통로
-        const lc = (scA < scB) ? (scA * 4 + 3) : (scA * 4 - 1);
-        const lr = (srA < srB) ? (srA * 4 + 3) : (srA * 4 - 1);
-        carveH(ra, ca, lc); carveV(lc, ra, lr); carveH(lr, lc, cb); carveV(cb, lr, rb);
-      }
-    }
-    // 입구 방: 코너/가장자리 슬롯 우선(데드엔드를 곁길 보물방으로 남기기 위해)
-    const edgeSlots = rooms.filter(r => !(r.sc === 1 && r.sr === 1));
-    const entRoom = (edgeSlots.length ? edgeSlots : rooms)[Math.floor(Math.random() * (edgeSlots.length ? edgeSlots.length : rooms.length))];
-    entRoom.role = 'entrance';
-    // 타일 BFS (입구 방 중앙 → 모든 방 중앙 최단거리)
-    const dist = new Int16Array(N * N).fill(-1);
-    const q = [entRoom.czTile * N + entRoom.cxTile]; dist[q[0]] = 0;
-    for (let qi = 0; qi < q.length; qi++) {
-      const cur = q[qi], cgx = cur % N, cgz = (cur / N) | 0;
-      for (const d of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-        const nx = cgx + d[0], nz = cgz + d[1]; if (nx < 0 || nz < 0 || nx >= N || nz >= N) continue;
-        const ni = nz * N + nx; if (!grid[ni] || dist[ni] >= 0) continue;
-        dist[ni] = dist[cur] + 1; q.push(ni);
-      }
-    }
-    // 모든 방 도달 가능해야 함
-    let reachOk = true;
-    for (const r of rooms) { r.distTiles = dist[r.czTile * N + r.cxTile]; if (r.distTiles < 0) { reachOk = false; break; } }
-    if (!reachOk) { G._mazeDbg = { stage: 'reach', attempt: attempt }; continue; }
-    // 보스 방 = 입구에서 타일 BFS 최단거리가 가장 먼 방 (동률이면 유클리드 먼 쪽)
-    let bossRoom = null;
-    for (const r of rooms) {
-      if (r === entRoom) continue;
-      if (!bossRoom || r.distTiles > bossRoom.distTiles || (r.distTiles === bossRoom.distTiles && Math.hypot(r.cx - entRoom.cx, r.cz - entRoom.cz) > Math.hypot(bossRoom.cx - entRoom.cx, bossRoom.cz - entRoom.cz))) bossRoom = r;
-    }
-    bossRoom.role = 'boss';
-    // 곁길 보물방 = 입구/보스 제외 · 슬롯 차수 1(막다른 끝) 우선, 없으면 가장 먼 방
-    const tCands = rooms.filter(r => r.role === 'normal');
-    let treRoom = null;
-    const leaves = tCands.filter(r => r.deg <= 1);
-    const pool = leaves.length ? leaves : tCands;
-    for (const r of pool) if (!treRoom || r.distTiles > treRoom.distTiles) treRoom = r;
-    if (treRoom) treRoom.role = 'treasure';
-    // 레이아웃 시그니처 — 직전과 완전히 같으면 다시 생성
-    const sig = Array.from(grid).join('') + '|' + rooms.map(r => r.role).join(',');
-    if (sig === prevSig && attempt < 70) { G._mazeDbg = { stage: 'sig', attempt: attempt }; continue; }
-    G._mazeDbg = { stage: 'ok', attempt: attempt, nRooms: nRooms };
-    const mz = {
-      n: N, T: MAZE_TILE, seed: Math.floor(Math.random() * 1e6),
-      grid: grid, roomOf: roomOf, rooms: rooms, entrance: entRoom, boss: bossRoom, treasure: treRoom,
-      sig: sig, seen: new Uint8Array(N * N), chests: [], _fadeKey: '', _lastTile: -1,
-      bossFound: false, treasureFound: false,
-      entry: { x: entRoom.cx, z: entRoom.cz + 2.4 },
-      portal: { x: entRoom.cx, z: entRoom.cz },
+    const cid = (i, j) => j * C + i;
+    const carveCell = (gx, gz, ci) => { grid[gz * N + gx] = 1; cellOf[gz * N + gx] = ci; };
+    for (const c of cells) carveCell(c.gx, c.gz, c.idx);
+    const openEdge = (a, b) => {
+      a.edges.push(b.idx); b.edges.push(a.idx); a.deg++; b.deg++;
+      const sx = Math.sign(b.gx - a.gx), sz = Math.sign(b.gz - a.gz);
+      carveCell(a.gx + sx, a.gz + sz, -1);              // 통로 1타일
+      carveCell(a.gx + 2 * sx, a.gz + 2 * sz, -1);      // 통로 2타일
     };
-    return mz;
+
+    // ---- 입구 세포: 세포 격자 경계(가장자리) 중 랜덤 ----
+    const boundary = cells.filter(c => c.i === 0 || c.j === 0 || c.i === C - 1 || c.j === C - 1);
+    const ent = boundary[Math.floor(Math.random() * boundary.length)];
+    ent.role = 'entrance';
+
+    // ---- 랜덤화 DFS(Recursive Backtracker) — 완벽 미로(트리) ----
+    const visited = new Uint8Array(C * C); visited[ent.idx] = 1;
+    const stack = [ent];
+    let treeEdges = 0;
+    while (stack.length) {
+      const cur = stack[stack.length - 1];
+      const nb = [];
+      for (const d of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const ni = cur.i + d[0], nj = cur.j + d[1];
+        if (ni < 0 || nj < 0 || ni >= C || nj >= C) continue;
+        const nid = cid(ni, nj); if (visited[nid]) continue;
+        nb.push(cells[nid]);
+      }
+      if (!nb.length) { stack.pop(); continue; }
+      const nx = nb[Math.floor(Math.random() * nb.length)];
+      visited[nx.idx] = 1; openEdge(cur, nx); treeEdges++;
+      stack.push(nx);
+    }
+
+    // ---- 브레이딩: 닫힌 벽 15~25% 를 열어 순환로(디아블로식 우회로) + 막다른 길 최소 4곳 유지 ----
+    const closed = [];
+    for (const a of cells) for (const d of [[1, 0], [0, 1]]) {
+      const ni = a.i + d[0], nj = a.j + d[1]; if (ni >= C || nj >= C) continue;
+      const b = cells[cid(ni, nj)];
+      if (a.edges.indexOf(b.idx) < 0) closed.push([a, b]);
+    }
+    for (let i = closed.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = closed[i]; closed[i] = closed[j]; closed[j] = t; }
+    const leavesNow = () => { let n = 0; for (const c of cells) if (c.deg === 1 && c.role !== 'entrance') n++; return n; };
+    const wantLoops = Math.max(1, Math.round(treeEdges * (0.15 + Math.random() * 0.10)));
+    let loops = 0;
+    for (const e of closed) {
+      if (loops >= wantLoops) break;
+      const a = e[0], b = e[1];
+      a.deg++; b.deg++;
+      const after = leavesNow();
+      a.deg--; b.deg--;
+      if (after < 4) continue;
+      openEdge(a, b); loops++;
+    }
+    if (leavesNow() < 4) continue;
+
+    // ---- 타일 BFS (입구 세포 → 모든 바닥 타일) ----
+    const bfs = () => {
+      const dist = new Int16Array(N * N).fill(-1);
+      const q = new Int32Array(N * N); let qh = 0, qt = 0;
+      const s = ent.gz * N + ent.gx; dist[s] = 0; q[qt++] = s;
+      while (qh < qt) {
+        const cur = q[qh++]; const cx = cur % N, cz = (cur / N) | 0, cd = dist[cur] + 1;
+        let ni;
+        if (cx + 1 < N) { ni = cur + 1; if (grid[ni] && dist[ni] < 0) { dist[ni] = cd; q[qt++] = ni; } }
+        if (cx > 0) { ni = cur - 1; if (grid[ni] && dist[ni] < 0) { dist[ni] = cd; q[qt++] = ni; } }
+        if (cz + 1 < N) { ni = cur + N; if (grid[ni] && dist[ni] < 0) { dist[ni] = cd; q[qt++] = ni; } }
+        if (cz > 0) { ni = cur - N; if (grid[ni] && dist[ni] < 0) { dist[ni] = cd; q[qt++] = ni; } }
+      }
+      return dist;
+    };
+    let dist = bfs();
+    let allReach = true;
+    for (let i = 0; i < N * N; i++) if (grid[i] && dist[i] < 0) { allReach = false; break; }
+    if (!allReach) continue;
+
+    // ---- 보스 세포 = 입구에서 타일 BFS 최단거리가 가장 먼 막다른 세포(deg 1) ----
+    const leaves1 = cells.filter(c => c.deg === 1 && c.role !== 'entrance');
+    let boss = null;
+    for (const c of leaves1) {
+      const dd = dist[c.gz * N + c.gx];
+      const de = Math.hypot(c.cx - ent.cx, c.cz - ent.cz);
+      if (!boss || dd > boss._dd || (dd === boss._dd && de > boss._de)) { boss = c; boss._dd = dd; boss._de = de; }
+    }
+    if (!boss) continue;
+    boss.role = 'boss';
+    // 보스 결전 터: 3×3 타일 개방 (세포 간격 3타일이라 옆 복도와 겹치지 않음 — 막다른 길 성질 유지)
+    for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
+      const gx = boss.gx + dx, gz = boss.gz + dz;
+      if (gx < 0 || gz < 0 || gx >= N || gz >= N) continue;
+      grid[gz * N + gx] = 1; cellOf[gz * N + gx] = boss.idx;
+    }
+    dist = bfs();
+    for (const c of cells) c.distTiles = dist[c.gz * N + c.gx];
+    let maxDist = 0; for (let i = 0; i < N * N; i++) if (dist[i] > maxDist) maxDist = dist[i];
+
+    // ---- 막다른 길 보상: 황금 보물상자 2~4곳 + 정예 매복 팩 1곳 ----
+    const leaves2 = cells.filter(c => c.deg === 1 && c.role === 'normal');
+    leaves2.sort((a, b) => b.distTiles - a.distTiles);
+    if (leaves2.length < 3) continue;
+    let nChest = 2 + (Math.random() < 0.55 ? 1 : 0) + (Math.random() < 0.22 ? 1 : 0);   // 2~4
+    nChest = Math.min(nChest, Math.max(2, leaves2.length - 1));
+    const chestCells = leaves2.slice(0, nChest);
+    for (const c of chestCells) c.role = 'treasure';
+    const rest = leaves2.slice(nChest);
+    const ambush = (rest.length && rest[0].distTiles >= 6) ? rest[0] : null;
+    if (ambush) ambush.role = 'ambush';
+
+    // ---- 레이아웃 시그니처 — 직전과 완전히 같으면 다시 생성 ----
+    const sig = Array.from(grid).join('') + '|' + N + '|' + cells.map(c => c.role[0]).join('');
+    if (sig === prevSig && attempt < 190) continue;
+
+    // 입구 아치 방향(미로 안쪽으로 열린 첫 통로) + 입구 스폰(포탈 뒤쪽)
+    let edx = 0, edz = -1;
+    if (ent.edges.length) {
+      const nb = cells[ent.edges[0]];
+      edx = Math.sign(nb.gx - ent.gx); edz = Math.sign(nb.gz - ent.gz);
+    }
+    const entry = { x: ent.cx - edx * T * 0.24, z: ent.cz - edz * T * 0.24 };
+    const bossArena = [];
+    for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) bossArena.push({ gx: boss.gx + dx, gz: boss.gz + dz, dx: dx, dz: dz });
+
+    G._mazeDbg = { stage: 'ok', attempt: attempt, n: N, cells: C * C, leaves: leaves2.length, loops: loops };
+    return {
+      n: N, T: T, C: C, half: half, ox: ox, oz: oz, seed: Math.floor(Math.random() * 1e6),
+      grid: grid, cellOf: cellOf, cells: cells, dist: dist, maxDist: maxDist,
+      entrance: ent, boss: boss, bossArena: bossArena, chestCells: chestCells, ambush: ambush,
+      leaves: leaves2, loops: loops, treeEdges: treeEdges, sig: sig,
+      seen: new Uint8Array(N * N), chests: [], _fadeKey: '', _lastTile: -1, _faded: 0,
+      bossFound: false, treasureFound: false, ambushFound: false,
+      entry: entry, portal: { x: ent.cx, z: ent.cz }, dir: { x: edx, z: edz },
+      wallTiles: [], wallIdxAt: null, caps: 0, decor: 0, wallTopMin: 9, wallTopMax: 0,
+    };
   }
   return null;
 }
@@ -17838,11 +17879,12 @@ function mazeHasLOS(x1, z1, x2, z2) {
   const dx = x2 - x1, dz = z2 - z1, d = Math.hypot(dx, dz);
   if (d < 0.01) return true;
   const steps = Math.ceil(d / 0.5);
+  const N = mz.n, T = mz.T, ox = mz.ox, oz = mz.oz;
   for (let i = 1; i < steps; i++) {
     const t = i / steps; const px = x1 + dx * t, pz = z1 + dz * t;
-    const gx = Math.floor((px - MAZE_OX()) / MAZE_TILE), gz = Math.floor((pz - MAZE_OZ()) / MAZE_TILE);
-    if (gx < 0 || gz < 0 || gx >= mz.n || gz >= mz.n) return false;
-    if (!mz.grid[gz * mz.n + gx]) return false;
+    const gx = Math.floor((px - ox) / T), gz = Math.floor((pz - oz) / T);
+    if (gx < 0 || gz < 0 || gx >= N || gz >= N) return false;
+    if (!mz.grid[gz * N + gx]) return false;
   }
   return true;
 }
@@ -17850,7 +17892,7 @@ function mazeHasLOS(x1, z1, x2, z2) {
 /* ---------- 벽 충돌: 원(r) vs 벽 타일 AABB 슬라이딩 (3패스) ---------- */
 function mazeResolve(x, z, r) {
   const mz = G.lairMaze; if (!mz || !mz.grid) return { x: x, z: z };
-  const N = mz.n, T = MAZE_TILE, ox = MAZE_OX(), oz = MAZE_OZ();
+  const N = mz.n, T = mz.T, ox = mz.ox, oz = mz.oz;
   if (!isFinite(x) || !isFinite(z)) { x = mz.entry.x; z = mz.entry.z; }
   r = Math.max(0.15, r || 0.6);
   x = clamp(x, ox + r + 0.04, ox + N * T - r - 0.04);
@@ -17886,218 +17928,464 @@ function mazeResolve(x, z, r) {
       const dd = (tx - x) * (tx - x) + (tz - z) * (tz - z);
       if (dd < bd) { bd = dd; best = c; }
     }
-    if (best >= 0) { x = ox + ((best % N) + 0.5) * T; z = oz + (((best / N) | 0) + 0.5) * T; }
+    if (best >= 0) { x = ox + ((best % N) + 0.5) * T; z = oz + ((best / N | 0) + 0.5) * T; }
   }
   return { x: x, z: z };
 }
 
-/* ---------- 미로 3D 자산 (부팅 워밍업에 1회 생성 · 신규 셰이더 0) ---------- */
-function mazeAssets() {
-  if (MAZE.assets) return MAZE.assets;
-  if (typeof envChiselBox !== 'function' || typeof envColumnGeo !== 'function' || typeof envMaterials !== 'function') return null;
-  const M1 = envMaterials(1);
+/* ==========================================================================
+   공용 자산 (바닥 · 포탈 · 상자 · 아치) — 부팅 워밍업에서 1회 생성
+   ========================================================================== */
+function mazeSharedAssets() {
+  if (MAZE.shared) return MAZE.shared;
   const A = {};
-  // 돌벽: 기존 유적 돌(envChiselBox + ruinStone) 재질 복제 — 같은 셰이더 프로그램 공유(인스턴스 색만 추가 → 워밍업으로 선컴파일)
-  A.wallGeo = envChiselBox(MAZE_TILE - 0.22, MAZE_H, MAZE_TILE - 0.22, 4242, 0.14);
-  A.wallMat = M1.ruinDark.clone(); A.wallMat.color.setHex(0xffffff); A.wallMat.name = 'mazeWall';
-  A.wallFadeMat = A.wallMat.clone(); A.wallFadeMat.transparent = true; A.wallFadeMat.depthWrite = false; A.wallFadeMat.opacity = 0.17; A.wallFadeMat.name = 'mazeWallFade';
-  A.pillarGeo = envColumnGeo(MAZE_H + 1.25, 0.86, 0.66, 5151, { flutes: 12, fluteDepth: 0.09, radial: 14, hseg: 8, uvV: 1.6, broken: true });
-  // 바닥: 기존 소굴 아레나 바닥 재질 복제(같은 프로그램) + 텍스처 반복 확대
+  MAZE.white = new THREE.Color(0xffffff);
+  MAZE.dummy = new THREE.Object3D();
+  // 바닥: 기존 소굴 아레나 바닥 재질 복제(같은 셰이더 프로그램) + 텍스처 반복 확대
   let floorMat;
   const fsrc = (G.world && G.world.arenaFloorMat) ? G.world.arenaFloorMat : null;
   if (fsrc) {
     floorMat = fsrc.clone();
-    if (floorMat.map) { floorMat.map = floorMat.map.clone(); floorMat.map.wrapS = floorMat.map.wrapT = THREE.RepeatWrapping; floorMat.map.repeat.set(26, 26); floorMat.map.needsUpdate = true; }
-    if (floorMat.bumpMap) { floorMat.bumpMap = floorMat.bumpMap.clone(); floorMat.bumpMap.wrapS = floorMat.bumpMap.wrapT = THREE.RepeatWrapping; floorMat.bumpMap.repeat.set(26, 26); floorMat.bumpMap.needsUpdate = true; }
+    if (floorMat.map) { floorMat.map = floorMat.map.clone(); floorMat.map.wrapS = floorMat.map.wrapT = THREE.RepeatWrapping; floorMat.map.repeat.set(48, 48); floorMat.map.needsUpdate = true; }
+    if (floorMat.bumpMap) { floorMat.bumpMap = floorMat.bumpMap.clone(); floorMat.bumpMap.wrapS = floorMat.bumpMap.wrapT = THREE.RepeatWrapping; floorMat.bumpMap.repeat.set(48, 48); floorMat.bumpMap.needsUpdate = true; }
     if (floorMat.roughnessMap) { floorMat.roughnessMap = floorMat.map || floorMat.roughnessMap; }
   } else {
     floorMat = new THREE.MeshStandardMaterial({ color: 0x6e5c62, roughness: 0.95, metalness: 0.02 });
   }
   floorMat.name = 'mazeFloor'; A.floorMat = floorMat;
-  A.floorGeo = new THREE.PlaneGeometry(MAZE_N * MAZE_TILE + 14, MAZE_N * MAZE_TILE + 14);
+  A.floorGeo = new THREE.PlaneGeometry(206, 206);
   // 탈출구 포탈 룬 링
-  A.portalGeo = new THREE.PlaneGeometry(6.2, 6.2);
-  A.portalMat = new THREE.MeshBasicMaterial({ map: TEX.runeCircleGold, color: 0xffd27a, transparent: true, opacity: 0.78, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false });
-  // 황금 보물상자 재질·지오 (공유 — 입장마다 새 지오/재질 생성 없음)
+  A.portalGeo = new THREE.PlaneGeometry(6.4, 6.4);
+  A.portalMat = new THREE.MeshBasicMaterial({ map: TEX.runeCircleGold, color: 0xffd27a, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false });
+  A.portalGlowMat = new THREE.SpriteMaterial({ map: TEX.glow, color: 0xffd27a, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.55, toneMapped: false, fog: false });
+  // 보스 결전 터 룬 원 (바닥 고정)
+  A.bossRuneMat = new THREE.MeshBasicMaterial({ map: TEX.runeCircleRed, color: 0xff6a4a, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false });
+  A.bossRuneGeo = new THREE.PlaneGeometry(20, 20);
+  // 황금 보물상자 (공유)
   A.chestGeo = new THREE.BoxGeometry(1.05, 0.8, 0.95);
   A.chestLidGeo = new THREE.BoxGeometry(1.12, 0.3, 1.02);
+  A.chestBandGeo = new THREE.BoxGeometry(1.08, 0.16, 0.99);
   A.chestMat = new THREE.MeshStandardMaterial({ color: 0xd9a94a, emissive: 0x6a4408, emissiveIntensity: 0.85, roughness: 0.38, metalness: 0.72 });
   A.chestDarkMat = new THREE.MeshStandardMaterial({ color: 0x3a2a18, emissive: 0x2a1a06, emissiveIntensity: 0.5, roughness: 0.7, metalness: 0.25 });
   A.chestGlowMat = new THREE.SpriteMaterial({ map: TEX.glow, color: 0xffc24a, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.62, toneMapped: false });
-  A.dummy = new THREE.Object3D();
-  MAZE.white = new THREE.Color(0xffffff);
-  MAZE.assets = A;
+  // 입구 아치 (공유 지오 — 재질·위치는 레이아웃마다 교체)
+  A.pillarGeo = envColumnGeo(5.4, 0.62, 0.5, 5511, { flutes: 10, fluteDepth: 0.09, radial: 12, hseg: 8, uvV: 1.6, broken: true });
+  A.lintelGeo = envChiselBox(7.6, 0.9, 0.95, 5521, 0.08);
+  MAZE.shared = A;
   return A;
 }
 
+/* ==========================================================================
+   지역별 절벽 자산 (envRockGeo · envMaterials(reg) 재사용 · 신규 셰이더 0)
+   ========================================================================== */
+const MAZE_REGION_CFG = {
+  1: { capProb: 0.38, decor: 'trees',   decorProb: 0.30, capMat: 'rock' },
+  2: { capProb: 0.36, decor: 'pillars', decorProb: 0.22, capMat: 'ruin' },
+  3: { capProb: 0.34, decor: 'fence',   decorProb: 0.40, capMat: 'rock' },
+  4: { capProb: 0.46, decor: 'none',    decorProb: 0.0,  capMat: 'stone' },
+  5: { capProb: 0.46, decor: 'ice',     decorProb: 0.34, capMat: 'stone' },
+  6: { capProb: 0.40, decor: 'basalt',  decorProb: 0.44, capMat: 'stoneDark' },
+};
+
+function mazeRegionAssets(reg) {
+  reg = (reg | 0) || 1;
+  if (MAZE.assetsByReg[reg]) return MAZE.assetsByReg[reg];
+  const M = envMaterials(reg);
+  const cfg = MAZE_REGION_CFG[reg] || MAZE_REGION_CFG[1];
+  const A = { reg: reg, cfg: cfg };
+  // 절벽 본체 4종 — 가로로 넓고 위로 1.06배 늘인 바위(envRockGeo 디테일 1 = 80트라이앵글)
+  A.cliffGeos = [0, 1, 2, 3].map(i => envRockGeo(6101 + reg * 37 + i * 13, 1, { squash: [1.30, 1.06, 1.30], freq: 1.16 + i * 0.07 }));
+  A.rockMat = M.rock;
+  const fade = M.rock.clone(); fade.transparent = true; fade.depthWrite = false; fade.opacity = 0.17; fade.name = 'mazeCliffFade';
+  A.rockFadeMat = fade;
+  // 봉우리(스파이어) 2종 — 절벽 위 실루엣
+  A.capGeos = [0, 1].map(i => envSpireGeo(1.0, 0.44, 0.08, 8101 + reg * 29 + i * 7, { radial: 6, hseg: 4, twist: 0.45 }));
+  A.capMat = M[cfg.capMat] || M.rock;
+  // 지역별 장식
+  A.decorDefs = [];
+  if (cfg.decor === 'trees') {
+    A.decorDefs.push({ geo: envTrunkGeo(9101, { r0: 1, r1: 0.34, bendX: 0.2, bendZ: 0.12, radial: 8, hseg: 6 }), mat: M.bark, cast: true, colored: true });
+    A.decorDefs.push({ geo: envCrossGeo(3, true, 1, 1), mat: envLeafMat('broad', { emissive: 0x0a140a }), cast: false, colored: true });
+    A.decorDefs.push({ geo: envCrossGeo(3, true, 1, 1), mat: envLeafMat('pine', { emissive: 0x08120a }), cast: false, colored: true });
+  } else if (cfg.decor === 'pillars') {
+    A.decorDefs.push({ geo: envColumnGeo(1.0, 0.34, 0.28, 9202, { radial: 10, hseg: 6, flutes: 10, fluteDepth: 0.1, broken: true }), mat: M.ruin, cast: true, colored: true });
+    A.decorDefs.push({ geo: envChiselBox(1.0, 1.0, 1.0, 9203, 0.05), mat: M.ruinDark, cast: true, colored: true });
+  } else if (cfg.decor === 'fence') {
+    A.decorDefs.push({ geo: envChiselBox(1.0, 1.0, 1.0, 9303, 0.025), mat: M.iron, cast: true, colored: false });
+  } else if (cfg.decor === 'ice') {
+    A.decorDefs.push({ geo: envSpireGeo(1.0, 0.34, 0.04, 9505, { radial: 5, hseg: 4, twist: 0.4 }), mat: M.ruin, cast: false, colored: true });
+  } else if (cfg.decor === 'basalt') {
+    A.decorDefs.push({ geo: envColumnGeo(1.0, 0.38, 0.32, 9606, { radial: 6, hseg: 4, flutes: 5, fluteDepth: 0.16, broken: true }), mat: M.stoneDark, cast: true, colored: true });
+  }
+  // 아치 재질(지역 석재)
+  A.archMat = M.ruin; A.archMatDark = M.ruinDark;
+  MAZE.assetsByReg[reg] = A;
+  return A;
+}
+
+/* 지역 절벽 그룹 — 절벽 4종(불투명+반투명 쌍둥이) · 봉우리 2종 · 장식 인스턴스 (입장 시 1회 생성) */
+function mazeRegionGroup(reg) {
+  reg = (reg | 0) || 1;
+  if (MAZE.regions[reg] && MAZE.regions[reg].group) return MAZE.regions[reg];
+  const A = mazeRegionAssets(reg);
+  const CAP = 512;
+  const g = new THREE.Group(); g.name = 'lairMazeCliffs' + reg; g.visible = false;
+  const R = { reg: reg, A: A, group: g, cap: CAP, cliff: [], cliffFade: [], caps: [], decor: [] };
+  for (let v = 0; v < A.cliffGeos.length; v++) {
+    const wo = new THREE.InstancedMesh(A.cliffGeos[v], A.rockMat, CAP);
+    wo.instanceMatrix.setUsage(THREE.DynamicDrawUsage); wo.castShadow = true; wo.receiveShadow = true; wo.frustumCulled = false; wo.name = 'mazeCliff' + v;
+    const wf = new THREE.InstancedMesh(A.cliffGeos[v], A.rockFadeMat, CAP);
+    wf.instanceMatrix.setUsage(THREE.DynamicDrawUsage); wf.castShadow = false; wf.receiveShadow = false; wf.frustumCulled = false; wf.name = 'mazeCliffFade' + v;
+    for (let i = 0; i < CAP; i++) { wo.setMatrixAt(i, MAZE_HIDDEN_M4); wf.setMatrixAt(i, MAZE_HIDDEN_M4); wo.setColorAt(i, MAZE.white); wf.setColorAt(i, MAZE.white); }
+    wo.count = 0; wf.count = 0;
+    g.add(wo, wf); R.cliff.push(wo); R.cliffFade.push(wf);
+  }
+  for (let v = 0; v < A.capGeos.length; v++) {
+    const m = new THREE.InstancedMesh(A.capGeos[v], A.capMat, CAP);
+    m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.castShadow = false; m.receiveShadow = false; m.frustumCulled = false; m.name = 'mazeCliffCap' + v;
+    for (let i = 0; i < CAP; i++) { m.setMatrixAt(i, MAZE_HIDDEN_M4); m.setColorAt(i, MAZE.white); }
+    m.count = 0; g.add(m); R.caps.push(m);
+  }
+  for (const d of A.decorDefs) {
+    const m = new THREE.InstancedMesh(d.geo, d.mat, CAP);
+    m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.castShadow = !!d.cast; m.receiveShadow = false; m.frustumCulled = false; m.name = 'mazeCliffDecor';
+    for (let i = 0; i < CAP; i++) { m.setMatrixAt(i, MAZE_HIDDEN_M4); if (d.colored) m.setColorAt(i, MAZE.white); }
+    m.count = 0; g.add(m); R.decor.push(m);
+  }
+  scene.add(g);
+  MAZE.regions[reg] = R;
+  return R;
+}
+
+/* ---------- 공용 그룹 (바닥 · 포탈 · 아치 · 보스 룬) ---------- */
 function mazeGroup() {
   if (MAZE.group && MAZE.group.parent) return MAZE.group;
-  const A = mazeAssets(); if (!A) return null;
+  const A = mazeSharedAssets(); if (!A) return null;
   const g = new THREE.Group(); g.name = 'lairMaze'; g.visible = false;
   const floor = new THREE.Mesh(A.floorGeo, A.floorMat); floor.rotation.x = -Math.PI / 2; floor.position.set(ARENA.x, 0.015, ARENA.z); floor.receiveShadow = true; floor.name = 'mazeFloor'; g.add(floor);
-  const MAXI = MAZE_N * MAZE_N;
-  const wallOpaque = new THREE.InstancedMesh(A.wallGeo, A.wallMat, MAXI); wallOpaque.instanceMatrix.setUsage(THREE.DynamicDrawUsage); wallOpaque.castShadow = false; wallOpaque.receiveShadow = true; wallOpaque.frustumCulled = false; wallOpaque.name = 'mazeWalls';
-  const wallFade = new THREE.InstancedMesh(A.wallGeo, A.wallFadeMat, MAXI); wallFade.instanceMatrix.setUsage(THREE.DynamicDrawUsage); wallFade.castShadow = false; wallFade.receiveShadow = false; wallFade.frustumCulled = false; wallFade.name = 'mazeWallsFade';
-  const pillarInst = new THREE.InstancedMesh(A.pillarGeo, A.wallMat, MAXI); pillarInst.instanceMatrix.setUsage(THREE.DynamicDrawUsage); pillarInst.castShadow = false; pillarInst.receiveShadow = true; pillarInst.frustumCulled = false; pillarInst.name = 'mazePillars';
-  for (let i = 0; i < MAXI; i++) { wallOpaque.setMatrixAt(i, MAZE_HIDDEN_M4); wallFade.setMatrixAt(i, MAZE_HIDDEN_M4); pillarInst.setMatrixAt(i, MAZE_HIDDEN_M4); wallOpaque.setColorAt(i, MAZE.white); wallFade.setColorAt(i, MAZE.white); pillarInst.setColorAt(i, MAZE.white); }
-  wallOpaque.count = 0; wallFade.count = 0; pillarInst.count = 0;
-  g.add(wallOpaque, wallFade, pillarInst);
   const portal = new THREE.Mesh(A.portalGeo, A.portalMat); portal.rotation.x = -Math.PI / 2; portal.position.set(ARENA.x, 0.07, ARENA.z); portal.name = 'mazePortal'; g.add(portal);
-  // 탈출구 표식 발광 스프라이트
-  const pglow = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX.glow, color: 0xffd27a, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.55, toneMapped: false, fog: false }));
-  pglow.scale.set(4.6, 4.6, 1); pglow.position.set(ARENA.x, 1.1, ARENA.z); pglow.name = 'mazePortalGlow'; g.add(pglow);
+  const pglow = new THREE.Sprite(A.portalGlowMat); pglow.scale.set(4.6, 4.6, 1); pglow.position.set(ARENA.x, 1.1, ARENA.z); pglow.name = 'mazePortalGlow'; g.add(pglow);
+  const bossRune = new THREE.Mesh(A.bossRuneGeo, A.bossRuneMat); bossRune.rotation.x = -Math.PI / 2; bossRune.position.set(ARENA.x, 0.06, ARENA.z); bossRune.name = 'mazeBossRune'; g.add(bossRune);
+  // 입구 아치 (2기둥 + 상인방 + 쐐기돌) — 레이아웃마다 위치·재질 갱신
+  const archMat0 = envMaterials(1).ruin;
+  const arch = new THREE.Group(); arch.name = 'mazeArch';
+  const pL = new THREE.Mesh(A.pillarGeo, archMat0); pL.position.set(-2.7, 0, 0); pL.castShadow = true;
+  const pR = new THREE.Mesh(A.pillarGeo, archMat0); pR.position.set(2.7, 0, 0); pR.castShadow = true;
+  const lint = new THREE.Mesh(A.lintelGeo, envMaterials(1).ruinDark); lint.position.set(0, 5.45, 0); lint.castShadow = true;
+  arch.add(pL, pR, lint); g.add(arch);
   scene.add(g);
-  MAZE.group = g;
-  MAZE.wallOpaque = wallOpaque; MAZE.wallFade = wallFade; MAZE.pillarInst = pillarInst; MAZE.portal = portal; MAZE.portalGlow = pglow;
+  MAZE.group = g; MAZE.portal = portal; MAZE.portalGlow = pglow; MAZE.bossRune = bossRune; MAZE.arch = { group: arch, pL: pL, pR: pR, lint: lint };
   return g;
 }
 
-/* warmupShaders() 에서 호출 — 미로 재질(불투명/반투명 인스턴스 · 바닥 · 상자 · 포탈)을 로딩 중에 선컴파일 */
+/* warmupShaders() 에서 호출 — 6개 지역 절벽 + 공용(바닥·상자·포탈·아치·룬)을 로딩 중에 선컴파일 */
 function mazeWarmupAdd(warm) {
   if (!warm) return 0;
-  let A = null; try { A = mazeAssets(); } catch (e) { A = null; }
-  if (!A) return 0;
-  const g = new THREE.BoxGeometry(0.01, 0.01, 0.01);
   let n = 0;
+  const g = new THREE.BoxGeometry(0.01, 0.01, 0.01);
   try {
-    const w1 = new THREE.InstancedMesh(A.wallGeo, A.wallMat, 1); w1.setColorAt(0, MAZE.white); w1.frustumCulled = false; w1.castShadow = false; w1.receiveShadow = true; warm.add(w1); n++;
-    const w2 = new THREE.InstancedMesh(A.wallGeo, A.wallFadeMat, 1); w2.setColorAt(0, MAZE.white); w2.frustumCulled = false; w2.castShadow = false; w2.receiveShadow = false; warm.add(w2); n++;
-    const w3 = new THREE.InstancedMesh(A.pillarGeo, A.wallMat, 1); w3.setColorAt(0, MAZE.white); w3.frustumCulled = false; w3.castShadow = false; w3.receiveShadow = true; warm.add(w3); n++;
+    const A = mazeSharedAssets();
     const fm = new THREE.Mesh(g, A.floorMat); fm.frustumCulled = false; warm.add(fm); n++;
     const cm = new THREE.Mesh(g, A.chestMat); cm.frustumCulled = false; warm.add(cm); n++;
     const cm2 = new THREE.Mesh(g, A.chestDarkMat); cm2.frustumCulled = false; warm.add(cm2); n++;
     const pm = new THREE.Mesh(g, A.portalMat); pm.frustumCulled = false; warm.add(pm); n++;
+    const bm = new THREE.Mesh(g, A.bossRuneMat); bm.frustumCulled = false; warm.add(bm); n++;
     const sg = new THREE.Sprite(A.chestGlowMat); sg.scale.set(0.01, 0.01, 1); warm.add(sg); n++;
+    const sg2 = new THREE.Sprite(A.portalGlowMat); sg2.scale.set(0.01, 0.01, 1); warm.add(sg2); n++;
+    const am = new THREE.Mesh(g, envMaterials(1).ruin); am.frustumCulled = false; am.castShadow = true; warm.add(am); n++;
+    const amd = new THREE.Mesh(g, envMaterials(1).ruinDark); amd.frustumCulled = false; amd.castShadow = true; warm.add(amd); n++;
   } catch (e) {}
+  for (let reg = 1; reg <= 6; reg++) {
+    try {
+      const A = mazeRegionAssets(reg);
+      const w1 = new THREE.InstancedMesh(A.cliffGeos[0], A.rockMat, 1); w1.setColorAt(0, MAZE.white); w1.frustumCulled = false; w1.castShadow = true; w1.receiveShadow = true; warm.add(w1); n++;
+      const w2 = new THREE.InstancedMesh(A.cliffGeos[0], A.rockFadeMat, 1); w2.setColorAt(0, MAZE.white); w2.frustumCulled = false; w2.castShadow = false; w2.receiveShadow = false; warm.add(w2); n++;
+      const w3 = new THREE.InstancedMesh(A.capGeos[0], A.capMat, 1); w3.setColorAt(0, MAZE.white); w3.frustumCulled = false; w3.castShadow = false; w3.receiveShadow = false; warm.add(w3); n++;
+      for (const d of A.decorDefs) {
+        const wd = new THREE.InstancedMesh(d.geo, d.mat, 1); if (d.colored) wd.setColorAt(0, MAZE.white);
+        wd.frustumCulled = false; wd.castShadow = !!d.cast; wd.receiveShadow = false; warm.add(wd); n++;
+      }
+      const am2 = new THREE.Mesh(g, A.archMat); am2.frustumCulled = false; am2.castShadow = true; warm.add(am2); n++;
+      const amd2 = new THREE.Mesh(g, A.archMatDark); amd2.frustumCulled = false; amd2.castShadow = true; warm.add(amd2); n++;
+      const am3 = new THREE.Mesh(g, A.archMat); am3.frustumCulled = false; am3.castShadow = true; am3.receiveShadow = true; warm.add(am3); n++;   // 절벽(그림자 받음) depth 변형
+    } catch (e) {}
+  }
   return n;
 }
 
-/* ---------- 레이아웃 → 인스턴스 행렬·색 적용 ---------- */
+/* ==========================================================================
+   레이아웃 → 절벽 인스턴스 · 장식 · 포탈 · 아치 · 보스 룬 배치
+   ========================================================================== */
 function mazeApplyLayout(mz, theme) {
-  const A = mazeAssets(); const g = mazeGroup(); if (!A || !g) return;
-  const N = mz.n, T = mz.T;
-  const wallTiles = [], pillarTiles = [];
-  for (let gz = 0; gz < N; gz++) for (let gx = 0; gx < N; gx++) {
-    if (mz.grid[gz * N + gx]) continue;
-    let near = false;
-    for (let dz = -1; dz <= 1 && !near; dz++) for (let dx = -1; dx <= 1; dx++) {
-      const nx = gx + dx, nz = gz + dz; if (nx < 0 || nz < 0 || nx >= N || nz >= N) continue;
-      if (mz.grid[nz * N + nx]) { near = true; break; }
+  const A = mazeSharedAssets(); const g = mazeGroup(); if (!A || !g) return;
+  const reg = (mz.run && mz.run.region) || G.region || 1;
+  const R = mazeRegionGroup(reg);
+  for (const k in MAZE.regions) { const Rk = MAZE.regions[k]; if (Rk && Rk.group) Rk.group.visible = (Rk === R); }
+  const N = mz.n, T = mz.T, seed = mz.seed;
+  const dummy = MAZE.dummy;
+  const isFloor = (gx, gz) => gx >= 0 && gz >= 0 && gx < N && gz < N && !!mz.grid[gz * N + gx];
+  // ---- 벽 타일 수집: near(바닥에 인접) / back(near 뒤 2번째 층) ----
+  const near = [], back = [];
+  const nearMap = new Uint8Array((N + 2) * (N + 2));
+  for (let gz = -1; gz <= N; gz++) for (let gx = -1; gx <= N; gx++) {
+    if (isFloor(gx, gz)) continue;
+    let adj = false;
+    for (let dz = -1; dz <= 1 && !adj; dz++) for (let dx = -1; dx <= 1; dx++) {
+      if (!dx && !dz) continue;
+      if (isFloor(gx + dx, gz + dz)) { adj = true; break; }
     }
-    if (!near) continue;
-    wallTiles.push(gz * N + gx);
-    if (((gx * 7 + gz * 13) % 5) === 0) pillarTiles.push(gz * N + gx);
+    if (adj) { near.push({ gx: gx, gz: gz }); nearMap[(gz + 1) * (N + 2) + (gx + 1)] = 1; }
   }
-  mz.wallTiles = wallTiles; mz.pillarTiles = pillarTiles;
-  mz.wallIdxOf = {}; mz.wallMats = [];
-  const d = A.dummy;
-  const wo = MAZE.wallOpaque, wf = MAZE.wallFade, pi = MAZE.pillarInst;
-  for (let i = 0; i < wallTiles.length; i++) {
-    const ti = wallTiles[i], gx = ti % N, gz = (ti / N) | 0;
-    const p = mazeHash(gx, gz, mz.seed);
-    d.position.set(mazeTileCX(gx), MAZE_H * 0.5 - 0.12, mazeTileCZ(gz));
-    d.rotation.set(0, (p - 0.5) * 0.06, 0);
-    d.scale.set(1, 0.94 + p * 0.14, 1);
-    d.updateMatrix();
-    const m = d.matrix.clone(); mz.wallMats.push(m);
-    wo.setMatrixAt(i, m); wf.setMatrixAt(i, MAZE_HIDDEN_M4);
-    mz.wallIdxOf[ti] = i;
+  for (let gz = 0; gz < N; gz++) for (let gx = 0; gx < N; gx++) {
+    if (isFloor(gx, gz)) continue;
+    if (nearMap[(gz + 1) * (N + 2) + (gx + 1)]) continue;
+    let adj = false;
+    for (let dz = -1; dz <= 1 && !adj; dz++) for (let dx = -1; dx <= 1; dx++) {
+      if (!dx && !dz) continue;
+      const nx = gx + dx, nz = gz + dz;
+      if (nx < -1 || nz < -1 || nx > N || nz > N) continue;
+      if (nearMap[(nz + 1) * (N + 2) + (nx + 1)]) { adj = true; break; }
+    }
+    if (adj) back.push({ gx: gx, gz: gz });
   }
-  wo.count = wallTiles.length; wf.count = wallTiles.length; wo.visible = true; wf.visible = true;
-  wo.instanceMatrix.needsUpdate = true; wf.instanceMatrix.needsUpdate = true;
-  for (let i = 0; i < pillarTiles.length; i++) {
-    const ti = pillarTiles[i], gx = ti % N, gz = (ti / N) | 0;
-    const p = mazeHash(gx + 7, gz + 3, mz.seed);
-    d.position.set(mazeTileCX(gx), 0, mazeTileCZ(gz));
-    d.rotation.set(0, p * TAU, 0);
-    d.scale.set(0.9 + p * 0.16, 0.96 + p * 0.1, 0.9 + p * 0.16);
-    d.updateMatrix();
-    pi.setMatrixAt(i, d.matrix);
+  // ---- 인스턴스 버킷 준비 ----
+  const NV = R.cliff.length;
+  const buckets = []; for (let v = 0; v < NV; v++) buckets.push([]);
+  const capBuckets = R.caps.map(() => []);
+  const decBuckets = R.decor.map(() => []);
+  mz.wallTiles = []; mz.wallIdxAt = new Int32Array((N + 2) * (N + 2)).fill(-1);
+  let topMin = 9e9, topMax = 0;
+  const col = new THREE.Color();
+  const pushCliff = (gx, gz, isNear) => {
+    const h1 = mazeHash(gx * 1.31 + 3, gz * 1.73 + 7, seed);
+    const h2 = mazeHash(gx * 2.17 + 11, gz * 1.19 + 5, seed);
+    const h3 = mazeHash(gx * 1.57 + 1, gz * 2.41 + 9, seed);
+    const v = Math.min(NV - 1, Math.floor(mazeHash(gx + 13, gz + 17, seed) * NV));
+    const tcx = mazeTileCX(gx), tcz = mazeTileCZ(gz);
+    let s, ky, yOff, bright;
+    if (isNear) {
+      s = T * (0.45 + h1 * 0.07);              // 가로 반폭 ≈ 0.69~0.85T → 옆 타일 절벽과 자연스럽게 겹침
+      ky = 0.98 + h2 * 0.14;                   // 세로 늘림 → 꼭대기 5.5~8.0m
+      yOff = 1.10 + h3 * 0.50;                 // 중심 높이
+      bright = 0.80 + h1 * 0.24;
+    } else {
+      s = T * (0.47 + h1 * 0.10);
+      ky = 1.04 + h2 * 0.26;
+      yOff = 1.25 + h3 * 0.75;
+      bright = 0.58 + h1 * 0.20;
+    }
+    const sy = s * ky;
+    const x = tcx + (h2 - 0.5) * T * 0.16, z = tcz + (h3 - 0.5) * T * 0.16;
+    dummy.position.set(x, yOff, z);
+    dummy.rotation.set((h1 - 0.5) * 0.16, h3 * TAU, (h2 - 0.5) * 0.16);
+    dummy.scale.set(s * (0.94 + h3 * 0.14), sy, s * (0.94 + h2 * 0.14));
+    dummy.updateMatrix();
+    const top = yOff + 1.25 * sy;
+    const idx = buckets[v].length;
+    buckets[v].push({ m: dummy.matrix.clone(), color: col.setRGB(Math.min(1.15, bright), Math.min(1.15, bright), Math.min(1.15, bright)).clone() });
+    if (isNear) {
+      const wi = mz.wallTiles.length;
+      mz.wallTiles.push({ gx: gx, gz: gz, v: v, i: idx, mx: dummy.matrix.clone(), top: top });
+      mz.wallIdxAt[(gz + 1) * (N + 2) + (gx + 1)] = wi;
+      if (top < topMin) topMin = top;
+      if (top > topMax) topMax = top;
+    }
+    return top;
+  };
+  // near 절벽(반투명 쌍둥이 추적 대상)
+  for (const t of near) pushCliff(t.gx, t.gz, true);
+  // back 절벽(뒷층 실루엣)
+  for (const t of back) pushCliff(t.gx, t.gz, false);
+  for (let v = 0; v < NV; v++) {
+    const arr = buckets[v]; const wo = R.cliff[v], wf = R.cliffFade[v];
+    for (let i = 0; i < arr.length; i++) { wo.setMatrixAt(i, arr[i].m); wo.setColorAt(i, arr[i].color); wf.setMatrixAt(i, MAZE_HIDDEN_M4); wf.setColorAt(i, arr[i].color); }
+    wo.count = arr.length; wf.count = arr.length; wo.visible = arr.length > 0; wf.visible = arr.length > 0;
+    wo.instanceMatrix.needsUpdate = true; wf.instanceMatrix.needsUpdate = true;
+    if (wo.instanceColor) wo.instanceColor.needsUpdate = true;
+    if (wf.instanceColor) wf.instanceColor.needsUpdate = true;
   }
-  pi.count = pillarTiles.length; pi.visible = pillarTiles.length > 0; pi.instanceMatrix.needsUpdate = true;
-  // 포탈(탈출구) 위치
-  mz.portal = { x: mazeTileCX(mz.entrance.cxTile), z: mazeTileCZ(mz.entrance.czTile) };
+  // ---- 절벽 위 봉우리 + 지역 장식 ----
+  const cfg = R.A.cfg;
+  const capGeoN = R.caps.length;
+  const leafCols = [0xffffff, 0xd4e8d0, 0xb8d8b8, 0xe6f2dc];
+  for (let wi = 0; wi < mz.wallTiles.length; wi++) {
+    const w = mz.wallTiles[wi];
+    const h1 = mazeHash(w.gx * 1.91 + 23, w.gz * 1.33 + 29, seed);
+    const h2 = mazeHash(w.gx * 2.53 + 31, w.gz * 1.71 + 37, seed);
+    const h3 = mazeHash(w.gx * 1.11 + 41, w.gz * 2.27 + 43, seed);
+    const tcx = mazeTileCX(w.gx), tcz = mazeTileCZ(w.gz);
+    const top = w.top;
+    if (h1 < cfg.capProb) {
+      const ci = Math.floor(h2 * capGeoN) % capGeoN;
+      const sh = 1.5 + h3 * 0.9;
+      const hh = 2.4 + h2 * 1.9;
+      dummy.position.set(tcx + (h2 - 0.5) * T * 0.24, top - 1.1, tcz + (h3 - 0.5) * T * 0.24);
+      dummy.rotation.set((h1 - 0.5) * 0.2, h2 * TAU, (h3 - 0.5) * 0.2);
+      dummy.scale.set(sh, hh, sh); dummy.updateMatrix();
+      const bright = 0.78 + h1 * 0.24;
+      capBuckets[ci].push({ m: dummy.matrix.clone(), color: col.setRGB(bright, bright, bright).clone() });
+    }
+    if (h2 < cfg.decorProb && R.decor.length) {
+      if (cfg.decor === 'trees') {
+        // R1: 절벽 위 울창한 나무 — 줄기 + 활엽/침엽 수관
+        const tr = 0.34 + h3 * 0.16, th = 4.2 + h1 * 2.4;
+        dummy.position.set(tcx + (h3 - 0.5) * T * 0.26, top - 1.3, tcz + (h1 - 0.5) * T * 0.26);
+        dummy.rotation.set((h2 - 0.5) * 0.1, h3 * TAU, (h1 - 0.5) * 0.1);
+        dummy.scale.set(tr, th, tr); dummy.updateMatrix();
+        decBuckets[0].push({ m: dummy.matrix.clone(), color: col.setRGB(1, 1, 1).clone() });
+        const isPine = h3 > 0.52;
+        const cs = 3.6 + h2 * 2.2, ch = 3.0 + h1 * 1.6;
+        dummy.position.set(dummy.position.x, top - 1.3 + th * 0.58, dummy.position.z);
+        dummy.rotation.set(0, h1 * TAU, 0);
+        dummy.scale.set(cs, ch, cs); dummy.updateMatrix();
+        const lc = leafCols[Math.floor(h2 * leafCols.length) % leafCols.length];
+        col.setHex(lc);
+        decBuckets[isPine ? 2 : 1].push({ m: dummy.matrix.clone(), color: col.clone() });
+      } else if (cfg.decor === 'pillars') {
+        // R2: 절벽 위 부서진 유적 석주 + 석괴
+        if (h3 < 0.6) {
+          const ph = 2.2 + h2 * 2.6;
+          dummy.position.set(tcx + (h2 - 0.5) * T * 0.28, top - 1.0, tcz + (h3 - 0.5) * T * 0.28);
+          dummy.rotation.set((h1 - 0.5) * 0.22, h2 * TAU, (h3 - 0.5) * 0.22);
+          dummy.scale.set(1.9 + h1 * 0.9, ph, 1.9 + h3 * 0.9); dummy.updateMatrix();
+          const br = 0.8 + h2 * 0.25;
+          decBuckets[0].push({ m: dummy.matrix.clone(), color: col.setRGB(br, br, br).clone() });
+        } else {
+          const bs = 2.0 + h2 * 1.6;
+          dummy.position.set(tcx + (h1 - 0.5) * T * 0.3, top - 0.8, tcz + (h2 - 0.5) * T * 0.3);
+          dummy.rotation.set((h3 - 0.5) * 0.4, h1 * TAU, (h2 - 0.5) * 0.4);
+          dummy.scale.set(bs * 1.3, bs * 0.7, bs); dummy.updateMatrix();
+          decBuckets[1].push({ m: dummy.matrix.clone(), color: col.setRGB(0.86, 0.9, 0.86).clone() });
+        }
+      } else if (cfg.decor === 'fence') {
+        // R3: 절벽 위 암흑 철책 — 창살 3개 + 가로대
+        const fx = tcx + (h3 - 0.5) * T * 0.2, fz = tcz + (h1 - 0.5) * T * 0.2, fy = top - 0.9;
+        const fb = 0.7 + h2 * 0.35;
+        const horiz = h1 > 0.5;
+        for (let k = -1; k <= 1; k++) {
+          dummy.position.set(fx + (horiz ? k * 0.85 : 0), fy + 1.5, fz + (horiz ? 0 : k * 0.85));
+          dummy.rotation.set(0, horiz ? 0 : Math.PI / 2, (h3 - 0.5) * 0.1);
+          dummy.scale.set(0.16, 3.1 + h2 * 0.7, 0.16); dummy.updateMatrix();
+          decBuckets[0].push({ m: dummy.matrix.clone(), color: null });
+        }
+        dummy.position.set(fx, fy + 2.35, fz); dummy.rotation.set(0, horiz ? 0 : Math.PI / 2, 0);
+        dummy.scale.set(2.6, 0.16, 0.16); dummy.updateMatrix();
+        decBuckets[0].push({ m: dummy.matrix.clone(), color: null });
+      } else if (cfg.decor === 'ice') {
+        // R5: 절벽 위 얼음 결정 첨탑
+        const sh = 1.4 + h3 * 1.0, hh = 2.6 + h2 * 2.4;
+        dummy.position.set(tcx + (h2 - 0.5) * T * 0.26, top - 1.0, tcz + (h3 - 0.5) * T * 0.26);
+        dummy.rotation.set((h1 - 0.5) * 0.34, h2 * TAU, (h3 - 0.5) * 0.34);
+        dummy.scale.set(sh, hh, sh); dummy.updateMatrix();
+        const br = 0.84 + h1 * 0.22;
+        decBuckets[0].push({ m: dummy.matrix.clone(), color: col.setRGB(br * 0.9, br * 0.97, br).clone() });
+      } else if (cfg.decor === 'basalt') {
+        // R6: 절벽 위 현무암 주상절리 기둥 2~3개
+        const nb = 2 + (h3 > 0.55 ? 1 : 0);
+        for (let k = 0; k < nb; k++) {
+          const hk = mazeHash(w.gx * 3 + k * 7, w.gz * 3 + k * 5, seed);
+          const bh = 2.0 + hk * 3.2;
+          dummy.position.set(tcx + (hk - 0.5) * T * 0.3, top - 1.1, tcz + (h2 - 0.5) * T * 0.3);
+          dummy.rotation.set((hk - 0.5) * 0.08, hk * TAU, (h3 - 0.5) * 0.08);
+          dummy.scale.set(1.5 + hk * 0.7, bh, 1.5 + h2 * 0.7); dummy.updateMatrix();
+          const br = 0.8 + hk * 0.25;
+          decBuckets[0].push({ m: dummy.matrix.clone(), color: col.setRGB(br, br, br * 1.02).clone() });
+        }
+      }
+    }
+  }
+  let capCount = 0, decCount = 0;
+  for (let v = 0; v < R.caps.length; v++) {
+    const arr = capBuckets[v], m = R.caps[v];
+    for (let i = 0; i < arr.length; i++) { m.setMatrixAt(i, arr[i].m); m.setColorAt(i, arr[i].color); }
+    m.count = arr.length; m.visible = arr.length > 0; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true;
+    capCount += arr.length;
+  }
+  for (let v = 0; v < R.decor.length; v++) {
+    const arr = decBuckets[v], m = R.decor[v], d = R.A.decorDefs[v];
+    for (let i = 0; i < arr.length; i++) { m.setMatrixAt(i, arr[i].m); if (d.colored) m.setColorAt(i, arr[i].color || MAZE.white); }
+    m.count = arr.length; m.visible = arr.length > 0; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true;
+    decCount += arr.length;
+  }
+  mz.wallNear = near.length; mz.wallBack = back.length; mz.caps = capCount; mz.decor = decCount;
+  mz.wallTopMin = topMin < 9e8 ? topMin : 0; mz.wallTopMax = topMax;
+  mz.region = reg;
+
+  // ---- 포탈(탈출구) · 입구 아치 · 보스 룬 위치 ----
+  mz.portal = { x: mz.entrance.cx, z: mz.entrance.cz };
   MAZE.portal.position.set(mz.portal.x, 0.07, mz.portal.z);
-  MAZE.portalGlow.position.set(mz.portal.x, 1.15, mz.portal.z);
-  mz._fadeKey = ''; mz._lastTile = -1;
+  MAZE.portalGlow.position.set(mz.portal.x, 1.2, mz.portal.z);
+  const dirx = mz.dir ? mz.dir.x : 0, dirz = mz.dir ? mz.dir.z : -1;
+  const arch = MAZE.arch;
+  arch.group.position.set(mz.entrance.cx + dirx * T * 0.26, 0, mz.entrance.cz + dirz * T * 0.26);
+  arch.group.rotation.y = Math.atan2(dirx, dirz);     // 아치 평면이 진행 방향과 수직
+  arch.pL.material = R.A.archMat; arch.pR.material = R.A.archMat; arch.lint.material = R.A.archMatDark;
+  MAZE.bossRune.position.set(mz.boss.cx, 0.06, mz.boss.cz);
+  MAZE.bossRune.visible = true;
+  mz._fadeKey = '__init'; mz._lastTile = -1;
   mazeThemeApply(theme || null);
   mazeRevealEntrance(mz);
 }
 
-/* 테마 색을 돌벽 인스턴스·바닥·포탈에 반영 (라이트 추가·삭제 없음) */
+/* 테마 색을 바닥·포탈·보스 룬에 반영 (라이트 추가·삭제 없음 · 지역 절벽 색은 지역 재질 그대로) */
 function mazeThemeApply(theme) {
-  const A = MAZE.assets; const mz = G.lairMaze; if (!A || !mz) return;
+  const A = MAZE.shared; const mz = G.lairMaze; if (!A || !mz) return;
   theme = theme || mz.theme || null;
   mz.theme = theme;
   const acc = new THREE.Color(theme ? theme.acc : 0xff6a4a);
   const fogC = new THREE.Color(theme ? theme.fog : 0x2a1010);
-  const wallBase = acc.clone().lerp(fogC, 0.42).multiplyScalar(0.86);
-  const N = mz.n;
-  const wo = MAZE.wallOpaque, wf = MAZE.wallFade, pi = MAZE.pillarInst;
-  const col = new THREE.Color();
-  const wt = mz.wallTiles || [];
-  for (let i = 0; i < wt.length; i++) {
-    const ti = wt[i], gx = ti % N, gz = (ti / N) | 0;
-    const p = mazeHash(gx + 11, gz + 5, mz.seed);
-    col.copy(wallBase).multiplyScalar(0.78 + p * 0.42);
-    wo.setColorAt(i, col); wf.setColorAt(i, col);
-  }
-  if (wo.instanceColor) wo.instanceColor.needsUpdate = true;
-  if (wf.instanceColor) wf.instanceColor.needsUpdate = true;
-  const pts = mz.pillarTiles || [];
-  for (let i = 0; i < pts.length; i++) {
-    const ti = pts[i], gx = ti % N, gz = (ti / N) | 0;
-    const p = mazeHash(gx + 3, gz + 9, mz.seed);
-    col.copy(acc).lerp(fogC, 0.5).multiplyScalar(0.82 + p * 0.3);
-    pi.setColorAt(i, col);
-  }
-  if (pi.instanceColor) pi.instanceColor.needsUpdate = true;
-  // 바닥 색: 테마 안개색을 약간 밝힌 돌색
   A.floorMat.color.copy(fogC).lerp(new THREE.Color(0x9a8a8e), 0.72).multiplyScalar(0.92);
-  // 포탈 색: 테마 강조색
   A.portalMat.color.copy(acc).lerp(new THREE.Color(0xfff0c8), 0.25);
   if (MAZE.portalGlow && MAZE.portalGlow.material) MAZE.portalGlow.material.color.copy(acc);
+  A.bossRuneMat.color.copy(acc).lerp(new THREE.Color(0xff5a4a), 0.4);
 }
 
-/* ---------- 시야 가림 벽 투명화 (카메라~영웅 선분 가로막는 벽 인스턴스 → 반투명 쌍둥이로 이전) ---------- */
+/* ---------- 시야 가림 절벽 투명화 (카메라~영웅 선분 가로막는 절벽 타일 → 반투명 쌍둥이로 이전) ---------- */
 function mazeUpdateFade() {
   if (!mazeActive()) return;
   const mz = G.lairMaze; if (!mz || !mz.wallTiles || !mz.wallTiles.length) return;
   const cam = camera, h = G.hero; if (!cam || !h) return;
+  const R = MAZE.regions[mz.region]; if (!R) return;
   const cx = cam.position.x, cz = cam.position.z, hx = h.pos.x, hz = h.pos.z;
-  const N = mz.n, T = mz.T, ox = MAZE_OX(), oz = MAZE_OZ();
+  const N = mz.n, T = mz.T, ox = mz.ox, oz = mz.oz;
   const dist = Math.hypot(hx - cx, hz - cz);
-  const steps = Math.max(3, Math.ceil(dist / 1.1));
+  const steps = Math.max(3, Math.ceil(dist / 1.0));
   const want = [];
+  const addTile = (gx, gz) => {
+    if (gx < -1 || gz < -1 || gx > N || gz > N) return;
+    const wi = mz.wallIdxAt[(gz + 1) * (N + 2) + (gx + 1)];
+    if (wi >= 0 && want.indexOf(wi) < 0) want.push(wi);
+  };
+  // 카메라가 벽 타일 안에 들어간 경우도 포함
+  addTile(Math.floor((cx - ox) / T), Math.floor((cz - oz) / T));
   for (let s = 1; s < steps; s++) {
     const t = s / steps;
-    const px = cx + (hx - cx) * t, pz = cz + (hz - cz) * t;
-    const gx = Math.floor((px - ox) / T), gz = Math.floor((pz - oz) / T);
-    if (gx < 0 || gz < 0 || gx >= N || gz >= N) continue;
-    const ti = gz * N + gx;
-    if (mz.wallIdxOf[ti] === undefined) continue;
-    if (want.indexOf(ti) < 0) want.push(ti);
+    addTile(Math.floor((cx + (hx - cx) * t - ox) / T), Math.floor((cz + (hz - cz) * t - oz) / T));
   }
   const key = want.slice().sort((a, b) => a - b).join(',');
   if (key === mz._fadeKey) return;
-  mz._fadeKey = key;
-  const wo = MAZE.wallOpaque, wf = MAZE.wallFade; if (!wo || !wf) return;
-  const wt = mz.wallTiles, mats = mz.wallMats;
+  mz._fadeKey = key; mz._faded = want.length;
+  const wo = R.cliff, wf = R.cliffFade;
+  const wt = mz.wallTiles;
+  // 추적 타일만 opaque/fade 전환 (back 타일은 고정)
   for (let i = 0; i < wt.length; i++) {
-    const on = want.indexOf(wt[i]) >= 0;
-    if (on) { wo.setMatrixAt(i, MAZE_HIDDEN_M4); wf.setMatrixAt(i, mats[i]); }
-    else { wo.setMatrixAt(i, mats[i]); wf.setMatrixAt(i, MAZE_HIDDEN_M4); }
+    const w = wt[i];
+    const on = want.indexOf(i) >= 0;
+    if (on) { wo[w.v].setMatrixAt(w.i, MAZE_HIDDEN_M4); wf[w.v].setMatrixAt(w.i, w.mx); }
+    else { wo[w.v].setMatrixAt(w.i, w.mx); wf[w.v].setMatrixAt(w.i, MAZE_HIDDEN_M4); }
   }
-  wo.instanceMatrix.needsUpdate = true; wf.instanceMatrix.needsUpdate = true;
+  for (let v = 0; v < wo.length; v++) { wo[v].instanceMatrix.needsUpdate = true; wf[v].instanceMatrix.needsUpdate = true; }
 }
 
-/* ---------- 던전 전용 전장의 안개 (걸어간 방·복도만 공개) ---------- */
+/* ==========================================================================
+   던전 전용 전장의 안개 — 시작은 입구 타일만, 걸어간 타일만 굽이치는 길 모양대로 공개
+   ========================================================================== */
 function mazeRevealEntrance(mz) {
   mz = mz || G.lairMaze; if (!mz) return;
   const r = mz.entrance; if (!r) return;
-  for (let gz = r.gz0; gz <= r.gz1; gz++) for (let gx = r.gx0; gx <= r.gx1; gx++) mz.seen[gz * mz.n + gx] = 1;
+  mz.seen[r.gz * mz.n + r.gx] = 1;
   r.seen = true;
-  mz._lastTile = mz.entrance.czTile * mz.n + mz.entrance.cxTile;
+  mz._lastTile = r.gz * mz.n + r.gx;
 }
 function mazeRevealAt(wx, wz) {
   const mz = G.lairMaze; if (!mz || !mz.grid) return 0;
@@ -18106,32 +18394,40 @@ function mazeRevealAt(wx, wz) {
   if (t.gx < 0 || t.gz < 0 || t.gx >= N || t.gz >= N) return 0;
   let changed = 0;
   const ti = t.gz * N + t.gx;
-  // 1) 방에 들어가면 그 방 전체 공개 + 첫 방문 배너
-  const rt = mz.roomOf[ti];
-  if (rt >= 0) {
-    const r = mz.rooms[rt];
-    for (let gz = r.gz0; gz <= r.gz1; gz++) for (let gx = r.gx0; gx <= r.gx1; gx++) { const i = gz * N + gx; if (mz.grid[i] && !mz.seen[i]) { mz.seen[i] = 1; changed++; } }
-    if (!r.seen) {
-      r.seen = true;
-      if (r.role === 'boss' && !mz.bossFound) {
-        mz.bossFound = true;
-        const bn = (mz.run && mz.run.bossName) || (mz.boss && mz.boss.name) || '우두머리';
-        if (typeof showBanner === 'function') showBanner('우두머리의 방 — ' + bn + '이(가) 기다린다!', 2800);
-        try { if (typeof SFX !== 'undefined' && SFX.growl) SFX.growl(); } catch (e) {}
-      } else if (r.role === 'treasure' && !mz.treasureFound) {
-        mz.treasureFound = true;
-        if (typeof showBanner === 'function') showBanner('곁길 보물 방 발견! 황금 보물상자를 열어라', 2400);
-        try { if (typeof SFX !== 'undefined' && SFX.safe) SFX.safe(); } catch (e) {}
+  if (!mz.grid[ti]) return 0;
+  const revealTile = (gx, gz) => {
+    if (gx < 0 || gz < 0 || gx >= N || gz >= N) return;
+    const i = gz * N + gx;
+    if (mz.grid[i] && !mz.seen[i]) { mz.seen[i] = 1; changed++; }
+  };
+  revealTile(t.gx, t.gz);
+  const ci = mz.cellOf[ti];
+  if (ci >= 0) {
+    const cl = mz.cells[ci];
+    if (!cl.seen) {
+      cl.seen = true;
+      if (cl.role === 'boss') {
+        // 보스 결전 터는 트인 하나의 공간 — 들어서면 3×3 전체 공개
+        for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) revealTile(cl.gx + dx, cl.gz + dz);
+        if (!mz.bossFound) {
+          mz.bossFound = true;
+          const bn = (mz.run && mz.run.bossName) || '우두머리';
+          if (typeof showBanner === 'function') showBanner('우두머리의 결전 터 — ' + bn + '이(가) 기다린다!', 2800);
+          try { if (typeof SFX !== 'undefined' && SFX.growl) SFX.growl(); } catch (e) {}
+        }
+      } else if (cl.role === 'treasure') {
+        if (!mz.treasureFound) {
+          mz.treasureFound = true;
+          if (typeof showBanner === 'function') showBanner('막다른 길 — 황금 보물상자 발견!', 2300);
+          try { if (typeof SFX !== 'undefined' && SFX.safe) SFX.safe(); } catch (e) {}
+        }
+      } else if (cl.role === 'ambush') {
+        if (!mz.ambushFound) {
+          mz.ambushFound = true;
+          if (typeof showBanner === 'function') showBanner('막다른 길 — 정예 매복!', 2100);
+        }
       }
     }
-  }
-  // 2) 복도/시야 주변 2타일(18m) — LOS 가 닿는 바닥 타일만 공개
-  for (let dz = -2; dz <= 2; dz++) for (let dx = -2; dx <= 2; dx++) {
-    const gx = t.gx + dx, gz = t.gz + dz; if (gx < 0 || gz < 0 || gx >= N || gz >= N) continue;
-    const i = gz * N + gx; if (!mz.grid[i] || mz.seen[i]) continue;
-    if ((dx === 2 || dx === -2) && (dz === 2 || dz === -2)) continue;
-    const wx2 = mazeTileCX(gx), wz2 = mazeTileCZ(gz);
-    if (mazeHasLOS(wx, wz, wx2, wz2)) { mz.seen[i] = 1; changed++; }
   }
   return changed;
 }
@@ -18142,38 +18438,33 @@ function mazeTileSeen(wx, wz) {
   return !!mz.seen[t.gz * mz.n + t.gx];
 }
 
-/* ---------- 황금 보물상자 ---------- */
+/* ---------- 황금 보물상자 (막다른 길 2~4곳) ---------- */
 function mazeBuildChests(mz) {
-  const A = mazeAssets(); const g = mazeGroup(); if (!A || !g) return;
+  const A = mazeSharedAssets(); const g = mazeGroup(); if (!A || !g) return;
   mazeClearChests();
-  const tr = mz.treasure; if (!tr) return;
-  const nChest = (Math.random() < 0.5 ? 1 : 2);
-  const offs = nChest === 1 ? [[0, 0]] : [[-3.2, 0.8], [3.2, -0.8]];
-  for (let i = 0; i < nChest; i++) {
-    const x = tr.cx + offs[i][0], z = tr.cz + offs[i][1];
+  const sites = mz.chestCells || [];
+  for (let i = 0; i < sites.length; i++) {
+    const site = sites[i];
+    const x = site.cx, z = site.cz;
     const grp = new THREE.Group(); grp.position.set(x, 0, z);
     const body = new THREE.Mesh(A.chestGeo, A.chestMat); body.position.y = 0.42; grp.add(body);
     const lid = new THREE.Mesh(A.chestLidGeo, A.chestMat); lid.position.y = 0.95; lid.rotation.x = -0.12; grp.add(lid);
-    const band = new THREE.Mesh(new THREE.BoxGeometry(1.08, 0.16, 0.99), A.chestDarkMat); band.position.y = 0.42; grp.add(band);
+    const band = new THREE.Mesh(A.chestBandGeo, A.chestDarkMat); band.position.y = 0.42; grp.add(band);
     const glow = new THREE.Sprite(A.chestGlowMat); glow.scale.set(2.6, 2.6, 1); glow.position.y = 0.9; grp.add(glow);
+    grp.rotation.y = mazeHash(site.gx + 5, site.gz + 3, mz.seed) * TAU;
     g.add(grp);
-    mz.chests.push({ x: x, z: z, grp: grp, glow: glow, opened: false, i: i });
+    mz.chests.push({ x: x, z: z, grp: grp, glow: glow, opened: false, i: i, site: site });
   }
 }
 function mazeClearChests() {
   const mz = G.lairMaze; if (!mz || !mz.chests) return;
-  for (const ch of mz.chests) {
-    const grp = ch.grp; if (!grp) continue;
-    grp.traverse(o => { if (o.geometry && o.geometry !== (MAZE.assets && MAZE.assets.chestGeo) && o.geometry !== (MAZE.assets && MAZE.assets.chestLidGeo)) { try { o.geometry.dispose(); } catch (e) {} } });
-    if (grp.parent) grp.parent.remove(grp);
-  }
+  for (const ch of mz.chests) { const grp = ch.grp; if (grp && grp.parent) grp.parent.remove(grp); }
   mz.chests.length = 0;
 }
 function mazeOpenChest(ch) {
   if (!ch || ch.opened) return;
   ch.opened = true;
-  if (ch.grp) { ch.grp.visible = false; }
-  const h = G.hero;
+  if (ch.grp) ch.grp.visible = false;
   const gy = 0;
   spawnRing({ pos: new THREE.Vector3(ch.x, gy + 0.07, ch.z), r0: 0.5, r1: 3.4, color: 0xffc24a, life: 0.5 });
   for (let k = 0; k < 22; k++) { const a = rand(0, TAU), rr = rand(0.2, 1.4); spawnSprite({ pos: new THREE.Vector3(ch.x + Math.cos(a) * rr, gy + rand(0.3, 1.3), ch.z + Math.sin(a) * rr), vel: new THREE.Vector3(Math.cos(a) * rand(0.6, 2.6), rand(2, 5.5), Math.sin(a) * rand(0.6, 2.6)), color: pick([0xffd45a, 0xfff0b0, 0xffb23c]), scale: rand(0.25, 0.6), endScale: 0.02, life: rand(0.45, 0.9), gravity: 4, drag: 1.2 }); }
@@ -18204,6 +18495,7 @@ function mazeUpdate(dt) {
   }
   if (MAZE.portal) MAZE.portal.rotation.z = G.time * 0.35;
   if (MAZE.portalGlow) MAZE.portalGlow.material.opacity = 0.45 + 0.15 * Math.sin(G.time * 2.4);
+  if (MAZE.bossRune) MAZE.bossRune.rotation.z = G.time * 0.12;
 }
 
 /* ---------- 비밀 소굴 입장 시 미로 빌드 / 퇴장 시 숨김 ---------- */
@@ -18213,6 +18505,7 @@ function lairMazeBuild(run) {
   mz.theme = run && run.theme ? run.theme : null;
   mz.run = run;
   G.lairMaze = mz;
+  MAZE_N = mz.n; MAZE_TILE = mz.T; MAZE_HALF = mz.half;
   if (typeof LAIR_RUN !== 'undefined' && LAIR_RUN.last) LAIR_RUN.last.mazeSig = mz.sig;
   const g = mazeGroup();
   if (!g) { G.lairMaze = null; return null; }
@@ -18224,26 +18517,42 @@ function lairMazeBuild(run) {
 }
 function lairMazeHide() {
   if (MAZE.group) MAZE.group.visible = false;
+  for (const k in MAZE.regions) { const R = MAZE.regions[k]; if (R && R.group) R.group.visible = false; }
   try { if (G.world && G.world.arena) G.world.arena.visible = true; } catch (e) {}
   try { mazeClearChests(); } catch (e) {}
   G.lairMaze = null;
 }
 
-/* ---------- 미로 방 안 바닥 스폰 도우미 ---------- */
-function mazeRoomPoint(room, idx, total, rMin, rMax) {
+/* ---------- 미로 세포 안 바닥 스폰 도우미 ---------- */
+function mazeCellPoint(cell, idx, total, rMin, rMax) {
+  const mz = G.lairMaze; if (!mz) return { x: cell.cx, z: cell.cz };
+  const T = mz.T;
+  const a = (idx / Math.max(1, total)) * TAU + rand(-0.35, 0.35);
+  const rr = rand(rMin, rMax);
+  const lim = T / 2 - 1.15;                    // 타일 벽 안쪽 보장
+  let x = cell.cx + Math.cos(a) * rr, z = cell.cz + Math.sin(a) * rr;
+  x = clamp(x, cell.cx - lim, cell.cx + lim); z = clamp(z, cell.cz - lim, cell.cz + lim);
+  const p = mazeResolve(x, z, 1.05);
+  return { x: p.x, z: p.z };
+}
+/* 보스 결전 터(3×3) 안 스폰 도우미 */
+function mazeArenaPoint(mz, idx, total, rMin, rMax) {
+  const cell = mz.boss, T = mz.T;
   const a = (idx / Math.max(1, total)) * TAU + rand(-0.3, 0.3);
   const rr = rand(rMin, rMax);
-  let x = room.cx + Math.cos(a) * rr, z = room.cz + Math.sin(a) * rr;
-  const pad = 2.2;   // 방 벽에서 2.2m 안쪽 보장
-  x = clamp(x, Math.min(room.cx, mazeTileCX(room.gx0) - MAZE_TILE / 2 + pad), Math.max(room.cx, mazeTileCX(room.gx1) + MAZE_TILE / 2 - pad));
-  z = clamp(z, Math.min(room.cz, mazeTileCZ(room.gz0) - MAZE_TILE / 2 + pad), Math.max(room.cz, mazeTileCZ(room.gz1) + MAZE_TILE / 2 - pad));
-  const p = mazeResolve(x, z, 1.1);
+  const lim = T * 1.5 - 2.0;
+  let x = clamp(cell.cx + Math.cos(a) * rr, cell.cx - lim, cell.cx + lim);
+  let z = clamp(cell.cz + Math.sin(a) * rr, cell.cz - lim, cell.cz + lim);
+  const p = mazeResolve(x, z, 1.15);
   return { x: p.x, z: p.z };
 }
 
-/* 미로 방 기반 소굴 몹 스폰 (lairSpawnRun 에서 호출) */
+/* ---------- 미로형 소굴 몹 스폰 (lairSpawnRun 에서 호출) ----------
+   · 중간 길목(교차로) 몹 팩: 무리당 5~8마리 · 정예 1~2(+α) 는 팩 대장 또는 매복/황금 고블린
+   · 막다른 길 보상: 황금 보물상자 2~4곳(스폰은 mazeBuildChests) + 정예 매복 팩 1곳
+   · 맨 끝 보스 결전 터: 보스 1.55배(+이중 오라) + 호위 2~3마리 */
 function mazeSpawnRun(run) {
-  const mz = G.lairMaze; if (!mz || !mz.rooms) return [];
+  const mz = G.lairMaze; if (!mz || !mz.cells) return [];
   const L = ALL_LAIRS[run.lairId]; const reg = run.region; const affix = run.affix;
   const made = [];
   const applyAffix = (e) => {
@@ -18263,44 +18572,55 @@ function mazeSpawnRun(run) {
     if (e) { e.active = true; e.dead = false; if (e.root) e.root.visible = true; if (e.label) e.label.style.display = ''; applyAffix(e); updateEnemyBar(e); made.push(e); }
     return e;
   };
-  const normals = mz.rooms.filter(r => r.role === 'normal');
-  const bossRoom = mz.boss, treRoom = mz.treasure;
   const AFF_KEYS = ['fire', 'lightning', 'armor', 'frost', 'berserk'];
-  const mkChamp = (room, idx, forceName, forceAff) => {
-    const kind = run.mobKinds[Math.floor(Math.random() * run.mobKinds.length)];
+  const pickMob = (i) => run.mobKinds[i % run.mobKinds.length];
+  const mkMob = (kind, x, z) => mk({ kind: kind, x: x, z: z });
+  const mkChamp = (kind, x, z, idx, forceName, forceAff) => {
     const def = MOB_DEFS[kind]; if (!def) return null;
     const aff = forceAff || [AFF_KEYS[Math.floor(Math.random() * AFF_KEYS.length)]];
     if (!forceAff && Math.random() < 0.45) { const a2 = AFF_KEYS[Math.floor(Math.random() * AFF_KEYS.length)]; if (aff.indexOf(a2) < 0) aff.push(a2); }
     const nm = forceName || ((AFFIXES[aff[0]] ? AFFIXES[aff[0]].name : '강화') + '의 ' + def.name);
-    const pt = mazeRoomPoint(room, idx, 6, 2.5, 6.0);
-    return mk({ kind: kind, x: pt.x, z: pt.z, champion: { id: 'lairch' + idx, kind: kind, affixes: aff, name: nm, respawn: [80, 95] } });
+    return mk({ kind: kind, x: x, z: z, champion: { id: 'lairch' + idx, kind: kind, affixes: aff, name: nm, respawn: [80, 95] } });
   };
 
-  // 1) 일반 방 3~4곳: 랜덤 몹 팩(2~3종) 분산 배치
-  if (normals.length) {
-    const total = run.normalCount || 10;
-    for (let i = 0; i < total; i++) {
-      const room = normals[i % normals.length];
-      const kind = run.mobKinds[i % run.mobKinds.length];
-      const pt = mazeRoomPoint(room, i, total, 2.2, 7.4);
-      mk({ kind: kind, x: pt.x, z: pt.z });
+  let champsLeft = Math.max(0, run.champCount || 0);
+  // 1) 황금 고블린 (보물 창고 변이) — 보물상자 막다른 길 중 첫 곳
+  if (affix.treasure && mz.chestCells.length) {
+    const site = mz.chestCells[0];
+    mkChamp('goblin', site.cx, site.cz, 90, '황금 고블린', ['berserk']);
+    champsLeft = Math.max(0, champsLeft - 1);
+  }
+  // 2) 정예 매복 팩 — 매복 막다른 길(없으면 가장 먼 보물 아닌 막다른 길)
+  if (mz.ambush) {
+    const site = mz.ambush;
+    const nGuard = 3;
+    if (champsLeft > 0) { mkChamp(pickMob(0), site.cx, site.cz, 91); champsLeft--; }
+    for (let i = 0; i < nGuard; i++) { const pt = mazeCellPoint(site, i, nGuard + 1, 1.2, 2.6); mkMob(pickMob(i + 1), pt.x, pt.z); }
+  }
+  // 3) 중간 길목 몹 팩 — 교차로(deg≥3) 우선, 입구 안전 반경(타일 BFS 4타일 이내) 제외
+  const T = mz.T;
+  const packCands = mz.cells.filter(c => c.role === 'normal' && c.distTiles >= 4);
+  const junc = packCands.filter(c => c.deg >= 3), straight = packCands.filter(c => c.deg === 2);
+  for (let i = junc.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = junc[i]; junc[i] = junc[j]; junc[j] = t; }
+  for (let i = straight.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = straight[i]; straight[i] = straight[j]; straight[j] = t; }
+  const wantPacks = Math.min(packCands.length, (mz.n >= 19 ? 5 : 4) + (Math.random() < 0.45 ? 1 : 0));
+  const packSites = junc.concat(straight).slice(0, wantPacks);
+  let mobSeq = 0;
+  for (let pi = 0; pi < packSites.length; pi++) {
+    const site = packSites[pi];
+    const packSize = 5 + Math.floor(Math.random() * 4);        // 5~8마리
+    let leader = false;
+    if (champsLeft > 0 && (pi % 2 === 0 || pi === packSites.length - 1)) {
+      mkChamp(pickMob(pi), site.cx, site.cz, pi); champsLeft--; leader = true;
+    }
+    const n = packSize;
+    for (let i = 0; i < n; i++) {
+      const pt = mazeCellPoint(site, i, n, leader ? 1.5 : 0.6, 2.5);
+      mkMob(pickMob(mobSeq++), pt.x, pt.z);
     }
   }
-  // 2) 정예(챔피언) 1~2+α — 일반 방에 고르게 1마리씩 (방이 모자라면 보스 방 호위)
-  const nChamp = run.champCount || 1;
-  const champRooms = normals.slice();
-  for (let i = champRooms.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = champRooms[i]; champRooms[i] = champRooms[j]; champRooms[j] = t; }
-  for (let i = 0; i < nChamp; i++) {
-    const isTreasure = !!(affix.treasure && i === nChamp - 1);
-    if (isTreasure) { const room = treRoom || (normals[i % Math.max(1, normals.length)] || mz.rooms[0]); mkChamp(room, i, '황금 고블린', ['berserk']); }
-    else { const room = champRooms[i % Math.max(1, champRooms.length)] || bossRoom; mkChamp(room, i); }
-  }
-  // 3) 곁길 보물 방: 수호 몹 2~3마리
-  if (treRoom) {
-    const nGuard = 2 + (Math.random() < 0.5 ? 1 : 0);
-    for (let i = 0; i < nGuard; i++) { const kind = run.mobKinds[(i + 1) % run.mobKinds.length]; const pt = mazeRoomPoint(treRoom, i, nGuard, 4.5, 8.5); mk({ kind: kind, x: pt.x, z: pt.z }); }
-  }
-  // 4) 소굴 보스 1마리 — 맨 끝 보스 방 중앙 (+ 호위 2~3마리) — 다른 지역 보스면 이 소굴 기준 HP/ATK 정규화
+  // 4) 소굴 보스 1마리 — 맨 끝(최장거리 BFS 막다른 길) 보스 결전 터 중앙 (+ 호위 2~3마리)
+  const bossRoom = mz.boss;
   if (bossRoom) {
     const baseDef = MOB_DEFS[L.bossKind], bdef = MOB_DEFS[run.bossKind];
     let hpMul, dmgMul;
@@ -18308,48 +18628,49 @@ function mazeSpawnRun(run) {
       hpMul = clamp(baseDef.hp / bdef.hp, 0.05, 20);
       dmgMul = clamp(baseDef.dmg / bdef.dmg, 0.05, 20);
     }
-    const bcx = bossRoom.cx, bcz = bossRoom.cz;
-    const bossCfg = { kind: run.bossKind, x: bcx, z: bcz, bossId: L.bossKind };
+    const bossCfg = { kind: run.bossKind, x: bossRoom.cx, z: bossRoom.cz, bossId: L.bossKind, scaleMul: 1.55 };
     if (hpMul) bossCfg.hpMul = hpMul;
     if (dmgMul) bossCfg.dmgMul = dmgMul;
     mk(bossCfg);
     const nGuard = 2 + (Math.random() < 0.5 ? 1 : 0);
-    for (let i = 0; i < nGuard; i++) { const kind = run.mobKinds[i % run.mobKinds.length]; const pt = mazeRoomPoint(bossRoom, i, nGuard, 5.5, 9.5); mk({ kind: kind, x: pt.x, z: pt.z }); }
-    // 보스 방 중앙 룬 원 표식
-    if (typeof spawnDecal === 'function') spawnDecal({ tex: TEX.runeCircleRed, pos: new THREE.Vector3(bcx, 0.06, bcz), size: 9.5, life: 4.2, opacity: 0.6, hold: 0.72, scaleFrom: 0.2, spin: 0.35, color: (mz.theme && mz.theme.acc) || 0xff4a3a });
+    for (let i = 0; i < nGuard; i++) { const pt = mazeArenaPoint(mz, i, nGuard, 4.4, 7.6); mkMob(pickMob(i + 1), pt.x, pt.z); }
+    if (typeof spawnDecal === 'function') spawnDecal({ tex: TEX.runeCircleRed, pos: new THREE.Vector3(bossRoom.cx, 0.06, bossRoom.cz), size: 19.5, life: 4.2, opacity: 0.6, hold: 0.72, scaleFrom: 0.2, spin: 0.35, color: (mz.theme && mz.theme.acc) || 0xff4a3a });
   }
   return made;
 }
 
 /* ---------- 미니맵 ---------- */
-function mazeMinimapScale() { return 1.0; }   // 99m 미궁 전체가 미니맵 반경(108px) 안에 들어오도록
+function mazeMinimapScale() { return 1.0; }   // 타일 8~9px · 걸어간 길 모양이 그대로 보이도록
 function mazeDrawMinimap(ctx, c, k, SZ, h) {
   const mz = G.lairMaze; if (!mz || !mz.grid) return;
   const N = mz.n, T = mz.T, cell = T * k;
   const th = mz.theme || {};
   const cr = th.acc ? ((th.acc >> 16) & 255) : 170, cg = th.acc ? ((th.acc >> 8) & 255) : 120, cb = th.acc ? (th.acc & 255) : 120;
-  const floorCol = 'rgba(' + Math.round(120 + cr * 0.42) + ',' + Math.round(96 + cg * 0.38) + ',' + Math.round(92 + cb * 0.34) + ',0.86)';
-  const corridorCol = 'rgba(' + Math.round(74 + cr * 0.22) + ',' + Math.round(62 + cg * 0.2) + ',' + Math.round(66 + cb * 0.18) + ',0.72)';
+  const cellCol = 'rgba(' + Math.round(132 + cr * 0.42) + ',' + Math.round(104 + cg * 0.38) + ',' + Math.round(98 + cb * 0.34) + ',0.90)';
+  const corridorCol = 'rgba(' + Math.round(84 + cr * 0.22) + ',' + Math.round(68 + cg * 0.2) + ',' + Math.round(70 + cb * 0.18) + ',0.82)';
+  // 걸어간 타일만 — 구불구불한 길 모양 그대로
   for (let gz = 0; gz < N; gz++) for (let gx = 0; gx < N; gx++) {
     const i = gz * N + gx;
     if (!mz.grid[i] || !mz.seen[i]) continue;
     const mx = c + (mazeTileCX(gx) - h.pos.x) * k, my = c + (mazeTileCZ(gz) - h.pos.z) * k;
-    ctx.fillStyle = mz.roomOf[i] >= 0 ? floorCol : corridorCol;
+    if (mx < -cell || my < -cell || mx > SZ + cell || my > SZ + cell) continue;
+    ctx.fillStyle = mz.cellOf[i] >= 0 ? cellCol : corridorCol;
     ctx.fillRect(mx - cell / 2 - 0.35, my - cell / 2 - 0.35, cell + 0.7, cell + 0.7);
   }
-  // 방 표식 (공개된 방만)
-  for (const r of mz.rooms) {
-    if (!r.seen) continue;
-    const mx = c + (r.cx - h.pos.x) * k, my = c + (r.cz - h.pos.z) * k;
-    if (r.role === 'boss') {
-      ctx.strokeStyle = 'rgba(255,90,70,.95)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(mx, my, 4.5 * k, 0, TAU); ctx.stroke(); ctx.fillStyle = '#ff4a3a'; ctx.beginPath(); ctx.arc(mx, my, 5, 0, TAU); ctx.fill();
-    } else if (r.role === 'treasure') {
+  // 발견한 세포 표식 (걸어가 발견한 곳만 — 보스·보물은 직접 발로 찾기 전까지 숨김)
+  for (const cl of mz.cells) {
+    if (!cl.seen) continue;
+    const mx = c + (cl.cx - h.pos.x) * k, my = c + (cl.cz - h.pos.z) * k;
+    if (cl.role === 'boss') {
+      ctx.strokeStyle = 'rgba(255,90,70,.95)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(mx, my, 1.35 * T * k, 0, TAU); ctx.stroke();
+      ctx.fillStyle = '#ff4a3a'; ctx.beginPath(); ctx.arc(mx, my, 5.5, 0, TAU); ctx.fill();
+    } else if (cl.role === 'treasure') {
       ctx.fillStyle = '#ffc24a'; ctx.shadowColor = '#ffc24a'; ctx.shadowBlur = 8; ctx.fillRect(mx - 5, my - 5, 10, 10); ctx.shadowBlur = 0; ctx.strokeStyle = '#fff0c0'; ctx.lineWidth = 1.4; ctx.strokeRect(mx - 5, my - 5, 10, 10);
-    } else if (r.role === 'entrance') {
-      ctx.strokeStyle = 'rgba(255,220,120,.9)'; ctx.lineWidth = 1.8; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.arc(mx, my, 3.4 * k, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+    } else if (cl.role === 'ambush') {
+      ctx.strokeStyle = '#ff9a4a'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(mx, my - 6); ctx.lineTo(mx + 6, my); ctx.lineTo(mx, my + 6); ctx.lineTo(mx - 6, my); ctx.closePath(); ctx.stroke();
     }
   }
-  // 소굴 탈출구(입구 방) 표식 — 이름표는 포탈 위쪽(하단 DOM 배지와 안 겹치게)
+  // 소굴 탈출구(입구) 표식
   const px = c + (mz.portal.x - h.pos.x) * k, py = c + (mz.portal.z - h.pos.z) * k;
   ctx.fillStyle = '#ffd45a'; ctx.beginPath(); ctx.arc(px, py, 4.2, 0, TAU); ctx.fill();
   ctx.strokeStyle = 'rgba(20,10,4,.85)'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(px, py, 4.2, 0, TAU); ctx.stroke();
@@ -18362,27 +18683,37 @@ function mazeDrawMinimap(ctx, c, k, SZ, h) {
 function mazeRunInfo() {
   const mz = G.lairMaze;
   if (!mz) return { active: false, dbg: G._mazeDbg || null };
-  const rooms = mz.rooms.map(r => ({
-    idx: r.idx, role: r.role, gx0: r.gx0, gz0: r.gz0, gx1: r.gx1, gz1: r.gz1, deg: r.deg, distTiles: r.distTiles, seen: !!r.seen,
-    cx: +r.cx.toFixed(2), cz: +r.cz.toFixed(2), tile: [r.cxTile, r.czTile],
+  const cells = mz.cells.map(c => ({
+    idx: c.idx, i: c.i, j: c.j, role: c.role, gx: c.gx, gz: c.gz, cx: +c.cx.toFixed(2), cz: +c.cz.toFixed(2),
+    deg: c.deg, distTiles: c.distTiles, seen: !!c.seen, tile: [c.gx, c.gz],
   }));
   const rows = [];
   for (let gz = 0; gz < mz.n; gz++) { let s = ''; for (let gx = 0; gx < mz.n; gx++) s += mz.grid[gz * mz.n + gx] ? '.' : '#'; rows.push(s); }
-  let floorN = 0, seenN = 0; for (let i = 0; i < mz.grid.length; i++) { if (mz.grid[i]) floorN++; if (mz.seen[i]) seenN++; }
+  let floorN = 0, seenN = 0, reachN = 0;
+  for (let i = 0; i < mz.grid.length; i++) { if (mz.grid[i]) { floorN++; if (mz.dist[i] >= 0) reachN++; } if (mz.seen[i]) seenN++; }
+  const leaves = mz.cells.filter(c => c.deg === 1).map(c => ({ role: c.role, gx: c.gx, gz: c.gz, distTiles: c.distTiles }));
+  const junctions = mz.cells.filter(c => c.deg >= 3).length;
+  const R = MAZE.regions[mz.region];
   return {
-    active: mazeActive(), n: mz.n, tile: mz.T, size: mz.n * mz.T, sig: mz.sig, seed: mz.seed,
-    origin: { x: +MAZE_OX().toFixed(2), z: +MAZE_OZ().toFixed(2) },
-    rooms: rooms,
-    entrance: mz.entrance ? { idx: mz.entrance.idx, cx: +mz.entrance.cx.toFixed(2), cz: +mz.entrance.cz.toFixed(2), tile: [mz.entrance.cxTile, mz.entrance.czTile] } : null,
-    boss: mz.boss ? { idx: mz.boss.idx, cx: +mz.boss.cx.toFixed(2), cz: +mz.boss.cz.toFixed(2), tile: [mz.boss.cxTile, mz.boss.czTile], distTiles: mz.boss.distTiles } : null,
-    treasure: mz.treasure ? { idx: mz.treasure.idx, cx: +mz.treasure.cx.toFixed(2), cz: +mz.treasure.cz.toFixed(2), tile: [mz.treasure.cxTile, mz.treasure.czTile], distTiles: mz.treasure.distTiles } : null,
-    grid: rows, gridArr: Array.from(mz.grid),
-    floorTiles: floorN, seenTiles: seenN,
-    wallInstances: (mz.wallTiles || []).length, pillars: (mz.pillarTiles || []).length,
-    chests: (mz.chests || []).map(ch => ({ x: +ch.x.toFixed(2), z: +ch.z.toFixed(2), opened: !!ch.opened })),
-    fadeKey: mz._fadeKey || '', bossFound: !!mz.bossFound, treasureFound: !!mz.treasureFound,
-    cam: (typeof camera !== 'undefined' && camera && camera.position) ? { x: +camera.position.x.toFixed(2), y: +camera.position.y.toFixed(2), z: +camera.position.z.toFixed(2) } : null,
+    active: mazeActive(), n: mz.n, tile: mz.T, size: +(mz.n * mz.T).toFixed(1), sig: mz.sig, seed: mz.seed, region: mz.region || 0,
+    origin: { x: +mz.ox.toFixed(2), z: +mz.oz.toFixed(2) }, half: +mz.half.toFixed(2),
+    cells: cells,
+    entrance: mz.entrance ? { i: mz.entrance.i, j: mz.entrance.j, gx: mz.entrance.gx, gz: mz.entrance.gz, cx: +mz.entrance.cx.toFixed(2), cz: +mz.entrance.cz.toFixed(2), tile: [mz.entrance.gx, mz.entrance.gz] } : null,
+    boss: mz.boss ? { i: mz.boss.i, j: mz.boss.j, gx: mz.boss.gx, gz: mz.boss.gz, cx: +mz.boss.cx.toFixed(2), cz: +mz.boss.cz.toFixed(2), tile: [mz.boss.gx, mz.boss.gz], distTiles: mz.boss.distTiles, arena: mz.bossArena.map(a => [a.gx, a.gz]) } : null,
+    chests: (mz.chests || []).map(ch => ({ x: +ch.x.toFixed(2), z: +ch.z.toFixed(2), opened: !!ch.opened, site: ch.site ? [ch.site.gx, ch.site.gz] : null })),
+    chestCells: (mz.chestCells || []).map(c => ({ gx: c.gx, gz: c.gz, distTiles: c.distTiles })),
+    ambush: mz.ambush ? { gx: mz.ambush.gx, gz: mz.ambush.gz, distTiles: mz.ambush.distTiles } : null,
+    leaves: leaves, junctions: junctions, loops: mz.loops, treeEdges: mz.treeEdges, cellCount: mz.cells.length,
+    maxDist: mz.maxDist, floorTiles: floorN, reachTiles: reachN, seenTiles: seenN,
+    grid: rows, gridArr: Array.from(mz.grid), seenArr: Array.from(mz.seen), cellOfArr: Array.from(mz.cellOf),
+    wallInstances: mz.wallNear || 0, backWalls: mz.wallBack || 0, caps: mz.caps || 0, decor: mz.decor || 0,
+    wallTopMin: +(mz.wallTopMin || 0).toFixed(2), wallTopMax: +(mz.wallTopMax || 0).toFixed(2),
+    fadeKey: mz._fadeKey || '', faded: mz._faded || 0,
+    bossFound: !!mz.bossFound, treasureFound: !!mz.treasureFound, ambushFound: !!mz.ambushFound,
     portal: { x: +mz.portal.x.toFixed(2), z: +mz.portal.z.toFixed(2) },
+    entry: { x: +mz.entry.x.toFixed(2), z: +mz.entry.z.toFixed(2) },
+    cam: (typeof camera !== 'undefined' && camera && camera.position) ? { x: +camera.position.x.toFixed(2), y: +camera.position.y.toFixed(2), z: +camera.position.z.toFixed(2) } : null,
+    regionGroup: R ? { cliffCounts: R.cliff.map(m => m.count), fadeCounts: R.cliffFade.map(m => m.count), capCounts: R.caps.map(m => m.count), decorCounts: R.decor.map(m => m.count), visible: !!R.group.visible } : null,
   };
 }
 
@@ -23347,7 +23678,7 @@ function createEnemy(cfg) {
   const def = MOB_DEFS[cfg.kind]; if (!def) return null;
   const region = cfg.region || G.region || 1;
   const champ = cfg.champion || null;
-  const scale = def.scale * (champ ? 1.32 : 1);
+  const scale = def.scale * (champ ? 1.32 : 1) * (cfg.scaleMul || 1);
   // 비주얼 스펙 (실사 리깅 GLB + 지역 틴트) — 실제 모델 생성은 ensureEnemyModel 에서 근접 시 온디맨드
   const vis = (typeof mobVisualOf === 'function') ? mobVisualOf(cfg.kind, def, region) : null;
   let visTint = null;
@@ -24695,7 +25026,7 @@ function updateHUD() {
         bb._nmKey = bKey;
         $('#bossName').innerHTML = hasLvPrefix(b.name) ? (bPref + b.name) : ('<span class="blv ' + bCls + '">Lv.' + bLv + '</span> ' + bPref + b.name);
       }
-      $('#bossTag').textContent = b.kind === 'lair_grom' ? '소굴 보스' : '필드 보스';
+      $('#bossTag').textContent = (b.isLair || b.kind === 'lair_grom') ? '소굴 보스' : '필드 보스';
       $('#bossFill').style.width = clamp(b.hp / b.maxHp, 0, 1) * 100 + '%';
     } else { bb.classList.add('hidden'); bb._nmKey = ''; }
   }
@@ -26286,6 +26617,8 @@ function applyState(st) {
   if (!S.quest.tracked || typeof S.quest.tracked !== 'object') S.quest.tracked = { type: 'main' };
   if (S.quest.tracked.type !== 'hunt' && S.quest.tracked.type !== 'main') S.quest.tracked = { type: 'main' };
   if (S.quest.tracked.type === 'hunt' && !(typeof QUESTS_HUNT !== 'undefined' && QUESTS_HUNT.some(h => h.id === S.quest.tracked.id))) S.quest.tracked = { type: 'main' };
+  // 2026-12-24 소굴 퀘스트 전부 삭제 — 옛 세이브가 삭제된 소굴 퀘스트에 머물러 있으면 다음 유효 퀘스트로 안전 이관
+  if (typeof sanitizeQuestState === 'function') sanitizeQuestState();
   S.ach = st.ach || {}; S.bossKills = st.bossKills || {}; S.lair = st.lair || {};
   // 전장의 안개 세이브(지역별 64×64 비트맵 문자열) — 구 세이브(48×48 길이)는 fogParseInto에서 안전 리셋
   S.fog = (st.fog && typeof st.fog === 'object') ? st.fog : {};
@@ -26751,6 +27084,10 @@ async function boot() {
     const ld = $('#loading');
     ld.classList.add('done');
     setTimeout(() => { ld.style.display = 'none'; }, 650);
+    if (G._questMigrated) {
+      const mid = G._questMigrated; G._questMigrated = '';
+      setTimeout(() => { try { if (typeof toast === 'function') toast('퀘스트가 바뀌었습니다 — 소굴 퀘스트 삭제 · 새 몹 처치 퀘스트 (' + mid + ')', 3200); } catch (e) {} }, 1200);
+    }
     if (!G.charChosen) openCharSelect();
     startLoopWatchdog();
     scheduleLoop();
@@ -27034,6 +27371,26 @@ window.DFGLB = {
   snd() { return (typeof SND !== 'undefined') ? SND.state() : null; },
   toggleAudio() { return SFX.toggle(); },
   questInfo() { const t = getTrackedQuest(); return { main: QUESTS_MAIN.length, hunt: QUESTS_HUNT.length, huntDone: Object.keys(S.quest.huntDone || {}).length, mainIdx: S.quest.mainIdx, mainProg: S.quest.mainProg, tracked: t.q.id, trackedType: t.type, title: t.q.title, need: t.q.need, prog: t.prog, region: questRegionOf(t.q), guide: G.guide ? { kind: G.guide.kind, tx: +(+G.guide.tx).toFixed(1), tz: +(+G.guide.tz).toFixed(1), visible: !!G.guide.visible } : null }; },
+  questList() {
+    return {
+      main: QUESTS_MAIN.map((q, i) => ({ i: i, id: q.id, type: q.type, region: questRegionOf(q), title: q.title, kinds: q.kinds || null, need: q.need, hint: q.hint || '', migrated: !!q.migrated })),
+      hunt: QUESTS_HUNT.map(h => ({ id: h.id, type: h.type, region: h.region, title: h.title, kinds: h.kinds || null, need: h.need, hint: h.hint || '' })),
+    };
+  },
+  questAudit() {
+    // 모든 메인 퀘스트의 현재 길안내 목표를 한 번에 뽑아 소굴/포탈 자동이동이 0건인지 검증
+    const out = [];
+    const savedIdx = S.quest.mainIdx, savedProg = S.quest.mainProg, savedTr = S.quest.tracked, savedCol = Object.assign({}, S.quest.collected);
+    for (let i = 0; i < QUESTS_MAIN.length; i++) {
+      const q = QUESTS_MAIN[i];
+      S.quest.mainIdx = i; S.quest.mainProg = 0; S.quest.tracked = { type: 'main' };
+      let t = null; try { t = (typeof questGuideTarget === 'function') ? questGuideTarget() : null; } catch (e) { t = { err: String(e) }; }
+      out.push({ i: i, id: q.id, type: q.type, region: questRegionOf(q), title: q.title, kinds: q.kinds || null, hint: q.hint || '', target: t ? { x: t.x === undefined ? null : +(+t.x).toFixed(1), z: t.z === undefined ? null : +(+t.z).toFixed(1), kind: t.kind || '', label: t.label || '' } : null });
+    }
+    S.quest.mainIdx = savedIdx; S.quest.mainProg = savedProg; S.quest.tracked = savedTr; S.quest.collected = savedCol;
+    return out;
+  },
+  questState() { return { mainIdx: S.quest.mainIdx, mainProg: S.quest.mainProg, tracked: S.quest.tracked, lairQuestsRemovedV2: !!S.quest.lairQuestsRemovedV2, title: getTrackedQuest().q.title, need: getTrackedQuest().q.need, prog: getTrackedQuest().prog, type: getTrackedQuest().type }; },
   huntList() { return QUESTS_HUNT.map(h => ({ id: h.id, region: h.region, title: h.title, kinds: h.kinds, need: h.need, rw: h.rw, prog: huntProg(h), done: huntDone(h) })); },
   lairInfo() { return { id: G.lairId || '', zone: G.zone, active: G.enemies.filter(e => e.isLair && e.active).map(e => e.kind), bosses: G.enemies.filter(e => e.isLair && e.boss).map(e => e.kind), lairs: Object.keys(ALL_LAIRS) }; },
   lairRun() { return (typeof lairRunInfo === 'function') ? lairRunInfo() : null; },
@@ -27080,6 +27437,7 @@ window.DFGLB = {
     return reg.children.map((c, i) => { let m = 0, inst = 0, sp = 0; c.traverse(o => { if (o.isInstancedMesh) inst++; else if (o.isMesh) m++; if (o.isSprite) sp++; }); return { i, type: c.type, name: c.name || '', m, inst, sp }; })
       .filter(x => x.m + x.inst + x.sp > 2).sort((a, b) => (b.m + b.inst + b.sp) - (a.m + a.inst + a.sp)).slice(0, 25);
   },
+  _scene() { return scene; },
   gpuStats() {
     const ls = { PointLight: 0, DirectionalLight: 0, HemisphereLight: 0, SpotLight: 0, AmbientLight: 0 }; let shadowLights = 0;
     const vl = { PointLight: 0, DirectionalLight: 0, HemisphereLight: 0, SpotLight: 0, AmbientLight: 0 };
@@ -27587,11 +27945,14 @@ function worldMapMoveTo(wx, wz) {
   const p = clampGuidePoint(wx, wz);
   const reg = G.region || 1;
   let kind = 'pin', label = '지도 목표', r = 2.2, snapped = false;
+  // 2026-12-24: 비밀 소굴 포탈 자동이동 스포일러 방지 — 안개 속에서 '발견'한 소굴만 포탈 스냅 허용 (퀘스트 [이동]은 소굴을 가리키지 않음)
+  const dl = (typeof fogDiscoveredOf === 'function') ? fogDiscoveredOf(reg) : null;
   if (reg === 1) {
-    if (Math.hypot(p.x - LAIR_PORTAL.x, p.z - LAIR_PORTAL.z) <= 6) { p.x = LAIR_PORTAL.x; p.z = LAIR_PORTAL.z; kind = 'portal'; label = LAIR.name + ' 입구'; r = 3.0; snapped = true; }
+    if (dl && Math.hypot(p.x - LAIR_PORTAL.x, p.z - LAIR_PORTAL.z) <= 6) { p.x = LAIR_PORTAL.x; p.z = LAIR_PORTAL.z; kind = 'portal'; label = LAIR.name + ' 입구'; r = 3.0; snapped = true; }
     else if (Math.hypot(p.x - BOSS_POS.x, p.z - BOSS_POS.z) <= 6) { p.x = BOSS_POS.x; p.z = BOSS_POS.z; kind = 'boss'; label = '필드 보스 ' + MOB_DEFS[R1_BOSS.kind].name; r = 2.6; snapped = true; }
   } else {
     for (const po of regionPortals(reg)) {
+      if (po.kind !== 'rift' && !dl) continue;   // 미발견 비밀 소굴은 스냅하지 않는다
       if (Math.hypot(p.x - po.x, p.z - po.z) <= 6) { p.x = po.x; p.z = po.z; kind = po.kind === 'rift' ? 'pin' : 'portal'; label = po.name + ' 입구'; r = 3.0; snapped = true; break; }
     }
     const rb = REGION_BOSS[reg];
