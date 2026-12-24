@@ -29,6 +29,8 @@ html,body{margin:0;height:100%;background:#05070a;overflow:hidden;user-select:no
   background:radial-gradient(circle at 50% 35%,#3b3f47,#14161a 75%);
   border:2px solid #b08a3e;box-shadow:0 0 0 2px #2a2114,0 0 14px rgba(0,0,0,.8),inset 0 0 12px #000}
 .portrait img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;border-radius:50%;transform:scale(1.25);clip-path:circle(40% at 50% 42%)}
+/* 2026-12-24 직업 전용 일러스트 초상화(6종 webp) — 원형 프레임에 머리·상반신이 오도록 */
+.portrait img.clsart{object-position:50% 0%;transform:scale(1.22);clip-path:circle(50% at 50% 50%)}
 .portrait .lv{position:absolute;right:-4px;bottom:-3px;width:24px;height:24px;border-radius:50%;
   background:linear-gradient(#5a441f,#241a0b);border:1.5px solid #d9b25a;color:#ffe9b0;font-size:11px;font-weight:700;
   display:flex;align-items:center;justify-content:center;text-shadow:0 1px 1px #000}
@@ -250,6 +252,11 @@ html,body{margin:0;height:100%;background:#05070a;overflow:hidden;user-select:no
   background:radial-gradient(circle,rgba(255,170,70,.22),rgba(255,140,40,.08) 45%,transparent 70%);filter:blur(2px)}
 .pd-hero{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);width:250px;height:250px;display:flex;align-items:center;justify-content:center}
 .pd-hero img{max-width:100%;max-height:100%;filter:drop-shadow(0 6px 12px rgba(0,0,0,.9)) drop-shadow(0 0 14px rgba(255,150,60,.25));image-rendering:auto}
+/* 2026-12-24 장비·가방 초상화 → 직업 전용 일러스트(마법사=마법사 일러스트) · 가장자리를 부드럽게 페이드 */
+.pd-hero img.clsart{width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;object-position:50% 8%;border-radius:16px;
+  filter:drop-shadow(0 8px 16px rgba(0,0,0,.85));
+  -webkit-mask-image:radial-gradient(ellipse 74% 82% at 50% 47%,#000 58%,rgba(0,0,0,.6) 82%,transparent 100%);
+  mask-image:radial-gradient(ellipse 74% 82% at 50% 47%,#000 58%,rgba(0,0,0,.6) 82%,transparent 100%)}
 .pd-hero:before{content:'';position:absolute;bottom:2px;width:190px;height:26px;border-radius:50%;
   background:radial-gradient(ellipse,rgba(0,0,0,.75),transparent 70%);z-index:-1}
 .eq-col{position:absolute;top:30px;display:flex;flex-direction:column;gap:24px}
@@ -14946,32 +14953,36 @@ function envInstanced(grp, geo, mat, items, opt) {
 /* ==========================================================================
    외곽 다층 산맥 / 폐허 성채 실루엣 링 (region 그룹 안 → 지역 전환 시 함께 표시)
    ========================================================================== */
-/* 420×420 대확장 — 산맥 실루엣 링 반경을 확장된 지형 경계(±210 · z -312..108 · 중심 -102) 밖으로 밀고 중심도 지형 중심에 맞춤 */
+/* 420×420 대확장 — 산맥 실루엣 링을 지형 사각형(±210 · z -312..108 · 중심 -102) 바깥 '각진 링'으로 밀착.
+   2026-12-24 2차 수정("지도끝도아닌데 저래" · 15405/15407): 원형 링(r=213)이 직사각형 필드의 네 모서리(중심에서 최대 281m)를
+   가로질러 지형·몹을 반투명 없이 정면으로 막아 '칼단면+허공'처럼 보이던 근본 원인 제거 →
+   산맥 링을 지형 사각형과 같은 비율의 '각진 링'(max-norm)으로 바꿔 4모서리까지 항상 지형 밖(≥220m)에만 서게 하고,
+   지형 스커트가 바깥으로 솟는 능선(~30~55m) 위로 실루엣이 보이도록 높이를 키웠다. (신규 셰이더 0 · PointLight 0) */
 const ENV_MOUNTAIN_CFG = {
   1: { seed: 11, cx: 0, cz: -102, towers: [],
-    layers: [{ r: 213, rv: 17, h0: 11, hv: 8, peakN: 5, peakA: 6, p: 2, serrate: 1.5, top: 0x071009, bot: 0x16262a },
-             { r: 278, rv: 25, h0: 18, hv: 13, peakN: 7, peakA: 11, p: 2, top: 0x0a1814, bot: 0x1f343c }] },
-  2: { seed: 23, cx: 0, cz: -102, towers: [[0.6, 0.05, 52], [2.4, 0.035, 46], [4.1, 0.045, 49], [5.5, 0.03, 42]],
-    layers: [{ r: 213, rv: 17, h0: 12, hv: 9, peakN: 6, peakA: 7, p: 2, serrate: 2.2, top: 0x04120e, bot: 0x103028 },
-             { r: 283, rv: 25, h0: 20, hv: 14, peakN: 8, peakA: 12, p: 2, top: 0x071c18, bot: 0x1a3e36 }] },
-  3: { seed: 37, cx: 0, cz: -102, towers: [[1.1, 0.03, 44], [3.3, 0.028, 41], [5.0, 0.034, 46]],
-    layers: [{ r: 214, rv: 17, h0: 11, hv: 9, peakN: 7, peakA: 8, p: 1.6, top: 0x0a0614, bot: 0x201636 },
-             { r: 286, rv: 25, h0: 19, hv: 14, peakN: 9, peakA: 13, p: 1.6, top: 0x100b24, bot: 0x2e224a }] },
+    layers: [{ r: 228, rv: 16, h0: 36, hv: 14, peakN: 5, peakA: 10, p: 2, serrate: 1.5, top: 0x071009, bot: 0x16262a },
+             { r: 300, rv: 24, h0: 52, hv: 20, peakN: 7, peakA: 16, p: 2, top: 0x0a1814, bot: 0x1f343c }] },
+  2: { seed: 23, cx: 0, cz: -102, towers: [[0.6, 0.05, 84], [2.4, 0.035, 74], [4.1, 0.045, 79], [5.5, 0.03, 68]],
+    layers: [{ r: 228, rv: 16, h0: 40, hv: 14, peakN: 6, peakA: 12, p: 2, serrate: 2.2, top: 0x04120e, bot: 0x103028 },
+             { r: 300, rv: 24, h0: 58, hv: 20, peakN: 8, peakA: 18, p: 2, top: 0x071c18, bot: 0x1a3e36 }] },
+  3: { seed: 37, cx: 0, cz: -102, towers: [[1.1, 0.03, 72], [3.3, 0.028, 66], [5.0, 0.034, 75]],
+    layers: [{ r: 228, rv: 16, h0: 38, hv: 14, peakN: 7, peakA: 12, p: 1.6, top: 0x0a0614, bot: 0x201636 },
+             { r: 300, rv: 24, h0: 56, hv: 20, peakN: 9, peakA: 20, p: 1.6, top: 0x100b24, bot: 0x2e224a }] },
   4: { seed: 51, cx: 0, cz: -102, towers: [], mesa: 7.5,
-    layers: [{ r: 214, rv: 17, h0: 12, hv: 10, peakN: 4, peakA: 5, p: 3, mes: true, top: 0x0f0604, bot: 0x36190c },
-             { r: 288, rv: 25, h0: 21, hv: 16, peakN: 5, peakA: 7, p: 3, mes: true, top: 0x180a06, bot: 0x52270f }] },
-  5: { seed: 67, cx: 0, cz: -102, towers: [[2.2, 0.035, 52], [5.2, 0.03, 48]],
-    layers: [{ r: 213, rv: 17, h0: 12, hv: 8, peakN: 11, peakA: 14, p: 1.4, top: 0x081422, bot: 0x1c3a54 },
-             { r: 286, rv: 25, h0: 20, hv: 13, peakN: 13, peakA: 18, p: 1.4, top: 0x0d2136, bot: 0x2e5878 }] },
-  6: { seed: 83, cx: 0, cz: -102, towers: [[2.6, 0.05, 54], [4.4, 0.04, 48], [5.6, 0.03, 44]], volcano: [0.8, 0.55, 64],
-    layers: [{ r: 213, rv: 17, h0: 11, hv: 9, peakN: 5, peakA: 8, p: 2, top: 0x0a0404, bot: 0x2e0e08 },
-             { r: 283, rv: 25, h0: 19, hv: 14, peakN: 6, peakA: 12, p: 2, top: 0x150706, bot: 0x4c1a0e }] },
+    layers: [{ r: 228, rv: 16, h0: 40, hv: 14, peakN: 4, peakA: 8, p: 3, mes: true, top: 0x0f0604, bot: 0x36190c },
+             { r: 300, rv: 24, h0: 58, hv: 20, peakN: 5, peakA: 12, p: 3, mes: true, top: 0x180a06, bot: 0x52270f }] },
+  5: { seed: 67, cx: 0, cz: -102, towers: [[2.2, 0.035, 84], [5.2, 0.03, 78]],
+    layers: [{ r: 228, rv: 16, h0: 40, hv: 14, peakN: 11, peakA: 16, p: 1.4, top: 0x081422, bot: 0x1c3a54 },
+             { r: 300, rv: 24, h0: 58, hv: 20, peakN: 13, peakA: 22, p: 1.4, top: 0x0d2136, bot: 0x2e5878 }] },
+  6: { seed: 83, cx: 0, cz: -102, towers: [[2.6, 0.05, 88], [4.4, 0.04, 78], [5.6, 0.03, 70]], volcano: [0.8, 0.55, 104],
+    layers: [{ r: 228, rv: 16, h0: 38, hv: 14, peakN: 5, peakA: 12, p: 2, top: 0x0a0404, bot: 0x2e0e08 },
+             { r: 300, rv: 24, h0: 56, hv: 20, peakN: 6, peakA: 18, p: 2, top: 0x150706, bot: 0x4c1a0e }] },
 };
 function envAddMountains(grp, reg) {
   const cfg = ENV_MOUNTAIN_CFG[reg] || ENV_MOUNTAIN_CFG[1];
   const cx = cfg.cx || 0, cz = cfg.cz === undefined ? -40 : cfg.cz;
   for (let li = 0; li < cfg.layers.length; li++) {
-    const L = cfg.layers[li], N = 200, seed = cfg.seed + li * 131;
+    const L = cfg.layers[li], N = 280, seed = cfg.seed + li * 131;
     const pos = [], col = [], idx = [];
     const cTop = new THREE.Color(L.top), cBot = new THREE.Color(L.bot), cT = new THREE.Color();
     for (let i = 0; i <= N; i++) {
@@ -14985,7 +14996,9 @@ function envAddMountains(grp, reg) {
       if (cfg.volcano) { const d = Math.abs(angDiff(a, cfg.volcano[0])); h += cfg.volcano[2] * Math.max(0, 1 - d / cfg.volcano[1]) * (0.86 + f2 * 0.28); }
       if (cfg.towers) for (const tw of cfg.towers) { const d = Math.abs(angDiff(a, tw[0])); if (d < tw[1]) { let th = tw[2] * (0.92 + 0.08 * f2); if (d > tw[1] * 0.72) th += 2.2; h = Math.max(h, th); } }
       const rr = L.r + (f - 0.5) * (L.rv || 14);
-      const x = cx + px * rr, z = cz + pz * rr;
+      // 각진 링(max-norm): 지형 사각형(±210)과 같은 비율이라 네 모서리까지 절대 필드 안으로 들어오지 않는다
+      const mn = Math.max(Math.abs(px), Math.abs(pz)) || 1;
+      const x = cx + (px / mn) * rr, z = cz + (pz / mn) * rr;
       cT.copy(cBot).lerp(cTop, clamp(0.25 + (h - L.h0) / Math.max(1, L.hv + L.peakA) * 0.6, 0, 1));
       pos.push(x, -8, z); col.push(cBot.r, cBot.g, cBot.b);
       pos.push(x, h, z); col.push(cT.r, cT.g, cT.b);
@@ -20987,7 +21000,7 @@ function updateLoot(dt) {
     if (d.box) d.box.rotation.y += dt * 1.7;
     d.grp.position.y = (G.zone === 'lair' ? 0 : groundY(d.x, d.z)) + Math.sin(G.time * 2.2 + i) * 0.045;
     if (d.t > d.life) { removeLoot(i); continue; }
-    if (h && h.state !== 'dead' && d.t > 0.45 && Math.hypot(h.pos.x - d.x, h.pos.z - d.z) < (d.big ? 2.7 : 2.1)) {
+    if (h && h.state !== 'dead' && d.t > 0.45 && Math.hypot(h.pos.x - d.x, h.pos.z - d.z) < (d.big ? 4.2 : 3.4)) {
       pickupLoot(d); removeLoot(i);
     }
   }
@@ -23514,6 +23527,8 @@ function refreshHeroStats(fill) {
   if (fill) { h.hp = st.maxHp; h.mp = st.maxMp; }
   h.hp = clamp(h.hp, 1, st.maxHp); h.mp = clamp(h.mp, 0, st.maxMp);
   S.hero.hp = Math.round(h.hp); S.hero.mp = Math.round(h.mp);
+  // 2026-12-24 장착 아이템 → 3D 외형(무기·보조·투구·갑옷·장화) 즉시 반영 (시그니처 동일 시 조기 반환)
+  if (typeof refreshHeroEquipVisual === 'function') { try { refreshHeroEquipVisual(false); } catch (e) {} }
   return st;
 }
 function maxPlus() {
@@ -23776,6 +23791,9 @@ function applyClassVisuals(classId) {
   if (typeof dpApplyHeroClass === 'function') dpApplyHeroClass(classId);
   // 스킬 버튼 라벨/색/마나 갱신
   if (typeof refreshSkillButtons === 'function') refreshSkillButtons();
+  // 2026-12-24 직업 전환 즉시 반영: 3D 장착 외형 + 직업 초상화(장비창·좌상단 HUD)
+  if (typeof refreshHeroEquipVisual === 'function') { try { refreshHeroEquipVisual(true); } catch (e) {} }
+  if (typeof applyHeroPortrait === 'function') { try { applyHeroPortrait(); } catch (e) {} }
 }
 function classSkill(i) { const c = classById(S.classId); return i === 4 ? c.ult : c.skills[i]; }   // 슬롯 4 = 전용 5번 궁극기
 
@@ -28360,6 +28378,442 @@ function heroAuraInfo() {
 }
 
 /* ==========================================================================
+   05g_equip_vis.js — 장착 아이템 → 3D 영웅 외형 실시간 연동 (2026-12-24)
+   사용자 요청: "오브장착하면 오브들고있고 그렇게 해줘" · "각 부위 전부" · "아이템이랑 비슷하게"
+   · 무기(weapon):  실제 장착 아이템 타입(대검·장검·양손도끼·지팡이·마법봉·낫·쌍단검·장궁)에 맞는 3D 무기로 교체
+                    (Darkplates 리깅 모델에 박혀 있던 기본 검/지팡이 `*_Equipped` 는 숨김 · 아이템 없으면 기본 유지)
+                    + 아이템 이름/등급 색감(심연=보라·화염=주황·서리=하늘·별빛/비전=청보라·황혼/성기사=황금 등)으로 룬·보석 발광
+   · 보조(shield):  orb(보주)=손끝에 둥둥 떠서 회전하는 발광 구체 + 얇은 오빗 링 / tome(마도서)=부유하는 양장본 마도서 + 표지 룬
+                    / shield(방패)=방패 실루엣 + 등급·아이템 색 금속 틴트
+   · 투구·갑옷·장화·반지·목걸이: 아이템 색·등급을 영웅 머티리얼(color/emissive)과 발밑 장화 글로우·손 반지·가슴 목걸이 빛으로 반영
+   · 장착/해제/강화/직업 전환 시 refreshHeroEquipVisual() 즉시 호출 · 새 셰이더 0(기존 재질·TEX.glow 스프라이트만) · PointLight 0
+   ========================================================================== */
+const EXV_FALLBACK = [0x9aa3ad, 0x58d47a, 0x4aa6ff, 0xb074ff, 0xffb23c];
+/* 이름 키워드 → 속성 색 (위에서부터 먼저 맞는 것) */
+const EXV_ELEM = [
+  [/고대왕|고대 성기사|성기사|성광|황혼|수호|황금|용기사|행운|운명/, 0xffd45a],
+  [/심연|어둠|암흑|그림자|망령|사신|혼령|저주|암영|흑마법|야만|학살/, 0x9a5cff],
+  [/화염|불꽃|맹염|용암|화산|불/, 0xff6e24],
+  [/서리|얼음|빙결|설원/, 0x8fe6ff],
+  [/폭풍|번개|뇌전|질풍|바람/, 0x9fd4ff],
+  [/봉인/, 0x6fb4ff],
+  [/별빛|비전|수정|룬|고대/, 0x8a9cff],
+  [/숲|자연|사냥꾼|이끼/, 0x6fe08a],
+  [/뼈|해골/, 0x7fe8c8],
+  [/독/, 0x8ee85a],
+  [/피|혈/, 0xff3a5a],
+  [/강철|철|판금|발덮개|투구|문장/, 0xc8d6e4],
+];
+/* Darkplates 리깅 모델 무기 장착 보정 — weapon_r 본 로컬 좌표(뼈 +Y 가 무기 축, 단위 m)
+   (박혀 있던 기본 무기 Longsword_Equipped / Staff_Equipped 의 실제 기하 축을 실측해 맞춘 값) */
+const EXV_WEAPON_FIT = {
+  knight: { y: -0.24, x: 0.0, z: 0.0, scale: 0.80, rot: [0, 0, 0] },
+  witch:  { y: -0.96, x: 0.0, z: 0.0, scale: 0.80, rot: [0, 0, 0] },
+};
+const EXV_OFFHAND_FIT = {
+  knight: { bone: 'hand_l', pos: [0.02, 0.16, 0.02], rot: [0.1, 0.4, 0.25], scale: 1.0 },
+  witch:  { bone: 'hand_l', pos: [0.0, 0.20, 0.03], rot: [0, 0, 0], scale: 1.0 },
+};
+const EXV = { sig: '', hero: null, actor: null, attached: [], hidden: [], floaters: [], glows: [], mats: [], baked: [], info: null };
+
+function exvStyle(it) {
+  if (!it) return null;
+  const g = clamp(it.grade | 0, 0, 4), plus = clamp(it.plus | 0, 0, 15);
+  let hex = null; const nm = String(it.name || '');
+  for (const e of EXV_ELEM) { if (e[0].test(nm)) { hex = e[1]; break; } }
+  if (hex === null) hex = EXV_FALLBACK[g];
+  const col = new THREE.Color(hex);
+  const glow = col.clone().lerp(new THREE.Color(0xffffff), 0.38);
+  const shine = 1 + Math.min(0.35, plus * 0.03);
+  return { it: it, type: it.type || '', slot: it.slot || '', grade: g, plus: plus, hex: hex, col: col, glow: glow, shine: shine };
+}
+function exvSig() {
+  const eq = (typeof INV !== 'undefined' && INV && INV.equipped) ? INV.equipped : {};
+  const h = G.hero;
+  const actorKey = h && h.dpActor ? ('dp:' + h.dpActor.cfg.model) : 'legacy';
+  const parts = ['weapon', 'shield', 'helmet', 'armor', 'boots', 'ring', 'amulet'].map(k => {
+    const it = eq[k]; return it ? [k, it.type, it.grade | 0, it.plus | 0, it.name, it.uid || ''].join(':') : (k + '-');
+  });
+  return (S.classId || '') + '|' + actorKey + '|' + parts.join('|');
+}
+
+/* ---------- 메시 제작 ---------- */
+function exvRecolor(grp, st) {
+  grp.traverse(o => {
+    if (o.isMesh && o.material && o.material.emissive && o.material.emissiveIntensity >= 1.4) {
+      o.material.emissive.copy(st.col); o.material.color.copy(st.glow);
+      o.material.emissiveIntensity = Math.min(2.8, 1.9 + st.grade * 0.16) * Math.min(1.2, st.shine);
+    }
+  });
+  return grp;
+}
+function exvGlowSprite(colHex, scale, opacity) {
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX.glow, color: colHex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: opacity, toneMapped: false }));
+  s.scale.set(scale, scale, 1);
+  return s;
+}
+function exvAddMat(colorHex, opacity) {
+  return new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: opacity, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+}
+function exvMakeOrb(st) {
+  const g = new THREE.Group();
+  const core = new THREE.Mesh(new THREE.SphereGeometry(0.072, 16, 12), new THREE.MeshStandardMaterial({ color: st.glow, emissive: st.col, emissiveIntensity: Math.min(2.6, 1.7 + st.grade * 0.18), roughness: 0.12, metalness: 0.15 }));
+  core.castShadow = true; g.add(core);
+  const shell = new THREE.Mesh(new THREE.SphereGeometry(0.098, 14, 10), exvAddMat(st.hex, 0.16)); g.add(shell);
+  const ringA = new THREE.Mesh(new THREE.TorusGeometry(0.112, 0.009, 6, 24), wMatGold()); ringA.rotation.x = 1.15; g.add(ringA);
+  const ringB = new THREE.Mesh(new THREE.TorusGeometry(0.135, 0.006, 5, 24), exvAddMat(st.hex, 0.8)); ringB.rotation.x = 0.42; ringB.rotation.y = 0.62; g.add(ringB);
+  const orbit = new THREE.Group();
+  for (let i = 0; i < 3; i++) {
+    const s = new THREE.Mesh(new THREE.OctahedronGeometry(0.013, 0), wMatRune(st.hex));
+    const a = i * TAU / 3; s.position.set(Math.cos(a) * 0.145, Math.sin(i * 2.1) * 0.03, Math.sin(a) * 0.145);
+    orbit.add(s);
+  }
+  g.add(orbit);
+  const glow = exvGlowSprite(st.hex, 0.36 + st.grade * 0.03, 0.55);
+  g.add(glow);
+  g.userData = { kind: 'orb', spin: orbit, ring: ringB, glow: glow };
+  return g;
+}
+function exvMakeTome(st) {
+  const g = new THREE.Group();
+  const coverCol = st.col.clone().lerp(new THREE.Color(0x0c0c16), 0.56);
+  const cover = new THREE.MeshStandardMaterial({ color: coverCol, emissive: st.col, emissiveIntensity: Math.min(0.7, 0.10 + st.grade * 0.07), roughness: 0.62, metalness: 0.28 });
+  const pages = new THREE.MeshStandardMaterial({ color: 0xd8d0b8, roughness: 0.95 });
+  const gold = wMatGold(), rune = wMatRune(st.hex);
+  const T = 0.06, H = 0.30, W = 0.225;
+  const back = new THREE.Mesh(new THREE.BoxGeometry(T, H, W), cover); back.castShadow = true; g.add(back);
+  const pg = new THREE.Mesh(new THREE.BoxGeometry(T * 0.76, H * 0.9, W * 0.9), pages); pg.position.x = 0.006; g.add(pg);
+  const spine = new THREE.Mesh(new THREE.BoxGeometry(T * 1.18, H * 1.05, 0.034), gold); spine.position.z = -W * 0.52; g.add(spine);
+  for (const sy of [-1, 1]) {
+    const corner = new THREE.Mesh(new THREE.BoxGeometry(T * 1.12, 0.03, 0.03), gold); corner.position.set(0, sy * H * 0.47, W * 0.46); g.add(corner);
+  }
+  for (const sx of [1, -1]) {
+    const sig = new THREE.Mesh(new THREE.OctahedronGeometry(0.075, 0), rune); sig.scale.set(0.24, 1, 1); sig.position.x = sx * T * 0.62; g.add(sig);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.088, 0.011, 5, 20), rune); ring.rotation.y = Math.PI / 2; ring.position.x = sx * T * 0.60; g.add(ring);
+  }
+  const glow = exvGlowSprite(st.hex, 0.34 + st.grade * 0.03, 0.26);
+  g.add(glow);
+  g.userData = { kind: 'tome', glow: glow };
+  return g;
+}
+function exvMakeShield(st) {
+  const g = new THREE.Group();
+  const plateCol = st.col.clone().lerp(new THREE.Color(0x2a3444), 0.45);
+  const plateM = new THREE.MeshStandardMaterial({ color: plateCol, metalness: 0.85, roughness: 0.35, emissive: st.col, emissiveIntensity: Math.min(1.6, 0.42 + st.grade * 0.12) });
+  const plate = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.64, 0.06), plateM); plate.castShadow = true; g.add(plate);
+  const brim = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.58, 0.045), wMatGold()); brim.position.z = -0.01; g.add(brim);
+  const boss = new THREE.Mesh(new THREE.OctahedronGeometry(0.1, 0), wMatRune(st.hex)); boss.position.z = 0.055; g.add(boss);
+  const rim = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.07, 0.08), wMatGold()); rim.position.y = 0.32; g.add(rim);
+  const glow = exvGlowSprite(st.hex, 0.9 + st.grade * 0.06, 0.35);
+  g.add(glow);
+  g.userData = { kind: 'shield', glow: glow };
+  return g;
+}
+function exvMakeWeapon(st) {
+  const t = st.type, c = st.hex;
+  let g = null;
+  switch (t) {
+    case 'greatsword': g = makeGreatsword(); break;
+    case 'sword': g = makeShortSword(c); break;
+    case 'axe': g = makeGreataxe(c); break;
+    case 'staff': g = makeStaff(c); break;
+    case 'wand': g = makeWand(c); break;
+    case 'scythe': g = makeScythe(c); break;
+    case 'dagger': g = makeDagger(c); break;
+    case 'bow': g = makeBow(c); break;
+    default: g = null;
+  }
+  if (!g) return null;
+  exvRecolor(g, st);
+  return g;
+}
+function exvDispose(o) {
+  if (!o) return;
+  o.traverse(x => {
+    if (x.geometry) { try { x.geometry.dispose(); } catch (e) {} }
+    if (x.material) {
+      const ms = Array.isArray(x.material) ? x.material : [x.material];
+      for (const m of ms) { try { m.dispose(); } catch (e) {} }
+    }
+  });
+}
+
+/* ---------- 정리 ---------- */
+function exvCleanup() {
+  for (const a of EXV.attached) { if (a.obj && a.obj.parent) a.obj.parent.remove(a.obj); exvDispose(a.obj); }
+  EXV.attached = []; EXV.floaters = []; EXV.glows = []; EXV.mats = [];
+  for (const n of EXV.hidden) { try { n.visible = true; } catch (e) {} }
+  EXV.hidden = [];
+}
+function exvAttach(bone, obj, pos, rot, scale) {
+  if (!bone || !obj) return null;
+  bone.add(obj);
+  obj.position.set(pos[0], pos[1], pos[2]);
+  if (rot) obj.rotation.set(rot[0], rot[1], rot[2]);
+  const s = scale === undefined ? 1 : scale;
+  obj.scale.setScalar(s);
+  obj.traverse(o => { o.frustumCulled = false; });
+  EXV.attached.push({ obj: obj, bone: bone });
+  return obj;
+}
+
+/* ---------- 머티리얼 틴트 (투구·갑옷) ---------- */
+function exvMatBase(m) {
+  if (!m) return null;
+  if (!m.userData) m.userData = {};
+  if (!m.userData.exvBase) {
+    m.userData.exvBase = {
+      color: m.color ? m.color.clone() : null,
+      emissive: m.emissive ? m.emissive.clone() : null,
+      ei: (m.emissiveIntensity === undefined) ? 1 : m.emissiveIntensity,
+    };
+  }
+  return m.userData.exvBase;
+}
+function exvApplyMat(m, st, kind) {
+  const b = exvMatBase(m); if (!b || !m.color) return;
+  const WHITE = EXV._white || (EXV._white = new THREE.Color(0xffffff));
+  // color: 원래 색(또는 직업 틴트) 위에 아이템 색을 은은하게 곱한다 (과발광 금지 — 원래 텍스처 명암 유지)
+  const mixAmt = (kind === 'helmet' ? 0.20 : 0.13) + st.grade * 0.035;
+  const tint = WHITE.clone().lerp(st.col, mixAmt);
+  if (b.color) m.color.copy(b.color).multiply(tint);
+  if (m.emissive) {
+    // emissive: 아주 옅은 아이템 색 자체 발광(등급·강화 비례) — 0.012~0.07 수준
+    m.emissive.copy(st.col);
+    m.emissiveIntensity = (kind === 'helmet' ? 0.022 : 0.012) + st.grade * (kind === 'helmet' ? 0.022 : 0.013);
+    m.emissiveIntensity *= Math.min(1.3, st.shine);
+  }
+  EXV.mats.push(m);
+}
+function exvResetMat(m) {
+  const b = m && m.userData && m.userData.exvBase; if (!b) return;
+  if (b.color && m.color) m.color.copy(b.color);
+  if (b.emissive && m.emissive) { m.emissive.copy(b.emissive); m.emissiveIntensity = b.ei; }
+}
+
+/* ---------- 메인: 장착 상태 → 3D 영웅 반영 ---------- */
+function refreshHeroEquipVisual(force) {
+  const h = G.hero; if (!h || !h.vis) return null;
+  const sig = exvSig();
+  if (!force && EXV.sig === sig && EXV.hero === h) return EXV.info;
+  // 이전 틴트 복원 (레거시 모델은 직업 틴트까지 다시 계산 · DP 액터는 exvBase 로 원복)
+  if (h.modelMats && !h.dpActor) {
+    const clsTint = new THREE.Color((classById(S.classId) || {}).tint || 0xffffff);
+    for (const m of h.modelMats) {
+      if (m && m.color && m.userData && m.userData.baseColor) {
+        m.color.copy(m.userData.baseColor).multiply(clsTint);
+        if (m.emissive) { m.emissive.setHex(0); m.emissiveIntensity = 1; }
+        m.userData.exvBase = null;
+      }
+    }
+    EXV.mats = [];
+  } else {
+    for (const m of EXV.mats) exvResetMat(m);
+    EXV.mats = [];
+  }
+  exvCleanup();
+  EXV.sig = sig; EXV.hero = h; EXV.actor = h.dpActor || null;
+  const eq = (typeof INV !== 'undefined' && INV && INV.equipped) ? INV.equipped : {};
+  const actor = h.dpActor || null;
+  const model = actor ? actor.model : h.model;
+  const info = { cls: S.classId || '', model: actor ? actor.cfg.model : 'legacy', weapon: null, offhand: null, helm: false, armor: false, boots: false, ring: false, amulet: false, bakedHidden: 0, colors: {} };
+  const findBone = (nm) => { if (!model) return null; return model.getObjectByName(nm) || null; };
+
+  /* ---------- 1) 무기 ---------- */
+  const wIt = eq.weapon || null, wSt = exvStyle(wIt);
+  if (actor) {
+    const bFit = EXV_WEAPON_FIT[actor.cfg.model] || EXV_WEAPON_FIT.witch;
+    // 박혀 있던 기본 무기 노드(*_Equipped) 전부 수집
+    const baked = []; if (model) model.traverse(o => { if (o && o.name && /_Equipped$/i.test(o.name)) baked.push(o); });
+    const boneW = findBone('weapon_r') || findBone('hand_r');
+    if (wIt && wSt && boneW) {
+      const mesh = exvMakeWeapon(wSt);
+      if (mesh) {
+        // 기본 무기 숨김
+        for (const b of baked) { b.visible = false; EXV.hidden.push(b); }
+        // 아이템 타입별 길이 보정(지팡이=0.80 · 마법봉=0.95 · 낫=0.86 · 검/도끼/대검=0.80)
+        const fitW = (wIt.type === 'wand') ? { y: -0.14, scale: 0.62 } : (wIt.type === 'scythe' ? { y: -1.02, scale: 0.86 } : (wIt.type === 'staff' ? { y: -0.96, scale: 0.80 } : (wIt.type === 'greatsword' ? { y: -0.30, scale: 0.94 } : (wIt.type === 'axe' ? { y: -0.30, scale: 0.92 } : { y: bFit.y, scale: bFit.scale }))));
+        exvAttach(boneW, mesh, [bFit.x || 0, fitW.y, bFit.z || 0], bFit.rot, fitW.scale);
+        // 등급 광휘(무기 끝에 작은 아이템 색 글로우)
+        const gl = exvGlowSprite(wSt.hex, 0.16 + wSt.grade * 0.022, 0.34 + wSt.grade * 0.035);
+        gl.position.set(0, wIt.type === 'wand' ? 0.96 : (wIt.type === 'sword' ? 1.36 : (wIt.type === 'greatsword' ? 1.54 : (wIt.type === 'axe' ? 1.8 : (wIt.type === 'scythe' ? 1.98 : 2.05)))), 0);
+        mesh.add(gl);
+        info.weapon = wIt.type; info.bakedHidden = baked.length; info.colors.weapon = '#' + wSt.col.getHexString();
+      }
+    }
+  } else if (h.weapons && wSt) {
+    // 레거시 모델(암살자·레인저) — 기존 클래스 무기 룬을 아이템 색으로 물들임
+    for (const w of h.weapons) {
+      w.traverse(o => {
+        if (o.isMesh && o.material && o.material.emissive && o.material.emissiveIntensity >= 1.4) {
+          o.material.emissive.copy(wSt.col); o.material.color.copy(wSt.glow);
+          o.material.emissiveIntensity = Math.min(2.8, 1.9 + wSt.grade * 0.16) * Math.min(1.2, wSt.shine);
+        }
+      });
+    }
+    info.weapon = wIt.type; info.colors.weapon = '#' + wSt.col.getHexString();
+  }
+
+  /* ---------- 2) 보조(보주·마도서·방패) ---------- */
+  const oIt = eq.shield || null, oSt = exvStyle(oIt);
+  if (oIt && oSt) {
+    let off = null; const oFit = actor ? (EXV_OFFHAND_FIT[actor.cfg.model] || EXV_OFFHAND_FIT.witch) : null;
+    if (oIt.type === 'orb') off = exvMakeOrb(oSt);
+    else if (oIt.type === 'tome') off = exvMakeTome(oSt);
+    else if (oIt.type === 'shield') off = exvMakeShield(oSt);
+    if (off) {
+      const kind = off.userData.kind;
+      if (kind === 'orb' || kind === 'tome') {
+        // 보주·마도서: 왼손끝 옆(영웅 왼쪽 어깨~허리 높이)에 둥둥 떠서 천천히 회전(모델 단위 = m · vis 안에서 HERO_SCALE 적용)
+        const p = (kind === 'orb') ? [0.47, 1.10, 0.06] : [0.47, 1.14, 0.12];
+        const r = (kind === 'orb') ? [0, 0, 0] : [0.06, 1.28, -0.14];
+        exvAttach(h.vis, off, p, r, 1);
+        EXV.floaters.push({ obj: off, baseY: p[1], baseRotY: r[1], kind: kind, ph: 0.7, unit: 1, spin: 1.8, bob: 0.035, tilt: 0 });
+        info.offhand = oIt.type; info.colors.offhand = '#' + oSt.col.getHexString();
+      } else if (kind === 'shield') {
+        const bone = actor ? (findBone(oFit.bone) || findBone('hand_l') || findBone('lowerarm_l')) : (h.bones && (h.bones.LeftForeArm || h.bones.LeftHand));
+        if (bone) {
+          const s = actor ? oFit.scale : 100;
+          const p = actor ? oFit.pos : [0, 8.2, 1.2];
+          const r = actor ? oFit.rot : [0.15, 0.55, 0.25];
+          exvAttach(bone, off, p, r, s);
+          EXV.floaters.push({ obj: off, baseY: p[1], baseRotY: r[1], kind: 'shield', ph: 0.7, unit: actor ? 1 : 100, spin: 0, bob: 0.008, tilt: 0 });
+          info.offhand = oIt.type; info.colors.offhand = '#' + oSt.col.getHexString();
+        }
+      }
+    }
+  }
+
+  /* ---------- 3) 투구 · 갑옷 머티리얼 틴트 ---------- */
+  const hIt = eq.helmet || null, hSt = exvStyle(hIt);
+  const aIt = eq.armor || null, aSt = exvStyle(aIt);
+  if (actor && model) {
+    const isWitch = actor.cfg.model === 'witch';   // dp_witch 의 'Witch_Helmet' 메시는 얼굴(피부·입술) — 투구 틴트 대상에서 제외
+    model.traverse(o => {
+      if (!(o.isMesh || o.isSkinnedMesh) || !o.material) return;
+      const nm = String(o.name || o.material.name || '');
+      if (hSt && /helmet/i.test(nm)) {
+        if (!isWitch) { exvApplyMat(o.material, hSt, 'helmet'); info.helm = true; info.colors.helm = '#' + hSt.col.getHexString(); }
+      } else if (aSt && /body|skirt|undersuit/i.test(nm)) { exvApplyMat(o.material, aSt, 'armor'); info.armor = true; info.colors.armor = '#' + aSt.col.getHexString(); }
+    });
+    if (hSt && isWitch) {
+      // 마법사 모델: 투구 대신 머리 위 은은한 서클릿 광휘(아이템 색·등급)
+      const hb = findBone('head');
+      if (hb) {
+        const sp = exvGlowSprite(hSt.hex, 0.14 + hSt.grade * 0.02, 0.24 + hSt.grade * 0.03);
+        sp.position.set(0, 0.21, 0.0);
+        hb.add(sp); EXV.attached.push({ obj: sp, bone: hb }); EXV.glows.push({ sprite: sp, base: sp.material.opacity, ph: 0.9 });
+        info.helm = true; info.colors.helm = '#' + hSt.col.getHexString();
+      }
+    }
+  } else if (h.modelMats) {
+    for (const m of h.modelMats) {
+      if (hSt) { exvApplyMat(m, hSt, 'helmet'); info.helm = true; info.colors.helm = '#' + hSt.col.getHexString(); }
+      else if (aSt) { exvApplyMat(m, aSt, 'armor'); info.armor = true; info.colors.armor = '#' + aSt.col.getHexString(); }
+    }
+  }
+  /* ---------- 4) 장화(발밑 글로우) · 반지(손) · 목걸이(가슴) ---------- */
+  const bIt = eq.boots || null, bSt = exvStyle(bIt);
+  if (bSt) {
+    if (actor) {
+      for (const bn of ['foot_l', 'foot_r']) {
+        const bone = findBone(bn); if (!bone) continue;
+        const sp = exvGlowSprite(bSt.hex, 0.26 + bSt.grade * 0.03, 0.30 + bSt.grade * 0.04);
+        sp.position.set(0, 0.0, 0.05);
+        bone.add(sp); EXV.attached.push({ obj: sp, bone: bone }); EXV.glows.push({ sprite: sp, base: sp.material.opacity, ph: bn === 'foot_l' ? 0 : 1.7 });
+      }
+    } else {
+      for (const sx of [-1, 1]) {
+        const sp = exvGlowSprite(bSt.hex, 0.34 + bSt.grade * 0.04, 0.28 + bSt.grade * 0.035);
+        sp.position.set(sx * 0.15, 0.06, 0.03);
+        h.vis.add(sp); EXV.attached.push({ obj: sp, bone: h.vis }); EXV.glows.push({ sprite: sp, base: sp.material.opacity, ph: sx > 0 ? 0 : 1.7 });
+      }
+    }
+    info.boots = true; info.colors.boots = '#' + bSt.col.getHexString();
+  }
+  const rIt = eq.ring || null, rSt = exvStyle(rIt);
+  if (rSt) {
+    const ring = new THREE.Group();
+    const band = new THREE.Mesh(new THREE.TorusGeometry(0.026, 0.007, 5, 16), wMatRune(rSt.hex)); band.rotation.x = Math.PI / 2; ring.add(band);
+    const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.015, 0), wMatRune(rSt.hex)); gem.position.set(0, 0.02, 0.024); ring.add(gem);
+    const gl = exvGlowSprite(rSt.hex, 0.11 + rSt.grade * 0.015, 0.45);
+    ring.add(gl);
+    const bone = actor ? (findBone('hand_r') || findBone('weapon_r')) : (h.bones && h.bones.RightHand);
+    if (bone) { exvAttach(bone, ring, actor ? [0, 0.03, 0.0] : [0, 6.5, 0.8], [0, 0, 0], actor ? 1 : 100); info.ring = true; info.colors.ring = '#' + rSt.col.getHexString(); }
+  }
+  const mIt = eq.amulet || null, mSt = exvStyle(mIt);
+  if (mSt) {
+    const am = new THREE.Group();
+    const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.02, 0), wMatRune(mSt.hex)); am.add(gem);
+    const gl = exvGlowSprite(mSt.hex, 0.15 + mSt.grade * 0.02, 0.45);
+    am.add(gl);
+    const bone = actor ? findBone('spine_03') : null;
+    if (bone) exvAttach(bone, am, [0, 0.24, 0.06], [0, 0, 0], 1);
+    else { exvAttach(h.vis, am, [0, 1.16, 0.14], [0, 0, 0], 1); }
+    info.amulet = true; info.colors.amulet = '#' + mSt.col.getHexString();
+  }
+
+  EXV.info = info;
+  return info;
+}
+
+/* ---------- 매 프레임: 보주/마도서 부유·회전, 발밑·반지 글로우 숨쉬기 ---------- */
+function heroEquipVisUpdate(dt) {
+  if (!EXV.attached.length && !EXV.mats.length) return;
+  const t = (G.time || 0);
+  for (const f of EXV.floaters) {
+    const o = f.obj; if (!o || !o.parent) continue;
+    o.position.y = f.baseY + Math.sin(t * 2.2 + f.ph) * f.bob * f.unit;
+    if (f.kind === 'orb') {
+      o.rotation.y = t * 1.7;
+      if (o.userData.spin) { o.userData.spin.rotation.y = t * 2.6; o.userData.spin.rotation.x = Math.sin(t * 1.1) * 0.3; }
+      if (o.userData.ring) o.userData.ring.rotation.z = t * 1.2;
+    } else if (f.kind === 'tome') {
+      o.rotation.y = f.baseRotY + Math.sin(t * 1.15 + f.ph) * 0.28;
+      o.rotation.x = Math.sin(t * 0.8 + 0.4) * 0.07;
+    } else {
+      o.rotation.z = f.baseRotY * 0.3 + Math.sin(t * 1.3 + f.ph) * 0.05;
+    }
+  }
+  for (const g of EXV.glows) {
+    const s = g.sprite; if (!s || !s.parent) continue;
+    s.material.opacity = g.base * (0.78 + 0.22 * Math.sin(t * 2.6 + g.ph));
+  }
+}
+
+/* ---------- 직업별 초상화(장비창 + 좌상단 HUD) ---------- */
+const EXV_PORTRAIT = {
+  paladin: './thumbs/class_paladin.webp',
+  berserker: './thumbs/class_berserker.webp',
+  archmage: './thumbs/class_mage.webp',
+  assassin: './thumbs/class_assassin.webp',
+  ranger: './thumbs/class_ranger.webp',
+  necromancer: './thumbs/class_necromancer.webp',
+};
+function classPortraitUrl(classId) {
+  const id = classId || S.classId || 'paladin';
+  if (EXV_PORTRAIT[id]) return EXV_PORTRAIT[id];
+  return window.__ASSETS.heroPng;
+}
+function applyHeroPortrait() {
+  const u = classPortraitUrl(S.classId);
+  const pi = document.getElementById('portraitImg'), ph = document.getElementById('pdHero');
+  if (pi) { if (pi.getAttribute('src') !== u) pi.src = u; pi.classList.add('clsart'); }
+  if (ph) { if (ph.getAttribute('src') !== u) ph.src = u; ph.classList.add('clsart'); }
+  return u;
+}
+
+/* 디버그/검증 요약 */
+function equipVisInfo() {
+  const h = G.hero; const out = Object.assign({ sig: EXV.sig, attached: EXV.attached.length, floaters: EXV.floaters.length, glows: EXV.glows.length, mats: EXV.mats.length, hidden: EXV.hidden.length }, EXV.info || {});
+  out.clsart = { hud: !!(document.getElementById('portraitImg') && document.getElementById('portraitImg').classList.contains('clsart')), pd: !!(document.getElementById('pdHero') && document.getElementById('pdHero').classList.contains('clsart')),
+    hudSrc: (document.getElementById('portraitImg') || {}).getAttribute ? document.getElementById('portraitImg').getAttribute('src') : null,
+    pdSrc: (document.getElementById('pdHero') || {}).getAttribute ? document.getElementById('pdHero').getAttribute('src') : null };
+  out.actor = h && h.dpActor ? h.dpActor.cfg.model : 'legacy';
+  return out;
+}
+
+/* ==========================================================================
    06_enemies.js — 1지역 7종 몬스터 (오크 GLB + 절차적 고블린·궁수·해골·늑대·골렘)
    · 팩 몰이사냥/링크 어그로 · 정예(챔피언 6) · 필드 보스 · 피의 오크 소굴
    · 리젠: 일반 20초 · 투사/골렘 28초 · 정예 75~90초 · 필드 보스 120초 · 거리 게이트 > 12m
@@ -31669,6 +32123,7 @@ function enhanceItem(it) {
 function initInventory() {
   const u = window.__ASSETS.heroPng;
   $('#portraitImg').src = u; $('#pdHero').src = u;
+  if (typeof applyHeroPortrait === 'function') applyHeroPortrait();   // 2026-12-24 직업 전용 일러스트(6종)로 초상화 교체
   loadStash();
   buildGridDom('bag', 200); buildGridDom('store', 300);
   $$('.eqslot').forEach(el => el.addEventListener('click', () => {
@@ -31889,7 +32344,8 @@ function refreshInventory() {
   if ($('#stCrit')) $('#stCrit').textContent = st.crit.toFixed(1) + '%';
   const cls = classById(S.classId);
   if ($('#pdName')) $('#pdName').innerHTML = S.hero.name + ' <em>Lv.' + S.hero.level + ' ' + cls.name + '</em>';
-  if ($('#pdHero')) $('#pdHero').style.filter = cls.pdFilter || 'none';
+  if (typeof applyHeroPortrait === 'function') applyHeroPortrait();
+  if ($('#pdHero')) $('#pdHero').style.filter = ($('#pdHero').classList.contains('clsart')) ? '' : (cls.pdFilter || 'none');   // 직업 일러스트는 원화 색 그대로(필터 없음)
   const bagUsed = INV.bag.filter(Boolean).length, storeUsed = INV.store.filter(Boolean).length;
   const gi = $('#gridInfo');
   if (gi) gi.textContent = '가방 ' + bagUsed + '/200칸 · 공용 창고 ' + storeUsed + '/300칸 — 현재: ' + (INV.grid === 'bag' ? '가방 (200칸)' : '공용 창고 (300칸 · 계정 공유)');
@@ -32401,6 +32857,7 @@ function loopStep(now) {
   G.time += dt; G.dt = dt;
   safeCall('updateHero', () => updateHero(dt));
   safeCall('heroAura', () => heroAuraUpdate(dt));
+  safeCall('equipVis', () => { if (typeof heroEquipVisUpdate === 'function') heroEquipVisUpdate(dt); });
   safeCall('updateAllies', () => updateAllies(dt));
   safeCall('updateEnemies', () => updateEnemies(dt));
   safeCall('updateLoot', () => updateLoot(dt));
@@ -32937,6 +33394,8 @@ window.DFGLB = {
     const hit = rc.intersectObject(terr, false);
     return hit.length ? +hit[0].point.y.toFixed(3) : null;
   },
+  equipVis() { return (typeof equipVisInfo === 'function') ? equipVisInfo() : null; },
+  refreshEquipVis() { return (typeof refreshHeroEquipVisual === 'function') ? refreshHeroEquipVisual(true) : null; },
   progInfo() {
     if (!renderer.info.programs) return [];
     return renderer.info.programs.map(p => {
