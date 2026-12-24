@@ -202,8 +202,8 @@ html,body{margin:0;height:100%;background:#05070a;overflow:hidden;user-select:no
 .dmg.hurt{color:#ff6e62;font-size:13px;font-weight:800;text-shadow:0 1px 0 #240000,0 -1px 0 #240000,1px 0 0 #240000,-1px 0 0 #240000}
 .dmg.heal{color:#8dffa8;font-size:13px;font-weight:800;text-shadow:0 1px 0 #00220a,0 -1px 0 #00220a,1px 0 0 #00220a,-1px 0 0 #00220a}
 .dmg.crit{font-size:25px;font-weight:900;letter-spacing:-.6px;
-  background:linear-gradient(180deg,#fff7c0 0%,#ffd23e 38%,#ff8a1c 78%,#ff5a10 100%);
-  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;
+  background:linear-gradient(180deg,#fff7c0 0%,#ffd23e 38%,#ff8a1c 78%,#ff5a10 100%) !important;
+  -webkit-background-clip:text !important;background-clip:text !important;-webkit-text-fill-color:transparent;color:transparent;
   filter:drop-shadow(0 1px 0 #3a1400) drop-shadow(0 -1px 0 #3a1400) drop-shadow(1px 0 0 #3a1400) drop-shadow(-1px 0 0 #3a1400) drop-shadow(0 0 7px rgba(255,160,20,.85));
   text-shadow:none}
 
@@ -21515,6 +21515,16 @@ const Y_AXIS = new THREE.Vector3(0, 1, 0);
 const X_AXIS = new THREE.Vector3(1, 0, 0);
 const _q = new THREE.Quaternion(), _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _v3 = new THREE.Vector3();
 const _m4 = new THREE.Matrix4();
+/* 2026-12-24 사용자 요청 — 영웅 6직업 전부 1.16배 확대("케릭들을 쫌더 크게해줘 몹이 더커" · "조금만크게")
+   vis 원점이 발밑(y=0)이라 스케일을 키워도 지면 접지 오차는 0. DP 액터·내장 모델·무기·망토 모두 vis 자식이라 한 번에 따라 커진다 */
+const HERO_SCALE = 1.16;
+/* DP 액터 wrap 자세 보정(스킬 포즈의 웅크림 스쿼시·전경사·기울기)을 기본값으로 복원 */
+function heroWrapPoseReset(h) {
+  const w = h && h.dpActor && h.dpActor.wrap; if (!w) return;
+  if (w.rotation.x !== 0) w.rotation.x = 0;
+  if (w.rotation.z !== 0) w.rotation.z = 0;
+  if (w.scale.x !== 1 || w.scale.y !== 1 || w.scale.z !== 1) w.scale.set(1, 1, 1);
+}
 
 function heroLocalToWorld(v, out) {
   const h = G.hero; out = out || new THREE.Vector3();
@@ -22165,6 +22175,7 @@ async function initHero(knightGltf) {
   const root = new THREE.Group();
   const vis = new THREE.Group();
   root.add(vis); vis.add(model);
+  vis.scale.setScalar(HERO_SCALE);   // 영웅 6직업 공통 ×1.16
   scene.add(root);
 
   const bones = {};
@@ -22235,8 +22246,9 @@ function heroVisibilityGuard(h) {
   if (h.state !== 'skill' && h.vis.rotation.y !== 0) h.vis.rotation.y = 0;         // 회전 스킬 잔여 회전 제거
   // 스킬(도약 아크)·탈것(안장 높이) 외에는 발밑에 붙어 있어야 한다 — 비정상 높이로 떠버리면 화면에서 사라진다
   if (!h.mounted && h.state !== 'skill' && (h.vis.position.y < -0.25 || h.vis.position.y > 1.15)) h.vis.position.y = h._dipY || 0;
-  if (h.vis.scale.x !== 1 || h.vis.scale.y !== 1 || h.vis.scale.z !== 1) h.vis.scale.set(1, 1, 1);
+  if (h.vis.scale.x !== HERO_SCALE || h.vis.scale.y !== HERO_SCALE || h.vis.scale.z !== HERO_SCALE) h.vis.scale.setScalar(HERO_SCALE);
   if (h.root.scale.x !== 1 || h.root.scale.y !== 1 || h.root.scale.z !== 1) h.root.scale.set(1, 1, 1);
+  heroWrapPoseReset(h);   // 스킬 포즈(웅크림·전경사) 잔여물 제거 — 스킬 중이면 이 프레임 뒷부분에서 다시 적용된다
   // 뼈 쿼터니언이 NaN 이면 스킨 메시가 통째로 그려지지 않는다 → 기본 자세로 즉시 복구
   for (let i = 0; i < h.boneArr.length; i++) {
     const q = h.boneArr[i].quaternion;
@@ -22838,6 +22850,7 @@ function respawnHero() {
   refreshHeroStats(true);
   h.shield = 0; h.shieldT = 0; h.state = 'idle'; h.deadT = 0; h.reflectT = 0; h.buffAspdT = 0; h.buffAtkT = 0; h.buffSpdT = 0; h.buffLeechT = 0; h.buffEvadeT = 0; h._dipY = 0; h._sepX = 0; h._sepZ = 0; h.ultChargeT = 0; h.ultCharge = 0; h.vis.rotation.y = 0;
   h.vis.rotation.x = 0; h.vis.position.y = 0; h.vis.rotation.y = 0;
+  heroWrapPoseReset(h);
   if (h.mounted) { h.mounted = false; if (h.mount) h.mount.visible = false; }
   h.skillCd = [0, 0, 0, 0, 0];
   G.cam.yaw = 0; G.cam.pitch = 0.155; G.cam.snap = true; G.lastTarget = null;
@@ -23201,9 +23214,52 @@ function startUltCharge(h, s, def, st) {
     return tt < 2.0;
   } });
 }
-/* 4번 궁극기 기 모으기 포즈 — 웅크렸다가 기상·부유, 무기를 하늘로 치켜올리며 기운 맥박 */
+/* 4번 궁극기 기 모으기 포즈 — 웅크렸다가 기상·부유, 무기를 하늘로 치켜올리며 기운 맥박
+   2026-12-24: 중장갑 전사(성기사)·광전사(버서커)는 허공 부유를 완전히 빼고 땅을 딛은 낮은 무릎 굽힘(웅크림) → 기상하며 검/도끼를 하늘로 치켜드는 묵직한 기세로 변경 */
 function applyUltChargePose(dt, s) {
   const h = G.hero; const t = s.t, cd = s.chargeDur || 2.0, k = clamp(t / cd, 0, 1);
+  const heavy = (S.classId === 'paladin' || S.classId === 'berserker');
+  if (heavy) {
+    /* ① 땅 접지(y=0 고정) — 발이 땅에서 뜨지 않는다 */
+    h.vis.position.y = 0;
+    /* ② 낮은 무릎 굽힘(빠르게 웅크림) → 0.6~1.8s 천천히 기상하며 무기를 하늘로 */
+    const coil = smooth(clamp(k / 0.16, 0, 1));
+    const rise = smooth(clamp((k - 0.28) / 0.62, 0, 1));
+    const bend = clamp(coil * (1 - 0.80 * rise) + Math.sin(G.time * (5.4 + k * 3.4)) * 0.05 * coil * (1 - rise * 0.5), 0, 1.1);
+    const w = h.dpActor && h.dpActor.wrap;
+    if (w) {
+      w.scale.set(1 + 0.065 * bend, 1 - 0.11 * bend, 1 + 0.065 * bend);      // 수직 눌림 + 가로 확장(발밑 y=0 고정 스쿼시)
+      w.rotation.x = 0.15 * bend - 0.07 * rise;                              // 웅크릴 땐 상체 숙임 → 기상하며 가슴 펴고 젖힘
+      w.rotation.z = Math.sin(G.time * 43) * 0.011 * k * (0.55 + 0.45 * Math.sin(G.time * 11.3));   // 기합 떨림
+    }
+    /* ③ 레거시 내장 모델 폴백 IK — 양팔로 검을 하늘 높이 치켜든다 */
+    const jit = Math.sin(G.time * 31) * 0.014 * k;
+    const hy = lerp(1.85, 2.95 + 0.10 * Math.sin(G.time * 9), smooth(Math.min(1, k * 1.8))) + jit;
+    const hz = lerp(0.30, 0.06, k);
+    heroLocalToWorld([-0.28, hy, hz], _v); heroLocalToWorld([-0.95, lerp(1.9, 2.65, k), 0.05], _v2);
+    h.model.updateMatrixWorld(true);
+    solveArmIK(h.bones.RightArm, h.bones.RightForeArm, h.bones.RightHand, _v.clone(), _v2.clone());
+    heroLocalToWorld([0.28, hy, hz], _v); heroLocalToWorld([0.95, lerp(1.9, 2.65, k), 0.05], _v2);
+    solveArmIK(h.bones.LeftArm, h.bones.LeftForeArm, h.bones.LeftHand, _v.clone(), _v2.clone());
+    _q.setFromAxisAngle(X_AXIS, -0.08 - 0.10 * k); if (h.bones.Spine) h.bones.Spine.quaternion.multiply(_q);
+    if (h.bones.Head) { _q.setFromAxisAngle(X_AXIS, -0.26 * k); h.bones.Head.quaternion.multiply(_q); }
+    h.vis.rotation.y = Math.sin(G.time * 47) * 0.03 * k;
+    /* ④ 바닥이 흔들리는 기세 — 웅크릴 때 발밑 먼지 한 번 + 차오를수록 잔떨림 먼지·소형 충격 링 */
+    const gy = groundY(h.pos.x, h.pos.z);
+    if (!s._hxKick && k >= 0.10) {
+      s._hxKick = true;
+      spawnRing({ pos: new THREE.Vector3(h.pos.x, gy + 0.07, h.pos.z), r0: 0.4, r1: 2.8, color: 0xffd27a, life: 0.36, y: gy + 0.07 });
+      for (let i = 0; i < 10; i++) { const a = rand(0, TAU), rr = rand(0.5, 1.4); spawnSprite({ pos: new THREE.Vector3(h.pos.x + Math.cos(a) * rr, gy + rand(0.05, 0.25), h.pos.z + Math.sin(a) * rr), vel: new THREE.Vector3(Math.cos(a) * rand(1.2, 2.8), rand(0.3, 1.1), Math.sin(a) * rand(1.2, 2.8)), color: pick([0x8a7a5c, 0xb0a080, 0x6a5c44]), scale: rand(0.35, 0.8), endScale: 1.5, life: rand(0.3, 0.6), normal: true, opacity: 0.42, drag: 1.8 }); }
+    }
+    s._hxDustT = (s._hxDustT === undefined ? 0.05 : s._hxDustT) - dt;
+    if (k >= 0.16 && s._hxDustT <= 0) {
+      s._hxDustT = lerp(0.18, 0.06, k);
+      const a = rand(0, TAU), rr = rand(0.4, 1.0);
+      spawnSprite({ pos: new THREE.Vector3(h.pos.x + Math.cos(a) * rr, gy + 0.08, h.pos.z + Math.sin(a) * rr), vel: new THREE.Vector3(Math.cos(a) * rand(0.4, 1.0), rand(0.6, 1.5), Math.sin(a) * rand(0.4, 1.0)), color: pick([0xd8c090, 0xa89878, 0xffe0a0]), scale: rand(0.18, 0.42), endScale: 0.05, life: rand(0.25, 0.45), opacity: 0.55, drag: 1.2, fog: false });
+      if (Math.random() < 0.4) spawnRing({ pos: new THREE.Vector3(h.pos.x, gy + 0.07, h.pos.z), r0: 0.7, r1: 2.2 + k * 1.8, color: 0xffe6b0, life: 0.26, y: gy + 0.07 });
+    }
+    return;
+  }
   const crouch = k < 0.18 ? Math.sin((k / 0.18) * Math.PI * 0.5) : 1 - smooth(clamp((k - 0.18) / 0.55, 0, 1));
   const lift = smooth(clamp((k - 0.22) / 0.6, 0, 1)) * 0.44;
   const pulse = Math.sin(G.time * (7 + k * 9)) * 0.02 * k;
@@ -23388,7 +23444,7 @@ function updateSkill(dt) {
   const R = st.skillRange || 1;
   const hx = h.pos.x, hz = h.pos.z, hy = h.pos.y;
   const P = (f, side, y) => heroLocalToWorld([side || 0, y === undefined ? 0.05 : y, f]);
-  const finish = (d) => { if (t >= d) { h.vis.rotation.y = 0; h.state = 'idle'; h.skill = null; h.blend = 0; if (!h.mounted) h.vis.position.y = 0; else h.vis.position.y = mountSeatY(); return true; } return false; };
+  const finish = (d) => { if (t >= d) { h.vis.rotation.y = 0; heroWrapPoseReset(h); h.state = 'idle'; h.skill = null; h.blend = 0; if (!h.mounted) h.vis.position.y = 0; else h.vis.position.y = mountSeatY(); return true; } return false; };
   const spinFx = (d) => { const sp = clamp((t - 0.05) / (d - 0.18), 0, 1); h.vis.rotation.y = smooth(sp) * TAU * 2; };
 
   /* ---- 4번 궁극기: 2.0초 기 모으기(charge) → t>=2.0 해방(release) ---- */
@@ -23399,6 +23455,7 @@ function updateSkill(dt) {
       h.ultChargeT = 0; h.ultCharge = 0;
       s.phase = 'release'; s.t = 0; s.f1 = false; s.ticks = 0;
       h.vis.rotation.y = 0; h.vis.position.y = h.mounted ? mountSeatY() : 0;
+      heroWrapPoseReset(h);
       try { ultReleaseBurst(h, s, def, st, aimH, R); } catch (e) {}
       return;   // 다음 프레임(t≈dt)부터 기존 4번 본 효과 핸들러가 실행됨
     }
@@ -24171,10 +24228,13 @@ function updateSkill(dt) {
     }
     if (finish(dur)) return;
   } else if (fx === 'leap_slam') {
-    /* 버서커 1 — 도약 강타: 타겟 앞으로 짧은 도약 후 대지 분쇄 + 기절/둔화 */
-    const dur = 0.88;
-    if (!s.f1 && t >= 0.1) {
-      s.f1 = true; SFX.leapSlam(); shake(0.3);
+    /* 버서커 1 — 도약 강타: 묵직한 웅크림 → easeOut 상승 → 짧은 체공 정점(무기 치켜듦) → easeIn 급강하 내려찍기 → 착지 스쿼시 + 대지 분쇄
+       2026-12-24: 리니어 텔레포트 + 사인 점프(2.1m) 제거 — 무게감 있는 포물선으로 전면 개편 */
+    const dur = 0.96;
+    const T_COIL = 0.07, T_TAKE = 0.21, T_LAND = 0.58, T_AIR = T_LAND - T_TAKE;
+    const H_JUMP = 1.78;   // 1.16배 커진 덩치에 맞춘 묵직한 도약 높이
+    if (!s.f1 && t >= T_COIL) {
+      s.f1 = true; SFX.leapSlam(); shake(0.22);
       const tg = (s.tgtEnemy && !s.tgtEnemy.dead && enemyInActiveRegion(s.tgtEnemy)) ? s.tgtEnemy : skillFindTarget(14 * R, null);
       let lx = hx, lz = hz;
       if (tg) {
@@ -24183,27 +24243,77 @@ function updateSkill(dt) {
         lx = hx + (ddx / d) * jump; lz = hz + (ddz / d) * jump;
       } else { lx = hx + fwd.x * 4.2 * R; lz = hz + fwd.z * 4.2 * R; }
       const tp = new THREE.Vector3(lx, hy, lz); clampWorldPos(tp); lx = tp.x; lz = tp.z;
-      const ox = hx, oz = hz;
-      s.landX = lx; s.landZ = lz;
-      // 도약 궤적(잔상 + 먼지) + 시각적 점프 아크
-      for (let k = 0; k < 8; k++) { const q = k / 8, px = lerp(ox, lx, q), pz = lerp(oz, lz, q), py = gY(px, pz); spawnSprite({ pos: new THREE.Vector3(px, py + rand(0.2, 0.9), pz), color: pick([0xff8a50, 0x6a5040, 0xffd0a0]), scale: rand(0.4, 0.8), endScale: 0.15, life: 0.3 + q * 0.08, opacity: 0.65, normal: true }); }
-      addVfx({ t: 0, life: 0.24, update(dt2) { this.t += dt2; const k = clamp(this.t / 0.24, 0, 1); h.pos.x = lerp(ox, lx, k); h.pos.z = lerp(oz, lz, k); if (h.vis) h.vis.position.y = Math.sin(k * Math.PI) * 2.1; if (k >= 1 && h.vis) h.vis.position.y = 0; return k < 1; } });
+      s.ox = hx; s.oz = hz; s.landX = lx; s.landZ = lz; s._diveFx = false;
+      // 도약 궤적 먼지(출발점 → 착지점)
+      for (let k = 0; k < 8; k++) { const q = k / 8, px = lerp(hx, lx, q), pz = lerp(hz, lz, q), py = gY(px, pz); spawnSprite({ pos: new THREE.Vector3(px, py + rand(0.2, 0.9), pz), color: pick([0xff8a50, 0x6a5040, 0xffd0a0]), scale: rand(0.4, 0.8), endScale: 0.15, life: 0.32 + q * 0.10, opacity: 0.65, normal: true }); }
     }
-    if (!s.f2 && t >= 0.36) {
+    if (s.f1 && !s.f2) {
+      const ox = s.ox, oz = s.oz, lx = s.landX, lz = s.landZ;
+      const w = h.dpActor && h.dpActor.wrap;
+      if (t < T_TAKE) {
+        /* ① 웅크림 — 무게중심을 낮추고 바닥을 박차는 준비 */
+        const c = smooth(clamp((t - T_COIL) / (T_TAKE - T_COIL), 0, 1));
+        h.pos.x = ox; h.pos.z = oz; h.vis.position.y = 0;
+        if (w) { w.scale.set(1 + 0.07 * c, 1 - 0.14 * c, 1 + 0.07 * c); w.rotation.x = 0.20 * c; w.rotation.z = 0; }
+        if (!h.dpActor) h.vis.rotation.x = 0.20 * c;
+      } else {
+        /* ② 포물선: easeOut 상승 → 짧은 체공 정점 → easeIn 급강하 */
+        const p = clamp((t - T_TAKE) / T_AIR, 0, 1);
+        const RISE = 0.42, FALL = 0.56;
+        let jy, rx, sy, sxz;
+        if (p < RISE) {
+          const r = p / RISE;
+          jy = H_JUMP * easeOut(r);                         // easeOut 상승 — 쭉 솟았다가 정점에서 느려짐
+          rx = lerp(0.20, -0.14, smooth(r));                // 발차며 앞으로 → 정점에서 가슴 펴고 젖힘
+          sy = 1 + 0.06 * Math.sin(r * Math.PI); sxz = 1 - 0.03 * Math.sin(r * Math.PI);   // 솟구치는 스트레치
+        } else if (p < FALL) {
+          const a2 = (p - RISE) / (FALL - RISE);
+          jy = H_JUMP + Math.sin(a2 * Math.PI) * 0.07;      // 체공 정점 — 살짝 뜨는 여운
+          rx = lerp(-0.14, 0.10, smooth(a2));
+          sy = 1; sxz = 1;
+        } else {
+          const q2 = (p - FALL) / (1 - FALL);
+          jy = H_JUMP * (1 - easeIn(q2));                   // easeIn 급강하 — 점점 빨라지며 내려찍기
+          rx = lerp(0.10, 0.42, q2 * q2);                   // 전경사 — 무기를 앞아래로 내려찍는 자세
+          sy = 1 + 0.05 * q2; sxz = 1 - 0.02 * q2;
+        }
+        const kx = 1 - Math.pow(1 - clamp(p / 0.80, 0, 1), 3);   // 수평 이동은 상승·정점에서 마치고 수직 강하로 착지
+        h.pos.x = lerp(ox, lx, kx); h.pos.z = lerp(oz, lz, kx);
+        h.vis.position.y = jy;
+        if (w) { w.scale.set(sxz, sy, sxz); w.rotation.x = rx; w.rotation.z = 0; }
+        if (!h.dpActor) h.vis.rotation.x = rx;
+        if (p >= FALL && !s._diveFx) {
+          s._diveFx = true;
+          for (let k = 0; k < 6; k++) { const a = rand(0, TAU), rr = rand(0.2, 0.8); spawnSprite({ pos: new THREE.Vector3(h.pos.x + Math.cos(a) * rr, h.pos.y + 0.3 + k * 0.22, h.pos.z + Math.sin(a) * rr), color: pick([0xff8a50, 0xffd0a0, 0x6a5040]), scale: rand(0.35, 0.7), endScale: 0.1, life: 0.22, opacity: 0.6, normal: true }); }
+        }
+      }
+    }
+    if (!s.f2 && t >= T_LAND) {
       s.f2 = true;
       const cx = s.landX !== undefined ? s.landX : h.pos.x, cz = s.landZ !== undefined ? s.landZ : h.pos.z;
       h.pos.x = cx; h.pos.z = cz; clampWorldPos(h.pos); h.root.position.copy(h.pos);
+      h.vis.position.y = 0;
       const gy2 = gY(cx, cz);
       const p = new THREE.Vector3(cx, gy2 + 0.05, cz);
       spawnDecal({ tex: TEX.crackOrange, pos: p, size: 13 * R, life: 2.2, opacity: 0.95, hold: 0.45, scaleFrom: 0.25, color: 0xff7a3a });
       spawnRing({ pos: p, r0: 0.5, r1: 5.8 * R, color: 0xff5a2a, life: 0.48, y: gy2 + 0.07 });
       spawnRing({ pos: p, r0: 0.4, r1: 3.8 * R, color: 0xffd0a0, life: 0.3, y: gy2 + 0.07 });
+      spawnRing({ pos: p, r0: 0.3, r1: 7.4 * R, color: 0xffb070, life: 0.42, y: gy2 + 0.06 });
       const pts = []; for (let k = 0; k < 8; k++) { const a = rand(0, TAU), rr = rand(0.8, 4.2) * R; const px = cx + Math.cos(a) * rr, pz = cz + Math.sin(a) * rr; pts.push(new THREE.Vector3(px, gY(px, pz), pz)); }
       spawnRockShards(pts, 0xff6a20, 3);
       for (let k = 0; k < 18; k++) { const a = rand(0, TAU), rr = rand(0.4, 3.6) * R; spawnSprite({ pos: new THREE.Vector3(cx + Math.cos(a) * rr, gy2 + 0.3, cz + Math.sin(a) * rr), vel: new THREE.Vector3(Math.cos(a) * rand(1, 3), rand(1.2, 3.2), Math.sin(a) * rand(1, 3)), color: 0x5c5044, scale: rand(0.8, 1.7), endScale: 2.8, life: rand(0.5, 1.0), normal: true, opacity: 0.45, drag: 1.2 }); }
       const r = skillAreaHit(cx, cz, 4.4 * R, def, st, { kbPow: 7.5, kbTime: 0.32, type: 'skill', slowT: 2.4 });
       for (const e of G.enemies) { if (e.dead || (e.isLair && !e.active) || !enemyInActiveRegion(e)) continue; if (Math.hypot(e.pos.x - cx, e.pos.z - cz) < 4.4 * R + e.radius) e.stagger = Math.max(e.stagger || 0, 0.9); }
-      shake(0.95); SFX.quake(); if (r.hits) hitstop(0.06);
+      shake(0.95); SFX.quake(); hitstop(r.hits ? 0.04 : 0.02);
+    }
+    if (s.f2) {
+      /* ③ 착지 스쿼시 — scaleY 눌림 + 가로 확장, 빠르게 감쇠 복원(발밑 y=0 고정) */
+      const q = Math.max(0, t - T_LAND);
+      const sq = Math.exp(-q * 9.5) * Math.cos(q * 27);
+      const w = h.dpActor && h.dpActor.wrap;
+      if (w) { w.scale.set(1 + 0.085 * sq, 1 - 0.17 * sq, 1 + 0.085 * sq); w.rotation.x = 0.38 * Math.exp(-q * 8.5) * Math.cos(q * 17); w.rotation.z = 0; }
+      if (!h.dpActor) h.vis.rotation.x = 0.38 * Math.exp(-q * 8.5);
+      h.vis.position.y = 0;
     }
     if (finish(dur)) return;
   } else if (fx === 'blood_whirl_move') {
@@ -25192,6 +25302,19 @@ function dpHeroUpdate(dt) {
   const h = G.hero, a = h && h.dpActor; if (!a) return;
   const cfg = a.cfg;
   let spec = cfg.idle, loop = true, ts = 1;
+  /* 2026-12-24 중장갑 전사(성기사)·광전사(버서커) 기 모으기 — 땅을 딛고 검을 하늘로 치켜드는 전용 클립
+     (km_rally_troops [0.40~3.60]를 0~0.7초에 걸쳐 치켜들고, 치켜든 상단 자세로 2.0초 끝까지 고정 — 내려놓는 후반부는 쓰지 않는다) */
+  if (h.state === 'skill' && h.skill && h.skill.phase === 'charge' && (S.classId === 'paladin' || S.classId === 'berserker')) {
+    const sp = { n: 'km_rally_troops', s: [0.40, 3.60] };
+    const act = dpActorPlay(a, sp, true, 1, 0.10);
+    if (act) {
+      const HOLD_T = 1.64;                                  // 서브클립 안에서 무기를 하늘로 완전히 치켜든 지점
+      const k = smooth(clamp(h.skill.t / 0.70, 0, 1));      // 0.70초 동안 치켜들고 → 그 자세 유지
+      act.timeScale = 0; act.time = k * HOLD_T;
+    }
+    a.mixer.update(dt);
+    return;
+  }
   if (h.state === 'dead') {
     spec = cfg.death; loop = false; ts = 1.35;
   } else if (h.state === 'attack' && h.attack) {
@@ -25201,9 +25324,16 @@ function dpHeroUpdate(dt) {
     // 공속 감속(ATK_SLOW 1.14→1.29)에 맞춰 클립 배속도 추가 감속: 계수 0.95→0.90 → 실재생 속도 이전 대비 약 ×0.84 (def.dur 대비 클립 길이 1.11배로 타격 타이밍과 정렬 유지)
     ts = (dur / Math.max(0.18, (h.attack.def && h.attack.def.dur) || 0.5)) * 0.90;
   } else if (h.state === 'skill' && h.skill) {
-    spec = cfg.skills[h.skill.idx] || cfg.skills[0]; loop = false;
-    const clip = dpGetClip(a, spec); const dur = clip ? clip.duration : 1;
-    ts = dur / 1.18;
+    if ((h.skill.fx || '') === 'leap_slam') {
+      /* 도약 강타 — 오버헤드 클립: 도약·정점에서 무기 치켜듦 → 착지 순간 내려찍기(0.64초에 클립 종료 정렬) */
+      spec = { n: 'km_attack_overhead', s: [0.55, 2.15] }; loop = false;
+      const clip = dpGetClip(a, spec); const dur = clip ? clip.duration : 1;
+      ts = clamp(dur / 0.64, 1.3, 4.2);
+    } else {
+      spec = cfg.skills[h.skill.idx] || cfg.skills[0]; loop = false;
+      const clip = dpGetClip(a, spec); const dur = clip ? clip.duration : 1;
+      ts = dur / 1.18;
+    }
   } else if (h.state === 'move') {
     const sp = (h.stats && h.stats.spd) || 5.7;
     const wantRun = h.speed > sp * 0.58;
@@ -30684,6 +30814,13 @@ window.DFGLB = {
   mountsInfo() { return { list: MOUNTS.map(m => ({ id: m.id, name: m.name, spd: m.spdBonus, hp: m.hpBonus, def: m.defBonus, seatY: m.seatY, unlock: m.unlock, owned: hasMountId(m.id) })), equipped: S.hero.mountEquipped || 'horse', mounted: !!(G.hero && G.hero.mounted), maxRegion: S.hero.maxRegion || 1 }; },
   mountVisual() { const h = G.hero; if (!h || !h.mount) return null; const ud = h.mount.userData, parts = ud.parts || {}; return { id: h.mountId, visible: h.mount.visible, kind: ud.kind, wings: !!(parts.wingL && parts.wingR), wingLz: parts.wingL ? +parts.wingL.rotation.z.toFixed(3) : null, wingRz: parts.wingR ? +parts.wingR.rotation.z.toFixed(3) : null, tail: !!parts.tail, legs: (parts.legs || []).length, bodyY: parts.body ? +parts.body.position.y.toFixed(3) : 0, visY: +h.vis.position.y.toFixed(3), seatY: mountSeatY(), spdMul: +mountSpeedMul().toFixed(3) }; },
   toggleMount() { if (G.hero.mounted) setMount(false); else setMount(true); },
+  heroPoseInfo() {
+    const h = G.hero; if (!h) return null; const w = h.dpActor && h.dpActor.wrap;
+    return { state: h.state, visY: +h.vis.position.y.toFixed(3), visScale: +h.vis.scale.y.toFixed(3),
+      wrap: w ? { sx: +w.scale.x.toFixed(3), sy: +w.scale.y.toFixed(3), sz: +w.scale.z.toFixed(3), rx: +w.rotation.x.toFixed(3), rz: +w.rotation.z.toFixed(3) } : null,
+      skill: h.skill ? { fx: h.skill.fx, t: +h.skill.t.toFixed(3), phase: h.skill.phase || 'release' } : null,
+      ultChargeT: +(h.ultChargeT || 0).toFixed(3), pos: [+h.pos.x.toFixed(2), +h.pos.y.toFixed(2), +h.pos.z.toFixed(2)], heading: +h.heading.toFixed(3) };
+  },
   bboxInfo() {
     const h = G.hero; if (!h) return null;
     const rp = h.root.position;
