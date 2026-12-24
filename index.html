@@ -14033,51 +14033,56 @@ function _envGroundMotif1(a, b, r, rng, S) {
 }
 
 function _envGroundMotif2(a, b, r, rng, S) {
-  // 고대 유적 숲: 이끼 낀 석판 파편 · 흙길 균열 · 뿌리 · 낙엽
-  for (let i = 0; i < 30; i++) { const c = envRgbs(rng, [[48, 80, 52], [34, 60, 42], [66, 94, 60]]); envBlob(a, S, rng() * S, rng() * S, 30 + rng() * 80, c, 0.24); envBlob(b, S, rng() * S, rng() * S, 24 + rng() * 60, [200, 200, 200], 0.2); }
-  // 석판 파편 (이끼 낀 회녹색 다각형)
-  for (let i = 0; i < 22; i++) {
-    const cx = rng() * S, cy = rng() * S, rad = 26 + rng() * 62, n = 5 + Math.floor(rng() * 3);
-    const pts = envIrregularPoly(cx, cy, rad, n, 0.28, rng);
-    const c = envRgbs(rng, [[96, 108, 92], [78, 90, 78], [112, 120, 100], [70, 84, 70]]);
-    const ox = (rng() - 0.5) * 200, oy = (rng() - 0.5) * 200;
-    const crack = []; { let px = cx - rad * 0.4, py = cy - rad * 0.1; crack.push([px, py]); for (let k = 0; k < 4; k++) { px += rad * 0.2; py += (rng() - 0.5) * rad * 0.5; crack.push([px, py]); } }
-    envWrapDraw(S, (dx, dy) => {
-      a.save(); a.translate(dx + ox, dy + oy);
-      a.fillStyle = 'rgba(0,0,0,0.42)'; envPolyPath(a, pts.map(p => [p[0] + 3, p[1] + 4])); a.fill();
-      a.fillStyle = envRgbStr(c, 0.92); envPolyPath(a, pts); a.fill();
-      a.strokeStyle = 'rgba(20,26,20,0.55)'; a.lineWidth = 2.2; envPolyPath(a, pts); a.stroke();
-      // 균열
-      a.strokeStyle = 'rgba(14,18,14,0.6)'; a.lineWidth = 1.4; a.beginPath(); a.moveTo(crack[0][0], crack[0][1]);
-      for (let k = 1; k < crack.length; k++) a.lineTo(crack[k][0], crack[k][1]); a.stroke();
-      // 이끼 테두리
-      a.strokeStyle = 'rgba(70,110,64,0.65)'; a.lineWidth = 4.5; a.beginPath();
-      for (let k = 0; k < pts.length; k++) { const p = pts[k]; if (k === 0) a.moveTo(p[0], p[1]); else a.lineTo(p[0], p[1]); } a.stroke();
-      a.restore();
-      b.save(); b.translate(dx + ox, dy + oy);
-      b.fillStyle = 'rgba(228,228,228,0.85)'; envPolyPath(b, pts); b.fill();
-      b.strokeStyle = 'rgba(30,30,30,0.8)'; b.lineWidth = 2.4; envPolyPath(b, pts); b.stroke();
-      b.restore();
-      r.save(); r.translate(dx + ox, dy + oy); r.fillStyle = 'rgba(210,210,210,0.6)'; envPolyPath(r, pts); r.fill(); r.restore();
-    });
+  // 고대 유적 숲: 1지역처럼 눈이 편한 짙은 이끼 흙바닥 — 이끼 블롭 · 풀잎 결 · 은은한 뿌리/흙결 · 낙엽 · 작은 조약돌 · 아주 옅은 석판 흔적 4조각
+  // (2026-12-24 "바닥 너무 어지러" — 타일을 도배하던 밝은 5~7각형 석판 파편 22개와 검은 테두리·밝은 이끼 외곽선·강한 범프를 전부 제거)
+  for (let i = 0; i < 36; i++) { const c = envRgbs(rng, [[48, 80, 52], [34, 60, 42], [66, 94, 60], [42, 58, 38]]); envBlob(a, S, rng() * S, rng() * S, 30 + rng() * 84, c, 0.24); envBlob(b, S, rng() * S, rng() * S, 24 + rng() * 60, [200, 200, 200], 0.18); }
+  // 이끼 결 / 풀잎 결 (짧고 가는 선 — 대비 낮게)
+  for (let i = 0; i < 720; i++) {
+    const px = rng() * S, py = rng() * S, len = 3 + rng() * 9, ang = rng() * TAU;
+    a.strokeStyle = envRgbStr(envRgbs(rng, [[44, 72, 40], [60, 88, 48], [34, 56, 34], [72, 98, 56]]), 0.20 + rng() * 0.26);
+    a.lineWidth = 0.8 + rng() * 1.2; a.beginPath(); a.moveTo(px, py); a.lineTo(px + Math.cos(ang) * len, py + Math.sin(ang) * len); a.stroke();
   }
-  // 흙길 균열 + 뿌리 (좌표를 먼저 계산해 타일 랩 복사본이 동일하게 그려지도록)
-  for (let i = 0; i < 8; i++) {
-    const x0 = rng() * S, y0 = rng() * S, ang = rng() * TAU, len = 90 + rng() * 150, w = 10 + rng() * 22;
+  // 은은한 뿌리 + 흙결 (4줄기 — 테두리 없이 흙색에 녹아들게 · 좌표를 먼저 계산해 타일 랩 복사본이 동일)
+  for (let i = 0; i < 4; i++) {
+    const x0 = rng() * S, y0 = rng() * S, ang = rng() * TAU, len = 70 + rng() * 100, w = 8 + rng() * 14;
     const roots = [];
-    for (let k = 0; k < 5; k++) { const pts = []; let px = -len * 0.3 + k * len * 0.15, py = (rng() - 0.5) * w; pts.push([px, py]); for (let j = 0; j < 3; j++) { px += 10 + rng() * 14; py += (rng() - 0.5) * w; pts.push([px, py]); } roots.push({ w: 1.4 + rng() * 1.6, pts }); }
+    for (let k = 0; k < 5; k++) { const pts = []; let px = -len * 0.3 + k * len * 0.15, py = (rng() - 0.5) * w; pts.push([px, py]); for (let j = 0; j < 3; j++) { px += 10 + rng() * 14; py += (rng() - 0.5) * w; pts.push([px, py]); } roots.push({ w: 1.0 + rng() * 1.2, pts }); }
     envWrapDraw(S, (ox, oy) => {
       a.save(); a.translate(ox + x0, oy + y0); a.rotate(ang);
-      a.fillStyle = 'rgba(48,36,24,0.5)'; a.beginPath(); a.moveTo(-len / 2, -w * 0.5); a.quadraticCurveTo(0, -w, len / 2, -w * 0.3); a.quadraticCurveTo(len * 0.55, w * 0.5, len / 2, w * 0.3); a.quadraticCurveTo(0, w * 0.8, -len / 2, w * 0.5); a.closePath(); a.fill();
-      a.strokeStyle = 'rgba(18,14,10,0.65)'; a.lineWidth = 2; a.beginPath(); a.moveTo(-len / 2, 0); a.quadraticCurveTo(0, w * 0.4, len / 2, w * 0.1); a.stroke();
-      for (const rt of roots) { a.strokeStyle = 'rgba(52,40,28,0.85)'; a.lineWidth = rt.w; a.beginPath(); a.moveTo(rt.pts[0][0], rt.pts[0][1]); for (let j = 1; j < rt.pts.length; j++) a.lineTo(rt.pts[j][0], rt.pts[j][1]); a.stroke(); }
+      a.fillStyle = 'rgba(44,36,26,0.24)'; a.beginPath(); a.moveTo(-len / 2, -w * 0.5); a.quadraticCurveTo(0, -w, len / 2, -w * 0.3); a.quadraticCurveTo(len * 0.55, w * 0.5, len / 2, w * 0.3); a.quadraticCurveTo(0, w * 0.8, -len / 2, w * 0.5); a.closePath(); a.fill();
+      for (const rt of roots) { a.strokeStyle = 'rgba(48,38,26,0.40)'; a.lineWidth = rt.w; a.beginPath(); a.moveTo(rt.pts[0][0], rt.pts[0][1]); for (let j = 1; j < rt.pts.length; j++) a.lineTo(rt.pts[j][0], rt.pts[j][1]); a.stroke(); }
       a.restore();
+      b.save(); b.translate(ox + x0, oy + y0); b.rotate(ang);
+      b.strokeStyle = 'rgba(70,70,70,0.26)'; b.lineWidth = 1.5; b.beginPath(); b.moveTo(-len / 2, 0); b.quadraticCurveTo(0, w * 0.4, len / 2, w * 0.1); b.stroke();
+      b.restore();
     });
   }
-  for (let i = 0; i < 420; i++) {
+  // 낙엽 (작고 채도 낮은 둥근 타원)
+  for (let i = 0; i < 460; i++) {
     const px = rng() * S, py = rng() * S, rx = 1.3 + rng() * 3, ry = rx * (0.45 + rng() * 0.35), rot = rng() * TAU;
     const c = envRgbs(rng, [[90, 96, 58], [66, 76, 44], [110, 104, 62], [40, 58, 34]]);
-    a.save(); a.translate(px, py); a.rotate(rot); a.fillStyle = envRgbStr(c, 0.5); a.beginPath(); a.ellipse(0, 0, rx, ry, 0, 0, TAU); a.fill(); a.restore();
+    a.save(); a.translate(px, py); a.rotate(rot); a.fillStyle = envRgbStr(c, 0.44); a.beginPath(); a.ellipse(0, 0, rx, ry, 0, 0, TAU); a.fill(); a.restore();
+    b.save(); b.translate(px + 0.6, py + 0.8); b.rotate(rot); b.fillStyle = 'rgba(40,40,40,0.16)'; b.beginPath(); b.ellipse(0, 0, rx, ry, 0, 0, TAU); b.fill(); b.restore();
+  }
+  // 작은 조약돌 (90개 — 둥근 회녹색, 낮은 대비 · 테두리선 없음)
+  for (let i = 0; i < 90; i++) {
+    const px = rng() * S, py = rng() * S, rx = 1.4 + rng() * 2.6, ry = rx * 0.68, rot = rng() * TAU;
+    const g = 56 + rng() * 26;
+    a.save(); a.translate(px, py); a.rotate(rot);
+    a.fillStyle = 'rgba(0,0,0,0.22)'; a.beginPath(); a.ellipse(1.1, 1.4, rx, ry, 0, 0, TAU); a.fill();
+    a.fillStyle = 'rgb(' + (g | 0) + ',' + ((g + 8) | 0) + ',' + ((g + 4) | 0) + ')'; a.beginPath(); a.ellipse(0, 0, rx, ry, 0, 0, TAU); a.fill();
+    a.fillStyle = 'rgba(170,182,158,0.14)'; a.beginPath(); a.ellipse(-rx * 0.25, -ry * 0.3, rx * 0.45, ry * 0.4, 0, 0, TAU); a.fill(); a.restore();
+    b.save(); b.translate(px, py); b.rotate(rot); b.fillStyle = 'rgba(230,230,230,0.38)'; b.beginPath(); b.ellipse(0, 0, rx, ry, 0, 0, TAU); b.fill(); b.restore();
+  }
+  // 고대 석판 흔적 — 흙에 반쯤 묻힌 아주 옅은 4조각 (테두리·하이라이트·균열 없음, 투명도 0.15)
+  for (let i = 0; i < 4; i++) {
+    const cx = rng() * S, cy = rng() * S, rad = 14 + rng() * 16, n = 5 + Math.floor(rng() * 2);
+    const pts = envIrregularPoly(cx, cy, rad, n, 0.24, rng);
+    const c = envRgbs(rng, [[74, 88, 74], [62, 78, 66], [84, 94, 78]]);
+    envWrapDraw(S, (dx, dy) => {
+      a.save(); a.translate(dx, dy); a.fillStyle = envRgbStr(c, 0.15); envPolyPath(a, pts); a.fill(); a.restore();
+      b.save(); b.translate(dx, dy); b.fillStyle = 'rgba(190,190,190,0.13)'; envPolyPath(b, pts); b.fill(); b.restore();
+    });
   }
 }
 
@@ -14121,18 +14126,18 @@ function _envGroundMotif3(a, b, r, rng, S) {
 function _envGroundMotif4(a, b, r, rng, S) {
   // 붉은 모래 협곡: 바람결 모래 리플 + 붉은 사암 자갈
   for (let i = 0; i < 26; i++) envBlob(a, S, rng() * S, rng() * S, 40 + rng() * 100, envRgbs(rng, [[170, 92, 50], [104, 50, 26], [148, 78, 40], [86, 40, 20]]), 0.24);
-  // 리플 (사인 커브 밴드, 가로 방향 반복)
-  for (let row = 0; row < 40; row++) {
-    const y0 = (row / 40) * S + rng() * 6, amp = 4 + rng() * 6, ph = rng() * TAU, fr = 0.018 + rng() * 0.012;
+  // 리플 (사인 커브 밴드, 가로 방향 반복 — 2026-12-24: 고대비 줄무늬가 어지럽지 않게 투명도 완화)
+  for (let row = 0; row < 34; row++) {
+    const y0 = (row / 34) * S + rng() * 6, amp = 4 + rng() * 6, ph = rng() * TAU, fr = 0.018 + rng() * 0.012;
     envWrapDraw(S, (ox, oy) => {
-      for (const [col, w, off, alpha] of [['rgba(196,118,68,0.36)', 3.4, 0, 1], ['rgba(64,28,14,0.34)', 4.2, 5, 1], ['rgba(240,170,110,0.2)', 1.4, -2, 1]]) {
+      for (const [col, w, off, alpha] of [['rgba(196,118,68,0.22)', 3.2, 0, 1], ['rgba(64,28,14,0.20)', 4.0, 5, 1], ['rgba(240,170,110,0.10)', 1.4, -2, 1]]) {
         a.strokeStyle = col; a.lineWidth = w; a.beginPath();
         for (let px = 0; px <= S; px += 16) { const py = y0 + off + Math.sin(px * fr + ph) * amp; if (px === 0) a.moveTo(ox + px, oy + py); else a.lineTo(ox + px, oy + py); }
         a.stroke();
       }
-      b.strokeStyle = 'rgba(205,205,205,0.30)'; b.lineWidth = 3.2; b.beginPath();
+      b.strokeStyle = 'rgba(205,205,205,0.20)'; b.lineWidth = 3.2; b.beginPath();
       for (let px = 0; px <= S; px += 16) { const py = y0 + Math.sin(px * fr + ph) * amp; if (px === 0) b.moveTo(ox + px, oy + py); else b.lineTo(ox + px, oy + py); } b.stroke();
-      b.strokeStyle = 'rgba(50,50,50,0.30)'; b.lineWidth = 2.6; b.beginPath();
+      b.strokeStyle = 'rgba(50,50,50,0.18)'; b.lineWidth = 2.6; b.beginPath();
       for (let px = 0; px <= S; px += 16) { const py = y0 + 6 + Math.sin(px * fr + ph) * amp; if (px === 0) b.moveTo(ox + px, oy + py); else b.lineTo(ox + px, oy + py); } b.stroke();
     });
   }
@@ -14151,17 +14156,17 @@ function _envGroundMotif4(a, b, r, rng, S) {
 function _envGroundMotif5(a, b, r, rng, S) {
   // 서리 송곳니 설원: 밟힌 눈결 · 노출된 청회색 빙하 바위
   for (let i = 0; i < 40; i++) { envBlob(a, S, rng() * S, rng() * S, 34 + rng() * 90, envRgbs(rng, [[236, 246, 255], [168, 192, 216], [204, 222, 238], [140, 166, 194]]), 0.26); envBlob(b, S, rng() * S, rng() * S, 30 + rng() * 70, rng() < 0.5 ? [225, 225, 225] : [60, 60, 60], 0.22); }
-  // 빙하 바위 노출 (소수 · 눈에 파묻힌 듯 부드러운 대비)
+  // 빙하 바위 노출 (소수 · 눈에 파묻힌 듯 부드러운 대비 — 2026-12-24: 흰 외곽선 4.5px이 눈밭에 동그란 테두리처럼 떠 보이지 않게 완화)
   for (let i = 0; i < 6; i++) {
     const cx = rng() * S, cy = rng() * S, rad = 16 + rng() * 34;
     const pts = envIrregularPoly(cx, cy, rad, 7 + Math.floor(rng() * 3), 0.32, rng);
     const c = envRgbs(rng, [[124, 148, 172], [148, 170, 192], [104, 128, 152], [166, 188, 208]]);
-    a.fillStyle = 'rgba(52,74,98,0.28)'; envPolyPath(a, pts.map(p => [p[0] + 2, p[1] + 2.4])); a.fill();
-    a.fillStyle = envRgbStr(c, 0.62); envPolyPath(a, pts); a.fill();
-    a.strokeStyle = 'rgba(238,246,255,0.85)'; a.lineWidth = 4.5; envPolyPath(a, pts); a.stroke();
-    a.strokeStyle = 'rgba(40,58,80,0.45)'; a.lineWidth = 1.4; a.beginPath(); a.moveTo(cx - rad * 0.4, cy - rad * 0.2); a.lineTo(cx + rad * 0.1, cy + rad * 0.15); a.lineTo(cx + rad * 0.42, cy - rad * 0.1); a.stroke();
-    b.fillStyle = 'rgba(96,96,96,0.7)'; envPolyPath(b, pts); b.fill();
-    r.fillStyle = 'rgba(140,140,140,0.8)'; envPolyPath(r, pts); r.fill();
+    a.fillStyle = 'rgba(52,74,98,0.22)'; envPolyPath(a, pts.map(p => [p[0] + 2, p[1] + 2.4])); a.fill();
+    a.fillStyle = envRgbStr(c, 0.42); envPolyPath(a, pts); a.fill();
+    a.strokeStyle = 'rgba(232,244,255,0.28)'; a.lineWidth = 2.0; envPolyPath(a, pts); a.stroke();
+    a.strokeStyle = 'rgba(40,58,80,0.26)'; a.lineWidth = 1.2; a.beginPath(); a.moveTo(cx - rad * 0.4, cy - rad * 0.2); a.lineTo(cx + rad * 0.1, cy + rad * 0.15); a.lineTo(cx + rad * 0.42, cy - rad * 0.1); a.stroke();
+    b.fillStyle = 'rgba(96,96,96,0.4)'; envPolyPath(b, pts); b.fill();
+    r.fillStyle = 'rgba(140,140,140,0.6)'; envPolyPath(r, pts); r.fill();
   }
   // 바람에 쓸린 눈 능선 (부드러운 사선 드리프트)
   for (let i = 0; i < 26; i++) {
@@ -14187,17 +14192,17 @@ function _envGroundMotif5(a, b, r, rng, S) {
 
 function _envGroundMotif6(a, b, r, rng, S) {
   // 잿빛 화산 성채: 검붉은 현무암 균열 + 식은 용암 줄기(은은한 발광 포인트)
-  // 현무암 판 (다각형 셀)
-  for (let i = 0; i < 40; i++) {
-    const cx = rng() * S, cy = rng() * S, rad = 24 + rng() * 56;
+  // 현무암 판 (다각형 셀 — 2026-12-24: 검은 테두리·강한 범프가 타일 격자처럼 어지럽지 않게 수·대비 완화)
+  for (let i = 0; i < 22; i++) {
+    const cx = rng() * S, cy = rng() * S, rad = 20 + rng() * 44;
     const pts = envIrregularPoly(cx, cy, rad, 5 + Math.floor(rng() * 3), 0.26, rng);
     const c = envRgbs(rng, [[52, 38, 34], [38, 28, 26], [70, 50, 42], [30, 22, 20]]);
-    a.fillStyle = 'rgba(0,0,0,0.4)'; envPolyPath(a, pts.map(p => [p[0] + 2.4, p[1] + 2.8])); a.fill();
-    a.fillStyle = envRgbStr(c, 0.94); envPolyPath(a, pts); a.fill();
-    a.strokeStyle = 'rgba(8,6,6,0.7)'; a.lineWidth = 2.6; envPolyPath(a, pts); a.stroke();
-    a.strokeStyle = 'rgba(120,96,84,0.22)'; a.lineWidth = 1.2; envPolyPath(a, pts); a.stroke();
-    b.fillStyle = 'rgba(205,205,205,0.85)'; envPolyPath(b, pts); b.fill();
-    b.strokeStyle = 'rgba(18,18,18,0.9)'; b.lineWidth = 3; envPolyPath(b, pts); b.stroke();
+    a.fillStyle = 'rgba(0,0,0,0.24)'; envPolyPath(a, pts.map(p => [p[0] + 2.4, p[1] + 2.8])); a.fill();
+    a.fillStyle = envRgbStr(c, 0.72); envPolyPath(a, pts); a.fill();
+    a.strokeStyle = 'rgba(8,6,6,0.32)'; a.lineWidth = 1.4; envPolyPath(a, pts); a.stroke();
+    a.strokeStyle = 'rgba(120,96,84,0.12)'; a.lineWidth = 1.0; envPolyPath(a, pts); a.stroke();
+    b.fillStyle = 'rgba(190,190,190,0.42)'; envPolyPath(b, pts); b.fill();
+    b.strokeStyle = 'rgba(18,18,18,0.38)'; b.lineWidth = 1.5; envPolyPath(b, pts); b.stroke();
   }
   // 잿빛 패치
   for (let i = 0; i < 30; i++) envBlob(a, S, rng() * S, rng() * S, 26 + rng() * 70, [116, 104, 98], 0.16);
@@ -23398,9 +23403,9 @@ const Y_AXIS = new THREE.Vector3(0, 1, 0);
 const X_AXIS = new THREE.Vector3(1, 0, 0);
 const _q = new THREE.Quaternion(), _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _v3 = new THREE.Vector3();
 const _m4 = new THREE.Matrix4();
-/* 2026-12-24 사용자 요청 — 영웅 6직업 전부 1.16배 확대("케릭들을 쫌더 크게해줘 몹이 더커" · "조금만크게")
+/* 2026-12-24 사용자 요청 — 영웅 6직업 전부 확대("케릭들을 쫌더 크게해줘 몹이 더커" · 1차 1.16배 → "케릭이랑 몹들 쫌 더 크게해줘 / 너무작아서안보여"로 1.42배 · 이전 대비 +22.4%)
    vis 원점이 발밑(y=0)이라 스케일을 키워도 지면 접지 오차는 0. DP 액터·내장 모델·무기·망토 모두 vis 자식이라 한 번에 따라 커진다 */
-const HERO_SCALE = 1.16;
+const HERO_SCALE = 1.42;
 /* DP 액터 wrap 자세 보정(스킬 포즈의 웅크림 스쿼시·전경사·기울기)을 기본값으로 복원 */
 function heroWrapPoseReset(h) {
   const w = h && h.dpActor && h.dpActor.wrap; if (!w) return;
@@ -24058,7 +24063,7 @@ async function initHero(knightGltf) {
   const root = new THREE.Group();
   const vis = new THREE.Group();
   root.add(vis); vis.add(model);
-  vis.scale.setScalar(HERO_SCALE);   // 영웅 6직업 공통 ×1.16
+  vis.scale.setScalar(HERO_SCALE);   // 영웅 6직업 공통 ×1.42
   scene.add(root);
 
   const bones = {};
@@ -28165,6 +28170,7 @@ function updateMobProxy(reg, hero, gfx) {
   const list = _mobProxyList; list.length = 0;
   for (const e of G.enemies) {
     if (e.dead || e.isLair || (e.region || 1) !== reg || e.built) continue;
+    if (e.isBoss || e.isChampion) continue;   // 2026-12-24 보스·정예는 항상 리깅 .glb 우선 배정(상한 밖이어도 프록시 고깔을 보여주지 않는다)
     const dx = e.pos.x - hx, dz = e.pos.z - hz; const d2 = dx * dx + dz * dz;
     if (d2 > maxD2) continue;
     list.push({ e: e, d2: d2 });
@@ -28239,7 +28245,7 @@ function heroAuraBuild(clsId) {
   const col = new THREE.Color(colHex);
   const col2 = col.clone().lerp(new THREE.Color(0xffffff), 0.45);
   const dark = (cls.auraDark !== undefined) ? new THREE.Color(cls.auraDark) : null;
-  const root = new THREE.Group(); root.name = 'heroAura'; root.position.y = 0.12; h.root.add(root);
+  const root = new THREE.Group(); root.name = 'heroAura'; root.position.y = 0.12; root.scale.setScalar(1.12); h.root.add(root);   // 2026-12-24 영웅 ×1.42 확대에 맞춰 발밑 오라 링도 ×1.12 소폭 확장
   const rings = []; _auraRings = rings;
   const mkRing = (parent, size, map, color, opacity, y, addBlend, speed) => {
     const mat = new THREE.MeshBasicMaterial({ map: map, color: color, transparent: true, opacity: opacity, blending: addBlend ? THREE.AdditiveBlending : THREE.NormalBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
@@ -28912,11 +28918,16 @@ function releaseEnemyModelsFar(opt) {
   }
 }
 
+/* 2026-12-24 "케릭이랑 몹들 쫌 더 크게해줘 / 너무작아서안보여" — 전 몬스터 시각 스케일 ×1.25 (일반·원거리·정예)
+   보스는 화면에 머리~발까지 들어오도록 ×1.12 상한(기존 보스 과대 방지). 충돌 반경·사거리·HP·데미지는 그대로(시각 확대 중심) */
+const MOB_VIS_SCALE = 1.25;
+const MOB_VIS_SCALE_BOSS = 1.12;
+
 function createEnemy(cfg) {
   const def = MOB_DEFS[cfg.kind]; if (!def) return null;
   const region = cfg.region || G.region || 1;
   const champ = cfg.champion || null;
-  const scale = def.scale * (champ ? 1.32 : 1) * (cfg.scaleMul || 1);
+  const scale = def.scale * (champ ? 1.32 : 1) * (cfg.scaleMul || 1) * (def.boss ? MOB_VIS_SCALE_BOSS : MOB_VIS_SCALE);
   // 비주얼 스펙 (실사 리깅 GLB + 지역 틴트) — 실제 모델 생성은 ensureEnemyModel 에서 근접 시 온디맨드
   const vis = (typeof mobVisualOf === 'function') ? mobVisualOf(cfg.kind, def, region) : null;
   let visTint = null;
@@ -29802,7 +29813,8 @@ function updateEnemies(dt) {
   if (G._fleeT > 0) { G._fleeT -= dt; if (G._fleeT <= 0) { G.fleeReset = false; G._fleeT = 0; } }
 
   // ===== 리깅 몹 상한·거리 해제·프레임 스로틀 (2026-12-23 안드로이드 WebGL OOM/프리즈 대응) =====
-  //  · 영웅 주변 가까운 순으로 최대 MOB_MAX_RIGGED(보통 18 · 절전 12)마리만 리깅 .glb 부착
+  //  · 영웅 주변 리깅 .glb 부착 상한은 MOB_MAX_RIGGED(보통 12 · 절전 8) 그대로 두되, 배정 순서는 **보스 > 정예(champion) > 가까운 일반 몹**
+  //    (2026-12-24: Lv.16 [정예] 화염 덩굴 주술사가 상한에 밀려 프록시 고깔로 보이던 버그 — 정예·보스가 오면 상한을 채운 일반 몹 중 가장 먼 놈부터 반납해 자리를 내준다)
   //  · 해제 거리(보통 34m · 절전 26m) 밖으로 멀어진 몹은 모델을 떼어 반납 (다시 가까워지면 재부착)
   //  · 한 프레임에 최대 MOB_RIGGED_ATTACH_PER_FRAME(2)마리씩만 부착 — 팩 동시 생성으로 인한 1~3초 프리즈 방지
   {
@@ -29810,30 +29822,41 @@ function updateEnemies(dt) {
     const releaseD = gfx === 'low' ? 26 : 34;
     const buildD = Math.max(12, releaseD - 1);   // 부착 상한은 해제 거리보다 1m 짧게 (경계에서 매 프레임 해제/재부착 깜빡임 방지)
     const riggedCap = gfx === 'low' ? MOB_MAX_RIGGED_LOW : MOB_MAX_RIGGED;
-    let riggedActive = 0; const cands = [];
+    let riggedActive = 0; const cands = []; const rigNormals = [];
     for (const e of G.enemies) {
       if (e.isLair) { if (!e.active || (e.lairId && e.lairId !== (G.lairId || 'lair_grom'))) { if (e.built) releaseEnemyModel(e); continue; } }
       else if ((e.region || 1) !== regNow) { if (e.built) releaseEnemyModel(e); continue; }
+      // 시체 리깅 모델 반납 — 쓰러진 지 3초 뒤 지면에 묻혀 안 보이는 시체가 리깅 슬롯(12/8)을 차지해 산 몹이 프록시로 밀리지 않게
+      if (e.dead && e.built && (e.deadT || 0) > 3.0) { releaseEnemyModel(e); continue; }
       const d = Math.hypot(e.pos.x - h.pos.x, e.pos.z - h.pos.z);
       if (e.built && (e.rigged || e.isDpGob)) {
         riggedActive++;
         if (d > releaseD) { releaseEnemyModel(e); riggedActive--; }
+        else if (!(e.isBoss || e.isChampion)) rigNormals.push({ e, d });   // 반납 후보: 일반 몹만 (먼 순)
       }
       if (e.dead) continue;
-      if (!e.built && d < buildD) cands.push({ e, d });
+      if (!e.built && d < buildD) cands.push({ e, d, pri: e.isBoss ? 0 : (e.isChampion ? 1 : 2) });
     }
     if (cands.length) {
-      cands.sort((a, b) => a.d - b.d);
+      cands.sort((a, b) => (a.pri - b.pri) || (a.d - b.d));   // 보스 → 정예 → 가까운 일반
       let budget = MOB_RIGGED_ATTACH_PER_FRAME;
+      // 정예·보스가 상한 밖에 있으면 자리를 만든다: 상한을 채운 일반 몹 중 가장 먼 놈부터 반납(프록시로 전환, 이번 프레임에 부착할 수만큼만)
+      let needPrio = 0; for (const c of cands) { if (c.pri <= 1) needPrio++; else break; }
+      rigNormals.sort((a, b) => b.d - a.d);
+      let guard = Math.min(budget, needPrio);
+      while (guard > 0 && riggedActive >= riggedCap && rigNormals.length) {
+        const v = rigNormals.shift(); releaseEnemyModel(v.e); riggedActive--; guard--;
+      }
       for (const c of cands) {
-        if (budget <= 0 || riggedActive >= riggedCap) break;
+        if (budget <= 0) break;
+        if (riggedActive >= riggedCap) { if (c.pri <= 1) continue; break; }
         const e = c.e; if (e.built) continue;
         ensureEnemyModel(e);
         if (e.built) { budget--; if (e.rigged || e.isDpGob) riggedActive++; }
       }
     }
     G._riggedActive = riggedActive;
-    // 리깅 상한 밖의 가까운 몹은 저비용 프록시 실루엣으로 표시 (아예 안 보이는 일 방지 · 새 셰이더 0)
+    // 리깅 상한 밖의 가까운 몹은 저비용 프록시 실루엣으로 표시 (아예 안 보이는 일 방지 · 새 셰이더 0 · 보스·정예 제외)
     try { if (typeof updateMobProxy === 'function') updateMobProxy(regNow, h, gfx); } catch (err) {}
   }
 
@@ -30123,7 +30146,7 @@ function updateEnemyLabels() {
     if (!e.isLair && (e.region || 1) !== (G.region || 1)) { if (e.label.style.display !== 'none') e.label.style.display = 'none'; continue; }
     const dl = Math.hypot(e.pos.x - G.hero.pos.x, e.pos.z - G.hero.pos.z);
     if (dl > 30) { if (e.label.style.display !== 'none') e.label.style.display = 'none'; continue; }
-    v.set(e.pos.x, e.pos.y + e.bodyH + 1.25, e.pos.z).project(camera);
+    v.set(e.pos.x, e.pos.y + e.bodyH + 0.95, e.pos.z).project(camera);
     if (v.z > 1 || v.z < -1) { e.label.style.display = 'none'; continue; }
     e.label.style.display = '';
     syncEnemyLvClass(e);
