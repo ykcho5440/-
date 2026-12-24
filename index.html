@@ -50,9 +50,10 @@ html,body{margin:0;height:100%;background:#05070a;overflow:hidden;user-select:no
 .quest{position:absolute;left:14px;top:84px;display:flex;align-items:center;gap:6px;height:31px;padding:0 5px 0 9px;max-width:calc(100vw - 16px);
   background:linear-gradient(180deg,rgba(24,24,26,.9),rgba(12,12,14,.88));border:1px solid #5b4a2a;border-radius:6px;
   box-shadow:0 3px 10px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.06);pointer-events:auto}
+/* 2026-12-24 퀘스트 배너 텍스트 ↔ 카운트(6/12) 겹침 수정 — 제목은 남는 폭만 차지하고 말줄임, 카운트·이동 버튼은 절대 줄어들지 않음 */
 .quest .qicon{color:#e2b955;font-size:13px;flex-shrink:0}
-.quest .qtext{font-size:12px;font-weight:600;max-width:330px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 2px #000}
-.quest b{font-size:12px;color:#ffe6a8;white-space:nowrap}
+.quest .qtext{font-size:12px;font-weight:600;flex:1 1 auto;max-width:330px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 2px #000}
+.quest b{font-size:12px;color:#ffe6a8;white-space:nowrap;flex:0 0 auto;flex-shrink:0;margin-left:2px}
 .quest button{pointer-events:auto;background:linear-gradient(180deg,#c9872a,#8a4f12);border:1px solid #ffbe62;color:#fff8ec;
   font-size:11px;font-weight:700;border-radius:4px;padding:4px 12px;text-shadow:0 1px 1px #000;box-shadow:0 0 8px rgba(255,150,40,.35);
   white-space:nowrap;flex-shrink:0;min-width:max-content;line-height:1.2}
@@ -533,7 +534,9 @@ html,body{margin:0;height:100%;background:#05070a;overflow:hidden;user-select:no
 .map-kills small{font-size:10px;color:#9aa08e;flex-basis:100%}
 .map-stats-row button{padding:6px 12px;font-size:12px;white-space:nowrap}
 .map-unlocks{display:flex;flex-wrap:wrap;gap:4px 8px;margin-bottom:6px;font-size:10px;line-height:1.35}
-.map-unlock{padding:2px 6px;border-radius:4px;border:1px solid #3a301c;background:rgba(255,255,255,.02);color:#9d8e6d}
+.map-unlock{padding:2px 6px;border-radius:4px;border:1px solid #3a301c;background:rgba(255,255,255,.02);color:#9d8e6d;font:inherit;font-size:10px;line-height:1.35;white-space:nowrap}
+.map-unlock.ok{cursor:pointer}
+.map-unlock.ok:active{transform:translateY(1px);filter:brightness(1.2)}
 .map-unlock b{color:#d8c79a;margin-right:3px}
 .map-unlock.ok{color:#8dffb0;border-color:#2f5a3c}
 .map-unlock.lock{color:#ffb08a;border-color:#5a3524}
@@ -7418,7 +7421,7 @@ const G = {
   debug: { invincible: false, autoAggro: false, noTrail: false, noRender: false },
   statsLog: { drops: 0, bigDrops: 0, gearDrops: 0, kills: 0, dps: 0 },
   // 발열·배터리 절약 프로필 (applyPerfSettings 가 설정·렌더러·안개·거리 컬링에 반영)
-  perf: { gfx: 'mid', fpsCap: 30, dprCap: 1.15, shadows: true, shadowSize: 512, shadowEvery: 4, shadowSoft: false, fogMul: 1, farLod: 24, cullDist: 28, lodEvery: 4, particleSkip: 0.30, glowMul: 0.86, minimapEvery: 3, emberMul: 0.6, vfxMul: 0.55, vfxCap: 240 },
+  perf: { gfx: 'sharp', fpsCap: 30, dprCap: 1.45, shadows: false, shadowSize: 512, shadowEvery: 0, shadowSoft: false, fogMul: 1, farLod: 24, cullDist: 28, lodEvery: 4, particleSkip: 0.15, glowMul: 0.96, minimapEvery: 3, emberMul: 0.50, vfxMul: 0.80, vfxCap: 240 },
   _fogBase: 0.0128,
   // WebGL 컨텍스트 유실 자동 복구 상태 (webglcontextlost → 렌더 루프 정지 → webglcontextrestored → 재설정)
   glLost: false, glLostCount: 0, glRestoredCount: 0,
@@ -7430,20 +7433,24 @@ window.addEventListener('unhandledrejection', e => { G.errors.push('unhandled: '
 let renderer, scene, camera;
 
 /* ---------- 발열·배터리 절약 프로필 (그래픽 모드 3종) ----------
+   sharp(선명+저발열·기본): DPR 1.45 · 그림자 OFF · 30fps · 파티클 85%  (2026-12-24 추가)
    low(절전): DPR 1.0 · 그림자 OFF · 안개/시야 거리 축소 · 파티클/발광 축소
-   mid(보통·기본): DPR 1.35 · 그림자 1024 · 파티클 약간 감소
+   mid(보통): DPR 1.15 · 그림자 512(2프레임당 1회) · 파티클 약간 감소
    high(고화질): DPR 1.75 · 그림자 2048(기본) · 파티클 100% */
 /* 발열 우선 기본값: 보통(DPR 1.15 · 그림자 3프레임당 1회 · 30fps · 26m 밖 1/4프레임 · 32m 컬링) / 절전은 20m 밖 1/6 프레임 · 26m 컬링
    · 2026-12-23 모바일 WebGL OOM/프리즈 대응: 보통·절전 컬링 거리를 앞당겨 동시 활성 리깅 몹 수를 크게 줄였다 */
 const PERF_PRESETS = {
+  /* 2026-12-24 «선명+저발열» — 사용자 "그래픽 너꺼처럼하고싶다" + "발열때문에 못해" 대응 기본값.
+     DPR 1.45 로 PC 스샷 같은 쨍한 선명도(보통 1.15 대비 1.6× 픽셀) · 그러나 GPU 발열 최대 주범인 그림자 패스는 완전 OFF(shadows:false) · 30fps. */
+  sharp: { dprCap: 1.45, shadows: false, shadowSize: 512,  shadowEvery: 0, shadowSoft: false, fogMul: 1.00, farLod: 24, cullDist: 28, lodEvery: 4, particleSkip: 0.15, glowMul: 0.96, minimapEvery: 3, emberMul: 0.50, vfxMul: 0.80, vfxCap: 240 },
   low:  { dprCap: 1.00, shadows: false, shadowSize: 512,  shadowEvery: 0, shadowSoft: false, fogMul: 1.35, farLod: 20, cullDist: 24, lodEvery: 6, particleSkip: 0.50, glowMul: 0.70, minimapEvery: 4, emberMul: 0.35, vfxMul: 0.32, vfxCap: 140 },
   mid:  { dprCap: 1.15, shadows: true,  shadowSize: 512,  shadowEvery: 2, shadowSoft: false, fogMul: 1.00, farLod: 24, cullDist: 28, lodEvery: 4, particleSkip: 0.15, glowMul: 0.94, minimapEvery: 3, emberMul: 0.60, vfxMul: 0.80, vfxCap: 240 },
   high: { dprCap: 1.75, shadows: true,  shadowSize: 2048, shadowEvery: 1, shadowSoft: true,  fogMul: 1.00, farLod: 36, cullDist: 44, lodEvery: 3, particleSkip: 0.00, glowMul: 1.00, minimapEvery: 2, emberMul: 1.00, vfxMul: 1.00, vfxCap: 700 },
 };
 function perfFogMul() { return (G.perf && G.perf.fogMul) || 1; }
-function perfDprCap() { return (G.perf && G.perf.dprCap) || 1.35; }
+function perfDprCap() { return (G.perf && G.perf.dprCap) || 1.45; }
 function applyPerfSettings() {
-  const mode = (typeof S !== 'undefined' && S.settings && PERF_PRESETS[S.settings.gfxMode]) ? S.settings.gfxMode : 'mid';
+  const mode = (typeof S !== 'undefined' && S.settings && PERF_PRESETS[S.settings.gfxMode]) ? S.settings.gfxMode : 'sharp';
   const pr = PERF_PRESETS[mode];
   const prevShadow = G.perf ? G.perf.shadows : null;
   G.perf = Object.assign({ gfx: mode, fpsCap: (typeof S !== 'undefined' && S.settings && +S.settings.fpsCap === 60) ? 60 : 30 }, pr);
@@ -9689,8 +9696,8 @@ const S = {
   classId: 'paladin',
   hero: null, stats: null, traits: null,
   quest: null, ach: {}, bossKills: {}, lair: {},
-  settings: { sound: true, autoMount: true, autoPot: false, autoPotHp: 50, autoPotMp: 35, autoSalvage: false, autoSalvageGrade: 1, salvageGrades: [true, true, false, false], targetCam: true, camSens: 'normal', camLock: false, gfxMode: 'mid', fpsCap: 30, heroAura: true }
-  // gfxMode 기본 'mid'(보통 · DPR 1.15) / fpsCap 기본 30 (발열 우선 · 설정에서 60fps·고화질 선택),
+  settings: { sound: true, autoMount: true, autoPot: false, autoPotHp: 50, autoPotMp: 35, autoSalvage: false, autoSalvageGrade: 1, salvageGrades: [true, true, false, false], targetCam: true, camSens: 'normal', camLock: false, gfxMode: 'sharp', fpsCap: 30, heroAura: true }
+  // 2026-12-24 gfxMode 기본 'sharp'(선명+저발열 · DPR 1.45 · 그림자 OFF · 30fps). 기존 'mid' 세이브는 loadSettings 에서 1회 자동 전환(sharpDefaultV1)
 };
 
 function freshHeroState(classId, name) {
@@ -16243,12 +16250,21 @@ function envBorderCliff(grp, reg, gyFn) {
   const geoCap = envRockGeo(9307 + reg * 23, 1, { squash: [1, 1.12, 1], freq: 1.28 });
   const crestItems = [[], [], []], baseItems = [[], []], capItems = [[]];
   let count = 0;
+  // 2026-12-24 카메라 안전 박스 — 실제 배치된 절벽 바위가 안쪽으로 뻗은 최대 침범선을 기록한다
+  //   (바위 최대 반경 ≈ 1.27·1.12·s ≈ 1.42·s · 안쪽 면을 넘어 들어오지 못하게 카메라를 이 안쪽으로 클램프)
+  const _innerIn = { x: 1e9, n: -1e9, s: 1e9 };
   const halfW = (s) => 0.92 * s;   // envRockGeo 평균 반지름(0.92) 기준 수평 반폭
   const place = (buckets, bi, axis, coord, dir, tc, off, s, yOff, color, sink) => {
     const x = axis === 'x' ? coord + dir * off : tc;
     const z = axis === 'x' ? tc : coord + dir * off;
     const y = gyFn(x, z) + yOff;
-    buckets[bi].push({ x: x, y: y, z: z, ry: rng() * TAU, rx: (rng() - 0.5) * 0.22, rz: (rng() - 0.5) * 0.22, sx: s * (0.92 + rng() * 0.2), sy: s * (0.9 + rng() * 0.22), sz: s * (0.92 + rng() * 0.2), color: color });
+    const ry_ = rng() * TAU, rx_ = (rng() - 0.5) * 0.22, rz_ = (rng() - 0.5) * 0.22;
+    const sx_ = s * (0.92 + rng() * 0.2), sy_ = s * (0.9 + rng() * 0.22), sz_ = s * (0.92 + rng() * 0.2);
+    buckets[bi].push({ x: x, y: y, z: z, ry: ry_, rx: rx_, rz: rz_, sx: sx_, sy: sy_, sz: sz_, color: color });
+    const rr = 1.42 * s;
+    if (axis === 'x') { const ax = Math.abs(x) - rr; if (ax < _innerIn.x) _innerIn.x = ax; }
+    else if (dir < 0) { const zz = z + rr; if (zz > _innerIn.n) _innerIn.n = zz; }
+    else { const zz = z - rr; if (zz < _innerIn.s) _innerIn.s = zz; }
     count++;
   };
   // 한 변(경계선)을 따라 한 열(row) 배치.
@@ -16324,7 +16340,8 @@ function envBorderCliff(grp, reg, gyFn) {
   for (let i = 0; i < 3; i++) mk(geoCrest[i], M.rock, crestItems[i], true);
   for (let i = 0; i < 2; i++) mk(geoBase[i], M.stoneDark, baseItems[i], true);
   mk(geoCap, M.rock, capItems[0], false);
-  const info = { inst: count, crest: crestItems.reduce((a, b) => a + b.length, 0), base: baseItems.reduce((a, b) => a + b.length, 0), cap: capItems[0].length };
+  const info = { inst: count, crest: crestItems.reduce((a, b) => a + b.length, 0), base: baseItems.reduce((a, b) => a + b.length, 0), cap: capItems[0].length,
+    cam: { x: +(Math.min(_innerIn.x, B) - 0.6).toFixed(2), n: +(Math.max(_innerIn.n, N) + 0.6).toFixed(2), s: +(Math.min(_innerIn.s, S) - 0.6).toFixed(2) } };
   ENV_BORDER_INFO[reg] = info;
   return info;
 }
@@ -17942,13 +17959,38 @@ function spawnSprite(o) {
   return addVfx(item);
 }
 
+/* ---------- 바닥 이펙트 경사 대응 (2026-12-24 "스킬쓰면 바닥에 마법진생기자나? 그게안보여땅에묻혔어") ----------
+   평평한 수평 메시를 y+0.05 에만 깔았기 때문에 언덕·경사면에서 지형 삼각형 아래로 파묻혔다.
+   → 주변 지형 높이로 경사 기울기(지형 법선)를 구해 메시를 기울이고, 높이를 +0.17 올리고,
+      가산 발광 마법진/링은 depthTest:false + renderOrder 6 으로 항상 지형 위에 보이게 한다.
+      (MeshBasicMaterial 의 depthTest 는 상태값만 바뀔 뿐 새 셰이더 프로그램이 아니다 → programs 증가 0) ---------- */
+const _VFX_UP = new THREE.Vector3(0, 1, 0);
+const _VFX_N = new THREE.Vector3();
+const _VFX_QFLAT = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0));
+const _VFX_ZS = new THREE.Vector3(0, 0, 1);
+const _VFX_QTMP = new THREE.Quaternion();
+function vfxGroundTilt(x, z) {
+  const d = 1.2;
+  const gx = (groundY(x + d, z) - groundY(x - d, z)) / (2 * d);
+  const gz = (groundY(x, z + d) - groundY(x, z - d)) / (2 * d);
+  const nx = -clamp(gx, -1.6, 1.6), nz = -clamp(gz, -1.6, 1.6);
+  const l = Math.sqrt(nx * nx + 1 + nz * nz);
+  _VFX_N.set(nx / l, 1 / l, nz / l);
+  return new THREE.Quaternion().setFromUnitVectors(_VFX_UP, _VFX_N);
+}
+function vfxGroundY(x, z) {
+  const gy = groundY(x, z);
+  return (isFinite(gy) ? gy : 0) + 0.17;
+}
+
 /* ---------- 펄스 링 (바닥 충격파) ---------- */
 function spawnRing(o) {
   const geo = o.flatGeo || new THREE.RingGeometry(0.84, 1.0, 56);
-  const mat = new THREE.MeshBasicMaterial({ color: o.color || 0xffffff, transparent: true, opacity: 1.0, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false, toneMapped: false });
+  const mat = new THREE.MeshBasicMaterial({ color: o.color || 0xffffff, transparent: true, opacity: 1.0, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false, depthTest: false, toneMapped: false });
   const m = new THREE.Mesh(geo, mat);
-  m.rotation.x = -Math.PI / 2;
-  m.position.copy(o.pos); m.position.y = o.y !== undefined ? o.y : 0.06;
+  m.quaternion.copy(vfxGroundTilt(o.pos.x, o.pos.z)).multiply(_VFX_QFLAT);
+  m.position.set(o.pos.x, vfxGroundY(o.pos.x, o.pos.z), o.pos.z);
+  m.renderOrder = 6;
   (o.parent || scene).add(m);
   const r0 = (o.r0 || 0.6) * 1.2, r1 = (o.r1 || 5) * 1.2;   // 충격파 링 +20% (발광 대비 강화)
   return addVfx({
@@ -17966,12 +18008,16 @@ function spawnDecal(o) {
   const geo = new THREE.PlaneGeometry(1, 1);
   const mat = new THREE.MeshBasicMaterial({
     map: o.tex, color: o.color !== undefined ? o.color : 0xffffff, transparent: true,
-    blending: o.normal ? THREE.NormalBlending : THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
+    blending: o.normal ? THREE.NormalBlending : THREE.AdditiveBlending, depthWrite: false, depthTest: !!o.normal, toneMapped: false,
     opacity: o.opacity !== undefined ? o.opacity : 1, polygonOffset: true, polygonOffsetFactor: -2,
   });
   const m = new THREE.Mesh(geo, mat);
-  m.rotation.x = -Math.PI / 2; m.rotation.z = o.rot || rand(0, TAU);
-  m.position.copy(o.pos); m.position.y = o.y !== undefined ? o.y : 0.032;
+  const qTilt = vfxGroundTilt(o.pos.x, o.pos.z);
+  let spinA = o.rot !== undefined ? o.rot : rand(0, TAU);
+  const applyRot = () => { _VFX_QTMP.setFromAxisAngle(_VFX_ZS, spinA); m.quaternion.copy(qTilt).multiply(_VFX_QFLAT).multiply(_VFX_QTMP); };
+  applyRot();
+  m.position.set(o.pos.x, vfxGroundY(o.pos.x, o.pos.z), o.pos.z);
+  m.renderOrder = o.normal ? 5 : 6;
   const s0 = (o.size || 3) * 1.15;   // 바닥 마법진·균열 +15% (가산 발광 선명도 UP)
   m.scale.set(s0 * (o.scaleFrom || 0.4), s0 * (o.scaleFrom || 0.4), 1);
   (o.parent || scene).add(m);
@@ -17984,7 +18030,7 @@ function spawnDecal(o) {
       const fi = Math.min(1, p / (o.fadeIn || 0.08));
       const fo = p > (o.hold || 0.35) ? 1 - (p - (o.hold || 0.35)) / (1 - (o.hold || 0.35)) : 1;
       mat.opacity = maxOp * fi * fo;
-      if (o.spin) m.rotation.z += o.spin * dt;
+      if (o.spin) { spinA += o.spin * dt; applyRot(); }
       return true;
     }
   });
@@ -27616,6 +27662,8 @@ function updateQuestHud() {
   const t = getTrackedQuest();
   el.textContent = '[메인] ' + t.q.title;   // [토벌] 서브 삭제 — 항상 [메인] 체인만 표시 (2026-12-24)
   cnt.textContent = questProgressText(t.q, t.prog);
+  // 2026-12-24 저장된 퀘스트 배치(dfglb.hudLayout.quest)는 제목 길이가 바뀌면 중심 고정 때문에 왼쪽이 화면 밖으로 잘릴 수 있다 — 다시 클램프
+  if (typeof clampHudElToViewport === 'function' && G.hudLayout && G.hudLayout.quest) { try { clampHudElToViewport(document.querySelector('.quest')); } catch (e) {} }
   if (go) go.textContent = G.auto.on ? '정지' : '이동';
   const qdot = $('#tabQuestDot'); if (qdot) qdot.style.display = (mainQuestDone() || t.type !== 'main' || t.prog === 0) ? '' : 'none';
   const panelTitle = $('#panelTitle');
@@ -29235,11 +29283,18 @@ function loadSettings() {
   if (typeof S.settings.camLock !== 'boolean') S.settings.camLock = false;
   if (['slow', 'normal', 'fast'].indexOf(S.settings.camSens) < 0) S.settings.camSens = 'normal';
   if (typeof G.cam === 'object' && G.cam) G.cam.lock = !!S.settings.camLock;   // 🔒 카메라 고정 토글 (기본 OFF)
-  // 발열·배터리 절약 설정 (기본값: 보통(DPR 1.15) / 30fps — 설정에서 60fps·고화질 선택 가능)
-  if (['low', 'mid', 'high'].indexOf(S.settings.gfxMode) < 0) S.settings.gfxMode = 'mid';
+  // 발열·배터리 절약 설정 (2026-12-24 기본값: 선명+저발열(DPR 1.45 · 그림자 OFF · 30fps) — 설정에서 절전/보통/고화질·60fps 선택 가능)
+  if (['low', 'mid', 'high', 'sharp'].indexOf(S.settings.gfxMode) < 0) S.settings.gfxMode = 'sharp';
   if ([30, 60].indexOf(+S.settings.fpsCap) < 0) S.settings.fpsCap = 30; else S.settings.fpsCap = +S.settings.fpsCap;
   // 발열 우선 기본값 1회 마이그레이션: 예전 기본값(60fps)으로 저장된 설정을 30fps 로 한 번 내리고, 이후 사용자가 직접 고른 값은 유지
   if (!S.settings.thermalV2) { S.settings.fpsCap = 30; S.settings.thermalV2 = true; try { writeJSON(KEYS.settings, S.settings); } catch (e) {} }
+  // 2026-12-24 «선명+저발열» 기본값 1회 자동 전환: 기존 기본값('mid')으로 저장된 세이브만 'sharp' + 30fps 로 1회 전환.
+  //   이미 직접 'low'/'high' 를 고른 유저는 존중해 유지. (신규 유저는 이미 'sharp')
+  if (!S.settings.sharpDefaultV1) {
+    if (S.settings.gfxMode === 'mid') { S.settings.gfxMode = 'sharp'; S.settings.fpsCap = 30; }
+    S.settings.sharpDefaultV1 = true;
+    try { writeJSON(KEYS.settings, S.settings); } catch (e) {}
+  }
   G.audioOn = S.settings.sound !== false;
   if (!S.settings.autoMount && S.settings.autoMount !== false) S.settings.autoMount = true;
   if (typeof S.settings.heroAura !== 'boolean') S.settings.heroAura = true;   // 영웅 발밑 오라 토글(기본 ON)
@@ -29462,17 +29517,61 @@ function updateCamera(dt) {
       if (cd > maxR) { dx = ARENA.x + cdx / cd * maxR; dz = ARENA.z + cdz / cd * maxR; }
     }
   } else {
-    // 2026-12-24 외곽 경계 카메라 클램프 — 카메라가 외곽 바위 절벽 밖으로 나가 지형 단면·허공을 비추는 일 방지
+    // 2026-12-24 외곽 경계 카메라 클램프 — 카메라가 외곽 바위 절벽 안쪽/뒤로 파고들어 화면이 시커멓게 가려지는 일 방지
+    //   ① 실제 배치된 절벽 바위의 안쪽 침범선(ENV_BORDER_INFO[reg].cam) 안쪽으로만 허용 (기존 ±197.75 는 능선 바위 안쪽이었다)
+    //   ② 영웅→카메라 시선이 지형 능선에 막히면 카메라를 영웅 쪽으로 당김 (아래 sight clamp)
     //   (북/남 게이트 통로 |x| <= 4.3 만 통로 밖까지 허용 → 게이트 아치를 통해 안쪽을 바라보는 시야 유지)
     const reg = G.region || 1;
+    const bi = (typeof ENV_BORDER_INFO !== 'undefined' && ENV_BORDER_INFO[reg] && ENV_BORDER_INFO[reg].cam) ? ENV_BORDER_INFO[reg].cam : null;
     const gateX = Math.abs(dx) <= 4.3;
     if (reg >= 2) {
-      dx = clamp(dx, -(REGION_FIELD.half + 1.75), REGION_FIELD.half + 1.75);            // ±197.75 (절벽 안쪽 면 ~198.8)
-      dz = clamp(dz, gateX ? -307.5 : REGION_FIELD.north - 0.25, gateX ? 47.5 : REGION_FIELD.south + 1.6);
+      const bx = bi ? bi.x : (REGION_FIELD.half + 0.5);
+      dx = clamp(dx, -bx, bx);
+      const bn = bi ? bi.n : (REGION_FIELD.north + 0.9), bs = bi ? bi.s : (REGION_FIELD.south - 0.6);
+      dz = clamp(dz, gateX ? -307.5 : bn, gateX ? 47.5 : bs);
     } else {
-      dx = clamp(dx, -(FIELD_HALF - 0.25), FIELD_HALF - 0.25);                            // ±203.75
-      dz = Math.max(dz, gateX ? -307.5 : FIELD_NORTH + 0.25);
-      if (Math.abs(dx) > 20.8) dz = Math.min(dz, FENCE_Z - 0.4);                          // 남쪽 울타리 양옆 바위벽 안쪽
+      const bx = bi ? bi.x : (FIELD_HALF - 1.4);
+      dx = clamp(dx, -bx, bx);
+      dz = Math.max(dz, gateX ? -307.5 : (bi ? bi.n : FIELD_NORTH + 0.9));
+      if (Math.abs(dx) > 20.8) dz = Math.min(dz, Math.min(FENCE_Z - 0.4, bi ? bi.s : 1e9));   // 남쪽 울타리 양옆 바위벽 안쪽
+    }
+  }
+  // 2026-12-24 지형 능선/경사 가림 방지 — 영웅 눈높이→카메라 후보 선분이 지형에 막히면 막히기 직전 지점으로 카메라를 당긴다
+  //   (맵 끝 능선 위에 앉은 카메라가 영웅을 등지고 먼 안개만 비추던 "지도끝 카메라 파고듦" 증상의 직접 대응)
+  {
+    const ex = h.pos.x, ey = h.pos.y + 1.5, ez = h.pos.z;
+    const camY = Math.max(dy, groundY(dx, dz) + 0.45);
+    const SEGN = 8;
+    let tHit = 1;
+    for (let i = 1; i < SEGN; i++) {
+      const t = i / SEGN;
+      const px2 = ex + (dx - ex) * t, pz2 = ez + (dz - ez) * t, py2 = ey + (camY - ey) * t;
+      if (py2 < groundY(px2, pz2) + 0.6) { tHit = Math.max(0.12, (i - 1) / SEGN); break; }
+    }
+    if (tHit < 1) { dx = ex + (dx - ex) * tHit; dz = ez + (dz - ez) * tHit; dy = ey + (camY - ey) * tHit; }
+  }
+  // 2026-12-24 카메라가 경사·바위(가림 오클루더) 안에 파고들면 영웅 쪽으로 빼낸다 (내부에서 보면 화면이 막힌다)
+  if (G.zone !== 'lair' && typeof OCCL !== 'undefined' && OCCL.byReg) {
+    const occArr = OCCL.byReg[G.region || 1];
+    if (occArr && occArr.length) {
+      const camY2 = Math.max(dy, groundY(dx, dz) + 0.45);
+      const insideAt = (px, py, pz) => {
+        for (let i = 0; i < occArr.length; i++) {
+          const o = occArr[i];
+          // 오클루더 반지름은 반투명 판정용(작게 잡음) — 바위 실제 반경(≈1.9×)까지 넓혀 카메라가 바위 안에 들어간 경우를 잡는다
+          const rr = o.r * 1.9 + 0.35; const ddx = px - o.x, ddz = pz - o.z;
+          if (ddx * ddx + ddz * ddz <= rr * rr && py >= o.y0 - 0.3 && py <= o.y1 + 0.6) return true;
+        }
+        return false;
+      };
+      if (insideAt(dx, camY2, dz)) {
+        const ex = h.pos.x, ez = h.pos.z, ey2 = h.pos.y + 1.5;
+        for (let k = 1; k <= 9; k++) {
+          const t = k < 9 ? (1 - k * 0.1) : 0.12;
+          const px = ex + (dx - ex) * t, pz = ez + (dz - ez) * t, py = ey2 + (camY2 - ey2) * t;
+          if (k === 9 || !insideAt(px, py, pz)) { dx = px; dz = pz; dy = py; break; }
+        }
+      }
     }
   }
   const gy = groundY(dx, dz) + 0.45;
@@ -29857,6 +29956,7 @@ window.DFGLB = {
     if (dist !== undefined) { G.cam.targetDist = dist; G.cam.dist = dist; }
     G.cam.snap = true;
   },
+  camInfo() { return { pos: [+camera.position.x.toFixed(2), +camera.position.y.toFixed(2), +camera.position.z.toFixed(2)], yaw: +G.cam.yaw.toFixed(3), pitch: +G.cam.pitch.toFixed(3), dist: +G.cam.dist.toFixed(2), targetDist: +G.cam.targetDist.toFixed(2), lift: +(G.cam.lift || 0).toFixed(2), lookY: +(G.cam.lookY || 0).toFixed(2), hero: [+G.hero.pos.x.toFixed(2), +G.hero.pos.y.toFixed(2), +G.hero.pos.z.toFixed(2)] }; },
   noteCamDrag() { G.cam.dragT = G.time; return G.cam.dragT; },
   setTargetCam(on) { S.settings.targetCam = !!on; saveSoon(); refreshPanelIfOpen(); return S.settings.targetCam; },
   setCamSens(v) { if (['slow', 'normal', 'fast'].indexOf(v) >= 0) S.settings.camSens = v; saveSoon(); refreshPanelIfOpen(); return S.settings.camSens; },
@@ -29941,7 +30041,7 @@ window.DFGLB = {
   completeMainForTest() { if (!mainQuestDone()) { S.quest.mainProg = QUESTS_MAIN[S.quest.mainIdx].need; checkMainProgress(); } },
   setTracked(type, id) { S.quest.tracked = type === 'hunt' ? { type: 'hunt', id: id || 'h1' } : { type: 'main' }; updateQuestHud(); return S.quest.tracked; },
   setPerf(gfx, fps) {
-    if (gfx !== undefined && ['low', 'mid', 'high'].indexOf(gfx) >= 0) S.settings.gfxMode = gfx;
+    if (gfx !== undefined && ['sharp', 'low', 'mid', 'high'].indexOf(gfx) >= 0) S.settings.gfxMode = gfx;
     if (fps !== undefined && [30, 60].indexOf(+fps) >= 0) S.settings.fpsCap = +fps;
     applyPerfSettings(); saveSoon(); refreshPanelIfOpen();
     return Object.assign({ gfx: G.perf.gfx, fpsCap: G.perf.fpsCap, pixelRatio: +renderer.getPixelRatio().toFixed(3), shadows: !!renderer.shadowMap.enabled, shadowSize: G.world && G.world.moon ? G.world.moon.shadow.mapSize.x : 0, fogDensity: scene.fog ? +scene.fog.density.toFixed(4) : null });
@@ -30533,7 +30633,7 @@ function renderPanel() {
     const mpOpts = [20, 35, 50].map(v => `<option value="${v}" ${+S.settings.autoPotMp === v ? 'selected' : ''}>${v}% 이하</option>`).join('');
     const svOpts = [0, 1, 2].map(v => `<option value="${v}" ${+S.settings.autoSalvageGrade === v ? 'selected' : ''}>${GRADES[v].name} 이하</option>`).join('');
     const sensOpts = [['slow', '느림'], ['normal', '보통 (기본)'], ['fast', '빠름']].map(([v, n]) => `<option value="${v}" ${(S.settings.camSens || 'normal') === v ? 'selected' : ''}>${n}</option>`).join('');
-    const gfxOpts = [['low', '절전 (발열 최소 · 그림자 OFF · 해상도↓ · 20m 컬링)'], ['mid', '보통 (기본 · DPR 1.15 · 그림자 1024 · 3프레임당 1회 · 26m LOD/32m 컬링)'], ['high', '고화질 (DPR 1.75 · 그림자 2048)']].map(([v, n]) => `<option value="${v}" ${(S.settings.gfxMode || 'mid') === v ? 'selected' : ''}>${n}</option>`).join('');
+    const gfxOpts = [['sharp', '선명+저발열 (기본 · DPR 1.45 · 그림자 OFF · 30fps)'], ['low', '절전 (발열 최소 · 그림자 OFF · 해상도↓ · 20m 컬링)'], ['mid', '보통 (DPR 1.15 · 그림자 512 · 2프레임당 1회 · 24m LOD/28m 컬링)'], ['high', '고화질 (DPR 1.75 · 그림자 2048)']].map(([v, n]) => `<option value="${v}" ${(S.settings.gfxMode || 'sharp') === v ? 'selected' : ''}>${n}</option>`).join('');
     const fpsOpts = [[30, '30fps (기본 · 발열·배터리 절약)'], [60, '60fps (고성능)']].map(([v, n]) => `<option value="${v}" ${+((S.settings.fpsCap) || 30) === v ? 'selected' : ''}>${n}</option>`).join('');
     html += `<div class="set-list">
       <div class="set-row"><div><b>그래픽 모드</b><small>폰 발열·배터리 절약 — 절전: DPR 1.0 · 그림자 OFF · 26m 밖 1/6 프레임 · 30m 컬링 / 보통(기본): DPR 1.15 · 그림자 1024(2프레임당 1회) · 32m 밖 1/4 프레임 · 38m 컬링 / 고화질: DPR 1.75 · 그림자 2048 · 36m 밖 1/3 프레임</small></div><select class="p-sel" data-act="gfxmode">${gfxOpts}</select></div>
@@ -30572,10 +30672,13 @@ function renderPanel() {
     const ks = (typeof regionKillStats === 'function') ? regionKillStats(reg) : { dead: 0, total: 0, pct: 0, alive: 0 };
     html += `<div class="p-note">${reg}지역 《${RR.name}》 <b>420×420</b> 오픈필드 — <b>지도 위 아무 곳이나 터치/클릭하면 그 위치로 즉시 자동 이동</b>합니다 (바닥 빛줄기 추적 · 소굴 포탈을 누르면 포탈로 이동 후 입장!). 전 지역 1~6지역 420×420 대확장.</div>
       <div class="map-stats-row"><div class="map-kills">처치 <b>${ks.dead} / ${ks.total}</b> <span>(${ks.pct}%)</span><small>죽인 필드 몹은 자동으로 다시 나오지 않습니다 · 남은 ${ks.alive}마리</small></div><button class="ghost danger" data-act="regionreset">🔄 지역 다시 도전</button></div>
-      <div class="map-unlocks">${[2, 3, 4, 5, 6].map(k => {
-        const u = regionUnlockInfo(k);
+      <div class="map-unlocks">${[1, 2, 3, 4, 5, 6].map(k => {
         const cur = (G.region || 1) === k;
-        return `<div class="map-unlock ${u.ok ? 'ok' : 'lock'} ${cur ? 'cur' : ''}"><b>${k}지역 ${u.short}</b> ${u.legacy && !(u.lvOk && u.progOk) ? '✓ 기존 진입 기록' : (u.ok ? '✓ 입장 가능' : '🔒 ' + u.condShort)}</div>`;
+        if (k === 1) {
+          return `<button class="map-unlock ok ${cur ? 'cur' : ''}" data-act="travel" data-reg="1" title="누르면 푸른 숲 전초기지로 즉시 이동"><b>1지역 푸른 숲</b> ✓ 입장 가능${cur ? ' (현재)' : ' ▸ 이동'}</button>`;
+        }
+        const u = regionUnlockInfo(k);
+        return `<button class="map-unlock ${u.ok ? 'ok' : 'lock'} ${cur ? 'cur' : ''}" data-act="travel" data-reg="${k}" title="${u.ok ? '누르면 ' + u.name + ' 로 즉시 이동' : u.condText + ' — 누르면 조건 안내'}"><b>${k}지역 ${u.short}</b> ${u.legacy && !(u.lvOk && u.progOk) ? '✓ 기존 진입 기록' : (u.ok ? '✓ 입장 가능' : '🔒 ' + u.condShort)}${u.ok && !cur ? ' ▸ 이동' : (cur ? ' (현재)' : '')}</button>`;
       }).join('')}</div>
       <div class="map-wrap"><canvas id="worldMapCanvas" width="620" height="380"></canvas>
       <div class="map-legend"><span><i class="lg camp"></i>거점(결계)</span><span><i class="lg pack"></i>몬스터 팩</span><span><i class="lg champ"></i>정예 챔피언</span><span><i class="lg boss"></i>필드 보스</span><span><i class="lg lair"></i>비밀 소굴</span><span><i class="lg crate"></i>보급 상자</span><span><i class="lg hero"></i>영웅</span></div></div>`;
@@ -31068,6 +31171,25 @@ function updateMountBtn() { refreshPanelIfOpen(); }
     if (act === 'track') {
       S.quest.tracked = { type: 'main' };
       SFX.click(); updateQuestHud(); renderPanel();
+    } else if (act === 'travel') {
+      // 2026-12-24 월드맵 상단 지역 목록 — 해금된 지역을 누르면 바로 그 지역 거점으로 즉시 이동하고 월드맵을 닫는다
+      const to = +t.dataset.reg || 1;
+      SFX.click();
+      if (G.zone === 'lair') { toast('소굴 안에서는 지역 이동을 할 수 없습니다 — [소굴 나가기] 후 이용하세요', 2600); return; }
+      if (G.hero && G.hero.state === 'dead') { toast('쓰러진 상태에서는 이동할 수 없습니다', 2200); return; }
+      if (to === (G.region || 1)) { closePanel(); toast('지금 ' + REGIONS[to].name + ' 에 있습니다', 1800); return; }
+      if (to >= 2) {
+        const u = regionUnlockInfo(to);
+        if (!u.ok) { toast(regionUnlockToastText(to), 3600); return; }
+      }
+      closePanel();
+      if (G.auto && G.auto.on) stopAutoMove('cancel');
+      const ok = travelRegion(to, 'south');
+      if (ok && to === 1) {
+        // 1지역은 남쪽 울타리 앞(41)이 아니라 전초기지 결계 안(마을 광장)으로 도착
+        const h = G.hero; if (h) { const p = new THREE.Vector3(CAMP.x, 0, CAMP.z); clampWorldPos(p); h.pos.copy(p); h.root.position.copy(h.pos); G.cam.snap = true; }
+      }
+      if (ok) toast('『' + REGIONS[to].name + '』 로 이동했습니다', 1800);
     } else if (act === 'enhance') {
       const it = t.dataset.slot ? INV.equipped[t.dataset.slot] : (t.dataset.bag !== '' ? INV.bag[+t.dataset.bag] : null);
       if (it) enhanceItem(it);
@@ -31094,7 +31216,7 @@ function updateMountBtn() { refreshPanelIfOpen(); }
     const t = e.target.closest('[data-act]'); if (!t) return;
     const act = t.dataset.act;
     if (t.tagName === 'SELECT') {
-      if (act === 'gfxmode') { S.settings.gfxMode = t.value; applyPerfSettings(); saveSoon(); toast('그래픽 모드: ' + ({ low: '절전', mid: '보통', high: '고화질' }[t.value] || t.value)); }
+      if (act === 'gfxmode') { S.settings.gfxMode = t.value; applyPerfSettings(); saveSoon(); toast('그래픽 모드: ' + ({ sharp: '선명+저발열', low: '절전', mid: '보통', high: '고화질' }[t.value] || t.value)); }
       else if (act === 'fpscap') { S.settings.fpsCap = +t.value; applyPerfSettings(); saveSoon(); toast('프레임 제한: ' + t.value + 'fps'); }
       else if (act === 'camsens') { S.settings.camSens = t.value; saveSoon(); toast('카메라 감도: ' + ({ slow: '느림', normal: '보통', fast: '빠름' }[t.value] || t.value)); }
       else if (act === 'autopothp') { S.settings.autoPotHp = +t.value; updateAutoPotBadge(); saveSoon(); toast('자동 물약 HP 기준 ' + t.value + '%'); }
@@ -31249,34 +31371,48 @@ function applyEditPos(el, cx, cy) {
 function clearHudInline(el) {
   ['position', 'left', 'top', 'right', 'bottom', 'margin', 'transform', 'zIndex', 'pointerEvents'].forEach(p => { el.style[p] = ''; });
 }
-/* 저장된 HUD 위치가 화면 밖으로 넘치지 않도록 보정 — 특히 넓은 퀘스트 배너가 왼쪽 화면 밖으로 잘리던 문제([메인] 텍스트 왼쪽 끝 잘림) 방지 */
+/* 저장된 HUD 위치가 화면 밖으로 넘치지 않도록 보정 — 특히 넓은 퀘스트 배너가 왼쪽 화면 밖으로 잘리던 문제([메인] 텍스트 왼쪽 끝 잘림) 방지
+   2026-12-24: 요소의 실제 width/height 기준(중심 좌표 클램프)으로 보강 — 저장 좌표가 0.05 처럼 좌상단이어도 화면 밖으로 잘리지 않는다 */
 function clampHudElToViewport(el) {
   if (!el || !el.getClientRects().length) return;
   const r = el.getBoundingClientRect(); if (r.width < 2) return;
   const W = window.innerWidth, H = window.innerHeight;
-  let dx = 0, dy = 0;
-  if (r.left < 8) dx = 8 - r.left; else if (r.right > W - 8) dx = (W - 8) - r.right;
-  if (r.top < 6) dy = 6 - r.top; else if (r.bottom > H - 6) dy = (H - 6) - r.bottom;
-  if (!dx && !dy) return;
+  const hw = r.width / 2, hh = r.height / 2;
+  const cx = r.left + hw, cy = r.top + hh;
+  const mx = Math.min(hw + 6, W / 2), my = Math.min(hh + 6, H / 2);
+  const ncx = clamp(cx, mx, W - mx), ncy = clamp(cy, my, H - my);
+  if (Math.abs(ncx - cx) < 0.5 && Math.abs(ncy - cy) < 0.5) return;
   const lx = parseFloat(el.style.left), ty = parseFloat(el.style.top);
-  if (isFinite(lx)) el.style.left = (lx + dx) + 'px';
-  if (isFinite(ty)) el.style.top = (ty + dy) + 'px';
+  if (isFinite(lx)) el.style.left = (el.style.left.indexOf('%') >= 0 ? ncx : lx + (ncx - cx)) + 'px';
+  if (isFinite(ty)) el.style.top = (el.style.top.indexOf('%') >= 0 ? ncy : ty + (ncy - cy)) + 'px';
 }
 function applyHudLayout() {
   const W = window.innerWidth, H = window.innerHeight;
+  let changed = false;
+  // 2026-12-24 1회 자동 안전 위치 가드 — 하단 독(퀘스트~설정 바)이 상단(y < 0.30)으로 끌려가 HP/MP 바·퀘스트를 덮는 사고(사용자 제보 "설정버튼있는 바 왜계속위로가") 복구
+  for (const it of HUD_ITEMS) {
+    const p = G.hudLayout[it.key]; if (!p || typeof p.x !== 'number' || typeof p.y !== 'number') continue;
+    if (it.key === 'dock' && p.y < 0.30) { delete G.hudLayout[it.key]; changed = true; }
+  }
   for (const it of HUD_ITEMS) {
     const el = $(it.sel); if (!el) continue;
     const p = G.hudLayout[it.key];
-    if (p && typeof p.x === 'number') {
+    if (p && typeof p.x === 'number' && typeof p.y === 'number') {
       el.style.position = 'fixed';
-      el.style.left = (p.x * 100) + '%'; el.style.top = (p.y * 100) + '%';
       el.style.right = 'auto'; el.style.bottom = 'auto'; el.style.margin = '0';
       el.style.transform = 'translate(-50%,-50%)';
       el.style.zIndex = '55'; el.style.pointerEvents = 'auto';
-      clampHudElToViewport(el);
+      // 실제 요소 크기로 안전 클램프 — 어떤 버튼/바도 화면 밖으로 잘리지 않는다
+      const r = el.getBoundingClientRect();
+      const hw = r.width / 2, hh = r.height / 2;
+      const mx = Math.min(hw + 6, W / 2), my = Math.min(hh + 6, H / 2);
+      const cx = clamp(p.x * W, mx, W - mx), cy = clamp(p.y * H, my, H - my);
+      el.style.left = cx + 'px'; el.style.top = cy + 'px';
+      if (Math.abs(cx - p.x * W) > 0.5 || Math.abs(cy - p.y * H) > 0.5) { G.hudLayout[it.key] = { x: +(cx / W).toFixed(4), y: +(cy / H).toFixed(4) }; changed = true; }
     } else clearHudInline(el);
   }
-  if (!G.hudEdit) resolveHudOverlaps();
+  if (!G.hudEdit) { if (resolveHudOverlaps()) changed = true; }
+  if (changed) { try { saveHudLayout(); } catch (e) {} }
 }
 /* 2026-12-23 모바일 가로 UI 수정 — 저장된 버튼 배치(dfglb.hudLayout)가 좁은 가로 화면에서 서로 겹치면(예: [🔄🔒♪⛶] ↔ 골드 바)
    겹치는 쪽(우선순위: 기본 앵커가 아닌 이동 버튼)을 기본 배치로 되돌려 겹침을 자동 해소한다. */
@@ -31288,6 +31424,7 @@ function resolveHudOverlaps() {
   if (!G.hudLayout || typeof G.hudLayout !== 'object') return false;
   const CORE = { currencies: 1, minimap: 1, dock: 1, vitals: 1, quest: 1 };
   const PAIRS = [
+    ['vitals', 'dock'], ['quest', 'dock'], ['minimap', 'dock'], ['currencies', 'dock'], ['miniIcons', 'dock'], ['fs', 'dock'], ['zoomer', 'dock'], ['map', 'dock'], ['shop', 'dock'],
     ['miniIcons', 'currencies'], ['fs', 'currencies'], ['miniIcons', 'minimap'], ['fs', 'minimap'],
     ['map', 'minimap'], ['shop', 'minimap'], ['zoomer', 'minimap'], ['map', 'shop'],
     ['zoomer', 'currencies'], ['map', 'currencies'], ['shop', 'currencies'], ['minimap', 'currencies'],
@@ -31340,9 +31477,11 @@ function startHudEdit() {
     const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
     applyEditPos(el, clamp(cx, 8, W - 8), clamp(cy, 8, H - 8));
     if (G.hudLayout[it.key]) {
-      // 저장된 위치가 있으면 그 위치(비율)로
-      el.style.left = (G.hudLayout[it.key].x * W) + 'px';
-      el.style.top = (G.hudLayout[it.key].y * H) + 'px';
+      // 저장된 위치가 있으면 그 위치(비율)로 — 화면 밖으로 나가지 않게 클램프
+      const hw = r.width / 2, hh = r.height / 2;
+      const mx = Math.min(hw + 6, W / 2), my = Math.min(hh + 6, H / 2);
+      el.style.left = clamp(G.hudLayout[it.key].x * W, mx, W - mx) + 'px';
+      el.style.top = clamp(G.hudLayout[it.key].y * H, my, H - my) + 'px';
     }
   }
   $('#hudEditBar').classList.remove('hidden');
