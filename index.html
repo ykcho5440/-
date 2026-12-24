@@ -532,6 +532,12 @@ html,body{margin:0;height:100%;background:#05070a;overflow:hidden;user-select:no
 .map-kills span{color:#ffcf6a;font-weight:700}
 .map-kills small{font-size:10px;color:#9aa08e;flex-basis:100%}
 .map-stats-row button{padding:6px 12px;font-size:12px;white-space:nowrap}
+.map-unlocks{display:flex;flex-wrap:wrap;gap:4px 8px;margin-bottom:6px;font-size:10px;line-height:1.35}
+.map-unlock{padding:2px 6px;border-radius:4px;border:1px solid #3a301c;background:rgba(255,255,255,.02);color:#9d8e6d}
+.map-unlock b{color:#d8c79a;margin-right:3px}
+.map-unlock.ok{color:#8dffb0;border-color:#2f5a3c}
+.map-unlock.lock{color:#ffb08a;border-color:#5a3524}
+.map-unlock.cur{outline:1px solid #ffcf5a}
 .map-wrap{display:flex;flex-direction:column;gap:6px;align-items:center}
 #worldMapCanvas{width:100%;max-width:560px;border-radius:5px;border:1px solid #4a3d24;box-shadow:0 3px 12px rgba(0,0,0,.7)}
 .map-legend{display:flex;flex-wrap:wrap;gap:8px;font-size:10px;color:#c9b98f;justify-content:center}
@@ -9567,15 +9573,15 @@ const LAIR = {
      → 정예(champion) → 지역 필드 보스 최종 토벌 → 다음 지역 안내. [메인] 60개 = QUESTS_MAIN (02c_regions.js 에 2~6지역 50개 push)
    · [토벌] 서브(QUESTS_HUNT)는 전부 삭제(빈 배열 유지 — 구세이브 호환). 소굴 찾아가기(lair/enter_lair) 퀘스트는 0개. ---------- */
 const QUESTS_MAIN = [
-  { id: 'm1', title: '성문 밖 고블린 무리를 처치하세요', type: 'kill', region: 1, kinds: ['goblin', 'goblin_archer', 'goblin_bomber'], need: 12, rw: { gold: 140, exp: 260, stones: 4 }, hint: '성문 밖 푸른 숲 · 고블린 무리' },
+  { id: 'm1', title: '성문 밖 고블린 무리를 처치하세요', type: 'kill', region: 1, kinds: ['goblin', 'goblin_archer', 'goblin_bomber'], need: 24, rw: { gold: 140, exp: 260, stones: 4 }, hint: '성문 밖 푸른 숲 · 고블린 무리' },
   { id: 'm2', title: '보급 상자를 회수하세요', type: 'collect', key: 'supply', region: 1, need: 3, rw: { gold: 160, exp: 320, stones: 4, potHp: 2 }, hint: '필드 곳곳의 황금 빛 보급 상자' },
-  { id: 'm3', title: '해골과 오크 정찰병을 처치하세요', type: 'kill', region: 1, kinds: ['skeleton', 'skeleton_archer', 'orc', 'orc_shaman'], need: 14, rw: { gold: 200, exp: 420, stones: 5 }, hint: '푸른 숲 입구 · 해골·오크 무리' },
-  { id: 'm4', title: '고블린 주술사와 독침 궁수를 처치하세요', type: 'kill', region: 1, kinds: ['goblin_shaman', 'goblin_venom', 'goblin_bomber'], need: 12, rw: { gold: 230, exp: 480, stones: 6, potHp: 1 }, hint: '푸른 숲 중턱 · 고블린 무리' },
-  { id: 'm5', title: '늑대 무리와 오크 약탈자를 몰아 잡으세요', type: 'kill', region: 1, kinds: ['wolf', 'black_wolf', 'orc_raider'], need: 20, rw: { gold: 280, exp: 600, stones: 7 }, hint: '푸른 숲 중턱 · 늑대·약탈자 무리 — 몰이사냥' },
-  { id: 'm6', title: '오크 투사와 숲의 나무정령을 베어내세요', type: 'kill', region: 1, kinds: ['orc_brute', 'forest_treant'], need: 14, rw: { gold: 340, exp: 760, stones: 8, gems: 2 }, hint: '푸른 숲 외곽 · 오크 투사·나무정령' },
-  { id: 'm7', title: '알파늑대와 가시나무 골렘을 몰이사냥하세요', type: 'kill', region: 1, kinds: ['dire_wolf', 'thorn_golem', 'forest_treant'], need: 22, rw: { gold: 420, exp: 960, stones: 10, gems: 3 }, hint: '푸른 숲 외곽 · 알파늑대·가시나무 골렘' },
+  { id: 'm3', title: '해골과 오크 정찰병을 처치하세요', type: 'kill', region: 1, kinds: ['skeleton', 'skeleton_archer', 'orc', 'orc_shaman'], need: 28, rw: { gold: 200, exp: 420, stones: 5 }, hint: '푸른 숲 입구 · 해골·오크 무리' },
+  { id: 'm4', title: '고블린 주술사와 독침 궁수를 처치하세요', type: 'kill', region: 1, kinds: ['goblin_shaman', 'goblin_venom', 'goblin_bomber'], need: 24, rw: { gold: 230, exp: 480, stones: 6, potHp: 1 }, hint: '푸른 숲 중턱 · 고블린 무리' },
+  { id: 'm5', title: '늑대 무리와 오크 약탈자를 몰아 잡으세요', type: 'kill', region: 1, kinds: ['wolf', 'black_wolf', 'orc_raider'], need: 40, rw: { gold: 280, exp: 600, stones: 7 }, hint: '푸른 숲 중턱 · 늑대·약탈자 무리 — 몰이사냥' },
+  { id: 'm6', title: '오크 투사와 숲의 나무정령을 베어내세요', type: 'kill', region: 1, kinds: ['orc_brute', 'forest_treant'], need: 28, rw: { gold: 340, exp: 760, stones: 8, gems: 2 }, hint: '푸른 숲 외곽 · 오크 투사·나무정령' },
+  { id: 'm7', title: '알파늑대와 가시나무 골렘을 몰이사냥하세요', type: 'kill', region: 1, kinds: ['dire_wolf', 'thorn_golem', 'forest_treant'], need: 44, rw: { gold: 420, exp: 960, stones: 10, gems: 3 }, hint: '푸른 숲 외곽 · 알파늑대·가시나무 골렘' },
   { id: 'm8', title: '정예 몬스터를 처치하세요', type: 'kill', region: 1, kinds: ['champion'], need: 2, rw: { gold: 520, exp: 1200, stones: 12, gems: 4 }, hint: '푸른 숲 외곽 · 황금 오라를 두른 정예' },
-  { id: 'm9', title: '외곽 바위 골렘을 처치하세요', type: 'kill', region: 1, kinds: ['golem'], need: 14, rw: { gold: 600, exp: 1400, stones: 12, protect: 1 }, hint: '푸른 숲 최외곽 · 바위 골렘' },
+  { id: 'm9', title: '외곽 바위 골렘을 처치하세요', type: 'kill', region: 1, kinds: ['golem'], need: 20, rw: { gold: 600, exp: 1400, stones: 12, protect: 1 }, hint: '푸른 숲 최외곽 · 바위 골렘' },
   { id: 'm10', title: '정찰대장 오크를 처치하세요', type: 'kill', region: 1, kinds: ['scoutchief'], need: 1, rw: { gold: 800, exp: 2000, gems: 5, stones: 14, chest: 2, protect: 1 }, hint: '북쪽 필드 보스 아레나' },
 ];
 /* 지역별 보급 상자 좌표 — collect 퀘스트(각 지역 2번째 메인)에서만 등장. 1지역 3개 · 2~6지역 각 4개 (실제 3D 상자 배치와 동일 좌표) */
@@ -9631,17 +9637,41 @@ const SHOP_ITEMS = [
   { id: 'chestE', name: '영웅 장비 상자', desc: '내 레벨에 맞는 영웅(보라) 이상 장비 1개', cost: { gems: 8 } },
 ];
 const ENH_MAX = 15;
-const ENH_RATE = [1, 1, 1, 1, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.32, 0.26, 0.2, 0.15, 0.1, 0.07];
+/* 2026-12-24 장기화 — 강화(+0→+15) 성공률·비용 곡선
+   · +0→+5  : 100% → 80%  (뉴비 체감 유지 · 비용 ×1.0)
+   · +6→+9  : 65% → 40%   (본격 파밍 · 비용 ×1.6~2.2)
+   · +10→+12: 30% → 18%   (하드코어 · 비용 ×2.8~3.8 · +10 이상 실패 시 -1 / 보호석 사용 시 유지)
+   · +13→+15: 12% → 5%    (최상위 목표 · 비용 ×4.5~6.0)
+   실패해도 장비 영구 파괴는 없음(기존 하락/유지/보호석 규칙 그대로). 인덱스 = 현재 plus(+p → +p+1 시도). */
+const ENH_RATE = [1.0, 1.0, 0.95, 0.88, 0.80, 0.65, 0.57, 0.48, 0.40, 0.30, 0.24, 0.18, 0.12, 0.08, 0.05, 0.05];
+const ENH_COST_MUL = [1, 1, 1, 1, 1, 1.6, 1.75, 1.9, 2.2, 2.8, 3.3, 3.8, 4.5, 5.2, 6.0, 6.0];
 function enhanceCost(it) {
   const p = it.plus, lv = it.ilvl || 1;
-  return { gold: Math.round((30 + lv * 5) * Math.pow(p + 1, 1.32)), stones: 1 + Math.floor(p / 3) + Math.floor(lv / 34) };
+  const mul = ENH_COST_MUL[p] || 1;
+  return {
+    gold: Math.round((30 + lv * 5) * Math.pow(p + 1, 1.32) * mul),
+    stones: Math.max(1, Math.round((1 + Math.floor(p / 3) + Math.floor(lv / 34)) * mul)),
+  };
 }
-/* 레벨업 필요 경험치 — Lv.1~10 은 기존 곡선 그대로, Lv.11+ 부터는 구간 계수가 점점 커지는 장기전 곡선
-   (Lv.10 유지 · Lv.15 ×1.30 · Lv.20 ×1.61 · Lv.30 ×2.27 · Lv.40 ×2.97) */
+/* 레벨업 필요 경험치 — 2026-12-24 장기화 곡선 (단일 공식)
+   needExp(lv) = round(115 * lv^1.58 * EXP_MULT(lv))  (EXP_MULT = 기존 base 115×lv^1.58 대비 배수)
+     · Lv.1~5   ×1.25 → ×1.50  (초반은 답답하지 않게 완만)
+     · Lv.6~15  ×2.40 → ×3.10  (본격적으로 묵직)
+     · Lv.16~30 ×4.00 → ×5.40
+     · Lv.31+   ×6.00 → ×8.20  (Lv.60 상한)
+   앵커 사이는 선형 보간 — 단조 증가. 최대 레벨 60 은 addExp 그대로 유지. */
+const EXP_MULT_ANCHORS = [[1, 1.25], [4, 1.38], [5, 1.50], [6, 2.40], [10, 2.65], [15, 3.10], [16, 4.00], [20, 4.45], [30, 5.40], [31, 6.00], [40, 6.75], [60, 8.20]];
+function expCurveMul(lv) {
+  lv = clamp(lv, 1, 60);
+  const A = EXP_MULT_ANCHORS;
+  for (let i = 0; i < A.length - 1; i++) {
+    if (lv <= A[i + 1][0]) return A[i][1] + (A[i + 1][1] - A[i][1]) * (lv - A[i][0]) / (A[i + 1][0] - A[i][0]);
+  }
+  return A[A.length - 1][1];
+}
 function needExp(lv) {
-  const base = 115 * Math.pow(lv, 1.58);
-  if (lv <= 10) return Math.round(base);
-  return Math.round(base * Math.pow(1 + (lv - 10) * 0.0465, 1.25));
+  lv = clamp(lv, 1, 60);
+  return Math.round(115 * Math.pow(lv, 1.58) * expCurveMul(lv));
 }
 
 /* ==========================================================================
@@ -9709,14 +9739,45 @@ function hellScaleOf(region, lairId) {
 }
 
 /* ---------- 지역 기본 정보 (2~6지역) ---------- */
+/* 2026-12-24 장기화 — 지역 해금 레벨 상향(2 Lv12 · 3 Lv22 · 4 Lv32 · 5 Lv42 · 6 Lv52).
+   lv 문자열은 몹 레벨 표시 범위(REGION_LV_RANGE 가 파싱) — 해금 레벨과 맞춰 12/22/32/42/52~60 구간으로 정렬. */
 const REGIONS = {
-  1: { id: 1, name: '푸른 숲 전초기지', short: '푸른 숲', lv: 'Lv 1~10', unlockLv: 1, safe: { x: CAMP.x, z: CAMP.z, r: 8.8 }, lairId: 'lair_grom' },
-  2: { id: 2, name: '고대 유적 숲', short: '고대 유적 숲', lv: 'Lv 8~16', unlockLv: 1, safe: { x: 0, z: 40, r: 7.5 }, lairId: 'lair_sylvan', lairPortal: { x: 74, z: -52 }, lairName: '이끼 뒤덮인 유적 지하' },
-  3: { id: 3, name: '저주받은 황야 묘지', short: '황야 묘지', lv: 'Lv 14~22', unlockLv: 12, safe: { x: 0, z: 40, r: 7.5 }, lairId: 'lair_lich', lairPortal: { x: -74, z: -56 }, lairName: '저주받은 지하 납골당' },
-  4: { id: 4, name: '붉은 모래 협곡', short: '모래 협곡', lv: 'Lv 20~28', unlockLv: 19, safe: { x: 0, z: 40, r: 7.5 }, lairId: 'lair_scorpion', lairPortal: { x: 78, z: -66 }, lairName: '모래 밑 전갈 둥지' },
-  5: { id: 5, name: '서리 송곳니 설원', short: '송곳니 설원', lv: 'Lv 26~34', unlockLv: 26, safe: { x: 0, z: 40, r: 7.5 }, lairId: 'lair_frostking', lairPortal: { x: -76, z: -72 }, lairName: '얼어붙은 송곳니 동굴' },
-  6: { id: 6, name: '잿빛 화산 성채', short: '화산 성채', lv: 'Lv 32~40', unlockLv: 33, safe: { x: 0, z: 40, r: 7.5 }, lairId: 'lair_ashlord', lairPortal: { x: -72, z: -64 }, lairName: '잿빛 화산 심장부', riftPortal: { x: 68, z: -58 } },
+  1: { id: 1, name: '푸른 숲 전초기지', short: '푸른 숲', lv: 'Lv 1~12', unlockLv: 1, safe: { x: CAMP.x, z: CAMP.z, r: 8.8 }, lairId: 'lair_grom' },
+  2: { id: 2, name: '고대 유적 숲', short: '고대 유적 숲', lv: 'Lv 12~22', unlockLv: 12, safe: { x: 0, z: 40, r: 7.5 }, lairId: 'lair_sylvan', lairPortal: { x: 74, z: -52 }, lairName: '이끼 뒤덮인 유적 지하' },
+  3: { id: 3, name: '저주받은 황야 묘지', short: '황야 묘지', lv: 'Lv 22~32', unlockLv: 22, safe: { x: 0, z: 40, r: 7.5 }, lairId: 'lair_lich', lairPortal: { x: -74, z: -56 }, lairName: '저주받은 지하 납골당' },
+  4: { id: 4, name: '붉은 모래 협곡', short: '모래 협곡', lv: 'Lv 32~42', unlockLv: 32, safe: { x: 0, z: 40, r: 7.5 }, lairId: 'lair_scorpion', lairPortal: { x: 78, z: -66 }, lairName: '모래 밑 전갈 둥지' },
+  5: { id: 5, name: '서리 송곳니 설원', short: '송곳니 설원', lv: 'Lv 42~52', unlockLv: 42, safe: { x: 0, z: 40, r: 7.5 }, lairId: 'lair_frostking', lairPortal: { x: -76, z: -72 }, lairName: '얼어붙은 송곳니 동굴' },
+  6: { id: 6, name: '잿빛 화산 성채', short: '화산 성채', lv: 'Lv 52~60', unlockLv: 52, safe: { x: 0, z: 40, r: 7.5 }, lairId: 'lair_ashlord', lairPortal: { x: -72, z: -64 }, lairName: '잿빛 화산 심장부', riftPortal: { x: 68, z: -58 } },
 };
+
+/* ---------- 2026-12-24 장기화 — 지역 해금 조건 (레벨 + 이전 지역 [메인] 10개 완료) ----------
+   · 2지역: Lv.12 + (1지역 [메인] 10개 완료 = 정찰대장 오크 처치 OR 보스 처치 기록)
+   · 3~6지역: Lv.22/32/42/52 + 이전 지역 [메인] 10개 완료(mainIdx ≥ (k-1)×10)
+   · 기존 세이브 보호: 이미 그 지역에 진입한 적이 있는 세이브(maxRegion ≥ k)는 조건과 무관하게 재입장 허용(강제 추방 없음).
+     현재 지역이 잠긴 지역이어도 그대로 유지된다(travelRegion 은 상향 이동만 검사). */
+function regionUnlockInfo(k) {
+  k = clamp(k | 0, 2, 6);
+  const R = REGIONS[k], prev = REGIONS[k - 1], h = S.hero || {};
+  const lv = h.level || 1, lvNeed = R.unlockLv, lvOk = lv >= lvNeed;
+  const maxRegion = h.maxRegion || 1, mainIdx = (S.quest ? (S.quest.mainIdx || 0) : 0);
+  let progCur, progNeed = 10;
+  if (k === 2) {
+    const bossDown = !!((S.bossKills && S.bossKills.scoutchief) || 0);
+    progCur = bossDown ? 10 : clamp(mainIdx, 0, 10);   // 보스 처치 기록만 있어도 통과(계획서 OR 조건)
+  } else {
+    progCur = clamp(mainIdx - (k - 2) * 10, 0, 10);
+  }
+  const progOk = progCur >= progNeed;
+  const progLabel = (k === 2) ? (prev.short + ' 메인 10개(정찰대장 오크) 완료') : (prev.short + ' 메인 10개 완료');
+  const legacy = maxRegion >= k;
+  return { k: k, name: R.name, short: R.short, lvNeed: lvNeed, lv: lv, lvOk: lvOk, progCur: progCur, progNeed: progNeed, progOk: progOk, progLabel: progLabel, legacy: legacy,
+    ok: legacy || (lvOk && progOk), condText: 'Lv.' + lvNeed + ' & ' + progLabel, condShort: 'Lv.' + lvNeed + ' · ' + prev.short + ' 메인 10개' };
+}
+function regionUnlockBlocked(k) { const u = regionUnlockInfo(k); return u.ok ? null : u; }
+function regionUnlockToastText(k) {
+  const u = regionUnlockInfo(k), prev = REGIONS[k - 1];
+  return k + '지역 ' + u.name + ' 진입 조건: Lv.' + u.lvNeed + ' & ' + prev.short + ' 메인 10개 완료 — 현재 Lv.' + u.lv + ' · ' + prev.short + ' 메인 ' + u.progCur + '/' + u.progNeed;
+}
 
 /* ---------- 지역 팔레트 (매트 지형 색·안개·하늘·조명) ---------- */
 const REGION_PALETTE = {
@@ -13633,55 +13694,55 @@ const LAIR_BOSS_KINDS = Object.keys(LAIR_BY_BOSS);
    · 1지역(02b_data.js) 10개 유지 + 아래 지역별 10개씩 · [토벌] 서브는 삭제(QUESTS_HUNT = [] · 구세이브 호환용 빈 배열)
    ========================================================================== */
 QUESTS_MAIN.push(
-  { id: 'm11', title: '이끼 추적자와 유적 해골 궁수를 처치하세요', type: 'kill', region: 2, kinds: ['moss_stalker', 'ruin_archer'], need: 12, rw: { gold: 520, exp: 1600, stones: 8 }, hint: '고대 유적 숲 입구 · 이끼 추적자·해골 궁수' },
+  { id: 'm11', title: '이끼 추적자와 유적 해골 궁수를 처치하세요', type: 'kill', region: 2, kinds: ['moss_stalker', 'ruin_archer'], need: 24, rw: { gold: 520, exp: 1600, stones: 8 }, hint: '고대 유적 숲 입구 · 이끼 추적자·해골 궁수' },
   { id: 'm12', title: '유적 숲의 보급 상자를 회수하세요', type: 'collect', key: 'supply', region: 2, need: 4, rw: { gold: 560, exp: 1800, stones: 8, potHp: 3 }, hint: '고대 유적 숲 곳곳의 황금 빛 보급 상자' },
-  { id: 'm13', title: '숲의 매와 도깨비불을 처치하세요', type: 'kill', region: 2, kinds: ['glade_hawk', 'glade_wisp', 'moss_lurker'], need: 14, rw: { gold: 650, exp: 2200, stones: 10 }, hint: '고대 유적 숲 중턱 · 매·도깨비불·잠복자' },
-  { id: 'm14', title: '유적 풍뎅이와 덩굴 주술사를 처치하세요', type: 'kill', region: 2, kinds: ['ruin_scarab', 'vine_cultist', 'ruin_priest'], need: 14, rw: { gold: 720, exp: 2500, stones: 10, gems: 2 }, hint: '고대 유적 숲 중턱 · 풍뎅이·주술사·사제' },
-  { id: 'm15', title: '유적 나무정령과 포자 술사를 몰이사냥하세요', type: 'kill', region: 2, kinds: ['ruin_treant', 'spore_cultist', 'rune_sentinel'], need: 22, rw: { gold: 820, exp: 3000, stones: 11 }, hint: '고대 유적 숲 중턱 · 나무정령·포자 술사 — 몰이사냥' },
-  { id: 'm16', title: '유적 석상 병사와 수피 거인을 부수세요', type: 'kill', region: 2, kinds: ['stone_sentinel', 'bark_brute'], need: 14, rw: { gold: 950, exp: 3500, stones: 12, gems: 3 }, hint: '고대 유적 숲 외곽 · 석상·수피 거인' },
-  { id: 'm17', title: '숲의 파수꾼과 고대 뿌리 거수를 몰이사냥하세요', type: 'kill', region: 2, kinds: ['glade_warden', 'ancient_root', 'bark_brute'], need: 22, rw: { gold: 1100, exp: 4200, stones: 14, gems: 4 }, hint: '고대 유적 숲 외곽 · 파수꾼·뿌리 거수 — 몰이사냥' },
+  { id: 'm13', title: '숲의 매와 도깨비불을 처치하세요', type: 'kill', region: 2, kinds: ['glade_hawk', 'glade_wisp', 'moss_lurker'], need: 28, rw: { gold: 650, exp: 2200, stones: 10 }, hint: '고대 유적 숲 중턱 · 매·도깨비불·잠복자' },
+  { id: 'm14', title: '유적 풍뎅이와 덩굴 주술사를 처치하세요', type: 'kill', region: 2, kinds: ['ruin_scarab', 'vine_cultist', 'ruin_priest'], need: 28, rw: { gold: 720, exp: 2500, stones: 10, gems: 2 }, hint: '고대 유적 숲 중턱 · 풍뎅이·주술사·사제' },
+  { id: 'm15', title: '유적 나무정령과 포자 술사를 몰이사냥하세요', type: 'kill', region: 2, kinds: ['ruin_treant', 'spore_cultist', 'rune_sentinel'], need: 44, rw: { gold: 820, exp: 3000, stones: 11 }, hint: '고대 유적 숲 중턱 · 나무정령·포자 술사 — 몰이사냥' },
+  { id: 'm16', title: '유적 석상 병사와 수피 거인을 부수세요', type: 'kill', region: 2, kinds: ['stone_sentinel', 'bark_brute'], need: 28, rw: { gold: 950, exp: 3500, stones: 12, gems: 3 }, hint: '고대 유적 숲 외곽 · 석상·수피 거인' },
+  { id: 'm17', title: '숲의 파수꾼과 고대 뿌리 거수를 몰이사냥하세요', type: 'kill', region: 2, kinds: ['glade_warden', 'ancient_root', 'bark_brute'], need: 44, rw: { gold: 1100, exp: 4200, stones: 14, gems: 4 }, hint: '고대 유적 숲 외곽 · 파수꾼·뿌리 거수 — 몰이사냥' },
   { id: 'm18', title: '정예 유적 수호자를 처치하세요', type: 'kill', region: 2, kinds: ['champion'], need: 2, rw: { gold: 1300, exp: 5000, stones: 16, gems: 5 }, hint: '고대 유적 숲 외곽 · 황금 오라를 두른 정예' },
-  { id: 'm19', title: '고대 뿌리 거수와 룬 파수병을 처치하세요', type: 'kill', region: 2, kinds: ['ancient_root', 'rune_sentinel', 'stone_sentinel'], need: 18, rw: { gold: 1500, exp: 6000, stones: 18, protect: 1, gems: 5 }, hint: '고대 유적 숲 최외곽 · 뿌리 거수·룬 파수병' },
+  { id: 'm19', title: '고대 뿌리 거수와 룬 파수병을 처치하세요', type: 'kill', region: 2, kinds: ['ancient_root', 'rune_sentinel', 'stone_sentinel'], need: 36, rw: { gold: 1500, exp: 6000, stones: 18, protect: 1, gems: 5 }, hint: '고대 유적 숲 최외곽 · 뿌리 거수·룬 파수병' },
   { id: 'm20', title: '유적의 거상을 처치하세요', type: 'kill', region: 2, kinds: ['ruin_colossus'], need: 1, rw: { gold: 2200, exp: 9000, gems: 6, stones: 22, chest: 2, protect: 1 }, hint: '북서쪽 필드 보스 아레나' },
-  { id: 'm21', title: '무덤 박쥐와 저주받은 석궁수를 처치하세요', type: 'kill', region: 3, kinds: ['tomb_bat', 'bone_archer', 'cursed_hound'], need: 14, rw: { gold: 1400, exp: 5600, stones: 14 }, hint: '황야 묘지 입구 · 박쥐·석궁수·사냥개' },
+  { id: 'm21', title: '무덤 박쥐와 저주받은 석궁수를 처치하세요', type: 'kill', region: 3, kinds: ['tomb_bat', 'bone_archer', 'cursed_hound'], need: 28, rw: { gold: 1400, exp: 5600, stones: 14 }, hint: '황야 묘지 입구 · 박쥐·석궁수·사냥개' },
   { id: 'm22', title: '황야 묘지의 보급 상자를 회수하세요', type: 'collect', key: 'supply', region: 3, need: 4, rw: { gold: 1500, exp: 6000, stones: 14, potHp: 3, potMp: 2 }, hint: '황야 묘지 곳곳의 황금 빛 보급 상자' },
-  { id: 'm23', title: '울부짖는 원귀와 지하 미라를 정화하세요', type: 'kill', region: 3, kinds: ['grave_banshee', 'corpse_bloater', 'crypt_mummy'], need: 14, rw: { gold: 1700, exp: 6800, stones: 16 }, hint: '황야 묘지 중턱 · 원귀·부풀음괴물·미라' },
-  { id: 'm24', title: '무덤 소환사와 가고일을 정화하세요', type: 'kill', region: 3, kinds: ['grave_caller', 'tomb_gargoyle', 'plague_ghoul'], need: 16, rw: { gold: 1900, exp: 7800, stones: 16, gems: 3 }, hint: '황야 묘지 중턱 · 소환사·가고일·구울' },
-  { id: 'm25', title: '예언자와 저주술사를 몰이사냥하세요', type: 'kill', region: 3, kinds: ['crypt_seer', 'hex_priest', 'grave_banshee'], need: 22, rw: { gold: 2200, exp: 9200, stones: 18, gems: 4 }, hint: '황야 묘지 중턱 · 예언자·저주술사 — 몰이사냥' },
-  { id: 'm26', title: '저주받은 기사와 유령 기수를 처치하세요', type: 'kill', region: 3, kinds: ['bone_knight', 'spectral_rider'], need: 14, rw: { gold: 2500, exp: 10800, stones: 20, gems: 4 }, hint: '황야 묘지 외곽 · 기사·유령 기수' },
-  { id: 'm27', title: '납골당 수확자와 무덤 거인을 몰이사냥하세요', type: 'kill', region: 3, kinds: ['crypt_reaper', 'tomb_brute', 'bone_knight'], need: 24, rw: { gold: 3000, exp: 13000, stones: 22, gems: 5, protect: 1 }, hint: '황야 묘지 외곽 · 수확자·무덤 거인 — 몰이사냥' },
+  { id: 'm23', title: '울부짖는 원귀와 지하 미라를 정화하세요', type: 'kill', region: 3, kinds: ['grave_banshee', 'corpse_bloater', 'crypt_mummy'], need: 28, rw: { gold: 1700, exp: 6800, stones: 16 }, hint: '황야 묘지 중턱 · 원귀·부풀음괴물·미라' },
+  { id: 'm24', title: '무덤 소환사와 가고일을 정화하세요', type: 'kill', region: 3, kinds: ['grave_caller', 'tomb_gargoyle', 'plague_ghoul'], need: 32, rw: { gold: 1900, exp: 7800, stones: 16, gems: 3 }, hint: '황야 묘지 중턱 · 소환사·가고일·구울' },
+  { id: 'm25', title: '예언자와 저주술사를 몰이사냥하세요', type: 'kill', region: 3, kinds: ['crypt_seer', 'hex_priest', 'grave_banshee'], need: 44, rw: { gold: 2200, exp: 9200, stones: 18, gems: 4 }, hint: '황야 묘지 중턱 · 예언자·저주술사 — 몰이사냥' },
+  { id: 'm26', title: '저주받은 기사와 유령 기수를 처치하세요', type: 'kill', region: 3, kinds: ['bone_knight', 'spectral_rider'], need: 28, rw: { gold: 2500, exp: 10800, stones: 20, gems: 4 }, hint: '황야 묘지 외곽 · 기사·유령 기수' },
+  { id: 'm27', title: '납골당 수확자와 무덤 거인을 몰이사냥하세요', type: 'kill', region: 3, kinds: ['crypt_reaper', 'tomb_brute', 'bone_knight'], need: 48, rw: { gold: 3000, exp: 13000, stones: 22, gems: 5, protect: 1 }, hint: '황야 묘지 외곽 · 수확자·무덤 거인 — 몰이사냥' },
   { id: 'm28', title: '정예 망자를 처치하세요', type: 'kill', region: 3, kinds: ['champion'], need: 2, rw: { gold: 3400, exp: 15000, stones: 24, gems: 6 }, hint: '황야 묘지 외곽 · 황금 오라를 두른 정예' },
-  { id: 'm29', title: '무덤 거인과 유령 기수를 정화하세요', type: 'kill', region: 3, kinds: ['tomb_brute', 'crypt_reaper', 'spectral_rider'], need: 18, rw: { gold: 3900, exp: 17500, stones: 26, protect: 1, gems: 6 }, hint: '황야 묘지 최외곽 · 무덤 거인·수확자·기수' },
+  { id: 'm29', title: '무덤 거인과 유령 기수를 정화하세요', type: 'kill', region: 3, kinds: ['tomb_brute', 'crypt_reaper', 'spectral_rider'], need: 36, rw: { gold: 3900, exp: 17500, stones: 26, protect: 1, gems: 6 }, hint: '황야 묘지 최외곽 · 무덤 거인·수확자·기수' },
   { id: 'm30', title: '고분의 왕을 처치하세요', type: 'kill', region: 3, kinds: ['barrow_king'], need: 1, rw: { gold: 6000, exp: 28000, gems: 8, stones: 32, chest: 2, protect: 2 }, hint: '북서쪽 필드 보스 아레나' },
-  { id: 'm31', title: '모래 약탈자와 먼지 독수리를 처치하세요', type: 'kill', region: 4, kinds: ['dune_raider', 'dust_vulture', 'sand_scorpion'], need: 16, rw: { gold: 3400, exp: 15000, stones: 20 }, hint: '붉은 모래 협곡 입구 · 약탈자·독수리·전갈' },
+  { id: 'm31', title: '모래 약탈자와 먼지 독수리를 처치하세요', type: 'kill', region: 4, kinds: ['dune_raider', 'dust_vulture', 'sand_scorpion'], need: 32, rw: { gold: 3400, exp: 15000, stones: 20 }, hint: '붉은 모래 협곡 입구 · 약탈자·독수리·전갈' },
   { id: 'm32', title: '협곡의 보급 상자를 회수하세요', type: 'collect', key: 'supply', region: 4, need: 4, rw: { gold: 3700, exp: 16500, stones: 20, potHp: 4 }, hint: '붉은 모래 협곡 곳곳의 황금 빛 보급 상자' },
-  { id: 'm33', title: '모래 암살자와 폭탄 딱정벌레를 처치하세요', type: 'kill', region: 4, kinds: ['sand_assassin', 'sand_bomber', 'canyon_raptor'], need: 16, rw: { gold: 4200, exp: 19000, stones: 22 }, hint: '협곡 중턱 · 암살자·딱정벌레·랩터' },
-  { id: 'm34', title: '신관과 신기루 술사를 처치하세요', type: 'kill', region: 4, kinds: ['sand_priest', 'sun_priest', 'mirage_mage', 'dune_worm'], need: 16, rw: { gold: 4800, exp: 22000, stones: 22, gems: 4 }, hint: '협곡 중턱 · 모래 신관·태양 신관·술사·벌레' },
-  { id: 'm35', title: '협곡 약탈귀와 모래 파수꾼을 몰이사냥하세요', type: 'kill', region: 4, kinds: ['canyon_reaver', 'sand_warden', 'sun_priest'], need: 24, rw: { gold: 5500, exp: 26000, stones: 24, gems: 4 }, hint: '협곡 중턱 · 약탈귀·파수꾼 — 몰이사냥' },
-  { id: 'm36', title: '협곡 오거와 모래 골렘을 부수세요', type: 'kill', region: 4, kinds: ['canyon_ogre', 'sand_golem'], need: 14, rw: { gold: 6200, exp: 30000, stones: 26, gems: 5 }, hint: '협곡 외곽 · 오거·모래 골렘' },
-  { id: 'm37', title: '협곡 바위트롤과 모래 골렘을 몰이사냥하세요', type: 'kill', region: 4, kinds: ['canyon_troll', 'canyon_ogre', 'sand_golem'], need: 24, rw: { gold: 7200, exp: 35000, stones: 28, gems: 6, protect: 1 }, hint: '협곡 외곽 · 바위트롤·오거·모래 골렘 — 몰이사냥' },
+  { id: 'm33', title: '모래 암살자와 폭탄 딱정벌레를 처치하세요', type: 'kill', region: 4, kinds: ['sand_assassin', 'sand_bomber', 'canyon_raptor'], need: 32, rw: { gold: 4200, exp: 19000, stones: 22 }, hint: '협곡 중턱 · 암살자·딱정벌레·랩터' },
+  { id: 'm34', title: '신관과 신기루 술사를 처치하세요', type: 'kill', region: 4, kinds: ['sand_priest', 'sun_priest', 'mirage_mage', 'dune_worm'], need: 32, rw: { gold: 4800, exp: 22000, stones: 22, gems: 4 }, hint: '협곡 중턱 · 모래 신관·태양 신관·술사·벌레' },
+  { id: 'm35', title: '협곡 약탈귀와 모래 파수꾼을 몰이사냥하세요', type: 'kill', region: 4, kinds: ['canyon_reaver', 'sand_warden', 'sun_priest'], need: 48, rw: { gold: 5500, exp: 26000, stones: 24, gems: 4 }, hint: '협곡 중턱 · 약탈귀·파수꾼 — 몰이사냥' },
+  { id: 'm36', title: '협곡 오거와 모래 골렘을 부수세요', type: 'kill', region: 4, kinds: ['canyon_ogre', 'sand_golem'], need: 28, rw: { gold: 6200, exp: 30000, stones: 26, gems: 5 }, hint: '협곡 외곽 · 오거·모래 골렘' },
+  { id: 'm37', title: '협곡 바위트롤과 모래 골렘을 몰이사냥하세요', type: 'kill', region: 4, kinds: ['canyon_troll', 'canyon_ogre', 'sand_golem'], need: 48, rw: { gold: 7200, exp: 35000, stones: 28, gems: 6, protect: 1 }, hint: '협곡 외곽 · 바위트롤·오거·모래 골렘 — 몰이사냥' },
   { id: 'm38', title: '정예 사막의 대장을 처치하세요', type: 'kill', region: 4, kinds: ['champion'], need: 2, rw: { gold: 8200, exp: 40000, stones: 30, gems: 7 }, hint: '협곡 외곽 · 황금 오라를 두른 정예' },
-  { id: 'm39', title: '바위트롤과 협곡 약탈귀를 처치하세요', type: 'kill', region: 4, kinds: ['canyon_troll', 'canyon_reaver', 'sand_warden'], need: 18, rw: { gold: 9000, exp: 45000, stones: 32, protect: 1, gems: 7 }, hint: '협곡 최외곽 · 바위트롤·약탈귀·파수꾼' },
+  { id: 'm39', title: '바위트롤과 협곡 약탈귀를 처치하세요', type: 'kill', region: 4, kinds: ['canyon_troll', 'canyon_reaver', 'sand_warden'], need: 36, rw: { gold: 9000, exp: 45000, stones: 32, protect: 1, gems: 7 }, hint: '협곡 최외곽 · 바위트롤·약탈귀·파수꾼' },
   { id: 'm40', title: '모래 거신을 처치하세요', type: 'kill', region: 4, kinds: ['sand_titan'], need: 1, rw: { gold: 14000, exp: 70000, gems: 10, stones: 40, chest: 2, protect: 2 }, hint: '북서쪽 필드 보스 아레나' },
-  { id: 'm41', title: '서리 송곳니 늑대와 서리 궁수를 처치하세요', type: 'kill', region: 5, kinds: ['frost_wolf', 'frost_archer'], need: 18, rw: { gold: 7600, exp: 34000, stones: 26 }, hint: '서리 송곳니 설원 입구 · 늑대·궁수' },
+  { id: 'm41', title: '서리 송곳니 늑대와 서리 궁수를 처치하세요', type: 'kill', region: 5, kinds: ['frost_wolf', 'frost_archer'], need: 36, rw: { gold: 7600, exp: 34000, stones: 26 }, hint: '서리 송곳니 설원 입구 · 늑대·궁수' },
   { id: 'm42', title: '설원의 보급 상자를 회수하세요', type: 'collect', key: 'supply', region: 5, need: 4, rw: { gold: 8200, exp: 37000, stones: 26, potHp: 4, potMp: 2 }, hint: '설원 곳곳의 황금 빛 보급 상자' },
-  { id: 'm43', title: '서리 폭발 정령과 얼음 거미를 처치하세요', type: 'kill', region: 5, kinds: ['frost_nova', 'glacier_shaman', 'ice_spider'], need: 18, rw: { gold: 9200, exp: 42000, stones: 28 }, hint: '설원 중턱 · 폭발 정령·주술사·거미' },
-  { id: 'm44', title: '설원 하피와 빙창 기사를 처치하세요', type: 'kill', region: 5, kinds: ['snow_harpy', 'ice_lancer', 'frost_boar'], need: 16, rw: { gold: 10200, exp: 47000, stones: 28, gems: 5 }, hint: '설원 중턱 · 하피·빙창 기사·멧돼지' },
-  { id: 'm45', title: '서리 망령과 얼음 트롤을 몰이사냥하세요', type: 'kill', region: 5, kinds: ['frost_revenant', 'ice_troll', 'snow_yeti'], need: 24, rw: { gold: 11500, exp: 52000, stones: 30, gems: 5 }, hint: '설원 중턱 · 망령·트롤·예티 — 몰이사냥' },
-  { id: 'm46', title: '수정 골렘과 서리 전사장을 처치하세요', type: 'kill', region: 5, kinds: ['crystal_golem', 'frost_warlord'], need: 14, rw: { gold: 12800, exp: 59000, stones: 32, gems: 6 }, hint: '설원 외곽 · 수정 골렘·서리 전사장' },
-  { id: 'm47', title: '서리 거인과 설원 예티를 몰이사냥하세요', type: 'kill', region: 5, kinds: ['frost_giant', 'snow_yeti', 'crystal_golem'], need: 24, rw: { gold: 14500, exp: 66000, stones: 34, gems: 8, protect: 1 }, hint: '설원 외곽 · 서리 거인·예티·수정 골렘 — 몰이사냥' },
+  { id: 'm43', title: '서리 폭발 정령과 얼음 거미를 처치하세요', type: 'kill', region: 5, kinds: ['frost_nova', 'glacier_shaman', 'ice_spider'], need: 36, rw: { gold: 9200, exp: 42000, stones: 28 }, hint: '설원 중턱 · 폭발 정령·주술사·거미' },
+  { id: 'm44', title: '설원 하피와 빙창 기사를 처치하세요', type: 'kill', region: 5, kinds: ['snow_harpy', 'ice_lancer', 'frost_boar'], need: 32, rw: { gold: 10200, exp: 47000, stones: 28, gems: 5 }, hint: '설원 중턱 · 하피·빙창 기사·멧돼지' },
+  { id: 'm45', title: '서리 망령과 얼음 트롤을 몰이사냥하세요', type: 'kill', region: 5, kinds: ['frost_revenant', 'ice_troll', 'snow_yeti'], need: 48, rw: { gold: 11500, exp: 52000, stones: 30, gems: 5 }, hint: '설원 중턱 · 망령·트롤·예티 — 몰이사냥' },
+  { id: 'm46', title: '수정 골렘과 서리 전사장을 처치하세요', type: 'kill', region: 5, kinds: ['crystal_golem', 'frost_warlord'], need: 28, rw: { gold: 12800, exp: 59000, stones: 32, gems: 6 }, hint: '설원 외곽 · 수정 골렘·서리 전사장' },
+  { id: 'm47', title: '서리 거인과 설원 예티를 몰이사냥하세요', type: 'kill', region: 5, kinds: ['frost_giant', 'snow_yeti', 'crystal_golem'], need: 48, rw: { gold: 14500, exp: 66000, stones: 34, gems: 8, protect: 1 }, hint: '설원 외곽 · 서리 거인·예티·수정 골렘 — 몰이사냥' },
   { id: 'm48', title: '정예 서리 거신을 처치하세요', type: 'kill', region: 5, kinds: ['champion'], need: 2, rw: { gold: 16000, exp: 74000, stones: 36, gems: 8 }, hint: '설원 외곽 · 황금 오라를 두른 정예' },
-  { id: 'm49', title: '빙하 거인과 서리 전사장을 처치하세요', type: 'kill', region: 5, kinds: ['glacier_giant', 'frost_warlord', 'frost_giant'], need: 18, rw: { gold: 17500, exp: 82000, stones: 38, protect: 1, gems: 8 }, hint: '설원 최외곽 · 빙하 거인·전사장·서리 거인' },
+  { id: 'm49', title: '빙하 거인과 서리 전사장을 처치하세요', type: 'kill', region: 5, kinds: ['glacier_giant', 'frost_warlord', 'frost_giant'], need: 36, rw: { gold: 17500, exp: 82000, stones: 38, protect: 1, gems: 8 }, hint: '설원 최외곽 · 빙하 거인·전사장·서리 거인' },
   { id: 'm50', title: '서리 영주를 처치하세요', type: 'kill', region: 5, kinds: ['frost_jarl'], need: 1, rw: { gold: 26000, exp: 130000, gems: 12, stones: 48, chest: 3, protect: 2 }, hint: '북서쪽 필드 보스 아레나' },
-  { id: 'm51', title: '용암 임프와 잿빛 기사를 처치하세요', type: 'kill', region: 6, kinds: ['lava_imp', 'cinder_imp', 'ash_knight'], need: 20, rw: { gold: 16000, exp: 76000, stones: 34 }, hint: '화산 성채 입구 · 임프·잿빛 기사' },
+  { id: 'm51', title: '용암 임프와 잿빛 기사를 처치하세요', type: 'kill', region: 6, kinds: ['lava_imp', 'cinder_imp', 'ash_knight'], need: 40, rw: { gold: 16000, exp: 76000, stones: 34 }, hint: '화산 성채 입구 · 임프·잿빛 기사' },
   { id: 'm52', title: '성채의 보급 상자를 회수하세요', type: 'collect', key: 'supply', region: 6, need: 4, rw: { gold: 17500, exp: 82000, stones: 34, potHp: 5 }, hint: '잿빛 화산 성채 곳곳의 황금 빛 보급 상자' },
-  { id: 'm53', title: '잿불 망령과 불씨 비룡을 처치하세요', type: 'kill', region: 6, kinds: ['cinder_wraith', 'ember_drake', 'flame_cultist'], need: 18, rw: { gold: 19500, exp: 92000, stones: 36 }, hint: '성채 중턱 · 망령·비룡·사교도' },
-  { id: 'm54', title: '용암 사냥개와 잿빛 소환사를 처치하세요', type: 'kill', region: 6, kinds: ['magma_hound', 'ash_summoner', 'ash_wyvern'], need: 16, rw: { gold: 21500, exp: 102000, stones: 38, gems: 6 }, hint: '성채 중턱 · 사냥개·소환사·비룡' },
-  { id: 'm55', title: '용암 광전사와 잿불 수확자를 몰이사냥하세요', type: 'kill', region: 6, kinds: ['lava_brute', 'ash_reaper', 'inferno_knight'], need: 24, rw: { gold: 24000, exp: 112000, stones: 40, gems: 6 }, hint: '성채 중턱 · 광전사·수확자·기사 — 몰이사냥' },
-  { id: 'm56', title: '용암 골렘과 흑요석 골렘을 부수세요', type: 'kill', region: 6, kinds: ['magma_golem', 'obsidian_golem'], need: 14, rw: { gold: 26500, exp: 124000, stones: 42, gems: 7 }, hint: '성채 외곽 · 용암·흑요석 골렘' },
-  { id: 'm57', title: '용암 폭군과 흑요석 골렘을 몰이사냥하세요', type: 'kill', region: 6, kinds: ['obsidian_golem', 'magma_tyrant', 'ash_reaper'], need: 24, rw: { gold: 30000, exp: 138000, stones: 44, gems: 9, protect: 1 }, hint: '성채 외곽 · 폭군·골렘·수확자 — 몰이사냥' },
+  { id: 'm53', title: '잿불 망령과 불씨 비룡을 처치하세요', type: 'kill', region: 6, kinds: ['cinder_wraith', 'ember_drake', 'flame_cultist'], need: 36, rw: { gold: 19500, exp: 92000, stones: 36 }, hint: '성채 중턱 · 망령·비룡·사교도' },
+  { id: 'm54', title: '용암 사냥개와 잿빛 소환사를 처치하세요', type: 'kill', region: 6, kinds: ['magma_hound', 'ash_summoner', 'ash_wyvern'], need: 32, rw: { gold: 21500, exp: 102000, stones: 38, gems: 6 }, hint: '성채 중턱 · 사냥개·소환사·비룡' },
+  { id: 'm55', title: '용암 광전사와 잿불 수확자를 몰이사냥하세요', type: 'kill', region: 6, kinds: ['lava_brute', 'ash_reaper', 'inferno_knight'], need: 48, rw: { gold: 24000, exp: 112000, stones: 40, gems: 6 }, hint: '성채 중턱 · 광전사·수확자·기사 — 몰이사냥' },
+  { id: 'm56', title: '용암 골렘과 흑요석 골렘을 부수세요', type: 'kill', region: 6, kinds: ['magma_golem', 'obsidian_golem'], need: 28, rw: { gold: 26500, exp: 124000, stones: 42, gems: 7 }, hint: '성채 외곽 · 용암·흑요석 골렘' },
+  { id: 'm57', title: '용암 폭군과 흑요석 골렘을 몰이사냥하세요', type: 'kill', region: 6, kinds: ['obsidian_golem', 'magma_tyrant', 'ash_reaper'], need: 48, rw: { gold: 30000, exp: 138000, stones: 44, gems: 9, protect: 1 }, hint: '성채 외곽 · 폭군·골렘·수확자 — 몰이사냥' },
   { id: 'm58', title: '정예 화산의 수호자를 처치하세요', type: 'kill', region: 6, kinds: ['champion'], need: 2, rw: { gold: 33000, exp: 152000, stones: 46, gems: 9 }, hint: '성채 외곽 · 황금 오라를 두른 정예' },
-  { id: 'm59', title: '용암 폭군과 지옥불 기사를 처치하세요', type: 'kill', region: 6, kinds: ['magma_tyrant', 'magma_golem', 'inferno_knight'], need: 18, rw: { gold: 36000, exp: 168000, stones: 48, protect: 1, gems: 10 }, hint: '성채 최외곽 · 폭군·용암 골렘·지옥불 기사' },
+  { id: 'm59', title: '용암 폭군과 지옥불 기사를 처치하세요', type: 'kill', region: 6, kinds: ['magma_tyrant', 'magma_golem', 'inferno_knight'], need: 36, rw: { gold: 36000, exp: 168000, stones: 48, protect: 1, gems: 10 }, hint: '성채 최외곽 · 폭군·용암 골렘·지옥불 기사' },
   { id: 'm60', title: '화산 군주를 처치하세요', type: 'kill', region: 6, kinds: ['volcano_lord'], need: 1, rw: { gold: 52000, exp: 250000, gems: 14, stones: 60, chest: 3, protect: 3 }, hint: '북서쪽 필드 보스 아레나' },
 );
 /* [토벌] 서브 퀘스트 전부 삭제(2026-12-24 사용자 지시: 서브 빼고 메인 확대) — 빈 배열로 남겨 구세이브·디버그 함수 호환만 유지 */
@@ -17023,6 +17084,12 @@ function buildWorld() {
     const nxt = (typeof REGIONS !== 'undefined' && REGIONS[2]) ? REGIONS[2] : { name: '고대 유적 숲' };
     const signN = makeTextSprite('↑ ' + nxt.name + ' (2지역)', { scale: 11.5, font: 44, color: '#d8ffe8', border: '#5fd0a0', bg: 'rgba(6,20,14,.9)' });
     signN.position.set(0, gyN + 8.6, REGION_GATE_N); r1Gate.add(signN);
+    // 해금 조건 간판(2026-12-24 장기화) — Lv.12 & 푸른 숲 메인 10개(정찰대장 오크) 완료
+    if (typeof regionUnlockInfo === 'function') {
+      const ui2 = regionUnlockInfo(2);
+      const condN = makeTextSprite((ui2.ok ? '✓ ' : '🔒 ') + ui2.condShort, { scale: 9.2, font: 40, color: ui2.ok ? '#a8ffc8' : '#ffd0a0', border: ui2.ok ? '#4fbf88' : '#a8703a', bg: 'rgba(10,10,14,.88)' });
+      condN.position.set(0, gyN + 7.05, REGION_GATE_N + 1.25); r1Gate.add(condN);
+    }
     scene.add(r1Gate);
     W.r1NorthGate = r1Gate;
     // 게이트 앞 바닥 룬 링(발걸음을 유도하는 푸른 빛) — 기존 룬 텍스처 재사용
@@ -17419,6 +17486,12 @@ function buildOneRegion(reg, grp) {
         const isNorth = side < 0;
         const sgn = makeTextSprite(txt, { scale: 10.5, font: 44, color: isNorth ? '#d8ecff' : '#ffe6c8', border: isNorth ? '#6fb8ff' : '#c79a44', bg: isNorth ? 'rgba(8,18,30,.9)' : 'rgba(24,16,8,.9)' });
         sgn.position.set(0, gy + 8.6, gz); grp.add(sgn);
+        // 해금 조건 간판(2026-12-24 장기화) — 북쪽 게이트 다음 지역 입장 조건을 한눈에
+        if (isNorth && reg < 6 && typeof regionUnlockInfo === 'function') {
+          const ui = regionUnlockInfo(reg + 1);
+          const cond = makeTextSprite((ui.ok ? '✓ ' : '🔒 ') + ui.condShort, { scale: 8.4, font: 40, color: ui.ok ? '#a8ffc8' : '#ffd0a0', border: ui.ok ? '#4fbf88' : '#a8703a', bg: 'rgba(10,10,14,.88)' });
+          cond.position.set(0, gy + 7.05, gz + 1.25); grp.add(cond);
+        }
       }
     }
   }
@@ -17528,11 +17601,18 @@ function travelRegion(to, arrive) {
   const h = G.hero; if (!h || G.zone === 'lair') return false;
   to = clamp(to | 0, 1, 6); if (to === (G.region || 1)) return false;
   const T = REGIONS[to];
-  if (to > (G.region || 1) && (S.hero.level || 1) < T.unlockLv) {
-    toast(T.name + ' — Lv.' + T.unlockLv + ' 이상부터 입장할 수 있습니다 (현재 Lv.' + S.hero.level + ')', 2400);
-    // 되밀어내기
-    h.pos.z = Math.max(h.pos.z, REGION_FIELD.north + 0.8); h.root.position.copy(h.pos);
-    return false;
+  const goingUp = to > (G.region || 1);
+  const prevMax = S.hero.maxRegion || 1;
+  // 2026-12-24 장기화: 상향 이동은 (레벨 + 이전 지역 [메인] 10개 완료) 조건 필요.
+  // 기존 세이브 보호 — 이미 진입했던 지역(maxRegion ≥ to)은 조건과 무관하게 재입장 허용(강제 추방 없음).
+  if (goingUp && to > prevMax) {
+    const blk = (typeof regionUnlockBlocked === 'function') ? regionUnlockBlocked(to) : null;
+    if (blk) {
+      toast(regionUnlockToastText(to), 3600);
+      // 되밀어내기
+      h.pos.z = Math.max(h.pos.z, REGION_FIELD.north + 0.8); h.root.position.copy(h.pos);
+      return false;
+    }
   }
   if (S.hero && to > (S.hero.maxRegion || 1)) { S.hero.maxRegion = to; try { refreshPanelIfOpen(); } catch (e) {} }   // 최고 도달 지역 기록 (탈것 해금 조건)
   G.region = to; G.lastTarget = null; G.portalCd = 1.6;
@@ -18815,9 +18895,12 @@ function completeMainQuest() {
   if (mainQuestDone()) {
     showBanner('[메인] 60개 모두 완료 — 6지역 정벌 달성! 잿빛 화산 성채 정복', 3600);
   } else if (S.quest.mainIdx % 10 === 0) {
-    // 지역 체인(10개) 완료 → 다음 지역 게이트 안내
+    // 지역 체인(10개) 완료 → 다음 지역 게이트 + 해금 조건 안내 (2026-12-24 장기화)
     const cleared = Math.floor(S.quest.mainIdx / 10), nxt = REGIONS[cleared + 1];
-    if (nxt) showBanner(cleared + '지역 클리어! 북쪽 게이트로 『' + nxt.name + '』(' + nxt.lv + ')으로 향하세요', 3400);
+    if (nxt) {
+      const ui = (typeof regionUnlockInfo === 'function') ? regionUnlockInfo(cleared + 1) : null;
+      showBanner(cleared + '지역 클리어! 북쪽 게이트로 『' + nxt.name + '』(' + nxt.lv + ')으로 향하세요' + (ui ? ' — 입장 조건: ' + ui.condText : ''), 4000);
+    }
   }
   updateQuestHud();
   saveSoon();
@@ -26670,7 +26753,10 @@ function rollGearItem(opt) {
   opt = opt || {};
   const luck = (S.traits && S.traits.luck) || 0;
   const tier = opt.tier !== undefined ? opt.tier : 0.6;
-  const w = [62 - luck * 4, 26 + luck * 1.0, 8 + tier * 1.4 + luck * 0.6, 2.6 + tier * 0.9 + luck * 0.4, 0.7 + tier * 0.55 + luck * 0.25];
+  // 2026-12-24 장기화: 등급 희소성 강화 — 희귀(g2)·영웅(g3)·전설(g4)을 대폭 낮췄다.
+  // 일반 몹(tier 0.35~1.5) 전설은 극희귀, 정예(tier 1.7)/필드·소굴 보스(tier 2.0~3.1)의 확정 드롭(gradeMin 2~3)이 파밍 중심.
+  // luck(행운 특성 0~5)은 고급·희귀·영웅·전설 가중치를 조금씩 올린다. 스마트 루팅(94%)·전설 이상 빛기둥은 그대로.
+  const w = [66 - luck * 4, 25 + luck * 1.0, 6.2 + tier * 1.15 + luck * 0.5, 1.15 + tier * 0.6 + luck * 0.25, 0.25 + tier * 0.22 + luck * 0.1];
   let sum = 0; for (const x of w) sum += x;
   let r = Math.random() * sum, grade = 0;
   for (let i = 0; i < w.length; i++) { if (r < w[i]) { grade = i; break; } r -= w[i]; }
@@ -27709,9 +27795,12 @@ function drawMinimap() {
   // 지역 이동 게이트 마커 — 안개 위에서도 항상 표시(남/북 입구 안내 · 비밀 소굴은 기존 안개 발견 규칙 유지)
   if (fieldFog) {
     const gates = [];
-    if (regNow === 1) gates.push({ x: 0, z: REGION_GATE_N, arrow: '↑', tag: '2지역', col: '#5fc8ff' });
+    // 2026-12-24 장기화: 북쪽 다음 지역이 해금 조건 미달이면 🔒 + 주황-빨강으로 표시
+    const northLocked = (regNow < 6 && typeof regionUnlockInfo === 'function') ? !regionUnlockInfo(regNow + 1).ok : false;
+    const northCol = northLocked ? '#ff8a6a' : '#5fc8ff';
+    if (regNow === 1) gates.push({ x: 0, z: REGION_GATE_N, arrow: '↑', tag: '2지역' + (northLocked ? ' 🔒' : ''), col: northCol });
     else {
-      if (regNow < 6) gates.push({ x: 0, z: REGION_GATE_N, arrow: '↑', tag: (regNow + 1) + '지역', col: '#5fc8ff' });
+      if (regNow < 6) gates.push({ x: 0, z: REGION_GATE_N, arrow: '↑', tag: (regNow + 1) + '지역' + (northLocked ? ' 🔒' : ''), col: northCol });
       gates.push({ x: 0, z: REGION_GATE_S, arrow: '↓', tag: (regNow - 1) + '지역', col: '#6fe8a0' });
     }
     for (const g of gates) {
@@ -27727,7 +27816,8 @@ function drawMinimap() {
       ctx.fillText(g.arrow, px, py + 0.5); ctx.textBaseline = 'alphabetic';
       ctx.font = '800 9px sans-serif';
       const ly = (gy - c) > 0 ? py - 12 : py + 20;
-      ctx.fillStyle = 'rgba(4,10,16,.85)'; ctx.fillRect(px - 15, ly - 9, 30, 11);
+      const lw = Math.max(30, ctx.measureText(g.tag).width + 8);
+      ctx.fillStyle = 'rgba(4,10,16,.85)'; ctx.fillRect(px - lw / 2, ly - 9, lw, 11);
       ctx.fillStyle = g.col; ctx.fillText(g.tag, px, ly);
     }
   }
@@ -30127,6 +30217,19 @@ window.DFGLB = {
   envInfo() { return typeof envInfo === 'function' ? envInfo() : null; },
   needExp(lv) { return needExp(clamp(+lv || 1, 1, 60)); },
   hellScale() { return (typeof R_HELL_SCALE !== 'undefined') ? JSON.parse(JSON.stringify(R_HELL_SCALE)) : null; },
+  /* 2026-12-24 장기화 검증용 — 경험치 곡선·강화 표·지역 해금 조건·퀘스트 목표를 한 번에 */
+  balanceInfo() {
+    const need = {}; for (let l = 1; l <= 60; l++) need[l] = needExp(l);
+    const costAt = (lv) => { const out = []; for (let p = 0; p < 15; p++) { const c = enhanceCost({ plus: p, ilvl: lv }); out.push({ p: p, rate: ENH_RATE[p], gold: c.gold, stones: c.stones }); } return out; };
+    return { needExp: need, expMul: Object.fromEntries(Array.from({ length: 60 }, (_, i) => [i + 1, +expCurveMul(i + 1).toFixed(3)])), enhRate: ENH_RATE.slice(), enhCostMul: ENH_COST_MUL.slice(), enhCostLv20: costAt(20), enhCostLv50: costAt(50), regions: Object.fromEntries([2, 3, 4, 5, 6].map(k => [k, regionUnlockInfo(k)])), quests: QUESTS_MAIN.length };
+  },
+  regionUnlock(k) { return regionUnlockInfo(k); },
+  gearGradeOdds(tier, luck, gradeMin) {
+    const lk = luck || 0, t = tier === undefined ? 0.6 : tier;
+    const w = [66 - lk * 4, 25 + lk * 1.0, 6.2 + t * 1.15 + lk * 0.5, 1.15 + t * 0.6 + lk * 0.25, 0.25 + t * 0.22 + lk * 0.1];
+    const min = gradeMin || 0; let sum = 0; for (let i = min; i < 5; i++) sum += w[i];
+    return { w: w.map(v => +v.toFixed(3)), p: w.map((v, i) => i < min ? 0 : +(v / sum).toFixed(4)) };
+  },
   // ---- v2 리마스터 검증 API ----
   giveTraitPoints(n) { S.hero.traitPoints += (n || 1); refreshPanelIfOpen(); return S.hero.traitPoints; },
   setTrait(id, n) { if (!(id in S.traits)) S.traits[id] = 0; S.traits[id] = +n || 0; if (G.hero) refreshHeroStats(false); refreshPanelIfOpen(); updateHUD(); saveSoon(); return Object.assign({}, S.traits); },
@@ -30334,7 +30437,7 @@ function renderPanel() {
     if (mainDone) html += `<div class="q-fin">🎉 [메인] 60개 모두 완료 — 6지역 정벌 달성!</div>`;
   } else if (name === 'enhance') {
     const h = S.hero;
-    html += `<div class="p-note">대장간 & 가방 툴팁에서 즉시 강화! <b>+4까지 100%</b> 성공, 이후 확률 하락 · <b>+10 이상 실패 시 -1</b> (보호석 사용 시 유지).</div>`;
+    html += `<div class="p-note">대장간 & 가방 툴팁에서 즉시 강화! <b>+2까지 100%</b> → +5 80% → +9 40% → +12 18% → +15 5% · <b>+6 이상부터 비용 급증</b>(+13~+15 장기 목표) · <b>+10 이상 실패 시 -1</b> (보호석 사용 시 유지 · 영구 파괴 없음).</div>`;
     html += `<div class="p-cur"><span>● ${h.gold.toLocaleString()} 골드</span><span>✦ 강화석 ${h.stones}</span><span>◇ 보호석 ${h.protect}</span>
       <label class="p-chk"><input type="checkbox" data-act="toggleprotect" ${G.useProtect ? 'checked' : ''}> +10 이상 보호석 자동 사용</label></div>`;
     const rows = [];
@@ -30469,6 +30572,11 @@ function renderPanel() {
     const ks = (typeof regionKillStats === 'function') ? regionKillStats(reg) : { dead: 0, total: 0, pct: 0, alive: 0 };
     html += `<div class="p-note">${reg}지역 《${RR.name}》 <b>420×420</b> 오픈필드 — <b>지도 위 아무 곳이나 터치/클릭하면 그 위치로 즉시 자동 이동</b>합니다 (바닥 빛줄기 추적 · 소굴 포탈을 누르면 포탈로 이동 후 입장!). 전 지역 1~6지역 420×420 대확장.</div>
       <div class="map-stats-row"><div class="map-kills">처치 <b>${ks.dead} / ${ks.total}</b> <span>(${ks.pct}%)</span><small>죽인 필드 몹은 자동으로 다시 나오지 않습니다 · 남은 ${ks.alive}마리</small></div><button class="ghost danger" data-act="regionreset">🔄 지역 다시 도전</button></div>
+      <div class="map-unlocks">${[2, 3, 4, 5, 6].map(k => {
+        const u = regionUnlockInfo(k);
+        const cur = (G.region || 1) === k;
+        return `<div class="map-unlock ${u.ok ? 'ok' : 'lock'} ${cur ? 'cur' : ''}"><b>${k}지역 ${u.short}</b> ${u.legacy && !(u.lvOk && u.progOk) ? '✓ 기존 진입 기록' : (u.ok ? '✓ 입장 가능' : '🔒 ' + u.condShort)}</div>`;
+      }).join('')}</div>
       <div class="map-wrap"><canvas id="worldMapCanvas" width="620" height="380"></canvas>
       <div class="map-legend"><span><i class="lg camp"></i>거점(결계)</span><span><i class="lg pack"></i>몬스터 팩</span><span><i class="lg champ"></i>정예 챔피언</span><span><i class="lg boss"></i>필드 보스</span><span><i class="lg lair"></i>비밀 소굴</span><span><i class="lg crate"></i>보급 상자</span><span><i class="lg hero"></i>영웅</span></div></div>`;
   }
@@ -30589,23 +30697,34 @@ function drawMapCrates(ctx, reg, tx, tz, explored) {
     ctx.fillStyle = '#ffc24a'; ctx.fillRect(tx(pos[i][0]) - 4, tz(pos[i][1]) - 4, 8, 8);
   }
 }
-/* 지역 이동 게이트 마커 (월드맵 — 안개와 무관하게 항상 표시 · 비밀 소굴은 기존 안개 발견 규칙 유지) */
+/* 지역 이동 게이트 마커 (월드맵 — 안개와 무관하게 항상 표시 · 비밀 소굴은 기존 안개 발견 규칙 유지)
+   2026-12-24 장기화: 북쪽 다음 지역이 해금 조건 미달이면 🔒 + 조건 한 줄을 함께 표시 */
 function drawMapGates(ctx, reg, tx, tz) {
   const gates = [];
-  if (reg === 1) gates.push({ z: REGION_GATE_N, arrow: '↑', label: REGIONS[2].name + ' (2지역)', col: '#5fc8ff' });
+  if (reg === 1) gates.push({ z: REGION_GATE_N, arrow: '↑', label: REGIONS[2].name + ' (2지역)', col: '#5fc8ff', next: 2 });
   else {
-    if (reg < 6) gates.push({ z: REGION_GATE_N, arrow: '↑', label: REGIONS[reg + 1].name + ' (' + (reg + 1) + '지역)', col: '#5fc8ff' });
+    if (reg < 6) gates.push({ z: REGION_GATE_N, arrow: '↑', label: REGIONS[reg + 1].name + ' (' + (reg + 1) + '지역)', col: '#5fc8ff', next: reg + 1 });
     gates.push({ z: REGION_GATE_S, arrow: '↓', label: REGIONS[reg - 1].name + ' (' + (reg - 1) + '지역)', col: '#6fe8a0' });
   }
   for (const g of gates) {
     const X = tx(0), Y = tz(g.z);
-    ctx.save(); ctx.shadowColor = g.col; ctx.shadowBlur = 12;
-    ctx.fillStyle = 'rgba(6,16,24,.92)'; ctx.strokeStyle = g.col; ctx.lineWidth = 2.4;
+    let col = g.col, cond = '';
+    if (g.next && typeof regionUnlockInfo === 'function') {
+      const ui = regionUnlockInfo(g.next);
+      col = ui.ok ? '#8dffb0' : '#ff8a6a';
+      cond = (ui.ok ? '✓ ' : '🔒 ') + ui.condShort;
+    }
+    ctx.save(); ctx.shadowColor = col; ctx.shadowBlur = 12;
+    ctx.fillStyle = 'rgba(6,16,24,.92)'; ctx.strokeStyle = col; ctx.lineWidth = 2.4;
     ctx.beginPath(); ctx.arc(X, Y, 12, 0, TAU); ctx.fill(); ctx.stroke(); ctx.restore();
-    ctx.fillStyle = g.col; ctx.font = '900 15px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = col; ctx.font = '900 15px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(g.arrow, X, Y + 1); ctx.textBaseline = 'alphabetic';
     ctx.font = '800 11px sans-serif'; ctx.fillStyle = g.col;
     ctx.fillText(g.label, X, g.z < -100 ? Y + 26 : Y - 17);
+    if (cond) {
+      ctx.font = '800 10px sans-serif'; ctx.fillStyle = col;
+      ctx.fillText(cond, X, g.z < -100 ? Y + 39 : Y - 29);
+    }
   }
 }
 function drawWorldMap(cv) {
