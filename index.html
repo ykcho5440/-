@@ -887,21 +887,24 @@ html,body{margin:0;height:100%;background:#05070a;overflow:hidden;user-select:no
 #lairEnterBtn.hidden{display:none}
 #lairEnterBtn:active{transform:translateX(-50%) scale(.95)}
 
-/* ---- 가방 분해 바 ---- */
-.inv-salvage{display:flex;align-items:center;gap:6px;margin-top:5px;padding:4px 8px;border:1px solid #3a301c;border-radius:4px;
-  background:linear-gradient(180deg,#1a1712,#0e0d0b);font-size:10.5px;color:#cbbd9a;flex-wrap:wrap}
+/* ---- 가방 분해 바 (2026-12-26 일괄 분해 / 자동 분해 두 줄 완전 분리) ---- */
+.inv-salvage{display:flex;flex-direction:column;align-items:stretch;gap:2px;margin-top:5px;padding:3px 8px;border:1px solid #3a301c;border-radius:4px;
+  background:linear-gradient(180deg,#1a1712,#0e0d0b);font-size:10.5px;color:#cbbd9a;flex-wrap:nowrap;min-width:0}
 .inv-salvage.hidden{display:none}
+.inv-salvage .sv-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;line-height:1.55}
+.inv-salvage .sv-row-auto{padding-top:2px;border-top:1px dashed rgba(122,98,52,.5)}
 .inv-salvage .sv-lbl{font-weight:900;color:#ffd98a;white-space:nowrap}
 .inv-salvage select{font-family:inherit;font-size:10.5px;font-weight:800;padding:3px 5px;border-radius:4px;border:1px solid #7a6234;background:#0d0c0a;color:#ffe6a8;cursor:pointer}
 .inv-salvage .sv-info{font-weight:700;color:#ffe6a8;white-space:nowrap}
-.inv-salvage .sv-btn{margin-left:auto;font-family:inherit;font-size:10.5px;font-weight:900;padding:4px 10px;border-radius:4px;border:1px solid #ffb04a;color:#fff3dc;cursor:pointer;
+.inv-salvage .sv-btn{margin-left:auto;font-family:inherit;font-size:10.5px;font-weight:900;padding:3px 10px;border-radius:4px;border:1px solid #ffb04a;color:#fff3dc;cursor:pointer;
   background:linear-gradient(180deg,#7a4a16,#2e1c08);white-space:nowrap}
 .inv-salvage .sv-btn:disabled{opacity:.4;cursor:default;filter:grayscale(.6)}
-.inv-salvage .sv-auto{display:inline-flex;align-items:center;gap:3px;font-weight:700;cursor:pointer;white-space:nowrap}
-.inv-salvage .sv-auto input{accent-color:#e0a43a;width:13px;height:13px}
-.inv-salvage .sv-auto small{color:#9d8e6d;font-weight:700}
+.inv-salvage .sv-auto{display:inline-flex;align-items:center;gap:3px;font-weight:900;color:#ffd98a;cursor:pointer;white-space:nowrap}
+.inv-salvage .sv-auto input{accent-color:#e0a43a;width:13px;height:13px;margin:0}
+.inv-salvage .sv-auto-lbl{color:#9d8e6d;font-weight:700;white-space:nowrap}
 .inv-salvage.auto-on{border-color:#7a5a2a;box-shadow:inset 0 0 12px rgba(255,170,60,.1)}
-.inv-salvage.auto-on .sv-auto small{color:#8dffa8}
+.inv-salvage.auto-on .sv-auto-lbl{color:#8dffa8}
+.inv-salvage.auto-on .sv-row-auto{background:rgba(255,170,60,.04);border-radius:3px}
 .inv-detail button.salvage{border-color:#d08a3a;color:#ffe2b8;background:linear-gradient(180deg,#5a3216,#241208)}
 .inv-detail button.salvage small{font-size:8.5px;color:#ffd9a0;font-weight:700;margin-left:2px}
 /* #13 장착 중인 장비와 스탯 비교 */
@@ -940,7 +943,9 @@ html,body{touch-action:none;overscroll-behavior:none}
   #lairEnterBtn{bottom:52px;padding:5px 13px;font-size:11px}
   #joyFloat{width:104px;height:104px}
   #joyFloatKnob{width:44px;height:44px;margin:-22px 0 0 -22px}
-  .inv-salvage{padding:3px 6px;gap:4px;font-size:9.5px}
+  .inv-salvage{padding:2px 6px;gap:1px;font-size:9.5px}
+  .inv-salvage .sv-row{gap:4px}
+  .inv-salvage .sv-row-auto{padding-top:1px}
   .inv-salvage select,.inv-salvage .sv-btn{font-size:9.5px;padding:2px 6px}
   .p-sel{font-size:10px;padding:4px 5px}
   #worldMapCanvas{max-width:360px}
@@ -1273,14 +1278,23 @@ html,body{touch-action:none;overscroll-behavior:none}
           <div id="gridStore" class="dgrid hidden"></div>
         </div>
         <div class="inv-salvage" id="invSalvage">
-          <span class="sv-lbl">♻ 등급별 분해</span>
-          <span class="sv-chk"><label><input type="checkbox" data-g="0" checked> 일반</label></span>
-          <span class="sv-chk"><label><input type="checkbox" data-g="1" checked> 고급</label></span>
-          <span class="sv-chk"><label><input type="checkbox" data-g="2"> 희귀</label></span>
-          <span class="sv-chk"><label><input type="checkbox" data-g="3"> 영웅</label></span>
-          <span class="sv-info" id="bulkSalvageInfo"></span>
-          <button id="bulkSalvageBtn" class="sv-btn">일괄 분해 (0)</button>
-          <label class="sv-auto"><input type="checkbox" id="autoSalvageChk"> 자동 분해 <small id="autoSalvageLbl">(일반·고급)</small></label>
+          <div class="sv-row sv-row-bulk">
+            <span class="sv-lbl">♻ 일괄 분해</span>
+            <span class="sv-chk"><label><input type="checkbox" data-g="0" checked> 일반</label></span>
+            <span class="sv-chk"><label><input type="checkbox" data-g="1" checked> 고급</label></span>
+            <span class="sv-chk"><label><input type="checkbox" data-g="2"> 희귀</label></span>
+            <span class="sv-chk"><label><input type="checkbox" data-g="3"> 영웅</label></span>
+            <span class="sv-info" id="bulkSalvageInfo"></span>
+            <button id="bulkSalvageBtn" class="sv-btn">일괄 분해 (0)</button>
+          </div>
+          <div class="sv-row sv-row-auto">
+            <label class="sv-auto"><input type="checkbox" id="autoSalvageChk"><span class="sv-auto-name">자동 분해</span></label>
+            <span class="sv-chk"><label><input type="checkbox" data-g="0" checked> 일반</label></span>
+            <span class="sv-chk"><label><input type="checkbox" data-g="1" checked> 고급</label></span>
+            <span class="sv-chk"><label><input type="checkbox" data-g="2"> 희귀</label></span>
+            <span class="sv-chk"><label><input type="checkbox" data-g="3"> 영웅</label></span>
+            <small id="autoSalvageLbl" class="sv-auto-lbl">(일반·고급 · 꺼짐)</small>
+          </div>
         </div>
         <div class="inv-detail" id="invDetail">
           <div class="d-empty">아이템을 눌러 장착 · 창고이동 · 강화(+0→+15) · 상세 확인</div>
@@ -9915,7 +9929,7 @@ const S = {
   classId: 'paladin',
   hero: null, stats: null, traits: null,
   quest: null, ach: {}, bossKills: {}, lair: {},
-  settings: { sound: true, autoMount: true, autoPot: false, autoPotHp: 50, autoPotMp: 35, autoSalvage: false, autoSalvageGrade: 1, salvageGrades: [true, true, false, false], targetCam: true, camSens: 'normal', camLock: false, gfxMode: 'sharp', fpsCap: 30, heroAura: true }
+  settings: { sound: true, autoMount: true, autoPot: false, autoPotHp: 50, autoPotMp: 35, autoSalvage: false, autoSalvageGrade: 1, bulkSalvageGrades: [true, true, false, false], autoSalvageGrades: [true, true, false, false], targetCam: true, camSens: 'normal', camLock: false, gfxMode: 'sharp', fpsCap: 30, heroAura: true }
   // 2026-12-24 gfxMode 기본 'sharp'(선명+저발열 · DPR 1.45 · 그림자 OFF · 30fps). 기존 'mid' 세이브는 loadSettings 에서 1회 자동 전환(sharpDefaultV1)
 };
 
@@ -29976,6 +29990,16 @@ function releaseEnemyModelsFar(opt) {
 const MOB_VIS_SCALE = 1.25;
 const MOB_VIS_SCALE_BOSS = 1.12;
 
+/* 2026-12-26 "잡몹들 이속 쫌더 빨리해줘" — 전 지역 필드 + 소굴 일반 잡몹 이동속도 ×1.28 (+28%)
+   · 정예(챔피언)·보스(def.boss)는 기존 def.spd 그대로 불변 (×1.00)
+   · 영웅 최저 기본 이동속도(성기사 5.7)를 넘지 않도록 상한 캡 — 탈것(기본 군마 ×1.70 = 9.69)보다 항상 느림 */
+const MOB_SPD_PATCH_MUL = 1.28;
+const HERO_BASE_SPD_MIN = 5.7;
+function mobPatchedSpeed(def, isElite, isRift) {
+  if (isElite || isRift) return def.spd;
+  return Math.min(HERO_BASE_SPD_MIN, Math.round(def.spd * MOB_SPD_PATCH_MUL * 1000) / 1000);
+}
+
 function createEnemy(cfg) {
   const def = MOB_DEFS[cfg.kind]; if (!def) return null;
   const region = cfg.region || G.region || 1;
@@ -30012,7 +30036,7 @@ function createEnemy(cfg) {
     hp: Math.round(def.hp * hpm), maxHp: Math.round(def.hp * hpm),
     dmg: def.dmg * (isChamp ? 2.0 * 1.6 : 1) * dUp.dmg, exp: isChamp ? Math.round(def.exp * 5) : def.exp,
     gold: isChamp ? [def.gold[0] * 4, def.gold[1] * 5] : def.gold.slice(),
-    tier: isChamp ? 1.7 : def.tier, speed: def.spd, radius: def.radius * (isChamp ? 1.32 : 1),
+    tier: isChamp ? 1.7 : def.tier, speed: mobPatchedSpeed(def, isChamp || !!def.boss, isRift), baseSpeed: def.spd, speedMul: (isChamp || def.boss || isRift) ? 1 : MOB_SPD_PATCH_MUL, radius: def.radius * (isChamp ? 1.32 : 1),
     aggroR: (isChamp ? 9.0 : def.aggroR) * (cfg.lair ? AGGRO_R_MUL_LAIR : AGGRO_R_MUL_FIELD), atkRange: def.atkRange, atkCdMin: def.atkCd[0], atkCdMax: def.atkCd[1],
     atkHitT: atkTim[0], atkDur: atkTim[1],
     respawnBase: isChamp ? rand(champ.respawn[0], champ.respawn[1]) : (def.respawn || 0),
@@ -30446,7 +30470,7 @@ function applyDamage(e, o) {
   if (e.hp <= 0) killEnemy(e);
 }
 
-/* ---------- 스마트 루팅 : 94% 현재 직업 전용 (92~95%) / 6% 타 직업 전용 (공용 장신구는 어디서나) ---------- */
+/* ---------- 스마트 루팅 : 99% 현재 직업 전용 / 1% 순수 타 직업 전용 (공용 장신구는 어디서나) ---------- */
 const CLASS_GEAR_POOL = {
   paladin: ['sword', 'sword', 'greatsword', 'shield', 'armor', 'armor', 'helmet', 'boots', 'ring', 'amulet'],
   berserker: ['axe', 'axe', 'armor', 'helmet', 'boots', 'ring', 'amulet'],
@@ -30469,7 +30493,7 @@ function rollGearItem(opt) {
   const tier = opt.tier !== undefined ? opt.tier : 0.6;
   // 2026-12-24 장기화: 등급 희소성 강화 — 희귀(g2)·영웅(g3)·전설(g4)을 대폭 낮췄다.
   // 일반 몹(tier 0.35~1.5) 전설은 극희귀, 정예(tier 1.7)/필드·소굴 보스(tier 2.0~3.1)의 확정 드롭(gradeMin 2~3)이 파밍 중심.
-  // luck(행운 특성 0~5)은 고급·희귀·영웅·전설 가중치를 조금씩 올린다. 스마트 루팅(94%)·전설 이상 빛기둥은 그대로.
+  // luck(행운 특성 0~5)은 고급·희귀·영웅·전설 가중치를 조금씩 올린다. 스마트 루팅(99%)·전설 이상 빛기둥은 그대로.
   const w = [66 - luck * 4, 25 + luck * 1.0, 6.2 + tier * 1.15 + luck * 0.5, 1.15 + tier * 0.6 + luck * 0.25, 0.25 + tier * 0.22 + luck * 0.1];
   let sum = 0; for (const x of w) sum += x;
   let r = Math.random() * sum, grade = 0;
@@ -30479,12 +30503,12 @@ function rollGearItem(opt) {
   const cur = opt.classId || S.classId || 'paladin';
   let type;
   const smart = opt.smart !== false;
-  const otherRate = opt.otherRate !== undefined ? opt.otherRate : 0.06;
+  const otherRate = opt.otherRate !== undefined ? opt.otherRate : 0.01;   // 2026-12-26 내 직업 장비 99% · 순수 타 직업 1%
   if (smart && Math.random() >= otherRate) {
     type = pick(CLASS_GEAR_POOL[cur] || CLASS_GEAR_POOL.paladin);
   } else if (smart) {
     const others = Object.keys(OTHER_CLASS_GEAR).filter(c => c !== cur);
-    // 현재 직업이 입을 수 있는 공용·겸용 타입(예: armor · 공용 장신구)은 제외 → '순수 타 직업 전용'만 뽑아 스마트 루팅 실효율이 94%로 일정
+    // 현재 직업이 입을 수 있는 공용·겸용 타입(예: armor · 공용 장신구)은 제외 → '순수 타 직업 전용'만 뽑아 스마트 루팅 실효율이 99%로 일정
     const bad = [];
     for (const oc of others) for (const t of OTHER_CLASS_GEAR[oc]) {
       const info = TYPE_INFO[t]; if (!info || !info.req) continue;
@@ -31035,7 +31059,9 @@ function updateEnemies(dt) {
     }
     const ddx = h.pos.x - e.pos.x, ddz = h.pos.z - e.pos.z, dist = Math.hypot(ddx, ddz) || 0.001;
     const homeDx = e.home.x - e.pos.x, homeDz = e.home.z - e.pos.z, distHome = Math.hypot(homeDx, homeDz) || 0.001;
-    const spd = e.speed * (e.slowT > 0 ? 0.5 : 1);
+    // 일반 잡몹은 변이(광폭의 소굴 등) 배율이 붙어도 영웅 최저 기본 속도(HERO_BASE_SPD_MIN)를 넘지 않도록 최종 클램프
+    const spdBase = Math.min(e.speed, (!e.isChampion && !e.isBoss) ? HERO_BASE_SPD_MIN : Infinity);
+    const spd = spdBase * (e.slowT > 0 ? 0.5 : 1);
     // 소환형 몬스터: 교전 중 일정 시간마다 부하 소환
     if (e.def.summon && e.aggro) {
       e.sumT = (e.sumT === undefined ? (e.def.summon.cd || 9) : e.sumT - dt);
@@ -32562,16 +32588,30 @@ function snapshotInventory() {
 }
 
 /* ---------- 수령/장착/이동/퇴출 ---------- */
-function salvageGradeSet(maskOrGrade) {
+/* 2026-12-26 일괄 분해 / 자동 분해 등급 설정 완전 분리 — 서로 절대 연동하지 않는다 */
+const SALVAGE_GRADES_DEFAULT = [true, true, false, false];
+function salvageGradesFromArg(maskOrGrade) {
   if (Array.isArray(maskOrGrade)) return [0, 1, 2, 3].map(i => !!maskOrGrade[i]);
   if (typeof maskOrGrade === 'number') return [0, 1, 2, 3].map(i => i <= clamp(maskOrGrade, 0, 3));
-  const sg = S.settings && S.settings.salvageGrades;
-  return [0, 1, 2, 3].map(i => (Array.isArray(sg) ? !!sg[i] : (i <= (S.settings && S.settings.autoSalvageGrade !== undefined ? S.settings.autoSalvageGrade : 1))));
+  return null;
+}
+function getBulkSalvageGrades() {
+  const arr = S.settings && S.settings.bulkSalvageGrades;
+  return (Array.isArray(arr) && arr.length === 4) ? [0, 1, 2, 3].map(i => !!arr[i]) : SALVAGE_GRADES_DEFAULT.slice();
+}
+function getAutoSalvageGrades() {
+  const arr = S.settings && S.settings.autoSalvageGrades;
+  if (Array.isArray(arr) && arr.length === 4) return [0, 1, 2, 3].map(i => !!arr[i]);
+  const g = clamp(+(S.settings && S.settings.autoSalvageGrade !== undefined ? S.settings.autoSalvageGrade : 1) || 0, 0, 3);
+  return [0, 1, 2, 3].map(i => i <= g);
+}
+function salvageGradeSet(maskOrGrade) {
+  return salvageGradesFromArg(maskOrGrade) || getBulkSalvageGrades();   // 명시 인자 없음 → 일괄 분해 세트 (자동 분해는 getAutoSalvageGrades() 전용)
 }
 function receiveItem(it) {
-  // 자동 분해: 등급별 체크박스에서 선택한 등급 장비는 획득 즉시 강화석·골드로 전환 (장착 장비는 대상 아님)
+  // 자동 분해: 가방 하단 [자동 분해] 체크박스에서 선택한 등급 장비는 획득 즉시 강화석·골드로 전환 (장착 장비는 대상 아님)
   if (it && it.slot && S.settings && S.settings.autoSalvage) {
-    const set = salvageGradeSet();
+    const set = getAutoSalvageGrades();
     if (set[it.grade]) {
       const v = salvageValue(it);
       S.hero.stones += v.stones; S.hero.gold += v.gold;
@@ -32699,7 +32739,7 @@ function salvageItem(it, silent) {
   return { ok: true, stones: v.stones, gold: v.gold, name: nm };
 }
 function bulkSalvageTargets(maskOrGrade) {
-  const set = salvageGradeSet(maskOrGrade), out = [];
+  const set = salvageGradesFromArg(maskOrGrade) || getBulkSalvageGrades(), out = [];
   for (const it of INV.bag) if (it && it.slot && !it.locked && set[clamp(it.grade, 0, 4)]) out.push(it);
   return out;
 }
@@ -32714,7 +32754,7 @@ function gradeSetLabel(set) {
   return names.length ? names.join('·') : '없음';
 }
 function bulkSalvage(maskOrGrade) {
-  const set = salvageGradeSet(maskOrGrade);
+  const set = salvageGradesFromArg(maskOrGrade) || getBulkSalvageGrades();
   const list = bulkSalvageTargets(maskOrGrade);
   if (!list.length) { toast('선택 등급(' + gradeSetLabel(set) + ') 분해 대상 장비가 없습니다 (장착·창고·잠금 제외)'); SFX.click(); return { ok: false, count: 0 }; }
   let stones = 0, gold = 0;
@@ -32728,15 +32768,25 @@ function bulkSalvage(maskOrGrade) {
   if (G.invOpen) refreshInventory();
   return { ok: true, count: list.length, stones, gold };
 }
-function setSalvageGrades(arr) {
-  const set = salvageGradeSet(arr);
-  S.settings.salvageGrades = set;
-  // 설정 패널 호환: 최고 선택 등급을 autoSalvageGrade 에 동기화
+function setBulkSalvageGrades(arr) {
+  const set = salvageGradesFromArg(arr) || [false, false, false, false];
+  S.settings.bulkSalvageGrades = set;
+  saveSoon(); updateBulkSalvageInfo(); if (G.invOpen) refreshInventory();
+  return set;
+}
+function syncAutoSalvageGradeFromSet(set) {
+  // 설정 패널 드롭다운 호환 값 — autoSalvageGrades 하고만 동기화 (bulkSalvageGrades 와 연동 X)
   let mx = -1; for (let i = 0; i < 4; i++) if (set[i]) mx = i;
   S.settings.autoSalvageGrade = Math.max(0, mx);
+}
+function setAutoSalvageGrades(arr) {
+  const set = salvageGradesFromArg(arr) || [false, false, false, false];
+  S.settings.autoSalvageGrades = set;
+  syncAutoSalvageGradeFromSet(set);
   saveSoon(); updateAutoSalvageUI(); if (G.invOpen) refreshInventory();
   return set;
 }
+function setSalvageGrades(arr) { return setBulkSalvageGrades(arr); }   // 기존 호출 호환 — 이제 일괄 분해 전용
 function toggleItemLock(it) {
   if (!it) return false;
   const loc = findItemLoc(it);
@@ -32747,8 +32797,8 @@ function toggleItemLock(it) {
   return !!it.locked;
 }
 function updateBulkSalvageInfo() {
-  const set = salvageGradeSet();
-  $$('#invSalvage .sv-chk input').forEach(chk => { chk.checked = !!set[+chk.dataset.g]; });
+  const set = getBulkSalvageGrades();
+  $$('#invSalvage .sv-row-bulk .sv-chk input').forEach(chk => { chk.checked = !!set[+chk.dataset.g]; });
   const pv = bulkSalvagePreview(set);
   const info = $('#bulkSalvageInfo'), btn = $('#bulkSalvageBtn');
   if (info) info.textContent = pv.count ? ('대상 ' + pv.count + '개 · 강화석 +' + pv.stones + ' · +' + pv.gold + 'G') : '대상 없음 (잠금·장착·창고 제외)';
@@ -32757,11 +32807,11 @@ function updateBulkSalvageInfo() {
 }
 function updateAutoSalvageUI() {
   const on = !!(S.settings && S.settings.autoSalvage);
-  const set = salvageGradeSet();
+  const set = getAutoSalvageGrades();
   const chk = $('#autoSalvageChk'); if (chk) chk.checked = on;
-  const lbl = $('#autoSalvageLbl'); if (lbl) lbl.textContent = '(' + gradeSetLabel(set) + (on ? ' · ON' : '') + ')';
+  $$('#invSalvage .sv-row-auto .sv-chk input').forEach(chk2 => { chk2.checked = !!set[+chk2.dataset.g]; });
+  const lbl = $('#autoSalvageLbl'); if (lbl) lbl.textContent = '(' + gradeSetLabel(set) + ' · ' + (on ? '켜짐' : '꺼짐') + ')';
   const bar = $('#invSalvage'); if (bar) bar.classList.toggle('auto-on', on);
-  updateBulkSalvageInfo();
 }
 function sortBag() {
   const items = INV.bag.filter(Boolean);
@@ -32832,17 +32882,22 @@ function initInventory() {
   // 모달 X 닫기(터치 즉시 반응) + 바깥 배경 탭 닫기
   bindPress($('#invClose'), () => closeInventory());
   $('#invModal').addEventListener('pointerdown', e => { if (e.target.id === 'invModal') closeInventory(); });
-  // 등급별 체크박스 일괄 분해 / 자동 분해
-  $$('#invSalvage .sv-chk input').forEach(chk => chk.addEventListener('change', () => {
-    const cur = salvageGradeSet(); cur[+chk.dataset.g] = !!chk.checked;
-    setSalvageGrades(cur); SFX.click();
+  // 일괄 분해 체크박스 — bulkSalvageGrades 전용
+  $$('#invSalvage .sv-row-bulk .sv-chk input').forEach(chk => chk.addEventListener('change', () => {
+    const cur = getBulkSalvageGrades(); cur[+chk.dataset.g] = !!chk.checked;
+    setBulkSalvageGrades(cur); SFX.click();
+  }));
+  // 자동 분해 체크박스 — autoSalvageGrades 전용
+  $$('#invSalvage .sv-row-auto .sv-chk input').forEach(chk => chk.addEventListener('change', () => {
+    const cur = getAutoSalvageGrades(); cur[+chk.dataset.g] = !!chk.checked;
+    setAutoSalvageGrades(cur); SFX.click();
   }));
   const bsb = $('#bulkSalvageBtn');
   if (bsb) bsb.addEventListener('click', () => bulkSalvage());
   const asc = $('#autoSalvageChk');
   if (asc) asc.addEventListener('change', () => {
     S.settings.autoSalvage = asc.checked; saveSoon(); updateAutoSalvageUI();
-    toast('자동 분해 ' + (asc.checked ? 'ON — ' + gradeSetLabel(salvageGradeSet()) + ' 등급 장비 획득 시 자동 분해' : 'OFF'), 1900);
+    toast('자동 분해 ' + (asc.checked ? 'ON — ' + gradeSetLabel(getAutoSalvageGrades()) + ' 등급 장비 획득 시 자동 분해' : 'OFF'), 1900);
   });
   // 가방 [정리] 버튼
   const sb = $('#sortBagBtn');
@@ -33039,6 +33094,7 @@ function refreshInventory() {
   const bagUsed = INV.bag.filter(Boolean).length, storeUsed = INV.store.filter(Boolean).length;
   const gi = $('#gridInfo');
   if (gi) gi.textContent = '가방 ' + bagUsed + '/200칸 · 공용 창고 ' + storeUsed + '/300칸 — 현재: ' + (INV.grid === 'bag' ? '가방 (200칸)' : '공용 창고 (300칸 · 계정 공유)');
+  updateBulkSalvageInfo();
   updateAutoSalvageUI();
   updateInvNewBadge();
 }
@@ -33110,9 +33166,16 @@ function loadSettings() {
   if ([30, 50, 70].indexOf(+S.settings.autoPotHp) < 0) S.settings.autoPotHp = 50;
   if ([20, 35, 50].indexOf(+S.settings.autoPotMp) < 0) S.settings.autoPotMp = 35;
   if (typeof S.settings.autoSalvage !== 'boolean') S.settings.autoSalvage = false;
-  if ([0, 1, 2].indexOf(+S.settings.autoSalvageGrade) < 0) S.settings.autoSalvageGrade = 1;
-  if (!Array.isArray(S.settings.salvageGrades) || S.settings.salvageGrades.length !== 4) S.settings.salvageGrades = [0, 1, 2, 3].map(i => i <= (+S.settings.autoSalvageGrade || 1));
-  S.settings.salvageGrades = [0, 1, 2, 3].map(i => !!S.settings.salvageGrades[i]);
+  /* 2026-12-26 일괄 분해 / 자동 분해 등급 설정 완전 분리 + 기존 세이브(salvageGrades) 안전 마이그레이션 */
+  const _legacySalvage = (st && Array.isArray(st.salvageGrades) && st.salvageGrades.length === 4) ? [0, 1, 2, 3].map(i => !!st.salvageGrades[i]) : null;
+  const _legacyGrade = (st && [0, 1, 2, 3].indexOf(+st.autoSalvageGrade) >= 0) ? +st.autoSalvageGrade : 1;
+  const _salvageFallback = _legacySalvage || [0, 1, 2, 3].map(i => i <= _legacyGrade);
+  const _normSalvage4 = (arr, fb) => (Array.isArray(arr) && arr.length === 4) ? [0, 1, 2, 3].map(i => !!arr[i]) : fb.slice();
+  S.settings.bulkSalvageGrades = _normSalvage4(st && st.bulkSalvageGrades, _salvageFallback);
+  S.settings.autoSalvageGrades = _normSalvage4(st && st.autoSalvageGrades, _salvageFallback);
+  let _autoGradeMx = -1; for (let i = 0; i < 4; i++) if (S.settings.autoSalvageGrades[i]) _autoGradeMx = i;
+  S.settings.autoSalvageGrade = Math.max(0, _autoGradeMx);   // 설정 패널 드롭다운 호환 — autoSalvageGrades 하고만 동기화
+  delete S.settings.salvageGrades;
   if (typeof S.settings.targetCam !== 'boolean') S.settings.targetCam = true;
   if (typeof S.settings.camLock !== 'boolean') S.settings.camLock = false;
   if (['slow', 'normal', 'fast'].indexOf(S.settings.camSens) < 0) S.settings.camSens = 'normal';
@@ -33722,7 +33785,7 @@ window.DFGLB = {
       } : null,
       missPops: document.querySelectorAll('#dmgLayer .dmg.miss').length,
       ult: { name: classById(S.classId).ult.name, cd: h ? +(h.skillCd[4] || 0).toFixed(2) : 0 },
-      enemies: G.enemies.map(e => ({ id: e.id, kind: e.kind, name: e.name, lv: e.lv, pack: e.pack, champion: e.isChampion, boss: e.isBoss, lair: e.isLair, active: e.active, region: e.region || 1, lairId: e.lairId || null, hp: e.hp, maxHp: e.maxHp, dmg: +e.dmg.toFixed(1), kbT: +e.kbT.toFixed(3), kbDur: +e.kbDur.toFixed(3), state: e.state, aggro: e.aggro, dead: e.dead, slowT: +(e.slowT || 0).toFixed(2), respawnBase: +e.respawnBase.toFixed(1), respawnT: +e.respawnT.toFixed(1), pos: [+e.pos.x.toFixed(2), +e.pos.z.toFixed(2)], y: +e.pos.y.toFixed(2), home: [+e.home.x.toFixed(2), +e.home.z.toFixed(2)] })),
+      enemies: G.enemies.map(e => ({ id: e.id, kind: e.kind, name: e.name, lv: e.lv, pack: e.pack, champion: e.isChampion, boss: e.isBoss, lair: e.isLair, active: e.active, region: e.region || 1, lairId: e.lairId || null, hp: e.hp, maxHp: e.maxHp, dmg: +e.dmg.toFixed(1), speed: +(e.speed || 0).toFixed(3), baseSpeed: +(e.baseSpeed || (e.def && e.def.spd) || 0).toFixed(3), speedMul: +(e.speedMul || 1).toFixed(2), kbT: +e.kbT.toFixed(3), kbDur: +e.kbDur.toFixed(3), state: e.state, aggro: e.aggro, dead: e.dead, slowT: +(e.slowT || 0).toFixed(2), respawnBase: +e.respawnBase.toFixed(1), respawnT: +e.respawnT.toFixed(1), pos: [+e.pos.x.toFixed(2), +e.pos.z.toFixed(2)], y: +e.pos.y.toFixed(2), home: [+e.home.x.toFixed(2), +e.home.z.toFixed(2)] })),
       cam: { yaw: +G.cam.yaw.toFixed(4), pitch: +G.cam.pitch.toFixed(4), dist: +G.cam.dist.toFixed(3), targetDist: +G.cam.targetDist.toFixed(3), lift: +(G.cam.lift || 0).toFixed(3), dragAgo: +(G.time - G.cam.dragT).toFixed(2), lock: !!G.cam.lock, tgId: G.cam.tgId === undefined ? null : G.cam.tgId, tgSwitchT: +(G.cam.tgSwitchT || 0).toFixed(2) },
       autoTarget: (G.lastTarget && !G.lastTarget.dead) ? (() => { const tg = G.lastTarget, dx = tg.pos.x - G.hero.pos.x, dz = tg.pos.z - G.hero.pos.z; return { name: tg.name, kind: tg.kind, id: tg.id, dist: +Math.hypot(dx, dz).toFixed(2), yawWant: +Math.atan2(-dx, -dz).toFixed(4), age: +(G.time - G.lastTargetT).toFixed(2) }; })() : null,
       auto: { on: G.auto.on, tx: +G.auto.tx.toFixed(2), tz: +G.auto.tz.toFixed(2), r: +G.auto.r.toFixed(2), kind: G.auto.kind, custom: !!G.auto.custom, mounted: G.auto.mounted, stuckN: G.auto.stuckN || 0 },
@@ -33738,7 +33801,7 @@ window.DFGLB = {
       slots, stashUsed: INV.store.filter(Boolean).length, bagUsed: INV.bag.filter(Boolean).length,
       bag: INV.bag.map((it, i) => it ? { i, name: itemFullName(it), grade: it.grade, slot: it.slot, type: it.type, locked: !!it.locked, ilvl: it.ilvl, plus: it.plus || 0, isNew: it.isNew === true } : null).filter(Boolean),
       bagNew: INV.bag.filter(it => it && it.isNew === true).length,
-      salvage: { bulkGrade: INV.bulkGrade, grades: salvageGradeSet(), preview: bulkSalvagePreview(), bagGear: INV.bag.filter(it => it && it.slot).length, bagLocked: INV.bag.filter(it => it && it.locked).length, autoSalvage: !!(S.settings && S.settings.autoSalvage) },
+      salvage: { bulkGrade: INV.bulkGrade, grades: salvageGradeSet(), bulkGrades: getBulkSalvageGrades(), autoGrades: getAutoSalvageGrades(), autoSalvageGrade: +S.settings.autoSalvageGrade, preview: bulkSalvagePreview(), bagGear: INV.bag.filter(it => it && it.slot).length, bagLocked: INV.bag.filter(it => it && it.locked).length, autoSalvage: !!(S.settings && S.settings.autoSalvage) },
       equip: Object.fromEntries(Object.entries(INV.equipped).map(([k, v]) => [k, v ? itemFullName(v) + ' (' + itemStatText(v) + ')' : null])),
       hudLayout: G.hudLayout,
       render: { calls: renderer.info.render.calls, tris: renderer.info.render.triangles },
@@ -33940,8 +34003,10 @@ window.DFGLB = {
   salvageBag(i) { return INV.bag[i] ? salvageItem(INV.bag[i]) : { ok: false }; },
   salvageSelected() { return INV.sel ? salvageItem(INV.sel) : { ok: false }; },
   bulkSalvage(g) { return bulkSalvage(g); },
-  bulkPreview(g) { return bulkSalvagePreview(g === undefined ? (INV.bulkGrade !== undefined ? INV.bulkGrade : 1) : g); },
-  setAutoSalvage(on, grade) { S.settings.autoSalvage = !!on; if (grade !== undefined) S.settings.autoSalvageGrade = +grade; updateAutoSalvageUI(); saveSoon(); return Object.assign({}, S.settings); },
+  bulkPreview(g) { return bulkSalvagePreview(g); },
+  setBulkSalvageGrades(arr) { return setBulkSalvageGrades(arr); },
+  setAutoSalvageGrades(arr) { return setAutoSalvageGrades(arr); },
+  setAutoSalvage(on, grades) { S.settings.autoSalvage = !!on; if (Array.isArray(grades)) setAutoSalvageGrades(grades); else { updateAutoSalvageUI(); saveSoon(); } return Object.assign({}, S.settings); },
   lockBag(i, v) { const it = INV.bag[i]; if (!it) return false; if (v === undefined) return toggleItemLock(it); it.locked = !!v; refreshInventory(); saveSoon(); return it.locked; },
   // ---- 소굴 포탈 / 몹 ----
   enterLairNow(id) { enterLair(id); return G.zone; },
@@ -34206,11 +34271,15 @@ window.DFGLB = {
     return true;
   },
   sortBag() { return sortBag(); },
-  setSalvageGrades(arr) { return setSalvageGrades(arr); },
-  salvageGrades() { return salvageGradeSet(); },
+  setSalvageGrades(arr) { return setBulkSalvageGrades(arr); },
+  salvageGrades() { return getBulkSalvageGrades(); },
+  bulkSalvageGrades() { return getBulkSalvageGrades(); },
+  autoSalvageGrades() { return getAutoSalvageGrades(); },
+  setBulkSalvageGrades(arr) { return setBulkSalvageGrades(arr); },
+  setAutoSalvageGrades(arr) { return setAutoSalvageGrades(arr); },
   bulkSalvage(arg) { return bulkSalvage(arg); },
   bulkPreview(arg) { return bulkSalvagePreview(arg); },
-  setAutoSalvage(on, grades) { S.settings.autoSalvage = !!on; if (Array.isArray(grades)) S.settings.salvageGrades = salvageGradeSet(grades); updateAutoSalvageUI(); saveSoon(); return Object.assign({}, S.settings); },
+  setAutoSalvage(on, grades) { S.settings.autoSalvage = !!on; if (Array.isArray(grades)) setAutoSalvageGrades(grades); else { updateAutoSalvageUI(); saveSoon(); } return Object.assign({}, S.settings); },
   detailHtml() { return { html: ($('#invDetail') || {}).innerHTML || '', text: ($('#invDetail') || {}).textContent || '' }; },
   npcs() { return G.world ? G.world.npcs.map(n => ({ id: n.def.id, name: n.def.name, panel: n.def.panel, x: n.x, z: n.z })) : []; },
   openNpc(id) { const n = G.world && G.world.npcs.find(x => x.def.id === id); if (!n) return false; G.world.openNpc(n.def); return true; },
@@ -34444,7 +34513,7 @@ function renderPanel() {
   } else if (name === 'settings') {
     const hpOpts = [30, 50, 70].map(v => `<option value="${v}" ${+S.settings.autoPotHp === v ? 'selected' : ''}>${v}% 이하</option>`).join('');
     const mpOpts = [20, 35, 50].map(v => `<option value="${v}" ${+S.settings.autoPotMp === v ? 'selected' : ''}>${v}% 이하</option>`).join('');
-    const svOpts = [0, 1, 2].map(v => `<option value="${v}" ${+S.settings.autoSalvageGrade === v ? 'selected' : ''}>${GRADES[v].name} 이하</option>`).join('');
+    const svOpts = [0, 1, 2, 3].map(v => `<option value="${v}" ${+S.settings.autoSalvageGrade === v ? 'selected' : ''}>${GRADES[v].name} 이하</option>`).join('');
     const sensOpts = [['slow', '느림'], ['normal', '보통 (기본)'], ['fast', '빠름']].map(([v, n]) => `<option value="${v}" ${(S.settings.camSens || 'normal') === v ? 'selected' : ''}>${n}</option>`).join('');
     const gfxOpts = [['sharp', '선명+저발열 (기본 · DPR 1.45 · 그림자 OFF · 30fps)'], ['low', '절전 (발열 최소 · 그림자 OFF · 해상도↓ · 20m 컬링)'], ['mid', '보통 (DPR 1.15 · 그림자 512 · 2프레임당 1회 · 24m LOD/28m 컬링)'], ['high', '고화질 (DPR 1.75 · 그림자 2048)']].map(([v, n]) => `<option value="${v}" ${(S.settings.gfxMode || 'sharp') === v ? 'selected' : ''}>${n}</option>`).join('');
     const fpsOpts = [[30, '30fps (기본 · 발열·배터리 절약)'], [60, '60fps (고성능)']].map(([v, n]) => `<option value="${v}" ${+((S.settings.fpsCap) || 30) === v ? 'selected' : ''}>${n}</option>`).join('');
@@ -34459,8 +34528,8 @@ function renderPanel() {
       <div class="set-row"><div><b>자동 물약 (Auto-Potion)</b><small>HP/MP가 기준 % 이하로 내려가면 자동으로 물약 복용 · 전투 화면 AUTO 배지로도 토글</small></div><label class="p-chk"><input type="checkbox" data-act="autopot" ${S.settings.autoPot ? 'checked' : ''}> 켜기</label></div>
       <div class="set-row"><div><b>자동 물약 HP 기준</b><small>체력이 이 비율 이하일 때 생명의 물약 사용</small></div><select class="p-sel" data-act="autopothp">${hpOpts}</select></div>
       <div class="set-row"><div><b>자동 물약 MP 기준</b><small>마력이 이 비율 이하일 때 마력의 물약 사용</small></div><select class="p-sel" data-act="autopotmp">${mpOpts}</select></div>
-      <div class="set-row"><div><b>자동 분해</b><small>가방 하단 등급별 체크박스에서 고른 등급(일반/고급/희귀/영웅) 장비를 획득 시 자동 분해 (장착·창고·잠금 보호)</small></div><label class="p-chk"><input type="checkbox" data-act="autosalvage" ${S.settings.autoSalvage ? 'checked' : ''}> 켜기</label></div>
-      <div class="set-row"><div><b>자동 분해 기준 등급</b><small>이 등급 이하의 장비를 획득 즉시 자동 분해</small></div><select class="p-sel" data-act="autosalvagegrade">${svOpts}</select></div>
+      <div class="set-row"><div><b>자동 분해</b><small>가방 하단 자동 분해 체크박스에서 고른 등급(일반/고급/희귀/영웅) 장비를 획득 시 자동 분해 (장착·창고·잠금 보호) — 일괄 분해 등급과는 별개</small></div><label class="p-chk"><input type="checkbox" data-act="autosalvage" ${S.settings.autoSalvage ? 'checked' : ''}> 켜기</label></div>
+      <div class="set-row"><div><b>자동 분해 기준 등급</b><small>자동 분해 체크박스를 이 등급 이하로 맞춥니다 (일괄 분해 체크박스는 그대로 유지)</small></div><select class="p-sel" data-act="autosalvagegrade">${svOpts}</select></div>
       <div class="set-row"><div><b>버튼 위치 편집</b><small>조이스틱·HP/MP 물약·AUTO 배지·공격·스킬 1~4·하단 독·상점/월드맵/미니맵·풀화면 등 모든 HUD 버튼을 드래그로 자유 이동 (dfglb.hudLayout 저장)</small></div><button data-act="hudedit">🎯 버튼 위치 편집 시작</button></div>
       <div class="set-row"><div><b>HUD 기본 위치 초기화</b><small>저장된 버튼 배치(dfglb.hudLayout)를 지우고 기본 배치로</small></div><button class="ghost" data-act="hudreset">↺ 기본 위치 초기화</button></div>
       <div class="set-row"><div><b>전체 화면</b><small>⛶ 주소창을 숨기고 가득 채우기</small></div><button class="ghost" data-act="fs">⛶ 전체 화면 전환</button></div>
@@ -35041,7 +35110,7 @@ function updateMountBtn() { refreshPanelIfOpen(); }
       else if (act === 'camsens') { S.settings.camSens = t.value; saveSoon(); toast('카메라 감도: ' + ({ slow: '느림', normal: '보통', fast: '빠름' }[t.value] || t.value)); }
       else if (act === 'autopothp') { S.settings.autoPotHp = +t.value; updateAutoPotBadge(); saveSoon(); toast('자동 물약 HP 기준 ' + t.value + '%'); }
       else if (act === 'autopotmp') { S.settings.autoPotMp = +t.value; updateAutoPotBadge(); saveSoon(); toast('자동 물약 MP 기준 ' + t.value + '%'); }
-      else if (act === 'autosalvagegrade') { const v = +t.value; setSalvageGrades([0, 1, 2, 3].map(i => i <= v)); updateAutoSalvageUI(); saveSoon(); toast('자동 분해 등급: ' + gradeSetLabel(salvageGradeSet())); }
+      else if (act === 'autosalvagegrade') { const v = +t.value; setAutoSalvageGrades([0, 1, 2, 3].map(i => i <= v)); toast('자동 분해 등급: ' + gradeSetLabel(getAutoSalvageGrades())); }
       return;
     }
     if (t.type !== 'checkbox') return;
