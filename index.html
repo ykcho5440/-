@@ -16525,14 +16525,30 @@ function envBorderCliff(grp, reg, gyFn) {
     place(capItems, 0, 'x', sx * B, sx, z, off + 0.2, 1.3 + rng() * 0.5, 0.42 * s + 0.96 * s + 0.16, pickTint(), 0);
   }
   // 인스턴스 생성 — 지오메트리 변형별로 1개 InstancedMesh (드로우콜 최소)
-  const mk = (geo, mat, items, castShadow) => {
+  const mk = (geo, mat, items, castShadow, tag, rMul) => {
     if (!items.length) return null;
     const inst = envInstanced(grp, geo, mat, items, { castShadow: castShadow, receiveShadow: true, detail: false });
+    // 2026-12-25 카메라 거리 고정(최대 22m) — 카메라가 경계 절벽 바위 뒤/안으로 들어가도 시야를 막지 않도록 시야 가림 occluder 로 등록
+    //   (기존 반토명 쌍둥이 InstancedMesh 방식 그대로 · 새 섀이다 0)
+    if (typeof occlFadeTwin === 'function' && typeof occlAddInst === 'function') {
+      try {
+        const f = occlFadeTwin(inst);
+        if (f) {
+          const rm = rMul || 1.12;
+          for (let i = 0; i < items.length; i++) {
+            const it = items[i];
+            const r = Math.max(it.sx || 1, it.sz || 1) * rm;
+            const ry = it.sy || 1;
+            occlAddInst(reg, it.x, it.z, r, it.y - ry * 1.15, it.y + ry * 1.15, [{ m: inst, f: f, slot: i, fSlot: -1, _save: null }], tag || 'rock');
+          }
+        }
+      } catch (eO) {}
+    }
     return inst;
   };
-  for (let i = 0; i < 3; i++) mk(geoCrest[i], M.rock, crestItems[i], true);
-  for (let i = 0; i < 2; i++) mk(geoBase[i], M.stoneDark, baseItems[i], true);
-  mk(geoCap, M.rock, capItems[0], false);
+  for (let i = 0; i < 3; i++) mk(geoCrest[i], M.rock, crestItems[i], true, 'rock', 1.12);
+  for (let i = 0; i < 2; i++) mk(geoBase[i], M.stoneDark, baseItems[i], true, 'rock', 1.05);
+  mk(geoCap, M.rock, capItems[0], false, 'rock', 1.0);
   const info = { inst: count, crest: crestItems.reduce((a, b) => a + b.length, 0), base: baseItems.reduce((a, b) => a + b.length, 0), cap: capItems[0].length,
     cam: { x: +(Math.min(_innerIn.x, B) - 0.6).toFixed(2), n: +(Math.max(_innerIn.n, N) + 0.6).toFixed(2), s: +(Math.min(_innerIn.s, S) - 0.6).toFixed(2) } };
   ENV_BORDER_INFO[reg] = info;
@@ -19656,9 +19672,12 @@ function applyRegionPalette(reg) {
 }
 function applyRegionVisibility() {
   const reg = G.region || 1, zone = G.zone || 'field';
+  // 2026-12-25 미로형 소굴(maze lair)은 필드월드를 통째로 숨긴다 — 카메라 거리 고정(최대 22m)으로 카메라가 미궁 밖으로 올라가도
+  //   1지역 필드(1300여 메시·드로우콜 1200+)를 내려다보거나 미궁 밖 지형이 보이지 않게(원형 아레나 균열은 1지역 그룹 안에 아레나가 있어 기존대로 k===1 유지).
+  const mazeLair = (zone === 'lair') && (typeof mazeActive === 'function') && mazeActive();
   for (let k = 1; k <= 6; k++) {
     const g = REGION_VISUAL.groups[k]; if (!g) continue;
-    g.visible = (zone === 'lair') ? (k === 1) : (k === reg);
+    g.visible = (zone === 'lair') ? (mazeLair ? false : (k === 1)) : (k === reg);
   }
 }
 /* 2~6지역 보급 상자 표시 갱신 (collect 퀘스트일 때만 황금 빛기둥) — 1지역은 03_world.js W.update 에서 동일 처리 */
@@ -22926,6 +22945,8 @@ function mazeApplyLayout(mz, theme) {
   const capBuckets = R.caps.map(() => []);
   const decBuckets = R.decor.map(() => []);
   mz.wallTiles = []; mz.wallIdxAt = new Int32Array((N + 2) * (N + 2)).fill(-1);
+  // 2026-12-25 카메라 거리 고정(최대 22m) — 카메라가 미궁 그리드 밖 봉인벽 링까지 나갈 수 있어, 바깥 3겹 봉인벽과 모따기 바위도 시야 가림 시 반투명 전환 대상으로 추적한다.
+  mz.outerTiles = []; mz.outerIdxAt = new Int32Array((N + 6) * (N + 6)).fill(-1);
   let topMin = 9e9, topMax = 0;
   const col = new THREE.Color();
   // lay: 0=near(시야 가림 반투명 추적) · 1=back(내부 불투명) · 2/3/4=바깥 1/2/3겹 봉인 링
@@ -22961,9 +22982,14 @@ function mazeApplyLayout(mz, theme) {
     buckets[v].push({ m: dummy.matrix.clone(), color: col.setRGB(Math.min(1.15, bright), Math.min(1.15, bright), Math.min(1.15, bright)).clone() });
     if (lay <= 1) {
       const wi = mz.wallTiles.length;
-      mz.wallTiles.push({ gx: gx, gz: gz, v: v, i: idx, mx: dummy.matrix.clone(), top: top, near: lay === 0, hide: [] });
+      mz.wallTiles.push({ gx: gx, gz: gz, v: v, i: idx, mx: dummy.matrix.clone(), top: top, near: lay === 0, hide: [], chamfers: [] });
       mz.wallIdxAt[(gz + 1) * (N + 2) + (gx + 1)] = wi;
       if (lay === 0) { if (top < topMin) topMin = top; if (top > topMax) topMax = top; }
+    } else {
+      // 바깥 1~3겹 봉인벽 — 카메라가 그 뒤/안으로 가면 시야를 막으므로 같은 반투명 쌍둥이로 전환 추적
+      const oi = mz.outerTiles.length;
+      mz.outerTiles.push({ gx: gx, gz: gz, v: v, i: idx, mx: dummy.matrix.clone() });
+      mz.outerIdxAt[(gz + 3) * (N + 6) + (gx + 3)] = oi;
     }
     return top;
   };
@@ -22996,7 +23022,13 @@ function mazeApplyLayout(mz, theme) {
         dummy.rotation.set((hh - 0.5) * 0.12, hh * TAU * 3.0, (hh - 0.5) * 0.12);
         dummy.scale.set(s * (0.95 + hh * 0.12), s * ky, s * (0.95 + (1 - hh) * 0.12)); dummy.updateMatrix();
         const br = 0.78 + hh * 0.20;
+        const cIdx = buckets[v].length;
         buckets[v].push({ m: dummy.matrix.clone(), color: col.setRGB(br, br, br).clone() });
+        // 모따기 바위도 부모 벽 타일과 함께 반투명 전환되도록 기록
+        {
+          const wi2 = mz.wallIdxAt[(gz + 1) * (N + 2) + (gx + 1)];
+          if (wi2 >= 0 && mz.wallTiles[wi2]) (mz.wallTiles[wi2].chamfers || (mz.wallTiles[wi2].chamfers = [])).push({ v: v, i: cIdx, mx: dummy.matrix.clone() });
+        }
       }
     }
   }
@@ -23141,7 +23173,10 @@ function mazeThemeApply(theme) {
   A.bossRuneMat.color.copy(acc).lerp(new THREE.Color(0xff5a4a), 0.4);
 }
 
-/* ---------- 시야 가림 절벽 투명화 (카메라~영웅 선분 가로막는 절벽 타일 → 반투명 쌍둥이로 이전) ---------- */
+/* ---------- 시야 가림 절벽 투명화 (카메라~영웅 선분 가로막는 절벽 타일 → 반투명 쌍둥이로 이전) ----------
+   2026-12-25 카메라 거리 고정(최대 22m) — 카메라가 미궁 그리드 밖(바깥 봉인벽 1~3겹)까지 갈 수 있으므로
+   interior 벽(near/back) + 바깥 3겹 봉인벽(outer) + 모따기 바위(chamfer)를 카메라→영웅 선분이 지나는 대로 전부 반투명 전환한다.
+   시선 좌우 0.36타일 여유까지 포함해 바위가 선로 옆으로 삐져나와도 가리지 않게 한다. */
 function mazeUpdateFade() {
   if (!mazeActive()) return;
   const mz = G.lairMaze; if (!mz || !mz.wallTiles || !mz.wallTiles.length) return;
@@ -23150,30 +23185,48 @@ function mazeUpdateFade() {
   const cx = cam.position.x, cz = cam.position.z, hx = h.pos.x, hz = h.pos.z;
   const N = mz.n, T = mz.T, ox = mz.ox, oz = mz.oz;
   const dist = Math.hypot(hx - cx, hz - cz);
-  const steps = Math.max(3, Math.ceil(dist / 1.0));
-  const want = [];
+  const steps = Math.max(3, Math.ceil(dist / 0.9));
+  const wMark = new Uint8Array(mz.wallTiles.length);
+  const oLen = mz.outerTiles ? mz.outerTiles.length : 0;
+  const oMark = new Uint8Array(oLen);
+  let wCount = 0, oCount = 0;
   const addTile = (gx, gz) => {
-    if (gx < -1 || gz < -1 || gx > N || gz > N) return;
-    const wi = mz.wallIdxAt[(gz + 1) * (N + 2) + (gx + 1)];
-    if (wi >= 0 && want.indexOf(wi) < 0) want.push(wi);
+    if (gx >= -1 && gz >= -1 && gx <= N && gz <= N) {
+      const wi = mz.wallIdxAt[(gz + 1) * (N + 2) + (gx + 1)];
+      if (wi >= 0 && !wMark[wi]) { wMark[wi] = 1; wCount++; }
+    }
+    if (mz.outerIdxAt && gx >= -3 && gz >= -3 && gx <= N + 2 && gz <= N + 2) {
+      const oi = mz.outerIdxAt[(gz + 3) * (N + 6) + (gx + 3)];
+      if (oi >= 0 && !oMark[oi]) { oMark[oi] = 1; oCount++; }
+    }
   };
-  // 카메라가 벽 타일 안에 들어간 경우도 포함
-  addTile(Math.floor((cx - ox) / T), Math.floor((cz - oz) / T));
+  const dirx = hx - cx, dirz = hz - cz, dl = Math.hypot(dirx, dirz) || 1;
+  const perpX = dirz / dl * T * 0.36, perpZ = -dirx / dl * T * 0.36;
+  const addAt = (px, pz) => {
+    addTile(Math.floor((px - ox) / T), Math.floor((pz - oz) / T));
+    addTile(Math.floor((px + perpX - ox) / T), Math.floor((pz + perpZ - oz) / T));
+    addTile(Math.floor((px - perpX - ox) / T), Math.floor((pz - perpZ - oz) / T));
+  };
+  addAt(cx, cz);
+  addAt(hx, hz);
   for (let s = 1; s < steps; s++) {
     const t = s / steps;
-    addTile(Math.floor((cx + (hx - cx) * t - ox) / T), Math.floor((cz + (hz - cz) * t - oz) / T));
+    addAt(cx + (hx - cx) * t, cz + (hz - cz) * t);
   }
-  const key = want.slice().sort((a, b) => a - b).join(',');
-  if (key === mz._fadeKey) return;
-  mz._fadeKey = key; mz._faded = want.length;
   const wo = R.cliff, wf = R.cliffFade;
   const wt = mz.wallTiles;
-  // 추적 타일만 opaque/fade 전환 (near + back 모두) — 벽에 딸린 봉우리·장식도 같이 숨긴다
+  const prevW = mz._prevW, prevO = mz._prevO;
+  const first = !prevW || prevW.length !== wMark.length || !prevO || prevO.length !== oMark.length;
+  let any = first;
+  const setPair = (v, i, mx, on) => { if (on) { wo[v].setMatrixAt(i, MAZE_HIDDEN_M4); wf[v].setMatrixAt(i, mx); } else { wo[v].setMatrixAt(i, mx); wf[v].setMatrixAt(i, MAZE_HIDDEN_M4); } };
+  // 이전 프레임 마스크와 달라진 타일만 전환 (변경분만 기록)
   for (let i = 0; i < wt.length; i++) {
     const w = wt[i];
-    const on = want.indexOf(i) >= 0;
-    if (on) { wo[w.v].setMatrixAt(w.i, MAZE_HIDDEN_M4); wf[w.v].setMatrixAt(w.i, w.mx); }
-    else { wo[w.v].setMatrixAt(w.i, w.mx); wf[w.v].setMatrixAt(w.i, MAZE_HIDDEN_M4); }
+    const on = wMark[i] === 1, was = first ? false : prevW[i] === 1;
+    if (!first && on === was) continue;
+    any = true;
+    setPair(w.v, w.i, w.mx, on);
+    if (w.chamfers && w.chamfers.length) for (let k = 0; k < w.chamfers.length; k++) { const c = w.chamfers[k]; setPair(c.v, c.i, c.mx, on); }
     if (w.hide && w.hide.length) {
       for (let k = 0; k < w.hide.length; k++) {
         const hd = w.hide[k]; const mesh = hd.k === 'cap' ? R.caps[hd.v] : R.decor[hd.v];
@@ -23181,7 +23234,17 @@ function mazeUpdateFade() {
       }
     }
   }
-  for (let v = 0; v < wo.length; v++) { wo[v].instanceMatrix.needsUpdate = true; wf[v].instanceMatrix.needsUpdate = true; }
+  const ot = mz.outerTiles || [];
+  for (let i = 0; i < ot.length; i++) {
+    const o = ot[i];
+    const on = oMark[i] === 1, was = first ? false : prevO[i] === 1;
+    if (!first && on === was) continue;
+    any = true;
+    setPair(o.v, o.i, o.mx, on);
+  }
+  mz._prevW = wMark; mz._prevO = oMark;
+  mz._faded = wCount + oCount;
+  if (any) for (let v = 0; v < wo.length; v++) { wo[v].instanceMatrix.needsUpdate = true; wf[v].instanceMatrix.needsUpdate = true; }
 }
 
 /* ==========================================================================
@@ -23378,6 +23441,7 @@ function lairMazeBuild(run) {
   mz.run = run;
   G.lairMaze = mz;
   MAZE_N = mz.n; MAZE_TILE = mz.T; MAZE_HALF = mz.half;
+  try { if (typeof applyRegionVisibility === 'function') applyRegionVisibility(); } catch (eV) {}   // 미로 소굴에서는 필드월드(1지역 포함) 숨김
   if (typeof LAIR_RUN !== 'undefined' && LAIR_RUN.last) LAIR_RUN.last.mazeSig = mz.sig;
   const g = mazeGroup();
   if (!g) { G.lairMaze = null; return null; }
@@ -23661,13 +23725,56 @@ function mazeDrawMinimap(ctx, c, k, SZ, h) {
     let lx = px + side * (7.6 + 5 + tw / 2) * 0.82, ly = py - 12 - th2 / 2 - 4;
     if (outView) { lx = px - pdx / pd * 26; ly = py - pdy / pd * 26; }
     // 원 밖으로 안 나가게 균등 크램프 + 하단 변이 배지 영역은 비워둔다
-    const dxl = lx - c, dyl = ly - c;
-    if (Math.hypot(dxl, dyl) > SZ / 2 - 30) {
-      const dl = Math.hypot(dxl, dyl) || 1;
-      lx = c + dxl / dl * (SZ / 2 - 30); ly = c + dyl / dl * (SZ / 2 - 30);
+    const clampInCircle = () => {
+      const dxl = lx - c, dyl = ly - c;
+      if (Math.hypot(dxl, dyl) > SZ / 2 - 30) {
+        const dl = Math.hypot(dxl, dyl) || 1;
+        lx = c + dxl / dl * (SZ / 2 - 30); ly = c + dyl / dl * (SZ / 2 - 30);
+      }
+      lx = clamp(lx, c - (SZ / 2 - tw / 2 - 6), c + (SZ / 2 - tw / 2 - 6));
+      ly = clamp(ly, 22, c + 42);
+    };
+    clampInCircle();
+    // 2026-12-25 "탈출구 글씨 박스가 138m 거리 배지와 겹침" — 캔버스 안 HUD 배지(거리·N·장소)의 실제 화면 위치를 읽어
+    //   겹치면 배지 옆·아래·아이콘 반대편 순으로 피해 배치한다(미니맵 크기가 바뀌어도 자동 대응).
+    {
+      const avoid = [];
+      try {
+        const cvEl = document.querySelector('#minimap');
+        if (cvEl && cvEl.getBoundingClientRect) {
+          const cr0 = cvEl.getBoundingClientRect();
+          if (cr0.width > 0) {
+            const sc0 = SZ / cr0.width, mmBox = cvEl.closest ? cvEl.closest('.minimap') : null;
+            const els = mmBox ? mmBox.querySelectorAll('.mm-range, .mm-n, .mm-place') : [];
+            for (let i = 0; i < els.length; i++) {
+              const b = els[i].getBoundingClientRect();
+              if (b.width <= 0 || b.height <= 0) continue;
+              avoid.push({ x0: (b.left - cr0.left) * sc0 - 6, y0: (b.top - cr0.top) * sc0 - 6, x1: (b.right - cr0.left) * sc0 + 6, y1: (b.bottom - cr0.top) * sc0 + 6 });
+            }
+          }
+        }
+      } catch (e0) {}
+      const hitsAvoid = (x, y) => {
+        for (let i = 0; i < avoid.length; i++) {
+          const r = avoid[i];
+          if (!(x + tw / 2 < r.x0 || x - tw / 2 > r.x1 || y + th2 / 2 < r.y0 || y - th2 / 2 > r.y1)) return r;
+        }
+        return null;
+      };
+      let hit0 = hitsAvoid(lx, ly);
+      if (hit0) {
+        const cands = [
+          [hit0.x0 - tw / 2 - 5, ly], [hit0.x1 + tw / 2 + 5, ly],
+          [lx, hit0.y1 + th2 / 2 + 5], [lx, hit0.y0 - th2 / 2 - 5],
+          [px + (side > 0 ? 1 : -1) * (7.6 + 5 + tw / 2) * 0.82, py + 12 + th2 / 2 + 4],
+        ];
+        for (let k = 0; k < cands.length && hit0; k++) {
+          lx = cands[k][0]; ly = cands[k][1]; clampInCircle();
+          hit0 = hitsAvoid(lx, ly);
+        }
+        if (hit0) { ly = clamp(hit0.y1 + th2 / 2 + 5, 22, c + 42); clampInCircle(); }
+      }
     }
-    lx = clamp(lx, c - (SZ / 2 - tw / 2 - 6), c + (SZ / 2 - tw / 2 - 6));
-    ly = clamp(ly, 22, c + 42);
     ctx.fillStyle = 'rgba(4,12,22,.86)';
     _mazeRoundRect(ctx, lx - tw / 2, ly - th2 / 2, tw, th2, 6); ctx.fill();
     ctx.strokeStyle = 'rgba(120,205,255,.85)'; ctx.lineWidth = 1.3; ctx.stroke();
@@ -28502,9 +28609,11 @@ function buildRiggedMob(vis, worldScale, tint, opt) {
      (envMaterials(1).rock · 인스턴스 컬러 프로그램)을 그대로 재사용한다. PointLight 추가 0 · 그림자 0.
    · 그림: 합성 실루엣(몸통+머리+팔) — 원거리에서 무리 수가 눈에 보이도록 하는 최소 표현(근접하면 진짜 리깅 모델로 교체).
    ========================================================================== */
-const MOB_PROXY_MAX = 28;
-const MOB_PROXY_MAX_LOW = 16;
-const MOB_PROXY_D_MID = 24, MOB_PROXY_D_LOW = 20;
+/* 2026-12-25 "몹 너무 많이 어그로 끌면 멈추고 사라져"(15519) — 리깅 상한(12/8) 밖 몹이 아예 사라지지 않도록
+   프록시 실루엣 용량·표시거리를 확대(보통 160마리·46m / 절전 96마리·34m). 인스턴스 1개·기존 재질 재사용 → 새 셰이더 0 */
+const MOB_PROXY_MAX = 200;
+const MOB_PROXY_MAX_LOW = 120;
+const MOB_PROXY_D_MID = 46, MOB_PROXY_D_LOW = 34;
 let _mobProxyInst = null;
 function _buildMobProxyGeo() {
   // 파츠 지오메트리를 하나로 합친다 (비인덱스 · position/normal/uv)
@@ -28559,20 +28668,24 @@ const _mobProxyDummy = { pos: null, rot: null, scl: null };
 function updateMobProxy(reg, hero, gfx) {
   const inst = _mobProxyInst || ensureMobProxy();
   if (!inst) return 0;
-  if (!hero || G.zone === 'lair' || !G.enemies) { if (inst.count) inst.count = 0; return 0; }
+  if (!hero || !G.enemies) { if (inst.count) inst.count = 0; return 0; }
+  const inLair = G.zone === 'lair';
   const maxD = gfx === 'low' ? MOB_PROXY_D_LOW : MOB_PROXY_D_MID;
   const cap = gfx === 'low' ? MOB_PROXY_MAX_LOW : MOB_PROXY_MAX;
   const maxD2 = maxD * maxD;
   const hx = hero.pos.x, hz = hero.pos.z;
   const list = _mobProxyList; list.length = 0;
   for (const e of G.enemies) {
-    if (e.dead || e.isLair || (e.region || 1) !== reg || e.built) continue;
+    if (e.dead || e.built) continue;
+    if (inLair) { if (!e.isLair || !e.active || (e.lairId && e.lairId !== (G.lairId || 'lair_grom'))) continue; }
+    else { if (e.isLair || (e.region || 1) !== reg) continue; }
     if (e.isBoss || e.isChampion) continue;   // 2026-12-24 보스·정예는 항상 리깅 .glb 우선 배정(상한 밖이어도 프록시 고깔을 보여주지 않는다)
     const dx = e.pos.x - hx, dz = e.pos.z - hz; const d2 = dx * dx + dz * dz;
     if (d2 > maxD2) continue;
     list.push({ e: e, d2: d2 });
   }
-  list.sort((a, b) => a.d2 - b.d2);
+  // 어그로가 걸린(추격·공격 중) 몹을 먼저 배정 — 상한을 넘겨도 절대 사라지지 않게
+  list.sort((a, b) => (a.e.aggro === b.e.aggro) ? (a.d2 - b.d2) : (a.e.aggro ? -1 : 1));
   const n = Math.min(cap, list.length);
   const M = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), sc = new THREE.Vector3(), p = new THREE.Vector3(), col = new THREE.Color();
   for (let i = 0; i < n; i++) {
@@ -28585,7 +28698,7 @@ function updateMobProxy(reg, hero, gfx) {
     M.compose(p, q, sc);
     inst.setMatrixAt(i, M);
     if (e.visTint) col.copy(e.visTint); else col.setHex(0x9a9a9a);
-    col.multiplyScalar(s > 1.8 ? 0.72 : 0.8);   // 어둡게 — 먼 배경 실루엣 느낌(희게 떠 보이지 않게)
+    col.multiplyScalar(s > 1.8 ? 0.82 : 0.90);   // 살짝 어둡게 — 배경 실루엣 느낌(희게 떠 보이지 않게)
     inst.setColorAt(i, col);
   }
   inst.count = n;
@@ -29719,7 +29832,7 @@ function ensureEnemyModel(e) {
   e.ownGeo = !!built.isProc;   // 절차 폴백 모델만 지오메트리를 단독 소유(해제 시 dispose) — GLB 리깅 모델은 지오메트리 공유
   e.root.add(e.model);
   if (e.dead) { e.model.visible = false; return; }
-  setEnemyAct(e, 'idle', e.acts.idle, 1);
+  setEnemyAct(e, 'idle', eAct(e, 'idle'), 1);
 }
 
 /* 원경/타지역으로 멀어진 몹의 리깅 모델을 해제 — 뼈대·씬 노드·복제 머티리얼을 반납해 GPU 버퍼·스킨 유니폼 폭주를 막는다.
@@ -30171,7 +30284,7 @@ function applyDamage(e, o) {
   amount = Math.max(1, amount);
   e.hp = Math.max(0, e.hp - amount);
   e.flash = 0.11;
-  e.stagger = Math.max(e.stagger, (crit ? 0.24 : 0.15) * (e.isChampion ? 0.35 : (e.isBoss ? 0.22 : 1)));
+  if (!o.dot) e.stagger = Math.max(e.stagger, (crit ? 0.24 : 0.15) * (e.isChampion ? 0.35 : (e.isBoss ? 0.22 : 1)));   // DoT 틱은 경직 없음(때리며 몰살해도 몹이 계속 움직이게)
   /* ---------- 넉백 (2026-12-23 "애들이 팅겨나가" — 대폭 축소 + 구맵 경계 버그 수정) ----------
      · kbPow <= 0 (DoT 틱 등)이면 kb 상태를 아예 건드리지 않음(진행 중 넉백 유지)
      · 1.8 초과 스킬 kbPow(2~9.5)는 ×0.30 → 최대 1.8 로 완화 (일반 몹 실효 0.9~1.8)
@@ -30370,7 +30483,7 @@ function respawnEnemy(e) {
   if (e.aura) e.aura.visible = true;
   e.label.style.display = '';
   updateEnemyBar(e);
-  if (e.built) setEnemyAct(e, 'idle', e.acts.idle, 1);
+  if (e.built) setEnemyAct(e, 'idle', eAct(e, 'idle'), 1);
 }
 
 /* ---------- 2026-12-23 필드 몹 영구 처치(S.deadEnemies) · [🔄 지역 다시 도전] ----------
@@ -30441,7 +30554,7 @@ function reviveFieldEnemies(region) {
     const cur = (G.zone === 'field') && ((G.region || 1) === region);
     e.root.visible = cur && !!e.built;
     e.label.style.display = cur ? '' : 'none';
-    if (e.built) setEnemyAct(e, 'idle', e.acts.idle, 1);
+    if (e.built) setEnemyAct(e, 'idle', eAct(e, 'idle'), 1);
     updateEnemyBar(e);
     n++;
   }
@@ -30480,7 +30593,7 @@ function resetAllEnemies(reason) {
     if (e.aura) e.aura.visible = true; if (e.auraDark) e.auraDark.visible = true; if (e.bossGlow) e.bossGlow.visible = true;
     if (e.curActAction) e.curActAction.stop();
     e.curActAction = null; e.curAct = null;
-    if (e.built) setEnemyAct(e, 'idle', e.acts.idle, 1);
+    if (e.built) setEnemyAct(e, 'idle', eAct(e, 'idle'), 1);
     updateEnemyBar(e);
     if (e.isLair) { e.active = (G.zone === 'lair' && (!e.lairId || e.lairId === G.lairId)); e.root.visible = e.active; e.label.style.display = e.active ? '' : 'none'; }
     else { const inReg = (e.region || 1) === (G.region || 1); e.root.visible = inReg; e.label.style.display = inReg ? '' : 'none'; }
@@ -30522,7 +30635,17 @@ function enterLair(lairId) {
         // 2026-12-23 — 돌벽 미로형 랜덤 던전 빌드(입장마다 새 구조) → 방/복도 기반 스폰 · 영웅은 입구 방 중앙에 스폰
         let _mz = null;
         if (typeof lairMazeBuild === 'function') { try { _mz = lairMazeBuild(_run); } catch (errM) { try { G.errors.push('maze: ' + (errM && errM.message || errM)); } catch (_eM) {} _mz = null; } }
-        if (_mz && _mz.entry) { h.pos.set(_mz.entry.x, 0, _mz.entry.z); h.heading = Math.PI; h.targetHeading = Math.PI; G.cam.yaw = 0; G.cam.snap = true; h.root.position.copy(h.pos); }
+        if (_mz && _mz.entry) {
+          // 2026-12-25 "소굴 입구 들어가면 입구 등지고 입장하게" — 탈출구(입구 포탈)를 등에 두고 첫 통로(mz.dir) 방향을 정면으로 바라보며 스폰
+          h.pos.set(_mz.entry.x, 0, _mz.entry.z);
+          const _d = _mz.dir || { x: 0, z: -1 };
+          const _face = Math.atan2(_d.x, _d.z);
+          h.heading = _face; h.targetHeading = _face;
+          G.cam.yaw = Math.atan2(-_d.x, -_d.z);   // 카메라는 영웅 뒤 → 시야·후광·미니맵 시야콘이 첫 통로를 정면으로 본다
+          G.cam.snap = true;
+          h.root.position.copy(h.pos);
+          if (h.vis) h.vis.rotation.y = h.heading;
+        }
         lairSpawnRun(_run);
         if (typeof lairThemeApply === 'function') lairThemeApply(_run.theme);
       } else if (typeof lairMazeHide === 'function') lairMazeHide();
@@ -30537,7 +30660,7 @@ function enterLair(lairId) {
     if (e.aura) e.aura.visible = true;
     e.label.style.display = ''; e.cooldown = rand(0.8, 1.8);
     e.heading = Math.atan2(h.pos.x - e.home.x, h.pos.z - e.home.z);
-    if (e.built) setEnemyAct(e, 'idle', e.acts.idle, 1); updateEnemyBar(e);
+    if (e.built) setEnemyAct(e, 'idle', eAct(e, 'idle'), 1); updateEnemyBar(e);
   }
   if (_L && _L.rift) { G.riftFloor = 1; G.riftCleared = false; G.riftT = 0; spawnRiftFloor(1); showBanner('무한 균열 1층 — 끝없이 강해지는 적을 처치하라 (소굴 나가기로 퇴장)', 2600); }
   else if (G.lairRun) {
@@ -30643,6 +30766,9 @@ function enemyShootArrow(e, heroPos) {
   });
 }
 
+/* 리깅 모델(e.acts)이 없는 몹도 같은 AI 코드를 안전하게 돌리기 위한 널-세이프 액션 조회 */
+function eAct(e, name) { return (e && e.acts) ? e.acts[name] : null; }
+
 /* ---------- 몬스터 AI 업데이트 ---------- */
 function updateEnemies(dt) {
   const h = G.hero;
@@ -30662,11 +30788,13 @@ function updateEnemies(dt) {
     const buildD = Math.max(12, releaseD - 1);   // 부착 상한은 해제 거리보다 1m 짧게 (경계에서 매 프레임 해제/재부착 깜빡임 방지)
     const riggedCap = gfx === 'low' ? MOB_MAX_RIGGED_LOW : MOB_MAX_RIGGED;
     let riggedActive = 0; const cands = []; const rigNormals = [];
+    const sepPool = [];
     for (const e of G.enemies) {
       if (e.isLair) { if (!e.active || (e.lairId && e.lairId !== (G.lairId || 'lair_grom'))) { if (e.built) releaseEnemyModel(e); continue; } }
       else if ((e.region || 1) !== regNow) { if (e.built) releaseEnemyModel(e); continue; }
       // 시체 리깅 모델 반납 — 쓰러진 지 3초 뒤 지면에 묻혀 안 보이는 시체가 리깅 슬롯(12/8)을 차지해 산 몹이 프록시로 밀리지 않게
       if (e.dead && e.built && (e.deadT || 0) > 3.0) { releaseEnemyModel(e); continue; }
+      if (!e.dead) sepPool.push(e);
       const d = Math.hypot(e.pos.x - h.pos.x, e.pos.z - h.pos.z);
       if (e.built && (e.rigged || e.isDpGob)) {
         riggedActive++;
@@ -30695,8 +30823,7 @@ function updateEnemies(dt) {
       }
     }
     G._riggedActive = riggedActive;
-    // 리깅 상한 밖의 가까운 몹은 저비용 프록시 실루엣으로 표시 (아예 안 보이는 일 방지 · 새 셰이더 0 · 보스·정예 제외)
-    try { if (typeof updateMobProxy === 'function') updateMobProxy(regNow, h, gfx); } catch (err) {}
+    G._sepPool = sepPool;
   }
 
   for (const e of G.enemies) {
@@ -30735,62 +30862,22 @@ function updateEnemies(dt) {
     }
 
     // ----- 2026-12-25 거리 리쉬(60m+ 이탈 시 풀피 초기화·집으로 귀환) 제거 — 한 번 걸린 어그로는 필드 끝까지 끌고 다니는 몰이사냥(안전구역·구역 이동·사망만 예외) -----
-    // ----- 원경 컬링 (그래픽 모드별 draw distance 밖: 렌더/애니 생략) -----
+    // ----- 2026-12-25 "몹 너무 많이 어그로 끌면 멈추고 사라져"(15519) — 모델 부착과 AI 를 완전히 분리 -----
+    //   · 리깅 상한(MOB_MAX_RIGGED) 밖이라 모델이 없는 몹(!e.built)도 표시만 저비용 프록시로 대체하고,
+    //     추격·공격·분리·경계 AI 는 모델 유무·거리·상한과 무관하게 전부 실행한다(예전엔 !e.built 몹이 최소 이동만 하다 제자리에 굳었다).
+    //   · 모델이 붙은 몹은 실제 해제 거리(releaseD)까지 그대로 보여준다(28~34m 반투명 소실 구간 제거).
     const cullD = (G.perf && G.perf.cullDist) || 32;
-    // 모델 부착은 위 프리패스에서 거리순·예산·상한 내에서만 처리된다 (원경 몹은 모델을 아예 생성하지 않아 메모리 절약)
-    if (!e.built) {
-      if (e.root.visible) e.root.visible = false;
-      if (e.label.style.display !== 'none') e.label.style.display = 'none';
-      // 2026-12-25 몰이사냥: 리깅 모델이 반납된(=멀리 떨어진) 어그로 몹도 추격을 멈추지 않는다 — 모델·애니메이션 없이 최소 이동만 갱신(가까워지면 재부착)
-      //   예외는 그대로: 마을 안전구역 진입 · 영웅 사망 → 어그로 해제(집으로 귀환)
-      if (e.aggro && (inSafe || heroDead)) {
-        e.aggro = false; e.state = 'return'; e.chargeT = 0;
-        if (inSafe && !G._toastLeashT) { G._toastLeashT = 4; toast('오크가 어그로를 풀고 돌아갑니다 · 체력 유지'); SFX.safe(); }
-      }
-      if (e.aggro && !heroDead && !inSafe && e.state !== 'return' && e.state !== 'idle') {
-        if (e.state === 'attack') { e.state = 'chase'; }
-        if (e.cooldown > 0) e.cooldown -= dt;
-        if (e.stagger > 0) e.stagger -= dt;
-        if (e.slowT > 0) e.slowT -= dt;
-        e.kbT = e.kbDur;
-        const mddx = h.pos.x - e.pos.x, mddz = h.pos.z - e.pos.z, mdist = Math.hypot(mddx, mddz) || 0.001;
-        const mspd = e.speed * (e.slowT > 0 ? 0.5 : 1);
-        const mreach = e.def.ranged ? e.atkRange : e.atkRange * 0.85;
-        if (e.stagger <= 0 && mdist > mreach) {
-          e.pos.x += (mddx / mdist) * mspd * dt; e.pos.z += (mddz / mdist) * mspd * dt;
-        }
-        e.heading = Math.atan2(mddx, mddz);
-        if (G.zone === 'lair' && e.isLair) {
-          if (typeof mazeResolve === 'function' && G.lairMaze && (G.lairId || 'lair_grom') !== 'rift') {
-            const q = mazeResolve(e.pos.x, e.pos.z, Math.max(0.35, (e.radius || 0.6) * 0.85)); e.pos.x = q.x; e.pos.z = q.z;
-          } else {
-            const ax = e.pos.x - ARENA.x, az = e.pos.z - ARENA.z, ad = Math.hypot(ax, az);
-            if (ad > ARENA.r - 1.8) { e.pos.x = ARENA.x + ax / ad * (ARENA.r - 1.8); e.pos.z = ARENA.z + az / ad * (ARENA.r - 1.8); }
-          }
-        } else {
-          if ((e.region || 1) >= 2) { e.pos.x = clamp(e.pos.x, -ENEMY_BOUND_R.half, ENEMY_BOUND_R.half); e.pos.z = clamp(e.pos.z, ENEMY_BOUND_R.north, ENEMY_BOUND_R.south); }
-          else { e.pos.x = clamp(e.pos.x, -ENEMY_BOUND_R1.half, ENEMY_BOUND_R1.half); e.pos.z = clamp(e.pos.z, ENEMY_BOUND_R1.north, FENCE_Z - 1.0); }
-        }
-        e.pos.y = regionGroundY(e.region || 1, e.pos.x, e.pos.z);
-        e.root.position.copy(e.pos); e.root.rotation.y = e.heading;
-      } else if (e.state === 'return' && e.aggro === false) {
-        // 모델이 없는 귀환 몹도 집까지는 부드럽게 걸어간다(안전구역·구역 이동 뒤)
-        const hx = e.home.x - e.pos.x, hz = e.home.z - e.pos.z, hd = Math.hypot(hx, hz) || 0.001;
-        if (hd > 0.35) { e.pos.x += (hx / hd) * 2.5 * dt; e.pos.z += (hz / hd) * 2.5 * dt; e.heading = Math.atan2(hx, hz); }
-        else e.state = 'idle';
-        if ((e.region || 1) >= 2) { e.pos.x = clamp(e.pos.x, -ENEMY_BOUND_R.half, ENEMY_BOUND_R.half); e.pos.z = clamp(e.pos.z, ENEMY_BOUND_R.north, ENEMY_BOUND_R.south); }
-        else { e.pos.x = clamp(e.pos.x, -ENEMY_BOUND_R1.half, ENEMY_BOUND_R1.half); e.pos.z = clamp(e.pos.z, ENEMY_BOUND_R1.north, FENCE_Z - 1.0); }
-        e.pos.y = regionGroundY(e.region || 1, e.pos.x, e.pos.z);
-        e.root.position.copy(e.pos); e.root.rotation.y = e.heading;
-      }
-      continue;
+    const releaseD = ((G.perf && G.perf.gfx) === 'low') ? 26 : 34;
+    if (!e.built) { if (e.root.visible) e.root.visible = false; }
+    else {
+      const near = dHero < releaseD + 0.5;
+      if (e.root.visible !== near) e.root.visible = near;
+      if (!near && e.label.style.display !== 'none') e.label.style.display = 'none';
     }
-    const near = dHero < cullD;
-    if (e.root.visible !== near) e.root.visible = near;
-    if (!near) {
-      if (e.label.style.display !== 'none') e.label.style.display = 'none';
-      // 2026-12-25 몰이사냥: 어그로가 걸린 몹은 컬링 거리 밖이어도 시야에서만 숨기고 추격 AI는 계속 갱신(떨어져도 끝까지 따라온다)
-      if (!e.aggro && e.state !== 'return') continue;
+    // 멀리 있는 비어그로 대기 몹만 AI 생략(어그로 반경 밖) — 어그로·귀환 중인 몹은 거리와 무관하게 항상 갱신한다
+    if (!e.aggro && e.state !== 'return' && dHero > 30) {
+      if (!e.built && e.label.style.display !== 'none') e.label.style.display = 'none';
+      continue;
     }
     // ----- 원거리 저비용 처리(항상 활성): farLod(기본 28m) 밖 몬스터는 분리 연산·애니메이션을 1/3 프레임으로 완화 -----
     //   (퀘스트·타겟·근접 전투에는 전혀 영향 없음 — 28m 밖은 어그로/타겟 범위 밖)
@@ -30850,7 +30937,7 @@ function updateEnemies(dt) {
     }
 
     if (e.state === 'idle') {
-      setEnemyAct(e, 'idle', e.acts.idle, 1);
+      setEnemyAct(e, 'idle', eAct(e, 'idle'), 1);
       if (dist < 18 && !heroDead) e.heading = angleLerp(e.heading, Math.atan2(ddx, ddz), 1 - Math.exp(-2.5 * dt));
       if (!heroDead && !inSafe && dist < e.aggroR && e.stagger <= 0) {
         // 미로형 소굴: 벽 너머로는 어그로하지 않음(타일 LOS 검사)
@@ -30864,29 +30951,29 @@ function updateEnemies(dt) {
         e.aggro = false; e.state = 'return'; e.chargeT = 0;
         if (inSafe && !G._toastLeashT) { G._toastLeashT = 4; toast('오크가 어그로를 풀고 돌아갑니다 · 체력 유지'); SFX.safe(); }
       } else if (e.stagger > 0) {
-        setEnemyAct(e, 'idle', e.acts.idle, 1);
+        setEnemyAct(e, 'idle', eAct(e, 'idle'), 1);
       } else if (e.def.ranged) {
         // ---- 원거리 몹 : 뒤로 물러나기(카이팅) 완전 제거(2026-12-24) ----
         //  · 사거리 밖(dist > atkRange)일 때만 앞으로 추격해 들어오고, 사거리 안이면 제자리에 서서(idle) 영웅을 바라보다
         //    쿨다운이 차는 즉시 화살/투사체를 쏜다. 영웅 반대 방향으로 물러나는 이동은 절대 하지 않는다.
         //  · 공격 쿨타임·사거리·데미지·넉백(kb)·분리(separation)는 기존 그대로.
         if (dist > e.atkRange) {
-          setEnemyAct(e, 'run', e.acts.run, mobRunTs(e) * 0.95);
+          setEnemyAct(e, 'run', eAct(e, 'run'), mobRunTs(e) * 0.95);
           if (e.kbT >= e.kbDur) { e.pos.x += (ddx / dist) * spd * dt; e.pos.z += (ddz / dist) * spd * dt; }
           e.heading = angleLerp(e.heading, Math.atan2(ddx, ddz), 1 - Math.exp(-8 * dt));
         } else {
           e.heading = angleLerp(e.heading, Math.atan2(ddx, ddz), 1 - Math.exp(-9 * dt));
           if (e.cooldown <= 0) {
             e.state = 'attack'; e.atkT = 0; e.atkHit = false;
-            setEnemyAct(e, 'attack', e.acts.attack, (e.rigged || e.isDpGob) ? mobAtkTs(e) : 1.6);
+            setEnemyAct(e, 'attack', eAct(e, 'attack'), (e.rigged || e.isDpGob) ? mobAtkTs(e) : 1.6);
           } else {
-            setEnemyAct(e, 'idle', e.acts.idle, 1);
+            setEnemyAct(e, 'idle', eAct(e, 'idle'), 1);
           }
         }
       } else if (e.def.charge && e.chargeT > 0) {
         // ---- 거대 늑대 돌진 ----
         e.chargeT -= dt;
-        setEnemyAct(e, 'run', e.acts.run, (e.rigged || e.isDpGob) ? mobRunTs(e) * 1.6 : 2.4);
+        setEnemyAct(e, 'run', eAct(e, 'run'), (e.rigged || e.isDpGob) ? mobRunTs(e) * 1.6 : 2.4);
         if (e.kbT >= e.kbDur) { e.pos.x += (ddx / dist) * spd * 2.15 * dt; e.pos.z += (ddz / dist) * spd * 2.15 * dt; }
         e.heading = angleLerp(e.heading, Math.atan2(ddx, ddz), 1 - Math.exp(-12 * dt));
         if (!e.chargeHit && dist < e.atkRange + 0.5) {
@@ -30894,9 +30981,9 @@ function updateEnemies(dt) {
           damageHero(e.dmg * rand(0.95, 1.15), e.pos);
           spawnSlashArc({ _geo: ARC_GEO.c1, tex: TEX.arc3, color: 0xff7a50, pos: [e.pos.x, e.pos.y + 0.8, e.pos.z], rotX: 0.1, rotY: e.heading, startAngle: 1.2, sweep: -0.9, scaleFrom: 0.3, scaleTo: 0.7, life: 0.22, bulge: 0.5, opacity: 0.6 });
         }
-        if (e.chargeT <= 0) { e.state = 'attack'; e.atkT = 0; e.atkHit = true; setEnemyAct(e, 'attack', e.acts.attack, (e.rigged || e.isDpGob) ? mobAtkTs(e) : 1.6); }
+        if (e.chargeT <= 0) { e.state = 'attack'; e.atkT = 0; e.atkHit = true; setEnemyAct(e, 'attack', eAct(e, 'attack'), (e.rigged || e.isDpGob) ? mobAtkTs(e) : 1.6); }
       } else {
-        setEnemyAct(e, 'run', e.acts.run, e.rigged || e.isDpGob ? mobRunTs(e) : 1.45);
+        setEnemyAct(e, 'run', eAct(e, 'run'), e.rigged || e.isDpGob ? mobRunTs(e) : 1.45);
         if (e.kbT >= e.kbDur) {
           e.pos.x += (ddx / dist) * spd * dt; e.pos.z += (ddz / dist) * spd * dt;
         }
@@ -30905,7 +30992,7 @@ function updateEnemies(dt) {
           e.chargeT = 0.5; e.chargeHit = false; e.cooldown = rand(2.6, 3.8);
         } else if (dist < e.atkRange + 0.2 && e.cooldown <= 0) {
           e.state = 'attack'; e.atkT = 0; e.atkHit = false;
-          setEnemyAct(e, 'attack', e.acts.attack, (e.rigged || e.isDpGob) ? mobAtkTs(e) : (e.def.model === 'orc' ? ORC_ATK_TIME : (e.atkDur / 0.64 + 1.0)));
+          setEnemyAct(e, 'attack', eAct(e, 'attack'), (e.rigged || e.isDpGob) ? mobAtkTs(e) : (e.def.model === 'orc' ? ORC_ATK_TIME : (e.atkDur / 0.64 + 1.0)));
           SFX.orcSwing();
           if (e.isChampion || e.isBoss) spawnSlashArc({ _geo: ARC_GEO.c1, tex: TEX.arc3, color: e.isBoss ? 0xff4a2a : 0xffc050, pos: [e.pos.x, e.pos.y + 0.9, e.pos.z], rotX: 0.1, rotY: e.heading, startAngle: 1.2, sweep: -0.9, scaleFrom: 0.3, scaleTo: 0.78, life: 0.24, bulge: 0.5, opacity: 0.65 });
           if (e.def.slam) { const p = new THREE.Vector3(e.pos.x, groundY(e.pos.x, e.pos.z) + 0.06, e.pos.z); spawnDecal({ tex: TEX.runeCircleRed, pos: p, size: (e.def.slamR || 3.6) * 2.2, life: 0.62, opacity: 0.8, spin: 1.4, hold: 0.5 }); }
@@ -30944,7 +31031,7 @@ function updateEnemies(dt) {
       }
       if (e.atkT >= e.atkDur) { e.state = 'chase'; e.cooldown = rand(e.atkCdMin, e.atkCdMax); }
     } else if (e.state === 'return') {
-      setEnemyAct(e, 'walk', e.acts.walk, e.rigged || e.isDpGob ? mobRunTs(e) * 0.85 : 1.5);
+      setEnemyAct(e, 'walk', eAct(e, 'walk'), e.rigged || e.isDpGob ? mobRunTs(e) * 0.85 : 1.5);
       if (distHome > 0.35) {
         e.pos.x += (homeDx / distHome) * 2.5 * dt; e.pos.z += (homeDz / distHome) * 2.5 * dt;
         e.heading = angleLerp(e.heading, Math.atan2(homeDx, homeDz), 1 - Math.exp(-8 * dt));
@@ -30955,7 +31042,8 @@ function updateEnemies(dt) {
     // separation between enemies (같은 지역·같은 존의 살아있는 적끼리 — 대기·추적·귀환·공격 중 모두 겹침 방지)
     // · 다른 지역 적은 좌표계만 같을 뿐 무관하므로 제외(이전엔 타 지역 적이 서로를 밀어내는 버그가 있었음)
     // · minD 박스 사전 컷으로 먼 적은 hypot 없이 즉시 스킵(성능 저하 없음) · farLod(28m 밖)는 1/3 프레임만 수행
-    if (!farLod) for (const o of G.enemies) {
+    const _pool = G._sepPool || G.enemies;
+    if (!farLod) for (const o of _pool) {
       if (o === e || o.dead) continue;
       if (o.isLair !== e.isLair) continue;
       if (e.isLair) { if (!o.active || o.lairId !== e.lairId) continue; }
@@ -31001,7 +31089,7 @@ function updateEnemies(dt) {
     // farLod(28m 밖)는 애니메이션(믹서/절차 IK·관절)을 1/3 프레임으로 완화 — 가까운 몬스터·전투는 매 프레임 그대로
     if (!farLod || lodFrame) {
       const adt = farLod ? dt * lodEvery : dt;
-      if (e.isProc) updateProcAnim(e, adt); else if (e.mixer) e.mixer.update(adt);
+      if (e.isProc && e.procAnim) updateProcAnim(e, adt); else if (e.mixer) e.mixer.update(adt);
     }
     if (e.aura) { e.aura.rotation.z = G.time * 0.6; e.aura.material.opacity = (e.isChampion ? 0.5 : 0.65) + 0.2 * Math.sin(G.time * 3 + e.id); }
     if (e.auraDark) { e.auraDark.rotation.z = -G.time * 0.42; e.auraDark.material.opacity = 0.82 + 0.12 * Math.sin(G.time * 2.4 + e.id); }
@@ -31014,6 +31102,8 @@ function updateEnemies(dt) {
     h.pos.x += h._sepX * k; h.pos.z += h._sepZ * k; h._sepX = 0; h._sepZ = 0;
     clampWorldPos(h.pos); h.root.position.copy(h.pos);
   }
+  // 리깅 상한 밖 몹의 저비용 프록시 갱신 (이번 프레임 추격·공격 이동을 반영 · 새 셰이더 0)
+  try { if (typeof updateMobProxy === 'function') updateMobProxy(G.region || 1, h, (G.perf && G.perf.gfx) || 'mid'); } catch (errP) {}
   updateEnemyLabels();
   if (typeof updateRift === 'function') updateRift(dt);
 }
@@ -33072,106 +33162,42 @@ function updateCamera(dt) {
   const tyRaw = h.pos.y + 1.50;
   cam.lookY = (cam.snap || cam.lookY === undefined) ? tyRaw : lerp(cam.lookY, tyRaw, 1 - Math.exp(-18 * dt));
   const ty = cam.lookY;
-  const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
-  const ox = Math.sin(cam.yaw) * cp * cam.dist, oz = Math.cos(cam.yaw) * cp * cam.dist;
-  const oy = sp * cam.dist + 0.32;
   if (G.shake.amp > 0.001) G.shake.amp *= Math.exp(-G.shake.decay * dt); else G.shake.amp = 0;
   const a = G.shake.amp;
   const sx = (Math.random() * 2 - 1) * a * 0.34, sy = (Math.random() * 2 - 1) * a * 0.28, sz = (Math.random() * 2 - 1) * a * 0.2;
-  let dx = h.pos.x + ox + sx, dy = Math.max(0.32, ty + oy + sy), dz = h.pos.z + oz + sz;
-  if (!isFinite(dx) || !isFinite(dy) || !isFinite(dz)) { dx = h.pos.x; dy = Math.max(0.32, h.pos.y + 2.4); dz = h.pos.z + 6; cam.snap = true; }
-  // 2026-12-25 소굴 미로 카메라 안전: 카메라가 통로 밖(벽 타일·모따기 바위)로 나가면 그 앞까지 당기고, 당겨질수록 자동으로 위에서 내려다보는 각도로 올린다
-  //   (15507 "22m에서 화면이 통째로 막힘" — 카메라가 벽 뒤/밖으로 절대 빠지지 않는다. 22m가 다 열리는 직선 복도에서는 원래 각도 그대로)
-  if (G.zone === 'lair' && typeof mazeActive === 'function' && mazeActive() && typeof mazeCameraLimit === 'function') {
-    const xzLen = Math.hypot(ox, oz) || 0.001;
-    const limRaw = mazeCameraLimit(h.pos.x, h.pos.z, ox, oz, xzLen);
-    if (cam._mazeLim === undefined || !isFinite(cam._mazeLim)) cam._mazeLim = limRaw;
-    const kk = limRaw < cam._mazeLim ? (1 - Math.exp(-22 * dt)) : (1 - Math.exp(-7 * dt));
-    cam._mazeLim = lerp(cam._mazeLim, limRaw, kk);
-    const lim = Math.min(xzLen, cam._mazeLim);
-    const k = clamp(lim / xzLen, 0.04, 1);
-    if (k < 0.999) {
-      dx = h.pos.x + ox * k; dz = h.pos.z + oz * k;
-      const tanP = (sp / Math.max(0.0001, cp)) + (1 - k) * 1.15;           // 당겨질수록 더 높이: 벽을 넘어 내려다보는 구도
-      dy = Math.max(0.5, ty + tanP * lim + 0.32);
+  /* ===== 2026-12-25 "소굴 바위쪽 카메라걸리면 확대되는거 · 카메라거리고정 · 다른곳도 마찬가지" (15521) =====
+     · 소굴 미로(벽 타일·모따기 바위)·필드 외곽 절벽·게이트·보스방 등 어디서도 카메라 거리(cam.dist)를 줄이거나 당기지 않는다 → 사용자 설정 거리(7.2~22m) 100% 고정.
+     · 카메라 위치 = 영웅 시선 중심(ty)에서 반지름 cam.dist 인 구면 위(방위 cam.yaw · 고도 cam.pitch).
+     · 그 자리가 지형/바위 밑으로 파고들거나 영웅→카메라 시선이 지형에 막히면, 거리를 줄이는 대신 '고도각'만 올려
+       같은 구면을 따라 위로 올라가 내려다본다(구면 반지름 = cam.dist 불변 → 실제 카메라~영웅 거리도 항상 고정).
+     · 영웅↔카메라 사이에 걸리는 나무·기둥·바위·외곽 절벽(occlUpdate)과 소굴 벽·바깥 봉인벽·모따기 바위(mazeUpdateFade)는
+       반투명/숨김 처리해 시야 가림 0·허공 뚫림 0을 유지한다. */
+  const yawUx = Math.sin(cam.yaw), yawUz = Math.cos(cam.yaw);
+  const hx0 = h.pos.x, hy0 = h.pos.y, hz0 = h.pos.z, camDist = cam.dist;
+  const groundClearAt = (elev) => {
+    const ce0 = Math.cos(elev), se0 = Math.sin(elev);
+    const px = hx0 + yawUx * ce0 * camDist, pz = hz0 + yawUz * ce0 * camDist, py = ty + se0 * camDist;
+    let need = (groundY(px, pz) + 0.55) - py;                 // 카메라 자체가 지형 밑으로 들어가지 않게
+    const ey = hy0 + 1.45;
+    for (let i = 1; i <= 6; i++) {                            // 영웅 눈높이 → 카메라 선분이 지형에 막히는지
+      const t = i / 7, qx = hx0 + (px - hx0) * t, qz = hz0 + (pz - hz0) * t, qy = ey + (py - ey) * t;
+      const g = groundY(qx, qz) + 0.45 - qy;
+      if (g > need) need = g;
     }
-  } else if (cam._mazeLim !== undefined) { cam._mazeLim = undefined; }
-  // 지형 관통 방지 — 카메라 거리(cam.dist/targetDist)는 건드리지 않고 높이만 부드럽게 보정
-  if (G.zone === 'lair') {
-    if (typeof mazeActive === 'function' && mazeActive()) {
-      // 미로형 소굴: 카메라를 미궁 그리드 안(가장자리 반타일 안쪽)으로만 제한 — 바깥 3겹 봉인벽 너머/허공은 절대 보지 못한다
-      const mzT = (G.lairMaze && G.lairMaze.T) || 8.4;
-      const lim = Math.max(4, MAZE_HALF - mzT * 0.75);
-      dx = clamp(dx, ARENA.x - lim, ARENA.x + lim);
-      dz = clamp(dz, ARENA.z - lim, ARENA.z + lim);
-    } else {
-      // 소굴 아레나: 카메라가 외벽 밖으로 나가 시야를 막지 않도록 아레나 안쪽으로 제한
-      const cdx = dx - ARENA.x, cdz = dz - ARENA.z, cd = Math.hypot(cdx, cdz), maxR = ARENA.r - 1.4;
-      if (cd > maxR) { dx = ARENA.x + cdx / cd * maxR; dz = ARENA.z + cdz / cd * maxR; }
-    }
-  } else {
-    // 2026-12-24 외곽 경계 카메라 클램프 — 카메라가 외곽 바위 절벽 안쪽/뒤로 파고들어 화면이 시커멓게 가려지는 일 방지
-    //   ① 실제 배치된 절벽 바위의 안쪽 침범선(ENV_BORDER_INFO[reg].cam) 안쪽으로만 허용 (기존 ±197.75 는 능선 바위 안쪽이었다)
-    //   ② 영웅→카메라 시선이 지형 능선에 막히면 카메라를 영웅 쪽으로 당김 (아래 sight clamp)
-    //   (북/남 게이트 통로 |x| <= 4.3 만 통로 밖까지 허용 → 게이트 아치를 통해 안쪽을 바라보는 시야 유지)
-    const reg = G.region || 1;
-    const bi = (typeof ENV_BORDER_INFO !== 'undefined' && ENV_BORDER_INFO[reg] && ENV_BORDER_INFO[reg].cam) ? ENV_BORDER_INFO[reg].cam : null;
-    const gateX = Math.abs(dx) <= 4.3;
-    if (reg >= 2) {
-      const bx = bi ? bi.x : (REGION_FIELD.half + 0.5);
-      dx = clamp(dx, -bx, bx);
-      const bn = bi ? bi.n : (REGION_FIELD.north + 0.9), bs = bi ? bi.s : (REGION_FIELD.south - 0.6);
-      dz = clamp(dz, gateX ? -307.5 : bn, gateX ? 47.5 : bs);
-    } else {
-      const bx = bi ? bi.x : (FIELD_HALF - 1.4);
-      dx = clamp(dx, -bx, bx);
-      dz = Math.max(dz, gateX ? -307.5 : (bi ? bi.n : FIELD_NORTH + 0.9));
-      if (Math.abs(dx) > 20.8) dz = Math.min(dz, Math.min(FENCE_Z - 0.4, bi ? bi.s : 1e9));   // 남쪽 울타리 양옆 바위벽 안쪽
-    }
+    return need;
+  };
+  let elevWant = clamp(cam.pitch, -0.15, 1.35);
+  if (groundClearAt(elevWant) > 0) {
+    const maxE = 1.26;                                        // 최대 고도 약 72° — 거리는 그대로 두고 위로만 올라간다
+    for (let k = 0; k < 16 && elevWant < maxE && groundClearAt(elevWant) > 0; k++) elevWant = Math.min(maxE, elevWant + 0.05);
   }
-  // 2026-12-24 지형 능선/경사 가림 방지 — 영웅 눈높이→카메라 후보 선분이 지형에 막히면 막히기 직전 지점으로 카메라를 당긴다
-  //   (맵 끝 능선 위에 앉은 카메라가 영웅을 등지고 먼 안개만 비추던 "지도끝 카메라 파고듦" 증상의 직접 대응)
-  {
-    const ex = h.pos.x, ey = h.pos.y + 1.5, ez = h.pos.z;
-    const camY = Math.max(dy, groundY(dx, dz) + 0.45);
-    const SEGN = 8;
-    let tHit = 1;
-    for (let i = 1; i < SEGN; i++) {
-      const t = i / SEGN;
-      const px2 = ex + (dx - ex) * t, pz2 = ez + (dz - ez) * t, py2 = ey + (camY - ey) * t;
-      if (py2 < groundY(px2, pz2) + 0.6) { tHit = Math.max(0.12, (i - 1) / SEGN); break; }
-    }
-    if (tHit < 1) { dx = ex + (dx - ex) * tHit; dz = ez + (dz - ez) * tHit; dy = ey + (camY - ey) * tHit; }
-  }
-  // 2026-12-24 카메라가 경사·바위(가림 오클루더) 안에 파고들면 영웅 쪽으로 빼낸다 (내부에서 보면 화면이 막힌다)
-  if (G.zone !== 'lair' && typeof OCCL !== 'undefined' && OCCL.byReg) {
-    const occArr = OCCL.byReg[G.region || 1];
-    if (occArr && occArr.length) {
-      const camY2 = Math.max(dy, groundY(dx, dz) + 0.45);
-      const insideAt = (px, py, pz) => {
-        for (let i = 0; i < occArr.length; i++) {
-          const o = occArr[i];
-          // 오클루더 반지름은 반투명 판정용(작게 잡음) — 바위 실제 반경(≈1.9×)까지 넓혀 카메라가 바위 안에 들어간 경우를 잡는다
-          const rr = o.r * 1.9 + 0.35; const ddx = px - o.x, ddz = pz - o.z;
-          if (ddx * ddx + ddz * ddz <= rr * rr && py >= o.y0 - 0.3 && py <= o.y1 + 0.6) return true;
-        }
-        return false;
-      };
-      if (insideAt(dx, camY2, dz)) {
-        const ex = h.pos.x, ez = h.pos.z, ey2 = h.pos.y + 1.5;
-        for (let k = 1; k <= 9; k++) {
-          const t = k < 9 ? (1 - k * 0.1) : 0.12;
-          const px = ex + (dx - ex) * t, pz = ez + (dz - ez) * t, py = ey2 + (camY2 - ey2) * t;
-          if (k === 9 || !insideAt(px, py, pz)) { dx = px; dz = pz; dy = py; break; }
-        }
-      }
-    }
-  }
-  const gy = groundY(dx, dz) + 0.45;
-  const liftWant = Math.max(0, gy - dy);
-  if (cam.snap) cam.lift = liftWant;
-  else cam.lift = lerp(cam.lift || 0, liftWant, 1 - Math.exp(-(liftWant > (cam.lift || 0) ? 11 : 5) * dt));
-  dy += cam.lift || 0;
+  if (cam._elev === undefined || !isFinite(cam._elev)) cam._elev = elevWant;
+  cam._elev = cam.snap ? elevWant : lerp(cam._elev, elevWant, 1 - Math.exp(-(elevWant > cam._elev ? 12 : 3.5) * dt));
+  const elev = cam._elev, ce = Math.cos(elev), se = Math.sin(elev);
+  const ox = yawUx * ce * camDist, oz = yawUz * ce * camDist;
+  let dx = hx0 + ox, dy = ty + se * camDist, dz = hz0 + oz;
+  if (!isFinite(dx) || !isFinite(dy) || !isFinite(dz)) { dx = hx0; dy = ty + se * camDist; dz = hz0 + oz; cam.snap = true; }
+  cam.lift = 0;                                               // 거리 고정 — 지형 보정은 lift(높이 미는 것) 대신 고도각(elev)이 맡는다
   if (cam.snap) { camera.position.set(dx, dy, dz); cam.snap = false; }
   else {
     const k = 1 - Math.exp(-16 * dt);
@@ -33555,7 +33581,16 @@ window.DFGLB = {
     if (dist !== undefined) { G.cam.targetDist = dist; G.cam.dist = dist; }
     G.cam.snap = true;
   },
-  camInfo() { return { pos: [+camera.position.x.toFixed(2), +camera.position.y.toFixed(2), +camera.position.z.toFixed(2)], yaw: +G.cam.yaw.toFixed(3), pitch: +G.cam.pitch.toFixed(3), dist: +G.cam.dist.toFixed(2), targetDist: +G.cam.targetDist.toFixed(2), lift: +(G.cam.lift || 0).toFixed(2), lookY: +(G.cam.lookY || 0).toFixed(2), hero: [+G.hero.pos.x.toFixed(2), +G.hero.pos.y.toFixed(2), +G.hero.pos.z.toFixed(2)] }; },
+  camInfo() {
+    const h = G.hero, cp = camera.position;
+    let dist3 = null, distHero = null;
+    if (h) {
+      const ly = h.pos.y + 1.5;
+      dist3 = +Math.sqrt((cp.x - h.pos.x) * (cp.x - h.pos.x) + (cp.y - ly) * (cp.y - ly) + (cp.z - h.pos.z) * (cp.z - h.pos.z)).toFixed(3);
+      distHero = +Math.sqrt((cp.x - h.pos.x) * (cp.x - h.pos.x) + (cp.y - h.pos.y) * (cp.y - h.pos.y) + (cp.z - h.pos.z) * (cp.z - h.pos.z)).toFixed(3);
+    }
+    return { pos: [+cp.x.toFixed(2), +cp.y.toFixed(2), +cp.z.toFixed(2)], yaw: +G.cam.yaw.toFixed(3), pitch: +G.cam.pitch.toFixed(3), elev: +(G.cam._elev === undefined ? G.cam.pitch : G.cam._elev).toFixed(3), dist: +G.cam.dist.toFixed(2), targetDist: +G.cam.targetDist.toFixed(2), lift: +(G.cam.lift || 0).toFixed(2), lookY: +(G.cam.lookY || 0).toFixed(2), dist3: dist3, distHero: distHero, hero: [+G.hero.pos.x.toFixed(2), +G.hero.pos.y.toFixed(2), +G.hero.pos.z.toFixed(2)] };
+  },
   noteCamDrag() { G.cam.dragT = G.time; return G.cam.dragT; },
   setTargetCam(on) { S.settings.targetCam = !!on; saveSoon(); refreshPanelIfOpen(); return S.settings.targetCam; },
   setCamSens(v) { if (['slow', 'normal', 'fast'].indexOf(v) >= 0) S.settings.camSens = v; saveSoon(); refreshPanelIfOpen(); return S.settings.camSens; },
