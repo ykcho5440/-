@@ -1104,7 +1104,7 @@ html,body{touch-action:none;overscroll-behavior:none}
       </div>
     </div>
     <div class="zoomer">
-      <button id="zoomOut">−</button><span id="zoomLabel">5.2m</span><button id="zoomIn">+</button>
+      <button id="zoomOut">−</button><span id="zoomLabel">15.0m</span><button id="zoomIn">+</button>
     </div>
     <div class="mini-icons">
       <button class="mi" title="카메라 리셋" id="camReset">⟲</button>
@@ -7543,8 +7543,8 @@ function groundY(x, z) {
   return regionGroundY(reg, x, z);
 }
 
-/* 카메라 거리 범위 — 게임 진입 기본값은 최대 거리(가장 넓게 내려다보는 시점) */
-const CAM_DIST_MIN = 2.6, CAM_DIST_MAX = 12.5, CAM_DIST_DEFAULT = CAM_DIST_MAX;
+/* 카메라 거리 범위 — 2026-12-25 최대 22m까지 멀리 내려다보는 시점, 기본(리셋) 거리는 15m */
+const CAM_DIST_MIN = 2.6, CAM_DIST_MAX = 22.0, CAM_DIST_DEFAULT = 15.0;
 const G = {
   ready: false,
   time: 0, dt: 0, frame: 0, fps: 60, timeScale: 1, hitstop: 0,
@@ -22549,7 +22549,7 @@ function mazeGenerate() {
       grid: grid, cellOf: cellOf, cells: cells, dist: dist, maxDist: maxDist,
       entrance: ent, boss: boss, bossArena: bossArena, chestCells: chestCells, ambush: ambush,
       leaves: leaves2, loops: loops, treeEdges: treeEdges, sig: sig,
-      seen: new Uint8Array(N * N), chests: [], _fadeKey: '', _lastTile: -1, _faded: 0,
+      seen: new Uint8Array(N * N), trail: new Float32Array(N * N).fill(-1e9), chests: [], _fadeKey: '', _lastTile: -1, _faded: 0,
       bossFound: false, treasureFound: false, ambushFound: false,
       entry: entry, portal: { x: ent.cx, z: ent.cz }, dir: { x: edx, z: edz },
       wallTiles: [], wallIdxAt: null, caps: 0, decor: 0, wallTopMin: 9, wallTopMax: 0,
@@ -23078,6 +23078,7 @@ function mazeRevealEntrance(mz) {
   mz.seen[r.gz * mz.n + r.gx] = 1;
   r.seen = true;
   mz._lastTile = r.gz * mz.n + r.gx;
+  if (mz.trail) mz.trail[r.gz * mz.n + r.gx] = (typeof G !== 'undefined' ? G.time : 0);
 }
 function mazeRevealAt(wx, wz) {
   const mz = G.lairMaze; if (!mz || !mz.grid) return 0;
@@ -23180,6 +23181,8 @@ function mazeUpdate(dt) {
   const t = mazeTileOf(h.pos.x, h.pos.z);
   const ti = (t.gx >= 0 && t.gz >= 0 && t.gx < mz.n && t.gz < mz.n) ? (t.gz * mz.n + t.gx) : -1;
   if (ti !== mz._lastTile) { mz._lastTile = ti; mazeRevealAt(h.pos.x, h.pos.z); }
+  // 2026-12-25 디아 스타일 미니맵 '발자국 안개' — 지금 밣고 있는 타일을 최근 지나간 길로 기록(그리는 쪽에서 시간에 따라 부드럽게 가라앉음)
+  if (ti >= 0 && mz.trail) mz.trail[ti] = G.time;
   for (const ch of mz.chests) {
     if (ch.opened) continue;
     if (ch.glow) ch.glow.material.opacity = 0.5 + 0.2 * Math.sin(G.time * 3 + ch.i * 1.7);
@@ -23331,44 +23334,130 @@ function mazeSpawnRun(run) {
   return made;
 }
 
-/* ---------- 미니맵 ---------- */
+/* ---------- 미니맵 (디아2/3 스타일) ----------
+   2026-12-25 "랜덤소굴 지도 저렇게말고 디아처럼 안돼?" — 두꺼운 보라 네모 타일 제거
+   · 배경: 어둡고 투명한 남색 슬레이트 (drawMinimap 원형 배경 위)
+   · 탐험한 복도/공간: 옅은 반투명 슬레이트 — 최근 지나간 길(발자곡)은 밝게, 오래된 길은 은은하게 가라앉는다
+   · 벽: 타일 안쪽 격자선 없이, 바깥 벽과 맞닿은 변만 얇은 청백색/은색 윤곽선으로 이어 그린다
+   · 아이콘: 탈출구(하늘 포탈 링 + 라벨) · 황금 보물 다이아 · 보스 해골 점 · 정예 오주 다이아 */
 function mazeMinimapScale() { return 1.0; }   // 타일 8~9px · 걸어간 길 모양이 그대로 보이도록
+function _mazeRoundRect(ctx, x, y, w, h2, r) {
+  ctx.beginPath();
+  if (ctx.roundRect) { ctx.roundRect(x, y, w, h2, r); return; }
+  ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h2 - r); ctx.quadraticCurveTo(x + w, y + h2, x + w - r, y + h2);
+  ctx.lineTo(x + r, y + h2); ctx.quadraticCurveTo(x, y + h2, x, y + h2 - r);
+  ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+}
 function mazeDrawMinimap(ctx, c, k, SZ, h) {
   const mz = G.lairMaze; if (!mz || !mz.grid) return;
   const N = mz.n, T = mz.T, cell = T * k;
-  const th = mz.theme || {};
-  const cr = th.acc ? ((th.acc >> 16) & 255) : 170, cg = th.acc ? ((th.acc >> 8) & 255) : 120, cb = th.acc ? (th.acc & 255) : 120;
-  const cellCol = 'rgba(' + Math.round(132 + cr * 0.42) + ',' + Math.round(104 + cg * 0.38) + ',' + Math.round(98 + cb * 0.34) + ',0.90)';
-  const corridorCol = 'rgba(' + Math.round(84 + cr * 0.22) + ',' + Math.round(68 + cg * 0.2) + ',' + Math.round(70 + cb * 0.18) + ',0.82)';
-  // 걸어간 타일만 — 구불구불한 길 모양 그대로
+  const g = mz.grid, seen = mz.seen, trail = mz.trail;
+  const now = G.time;
+  const ox = mazeOxOf(), oz = mazeOzOf();
+  const mxs = (gx) => c + (ox + (gx + 0.5) * T - h.pos.x) * k;
+  const mys = (gz) => c + (oz + (gz + 0.5) * T - h.pos.z) * k;
+  // 1) 바닥 채우기 — 걸어간 타일만. 최근 발자곡일수록 밝게(약 14초에 걸쳐 은은하게 가라앉음)
   for (let gz = 0; gz < N; gz++) for (let gx = 0; gx < N; gx++) {
     const i = gz * N + gx;
-    if (!mz.grid[i] || !mz.seen[i]) continue;
-    const mx = c + (mazeTileCX(gx) - h.pos.x) * k, my = c + (mazeTileCZ(gz) - h.pos.z) * k;
+    if (!g[i] || !seen[i]) continue;
+    const mx = mxs(gx), my = mys(gz);
     if (mx < -cell || my < -cell || mx > SZ + cell || my > SZ + cell) continue;
-    ctx.fillStyle = mz.cellOf[i] >= 0 ? cellCol : corridorCol;
-    ctx.fillRect(mx - cell / 2 - 0.35, my - cell / 2 - 0.35, cell + 0.7, cell + 0.7);
+    const t0 = trail ? trail[i] : -1e9;
+    const fresh = clamp(1 - (now - t0) / 14, 0, 1);
+    const room = mz.cellOf[i] >= 0;
+    ctx.fillStyle = 'rgba(126,166,196,' + (0.21 + (room ? 0.06 : 0) + fresh * 0.30).toFixed(3) + ')';
+    ctx.fillRect(mx - cell / 2 - 0.3, my - cell / 2 - 0.3, cell + 0.6, cell + 0.6);
   }
-  // 발견한 세포 표식 (걸어가 발견한 곳만 — 보스·보물은 직접 발로 찾기 전까지 숨김)
+  // 2) 벽 윤곽선 — 보인 바닥 타일과 벽이 맞닿은 변만 모아 한 번에 스트로크(타일 내부 격자선 없음)
+  //    아직 안 가 본 복도로 이어지는 변(둘 다 바닥)은 그리지 않는다 — 열린 통로처럼 보이게
+  const solid = (gx, gz) => (gx < 0 || gz < 0 || gx >= N || gz >= N) ? true : !g[gz * N + gx];
+  ctx.save();
+  ctx.strokeStyle = 'rgba(208,234,252,.95)';
+  ctx.lineWidth = 2.7; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.shadowColor = 'rgba(112,196,255,.85)'; ctx.shadowBlur = 5;
+  ctx.beginPath();
+  const half = cell / 2 + 0.25;
+  for (let gz = 0; gz < N; gz++) for (let gx = 0; gx < N; gx++) {
+    const i = gz * N + gx;
+    if (!g[i] || !seen[i]) continue;
+    const mx = mxs(gx), my = mys(gz);
+    if (mx < -cell - 4 || my < -cell - 4 || mx > SZ + cell + 4 || my > SZ + cell + 4) continue;
+    if (solid(gx, gz - 1)) { ctx.moveTo(mx - half, my - half); ctx.lineTo(mx + half, my - half); }
+    if (solid(gx, gz + 1)) { ctx.moveTo(mx - half, my + half); ctx.lineTo(mx + half, my + half); }
+    if (solid(gx - 1, gz)) { ctx.moveTo(mx - half, my - half); ctx.lineTo(mx - half, my + half); }
+    if (solid(gx + 1, gz)) { ctx.moveTo(mx + half, my - half); ctx.lineTo(mx + half, my + half); }
+  }
+  ctx.stroke();
+  ctx.restore();
+  // 3) 발견한 세포 표식 (걸어가 발견한 곳만 — 보스·보물은 직접 발로 찾기 전까지 숨김)
   for (const cl of mz.cells) {
     if (!cl.seen) continue;
     const mx = c + (cl.cx - h.pos.x) * k, my = c + (cl.cz - h.pos.z) * k;
     if (cl.role === 'boss') {
-      ctx.strokeStyle = 'rgba(255,90,70,.95)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(mx, my, 1.35 * T * k, 0, TAU); ctx.stroke();
-      ctx.fillStyle = '#ff4a3a'; ctx.beginPath(); ctx.arc(mx, my, 5.5, 0, TAU); ctx.fill();
+      // 붉은 해골 표식 + 은은하게 맥동하는 외곽 링
+      const pl = 0.72 + 0.28 * Math.sin(G.time * 4.2);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255,84,64,' + pl.toFixed(2) + ')'; ctx.lineWidth = 2;
+      ctx.shadowColor = '#ff3a2a'; ctx.shadowBlur = 10;
+      ctx.beginPath(); ctx.arc(mx, my, 1.45 * T * k, 0, TAU); ctx.stroke();
+      ctx.fillStyle = '#ff3b2e';
+      ctx.beginPath(); ctx.arc(mx, my - 1.2, 7.4, 0, TAU); ctx.fill();
+      _mazeRoundRect(ctx, mx - 4.6, my + 2.2, 9.2, 5.4, 1.6); ctx.fill();
+      ctx.restore();
+      ctx.fillStyle = '#240503';
+      ctx.beginPath(); ctx.arc(mx - 2.9, my - 1.4, 2.0, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(mx + 2.9, my - 1.4, 2.0, 0, TAU); ctx.fill();
+      ctx.fillRect(mx - 0.9, my + 0.6, 1.8, 2.2); ctx.fillRect(mx - 2.7, my + 4.6, 1.5, 2.2); ctx.fillRect(mx + 1.2, my + 4.6, 1.5, 2.2);
     } else if (cl.role === 'treasure') {
-      ctx.fillStyle = '#ffc24a'; ctx.shadowColor = '#ffc24a'; ctx.shadowBlur = 8; ctx.fillRect(mx - 5, my - 5, 10, 10); ctx.shadowBlur = 0; ctx.strokeStyle = '#fff0c0'; ctx.lineWidth = 1.4; ctx.strokeRect(mx - 5, my - 5, 10, 10);
+      // 황금 보물 다이아 (다 연 상자는 흐리게)
+      const ch = (mz.chests || []).find(x => x.site === cl);
+      const opened = !!(ch && ch.opened);
+      ctx.save(); ctx.translate(mx, my); ctx.rotate(Math.PI / 4);
+      if (!opened) { ctx.shadowColor = '#ffc24a'; ctx.shadowBlur = 10; ctx.fillStyle = '#ffc94e'; ctx.fillRect(-4.8, -4.8, 9.6, 9.6); }
+      else { ctx.fillStyle = 'rgba(150,120,60,.55)'; ctx.fillRect(-3.8, -3.8, 7.6, 7.6); }
+      ctx.shadowBlur = 0; ctx.strokeStyle = opened ? 'rgba(255,240,192,.5)' : '#fff3c4'; ctx.lineWidth = 1.7; ctx.strokeRect(-4.8, -4.8, 9.6, 9.6);
+      ctx.restore();
     } else if (cl.role === 'ambush') {
-      ctx.strokeStyle = '#ff9a4a'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.moveTo(mx, my - 6); ctx.lineTo(mx + 6, my); ctx.lineTo(mx, my + 6); ctx.lineTo(mx - 6, my); ctx.closePath(); ctx.stroke();
+      // 정예 매복 — 오주 다이아
+      ctx.save();
+      ctx.shadowColor = '#ff9a4a'; ctx.shadowBlur = 8;
+      ctx.fillStyle = 'rgba(255,140,56,.35)'; ctx.strokeStyle = '#ffa24e'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(mx, my - 6.6); ctx.lineTo(mx + 6.6, my); ctx.lineTo(mx, my + 6.6); ctx.lineTo(mx - 6.6, my); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
     }
   }
-  // 소굴 탈출구(입구) 표식
-  const px = c + (mz.portal.x - h.pos.x) * k, py = c + (mz.portal.z - h.pos.z) * k;
-  ctx.fillStyle = '#ffd45a'; ctx.beginPath(); ctx.arc(px, py, 4.2, 0, TAU); ctx.fill();
-  ctx.strokeStyle = 'rgba(20,10,4,.85)'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(px, py, 4.2, 0, TAU); ctx.stroke();
-  ctx.font = '700 10px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#ffe9b0'; ctx.fillText('탈출구', px, clamp(py - 12, 14, SZ - 26));
-  ctx.textBaseline = 'alphabetic';
+  // 4) 소굴 탈출구(입구) — 하늘색 포탈 링 + 작은 라벨(보이기 밖이면 원 가장자리 표식, 라벨은 원 안·하단 배지 위로)
+  {
+    let px = c + (mz.portal.x - h.pos.x) * k, py = c + (mz.portal.z - h.pos.z) * k;
+    const pdx = px - c, pdy = py - c, pd = Math.hypot(pdx, pdy) || 1;
+    const outView = pd > SZ / 2 - 16;
+    if (outView) { px = c + pdx / pd * (SZ / 2 - 16); py = c + pdy / pd * (SZ / 2 - 16); }
+    ctx.save();
+    ctx.shadowColor = '#49b8ff'; ctx.shadowBlur = 10;
+    ctx.fillStyle = 'rgba(34,124,206,.6)'; ctx.beginPath(); ctx.arc(px, py, 7.6, 0, TAU); ctx.fill();
+    ctx.strokeStyle = '#8adcff'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.arc(px, py, 7.6, 0, TAU); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = '#eaf8ff'; ctx.beginPath(); ctx.arc(px, py, 3.2, 0, TAU); ctx.fill();
+    ctx.font = '800 16px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const label = '탈출구';
+    const tw = ctx.measureText(label).width + 14, th2 = 21;
+    let lx = px, ly = py - 13 - th2 / 2;
+    if (outView) { lx = px - pdx / pd * 26; ly = py - pdy / pd * 26; }
+    // 원 밖으로 안 나가게 균등 크램프 + 하단 변이 배지 영역은 비워둔다
+    const dxl = lx - c, dyl = ly - c;
+    if (Math.hypot(dxl, dyl) > SZ / 2 - 32) {
+      const dl = Math.hypot(dxl, dyl) || 1;
+      lx = c + dxl / dl * (SZ / 2 - 32); ly = c + dyl / dl * (SZ / 2 - 32);
+    }
+    lx = clamp(lx, c - (SZ / 2 - tw / 2 - 6), c + (SZ / 2 - tw / 2 - 6));
+    ly = clamp(ly, 22, c + 42);
+    ctx.fillStyle = 'rgba(4,12,22,.92)';
+    _mazeRoundRect(ctx, lx - tw / 2, ly - th2 / 2, tw, th2, 6); ctx.fill();
+    ctx.strokeStyle = 'rgba(120,205,255,.9)'; ctx.lineWidth = 1.4; ctx.stroke();
+    ctx.fillStyle = '#b6e6ff'; ctx.fillText(label, lx, ly + 1);
+    ctx.textBaseline = 'alphabetic';
+  }
 }
 
 /* ---------- 디버그/검증 요약 ---------- */
@@ -29414,7 +29503,7 @@ function createEnemy(cfg) {
     dmg: def.dmg * (isChamp ? 2.0 * 1.6 : 1) * dUp.dmg, exp: isChamp ? Math.round(def.exp * 5) : def.exp,
     gold: isChamp ? [def.gold[0] * 4, def.gold[1] * 5] : def.gold.slice(),
     tier: isChamp ? 1.7 : def.tier, speed: def.spd, radius: def.radius * (isChamp ? 1.32 : 1),
-    aggroR: isChamp ? 9.0 : def.aggroR, atkRange: def.atkRange, atkCdMin: def.atkCd[0], atkCdMax: def.atkCd[1],
+    aggroR: (isChamp ? 9.0 : def.aggroR) * (cfg.lair ? AGGRO_R_MUL_LAIR : AGGRO_R_MUL_FIELD), atkRange: def.atkRange, atkCdMin: def.atkCd[0], atkCdMax: def.atkCd[1],
     atkHitT: atkTim[0], atkDur: atkTim[1],
     respawnBase: isChamp ? rand(champ.respawn[0], champ.respawn[1]) : (def.respawn || 0),
     aggro: false, state: 'idle', curAct: null, curActAction: null, curActTs: 1,
@@ -29739,11 +29828,13 @@ function nearestEnemy(pos, maxDist) {
 }
 
 /* ---------- 팩 링크 어그로 (몰이사냥) ----------
-   2026-12-24 몰이사냥 밀도 대폭 증원에 맞춰 링크 규칙 정리
-   · 같은 팩: 링크 반경 9m 를 1홉 체인으로 이어(최대 11m) 링 위 7~10마리가 한 무리로 함께 달려든다
-   · 인접 팩: 처음 어그로된 몹 반경 11m 안의 다른 팩 일반 몹을 최대 2마리까지만 소량 전파(연쇄 전파 없음)
-   → 한 무리 + 옆에 살짝 붙은 1~2마리 몰이사냥 손맛 유지, 맵 전체가 한꺼번에 달려들지 않는다 */
-const PACK_LINK_R = 11, PACK_ASSIST_R = 11, PACK_ASSIST_MAX = 2;
+   2026-12-25 "몹들 어그로 잘끌리게 공격 범위 넓혀줘" — 스쳐 지나가기만 해도 주변 팩이 유르르 몰려오도록 확대
+   · 같은 팩: 링크 반경 16m 를 1휹 체인으로 이어(최대 16m) 링 위 무리가 한 무리로 함께 달려든다
+   · 인접 팩: 처음 어그로된 몹 반경 16m 안의 다른 팩 일반 몹을 최대 3마리까지만 소량 전파(연쇄 전파 없음) */
+const PACK_LINK_R = 16, PACK_ASSIST_R = 16, PACK_ASSIST_MAX = 3;
+/* 필드 몬스터 어그로 감지 반경 배율 — 일반 8.5~9.5→14~16m · 중급/원거리 10.5~12→17~20m · 정예 9→15m · 보스 10.5~12→17~20m
+   소굴(미로) 몹은 좀은 복도에서 LOS 로만 걸리므로 완만하게 ×1.2 (필드보다 좁게 유지) */
+const AGGRO_R_MUL_FIELD = 1.65, AGGRO_R_MUL_LAIR = 1.2;
 function aggroEnemy(e, silent) {
   if (!e || e.dead || e.aggro || (e.isLair && !e.active)) return;
   e.aggro = true; if (e.state === 'idle' || e.state === 'return') e.state = 'chase';
@@ -30147,6 +30238,8 @@ function enterLair(lairId) {
       } else if (typeof lairMazeHide === 'function') lairMazeHide();
     } catch (err) { try { G.errors.push('lairRun: ' + (err && err.message || err)); } catch (_e) {} }
   }
+  // 2026-12-25 다른 구역(비밀 소굴)으로 이동 — 필드에서 쫓아오던 몹은 어그로를 풀고 집으로 돌아간다(필드 거리 리쉬는 없앤 뒤에도 구역 이동은 예외)
+  for (const e of G.enemies) if (!e.isLair) { if (e.aggro) e.aggro = false; if (e.state === 'chase' || e.state === 'attack') { e.state = 'return'; e.chargeT = 0; } }
   for (const e of G.enemies) if (e.isLair && e.lairId === (G.lairId || 'lair_grom')) {
     e.active = true; e.dead = false; e.deadT = 0; e.hp = e.maxHp; e.aggro = false; e.state = 'idle'; e.stagger = 0; e.flash = 0; e.atkHit = false; e.slowT = 0; e.chargeT = 0;
     e.pos.copy(e.home); if (e.model) { e.model.rotation.z = 0; e.model.position.y = 0; e.model.visible = true; }
@@ -30212,6 +30305,8 @@ function exitLair(silent) {
 function damageHero(amount, srcPos) {
   const h = G.hero;
   if (!h || h.state === 'dead' || G.debug.invincible) return;
+  // 2026-12-25 마을 안전구역 안에서는 필드 몹에게 피해를 받지 않는다 — 거리 리쉬를 없앤 몰이사냥에서도 마을은 안전하게
+  if (G.zone === 'field' && G.safeZone && Math.hypot(h.pos.x - G.safeZone.x, h.pos.z - G.safeZone.z) <= G.safeZone.r) return;
   /* 4번 궁극기 기 모으기(2.0초) 중 완전 무적 — 모든 적 공격·투사체·장판·보스 광역 피해 0 + 'MISS' 팝업 + 넥백/스턴 면역 */
   if (h.ultChargeT > 0) {
     if (!(h._missPopT > G.time)) {
@@ -30349,24 +30444,64 @@ function updateEnemies(dt) {
       continue;
     }
 
-    // ----- 60m+ 완전 이탈 시에만 풀피 초기화 -----
-    const distHomeNow = Math.hypot(h.pos.x - e.home.x, h.pos.z - e.home.z);
-    if (distHomeNow >= 60 && e.hp < e.maxHp) {
-      e.hp = e.maxHp; updateEnemyBar(e); e.aggro = false; e.state = 'return';
-      if (!G.fleeReset) {
-        G.fleeReset = true; G._fleeT = 4.0;
-        showBanner('스폰에서 60m 이상 이탈 — 오크들의 체력이 모두 초기화되었습니다', 2400);
-        SFX.dome();
-      }
-    }
-
+    // ----- 2026-12-25 거리 리쉬(60m+ 이탈 시 풀피 초기화·집으로 귀환) 제거 — 한 번 걸린 어그로는 필드 끝까지 끌고 다니는 몰이사냥(안전구역·구역 이동·사망만 예외) -----
     // ----- 원경 컬링 (그래픽 모드별 draw distance 밖: 렌더/애니 생략) -----
     const cullD = (G.perf && G.perf.cullDist) || 32;
     // 모델 부착은 위 프리패스에서 거리순·예산·상한 내에서만 처리된다 (원경 몹은 모델을 아예 생성하지 않아 메모리 절약)
-    if (!e.built) { if (e.root.visible) e.root.visible = false; if (e.label.style.display !== 'none') e.label.style.display = 'none'; continue; }
+    if (!e.built) {
+      if (e.root.visible) e.root.visible = false;
+      if (e.label.style.display !== 'none') e.label.style.display = 'none';
+      // 2026-12-25 몰이사냥: 리깅 모델이 반납된(=멀리 떨어진) 어그로 몹도 추격을 멈추지 않는다 — 모델·애니메이션 없이 최소 이동만 갱신(가까워지면 재부착)
+      //   예외는 그대로: 마을 안전구역 진입 · 영웅 사망 → 어그로 해제(집으로 귀환)
+      if (e.aggro && (inSafe || heroDead)) {
+        e.aggro = false; e.state = 'return'; e.chargeT = 0;
+        if (inSafe && !G._toastLeashT) { G._toastLeashT = 4; toast('오크가 어그로를 풀고 돌아갑니다 · 체력 유지'); SFX.safe(); }
+      }
+      if (e.aggro && !heroDead && !inSafe && e.state !== 'return' && e.state !== 'idle') {
+        if (e.state === 'attack') { e.state = 'chase'; }
+        if (e.cooldown > 0) e.cooldown -= dt;
+        if (e.stagger > 0) e.stagger -= dt;
+        if (e.slowT > 0) e.slowT -= dt;
+        e.kbT = e.kbDur;
+        const mddx = h.pos.x - e.pos.x, mddz = h.pos.z - e.pos.z, mdist = Math.hypot(mddx, mddz) || 0.001;
+        const mspd = e.speed * (e.slowT > 0 ? 0.5 : 1);
+        const mreach = e.def.ranged ? e.atkRange : e.atkRange * 0.85;
+        if (e.stagger <= 0 && mdist > mreach) {
+          e.pos.x += (mddx / mdist) * mspd * dt; e.pos.z += (mddz / mdist) * mspd * dt;
+        }
+        e.heading = Math.atan2(mddx, mddz);
+        if (G.zone === 'lair' && e.isLair) {
+          if (typeof mazeResolve === 'function' && G.lairMaze && (G.lairId || 'lair_grom') !== 'rift') {
+            const q = mazeResolve(e.pos.x, e.pos.z, Math.max(0.35, (e.radius || 0.6) * 0.85)); e.pos.x = q.x; e.pos.z = q.z;
+          } else {
+            const ax = e.pos.x - ARENA.x, az = e.pos.z - ARENA.z, ad = Math.hypot(ax, az);
+            if (ad > ARENA.r - 1.8) { e.pos.x = ARENA.x + ax / ad * (ARENA.r - 1.8); e.pos.z = ARENA.z + az / ad * (ARENA.r - 1.8); }
+          }
+        } else {
+          if ((e.region || 1) >= 2) { e.pos.x = clamp(e.pos.x, -ENEMY_BOUND_R.half, ENEMY_BOUND_R.half); e.pos.z = clamp(e.pos.z, ENEMY_BOUND_R.north, ENEMY_BOUND_R.south); }
+          else { e.pos.x = clamp(e.pos.x, -ENEMY_BOUND_R1.half, ENEMY_BOUND_R1.half); e.pos.z = clamp(e.pos.z, ENEMY_BOUND_R1.north, FENCE_Z - 1.0); }
+        }
+        e.pos.y = regionGroundY(e.region || 1, e.pos.x, e.pos.z);
+        e.root.position.copy(e.pos); e.root.rotation.y = e.heading;
+      } else if (e.state === 'return' && e.aggro === false) {
+        // 모델이 없는 귀환 몹도 집까지는 부드럽게 걸어간다(안전구역·구역 이동 뒤)
+        const hx = e.home.x - e.pos.x, hz = e.home.z - e.pos.z, hd = Math.hypot(hx, hz) || 0.001;
+        if (hd > 0.35) { e.pos.x += (hx / hd) * 2.5 * dt; e.pos.z += (hz / hd) * 2.5 * dt; e.heading = Math.atan2(hx, hz); }
+        else e.state = 'idle';
+        if ((e.region || 1) >= 2) { e.pos.x = clamp(e.pos.x, -ENEMY_BOUND_R.half, ENEMY_BOUND_R.half); e.pos.z = clamp(e.pos.z, ENEMY_BOUND_R.north, ENEMY_BOUND_R.south); }
+        else { e.pos.x = clamp(e.pos.x, -ENEMY_BOUND_R1.half, ENEMY_BOUND_R1.half); e.pos.z = clamp(e.pos.z, ENEMY_BOUND_R1.north, FENCE_Z - 1.0); }
+        e.pos.y = regionGroundY(e.region || 1, e.pos.x, e.pos.z);
+        e.root.position.copy(e.pos); e.root.rotation.y = e.heading;
+      }
+      continue;
+    }
     const near = dHero < cullD;
     if (e.root.visible !== near) e.root.visible = near;
-    if (!near) { if (e.label.style.display !== 'none') e.label.style.display = 'none'; continue; }
+    if (!near) {
+      if (e.label.style.display !== 'none') e.label.style.display = 'none';
+      // 2026-12-25 몰이사냥: 어그로가 걸린 몹은 컬링 거리 밖이어도 시야에서만 숨기고 추격 AI는 계속 갱신(떨어져도 끝까지 따라온다)
+      if (!e.aggro && e.state !== 'return') continue;
+    }
     // ----- 원거리 저비용 처리(항상 활성): farLod(기본 28m) 밖 몬스터는 분리 연산·애니메이션을 1/3 프레임으로 완화 -----
     //   (퀘스트·타겟·근접 전투에는 전혀 영향 없음 — 28m 밖은 어그로/타겟 범위 밖)
     const farLod = dHero > ((G.perf && G.perf.farLod) || 32);
@@ -30433,8 +30568,9 @@ function updateEnemies(dt) {
         else aggroEnemy(e, true);
       }
     } else if (e.state === 'chase') {
-      // 리쉬 해제: 안전지대 진입 / 홈에서 26m 이탈 / 너무 멀어짐 → 어그로만 해제, 체력 유지
-      if (inSafe || distHome > 26 || dist > 42 || heroDead) {
+      // 2026-12-25 몰이사냥 — 리쉬 해제는 예외 상황만 유지: ① 마을 안전구역 진입 ② 영웅 사망 (다른 지역·소굴 이동은 이동 시점에 처리)
+      //   스폰(home) 거리 26m·영웅과의 거리 42m 같은 거리 기반 리쉬/귀환은 제거 — 한 번 어그로가 걸린 몹은 필드 끝까지 끝까지 추격한다
+      if (inSafe || heroDead) {
         e.aggro = false; e.state = 'return'; e.chargeT = 0;
         if (inSafe && !G._toastLeashT) { G._toastLeashT = 4; toast('오크가 어그로를 풀고 돌아갑니다 · 체력 유지'); SFX.safe(); }
       } else if (e.stagger > 0) {
@@ -30887,7 +31023,11 @@ function drawMinimap() {
   ctx.save();
   ctx.beginPath(); ctx.arc(c, c, R, 0, TAU); ctx.clip();
   const bg = ctx.createRadialGradient(c, c, 8, c, c, R);
-  if (G.zone === 'lair') { bg.addColorStop(0, '#3a1616'); bg.addColorStop(0.6, '#221010'); bg.addColorStop(1, '#0e0606'); }
+  // 2026-12-25 디아 스타일 미로 미니맵 — 배경을 어둡고 투명한 남색 슬레이트로(기존 붉은 배경은 원형 아레나·무한 균열 전용)
+  if (G.zone === 'lair') {
+    if (typeof mazeActive === 'function' && mazeActive()) { bg.addColorStop(0, '#111c28'); bg.addColorStop(0.6, '#0a121b'); bg.addColorStop(1, '#04070c'); }
+    else { bg.addColorStop(0, '#3a1616'); bg.addColorStop(0.6, '#221010'); bg.addColorStop(1, '#0e0606'); }
+  }
   else { bg.addColorStop(0, '#22331f'); bg.addColorStop(0.6, '#172514'); bg.addColorStop(1, '#0b120b'); }
   ctx.fillStyle = bg; ctx.fillRect(0, 0, SZ, SZ);
   const toMap = (wx, wz) => [c + (wx - h.pos.x) * k, c + (wz - h.pos.z) * k];
@@ -31369,9 +31509,10 @@ function setupInput() {
   if (mmTap) { mmTap.title = '탭: 확대 지도 — 지도를 터치하면 그 곳으로 자동 이동'; bindPress(mmTap, () => { if (!G.hudEdit) openPanel('map'); }); }
   bindPress($('#questGo'), () => { if (G.auto.on) stopAutoMove('cancel'); else startAutoMove(); });
   bindPress($('#lairExitBtn'), () => exitLair());
-  $('#zoomIn').addEventListener('click', () => { G.cam.targetDist = clamp(G.cam.targetDist - 0.7, CAM_DIST_MIN, CAM_DIST_MAX); });
-  $('#zoomOut').addEventListener('click', () => { G.cam.targetDist = clamp(G.cam.targetDist + 0.7, CAM_DIST_MIN, CAM_DIST_MAX); });
-  $('#camReset').addEventListener('click', () => { G.cam.yaw = 0; G.cam.pitch = 0.155; G.cam.targetDist = CAM_DIST_MAX; toast('카메라 리셋 (최대 거리)'); });
+  // 2026-12-25 카메라 최대 거리 22m 확장 — ± 버튼 한 번에 1.2m씩 시원하게 이동, 리셋은 기본 15m
+  $('#zoomIn').addEventListener('click', () => { G.cam.targetDist = clamp(G.cam.targetDist - 1.2, CAM_DIST_MIN, CAM_DIST_MAX); });
+  $('#zoomOut').addEventListener('click', () => { G.cam.targetDist = clamp(G.cam.targetDist + 1.2, CAM_DIST_MIN, CAM_DIST_MAX); });
+  $('#camReset').addEventListener('click', () => { G.cam.yaw = 0; G.cam.pitch = 0.155; G.cam.targetDist = CAM_DIST_DEFAULT; toast('카메라 리셋 (기본 ' + CAM_DIST_DEFAULT.toFixed(0) + 'm)'); });
   // 🔒 카메라 고정 토글 (기본 OFF) — 켰을 때만 수동 yaw 드래그·자동 타겟 추적 회전을 잠시 고정
   const camLockBtn = $('#camLock');
   if (camLockBtn) {
@@ -34674,6 +34815,41 @@ function clampHudElToViewport(el) {
   if (isFinite(lx)) el.style.left = (el.style.left.indexOf('%') >= 0 ? ncx : lx + (ncx - cx)) + 'px';
   if (isFinite(ty)) el.style.top = (el.style.top.indexOf('%') >= 0 ? ncy : ty + (ncy - cy)) + 'px';
 }
+/* 2026-12-25 줌 바(− XXm +) 위치 복구 — 폰 가로에서 저장된 줌 위치가 오른쪽 아래 전투 버튼(ULT·공격) 곁으로 처박혀 안 보이던 문제.
+   · 저장 위치가 화면 오른쪽 아래(전투 버튼 구역)면 저장값을 버리고 기본 위치로 되돌린다
+   · 배치 적용 뒤 다른 HUD 요소와 겹치면 미니맵 바로 아래 중앙에 고정한다(줌 바는 항상 미니맵 곁에서 찾을 수 있게) */
+function anchorZoomerBelowMinimap(el) {
+  const zm = el || $('.zoomer'), mm = $('.minimap'); if (!zm || !mm) return false;
+  const W = window.innerWidth, H = window.innerHeight;
+  const mr = mm.getBoundingClientRect(), zr = zm.getBoundingClientRect();
+  if (mr.width < 2) return false;
+  const w = zr.width || 66, h = zr.height || 24;
+  let left = mr.left + mr.width / 2 - w / 2;
+  let top = mr.bottom + 4;
+  left = clamp(left, 6, Math.max(6, W - w - 6));
+  if (top + h > H - 6) top = Math.max(6, mr.top - h - 4);
+  zm.style.position = 'fixed'; zm.style.left = left + 'px'; zm.style.top = top + 'px';
+  zm.style.right = 'auto'; zm.style.bottom = 'auto'; zm.style.margin = '0'; zm.style.transform = 'none';
+  zm.style.zIndex = '55'; zm.style.pointerEvents = 'auto';
+  return true;
+}
+function zoomerNeedsHeal() {
+  const zm = $('.zoomer'); if (!zm || !zm.getClientRects().length) return false;
+  const r = zm.getBoundingClientRect(); if (r.width < 2) return false;
+  const W = window.innerWidth, H = window.innerHeight;
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  if (cx > W * 0.5 && cy > H * 0.55) return true;   // 오른쪽 아래 전투 버튼 구역
+  const others = [];
+  for (const sel of ['.minimap', '.mini-icons', '.currencies', '.side-btns', '#potQuick', '#btnAttack', '.skills', '.hud-bottom', '.hud-tl', '.quest', '#ultChargeBar']) {
+    const o = $(sel); if (o && (!o.getClientRects || o.getClientRects().length)) others.push(o);
+  }
+  try { $$('.skill').forEach(o => { if (!others.includes(o)) others.push(o); }); } catch (e) {}
+  for (const o of others) {
+    const ro = o.getBoundingClientRect(); if (ro.width < 2) continue;
+    if (_hudRectsOverlap(r, ro, -2)) return true;
+  }
+  return false;
+}
 function applyHudLayout() {
   const W = window.innerWidth, H = window.innerHeight;
   let changed = false;
@@ -34682,6 +34858,8 @@ function applyHudLayout() {
     const p = G.hudLayout[it.key]; if (!p || typeof p.x !== 'number' || typeof p.y !== 'number') continue;
     if (it.key === 'dock' && p.y < 0.30) { delete G.hudLayout[it.key]; changed = true; }
   }
+  // 2026-12-25 줌 바가 화면 오른쪽 아래(전투 버튼 구역)에 저장돼 있으면 폐기 — 기본(미니맵 아래)으로 복귀
+  { const zp = G.hudLayout.zoomer; if (zp && typeof zp.x === 'number' && typeof zp.y === 'number' && zp.x > 0.5 && zp.y > 0.55) { delete G.hudLayout.zoomer; changed = true; } }
   for (const it of HUD_ITEMS) {
     const el = $(it.sel); if (!el) continue;
     const p = G.hudLayout[it.key];
@@ -34699,7 +34877,10 @@ function applyHudLayout() {
       if (Math.abs(cx - p.x * W) > 0.5 || Math.abs(cy - p.y * H) > 0.5) { G.hudLayout[it.key] = { x: +(cx / W).toFixed(4), y: +(cy / H).toFixed(4) }; changed = true; }
     } else clearHudInline(el);
   }
-  if (!G.hudEdit) { if (resolveHudOverlaps()) changed = true; }
+  if (!G.hudEdit) {
+    if (resolveHudOverlaps()) changed = true;
+    if (zoomerNeedsHeal()) { if (anchorZoomerBelowMinimap()) changed = true; }
+  }
   if (changed) { try { saveHudLayout(); } catch (e) {} }
 }
 /* 2026-12-23 모바일 가로 UI 수정 — 저장된 버튼 배치(dfglb.hudLayout)가 좁은 가로 화면에서 서로 겹치면(예: [🔄🔒♪⛶] ↔ 골드 바)
@@ -34716,6 +34897,8 @@ function resolveHudOverlaps() {
     ['miniIcons', 'currencies'], ['fs', 'currencies'], ['miniIcons', 'minimap'], ['fs', 'minimap'],
     ['map', 'minimap'], ['shop', 'minimap'], ['zoomer', 'minimap'], ['map', 'shop'],
     ['zoomer', 'currencies'], ['map', 'currencies'], ['shop', 'currencies'], ['minimap', 'currencies'],
+    // 2026-12-25 줌 바 ↔ 전투 버튼 겹침 — 겹치면 사용자 전투 배치는 두고 줌 바만 기본 위치로 되돌린다
+    ['zoomer', 'attack'], ['zoomer', 'ult'], ['zoomer', 'skill1'], ['zoomer', 'skill2'], ['zoomer', 'skill3'], ['zoomer', 'skill4'], ['zoomer', 'potHp'], ['zoomer', 'potMp'], ['zoomer', 'joy'],
     ['miniIcons', 'zoomer'], ['fs', 'zoomer'], ['miniIcons', 'map'], ['fs', 'map'], ['miniIcons', 'shop'], ['fs', 'shop'],
     ['miniIcons', 'fs'],
     ['dock', 'potHp'], ['dock', 'potMp'], ['dock', 'attack'], ['dock', 'skill1'], ['dock', 'skill2'], ['dock', 'skill3'], ['dock', 'skill4'], ['dock', 'ult'], ['dock', 'joy'], ['dock', 'autoPot'],
