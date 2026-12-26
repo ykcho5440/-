@@ -8870,12 +8870,12 @@ const AFFIXES = {
 
 /* ==========================================================================
    탈것 7종 (2026-12-26 「시작하자마자 기본탈것제공」 — 낡은 농가 조랑말(horse)은 Lv.1 무료 기본 지급·기본 장착 + 명품 야수/군마 2 + 날개 펄럭이는 용 4종)
-   · spdBonus = 이동속도 보너스 비율(0.15 = +15% · mountSpeedMul = 1 + spdBonus), hpBonus/defBonus = 탑승 중 최대체력/방어 소폭 보너스
+   · spdBonus = 이동속도 보너스 비율(0.85 = +85% · mountSpeedMul = 1 + spdBonus), hpBonus/defBonus = 탑승 중 최대체력/방어 소폭 보너스
    · unlock = { gold, gems, region(도달 지역), level } — 등급별 해금 조건 (조랑말은 잠금 없음 · 기본 지급)
    ========================================================================== */
 const MOUNTS = [
-  { id: 'horse', name: '낡은 농가 조랑말', short: '조랑말', cls: 'steed', accent: '#c8a06a', spdBonus: 0.15, hpBonus: 0, defBonus: 0, seatY: 1.74, hover: false,
-    unlock: {}, desc: '마을 농가에서 굴러온 낡은 조랑말. 하챊지만 걷기보단 확실히 빠르다 — 이동속도 +15%. Lv.1 기본 지급 (상위 탈것은 탈것 탭에서 해금).',
+  { id: 'horse', name: '낡은 농가 조랑말', short: '조랑말', cls: 'steed', accent: '#c8a06a', spdBonus: 0.50, hpBonus: 0, defBonus: 0, seatY: 1.74, hover: false,
+    unlock: {}, desc: '마을 농가에서 굴러온 낡은 조랑말. 하챊지만 걷기보단 확실히 빠르다 — 이동속도 +50%. Lv.1 기본 지급 (상위 탈것은 탈것 탭에서 해금).',
     badge: `<svg viewBox="0 0 64 64"><defs><linearGradient id="mhb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6a5650"/><stop offset="1" stop-color="#201816"/></linearGradient></defs><ellipse cx="32" cy="34" rx="27" ry="27" fill="#c8a06a" opacity=".14"/><path d="M18 56 C18 44 22 36 30 32 L30 22 C30 16 34 12 38 10 L44 16 L41 19 L45 23 C48 30 46 42 40 48 L40 56 Z" fill="url(#mhb)" stroke="#e8c890" stroke-width="1.6"/><path d="M30 20 L22 14 L26 24 Z" fill="#3a2a22"/><path d="M40 16 L46 8 L44 18 Z" fill="#3a2a22"/><circle cx="39" cy="24" r="2" fill="#ffd27a"/><path d="M22 48 L22 58 M36 48 L36 58" stroke="#c8a06a" stroke-width="3" stroke-linecap="round"/></svg>` },
   { id: 'dark_steed', name: '암흑 군마', short: '암흑 군마', cls: 'steed', accent: '#ff4a3a', spdBonus: 0.85, hpBonus: 0.04, defBonus: 0.04, seatY: 1.74, hover: false,
     unlock: { gold: 2500 }, desc: '윤기 나는 흑철 갑주 군마 · 붉은 안광 · 어두운 발굽 먼지. 이동속도 +85% · 체력/방어 +4%.',
@@ -20425,9 +20425,11 @@ function spawnMeteor(target, onImpact, opt) {
   const ty = target.y || 0;
   const col = opt.color || 0xff7a20;
   const size = opt.size || 1.0;
-  const teleTex = opt.gold ? TEX.runeCircleGold : TEX.runeCircleRed;
+  /* 2026-12-26 마법진 대청소: 운석 착탄 예고 회전 룬 마법진 제거 → 균열 예고 데칼 + 충격파 링 (마법진은 성기사·사령술사 궁극기만) */
+  const teleTex = opt.gold ? TEX.crackCyan : TEX.crackOrange;
   const teleCol = opt.teleColor !== undefined ? opt.teleColor : 0xffffff;
-  const tele = spawnDecal({ tex: teleTex, color: teleCol, pos: new THREE.Vector3(target.x, ty + 0.06, target.z), size: 9.5 * size, life: 0.85, opacity: 0.85, spin: 1.2, hold: 0.72 });
+  const tele = spawnDecal({ tex: teleTex, color: teleCol, pos: new THREE.Vector3(target.x, ty + 0.06, target.z), size: 10.5 * size, life: 0.85, opacity: 0.85, hold: 0.72, scaleFrom: 0.3 });
+  spawnRing({ pos: new THREE.Vector3(target.x, ty, target.z), r0: 0.8, r1: 4.4 * size, color: teleCol, life: 0.48, y: ty + 0.07, coreColor: 0xffffff });
   if (opt.pillar) { // 하늘 성광 기둥
     const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.62, 26, 12, 1, true), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.46, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false }));
     beam.position.set(target.x, ty + 13, target.z); scene.add(beam);
@@ -20530,7 +20532,8 @@ function spawnRuneDome(pos, color) {
     }
   });
   const py = pos.y || 0;
-  spawnDecal({ tex: TEX.runeCircleGold, pos: new THREE.Vector3(pos.x, py + 0.06, pos.z), size: R * 2.2, life: 1.7, opacity: 0.95, hold: 0.6, scaleFrom: 0.15, spin: 0.8, color: col });
+  /* 2026-12-26 마법진 대청소: 룬 돔 아래 회전 룬 마법진 제거 → 중앙 발광 + 이중 충격파 링 */
+  spawnDecal({ tex: TEX.glow, pos: new THREE.Vector3(pos.x, py + 0.06, pos.z), size: R * 2.2, life: 1.7, opacity: 0.55, hold: 0.5, scaleFrom: 0.15, color: col });
   spawnRing({ pos: new THREE.Vector3(pos.x, py, pos.z), r0: 0.5, r1: R * 1.2, color: col, life: 0.55, y: py + 0.06 });
   spawnRing({ pos: new THREE.Vector3(pos.x, py, pos.z), r0: 0.5, r1: R, color: 0xfff2c0, life: 0.85, y: py + 0.06 });
   // golden rising motes
@@ -20996,6 +20999,415 @@ function spawnSpikes(pos, color, opt) {
     });
   }
   addVfx({ t: 0, life: 0.85, update(dt) { this.t += dt; if (this.t >= this.life) { mat.dispose(); geo.dispose(); return false; } return true; } });
+}
+
+/* ==========================================================================
+   2026-12-26 — 3D 입체 스킬 연출 공용 빌더 (지면 회전 마법진 대체)
+   · 공유 지오메트리(vfx3dGeo) 1회 생성·영구 재사용 → 스킬 반복 시 지오메트리 누수 0
+   · 신규 셰이더 0: 기존 VFX 와 같은 MeshStandardMaterial(스파이크/고드름) · MeshBasicMaterial(빔/화살) 설정만 사용
+   · PointLight 0 · 구조물 하나 = VFX 1개(그룹) → vfxCap 예산 안
+   ========================================================================== */
+const VFX3D_GEO = {};
+function vfx3dGeo(key, make) { let g = VFX3D_GEO[key]; if (!g) g = VFX3D_GEO[key] = make(); return g; }
+const VFX3D_PAL = {
+  ice:    { color: 0x8fd8ff, emissive: 0x1a7cff, ei: 1.05, rough: 0.15, metal: 0.25 },
+  bone:   { color: 0xd6e6d8, emissive: 0x2aa898, ei: 0.85, rough: 0.72, metal: 0.05 },
+  rock:   { color: 0x2e2420, emissive: 0xff5210, ei: 1.25, rough: 0.92, metal: 0.05 },
+  shadow: { color: 0x241030, emissive: 0xa03cff, ei: 1.5,  rough: 0.4,  metal: 0.2 },
+  poison: { color: 0x1c3a18, emissive: 0x5fd83a, ei: 1.35, rough: 0.45, metal: 0.15 },
+  arcane: { color: 0x4a3a9a, emissive: 0x9a6cff, ei: 1.6,  rough: 0.3,  metal: 0.35 },
+  crimson:{ color: 0x3a0a12, emissive: 0xff2030, ei: 1.5,  rough: 0.45, metal: 0.2 },
+  gold:   { color: 0xfff0b0, emissive: 0xffb020, ei: 1.6,  rough: 0.25, metal: 0.7 },
+};
+function vfx3dStdMat(p) { return new THREE.MeshStandardMaterial({ color: p.color, roughness: p.rough, metalness: p.metal, emissive: p.emissive, emissiveIntensity: p.ei }); }
+function vfx3dAddMat(color, opacity) { return new THREE.MeshBasicMaterial({ color: color, transparent: true, opacity: opacity === undefined ? 0.8 : opacity, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false }); }
+
+/* ---------- 3D 땅에서 솟는 가시/결정/기둥 (얼음 가시밭 · 뼈 가시 · 그림자 가시 · 비전 수정) ---------- */
+function spawn3dSpikes(cx, cz, opt) {
+  opt = opt || {};
+  const pal = VFX3D_PAL[opt.type || 'ice'] || VFX3D_PAL.ice;
+  const mat = vfx3dStdMat(pal);
+  const geo = vfx3dGeo('cone4', () => new THREE.ConeGeometry(0.5, 1, 4, 1));
+  const n = opt.count || 10, rad = opt.radius || 4.0;
+  const delayStep = opt.delayStep !== undefined ? opt.delayStep : 0.04;
+  const riseT = opt.riseT || 0.16, sinkT = opt.sinkT !== undefined ? opt.sinkT : 0.3;
+  const grp = new THREE.Group(); scene.add(grp);
+  const items = [];
+  for (let i = 0; i < n; i++) {
+    let a;
+    if (opt.arc) a = opt.arc[0] + (opt.arc[1] - opt.arc[0]) * (n > 1 ? i / (n - 1) : 0.5) + rand(-0.05, 0.05);
+    else a = (i / n) * TAU + (opt.angle0 || 0) + rand(-0.18, 0.18);
+    const rr = opt.ring ? rad * rand(0.86, 1.04) : rad * Math.sqrt(rand(0.06, 1));
+    const px = cx + Math.cos(a) * rr, pz = cz + Math.sin(a) * rr;
+    const gy = groundY(px, pz) - 0.25;
+    const h = rand(opt.hMin || 1.8, opt.hMax || 3.8);
+    const w = rand(opt.wMin || 0.55, opt.wMax || 1.0);
+    const m = new THREE.Mesh(geo, mat);
+    const tilt = (opt.tilt !== undefined ? opt.tilt : 0.26) * rand(0.35, 1);
+    m.position.set(px, gy, pz);
+    m.rotation.set(Math.sin(a) * tilt, rand(0, TAU), -Math.cos(a) * tilt);
+    m.scale.set(w, 0.01, w);
+    grp.add(m);
+    items.push({ m, gy, h, delay: (opt.startT || 0) + delayStep * i + rand(0, 0.04) });
+  }
+  const maxDelay = (opt.startT || 0) + delayStep * n + 0.06;
+  const total = maxDelay + (opt.life || 1.1) + riseT;
+  const holdEnd = (opt.life || 1.1) + (opt.startT || 0);
+  const item = { t: 0, life: total, update(dt) {
+    this.t += dt;
+    const sp = clamp((this.t - (holdEnd - 0.05)) / sinkT, 0, 1);
+    for (const it of items) {
+      const tt = this.t - it.delay;
+      if (tt < 0) continue;
+      const rp = clamp(tt / riseT, 0, 1);
+      const sy = Math.max(0.01, it.h * easeOut(rp) * (1 + 0.14 * Math.sin(rp * Math.PI)) * (1 - easeIn(sp)));
+      it.m.scale.y = sy; it.m.position.y = it.gy + sy * 0.5;
+    }
+    if (this.t >= total) { scene.remove(grp); mat.dispose(); return false; }
+    return true;
+  } };
+  addVfx(item); grp.userData.vfxItem = item;
+  return grp;
+}
+
+/* ---------- 땅에서 솟구치는 황금 빛의 검 클러스터 (성기사) ---------- */
+function spawn3dSwords(cx, cz, opt) {
+  opt = opt || {};
+  const n = opt.count || 6, rad = opt.radius || 4.2, life = opt.life || 1.5;
+  const mat = vfx3dStdMat({ color: opt.color || 0xfff0b0, emissive: opt.emissive || 0xffb020, ei: opt.ei || 1.9, rough: 0.22, metal: 0.72 });
+  const bladeGeo = vfx3dGeo('swBlade', () => new THREE.BoxGeometry(0.22, 2.3, 0.08));
+  const tipGeo = vfx3dGeo('swTip', () => new THREE.ConeGeometry(0.155, 0.52, 4));
+  const guardGeo = vfx3dGeo('swGuard', () => new THREE.BoxGeometry(0.82, 0.16, 0.18));
+  const gripGeo = vfx3dGeo('swGrip', () => new THREE.BoxGeometry(0.12, 0.62, 0.12));
+  const grp = new THREE.Group(); scene.add(grp);
+  const swords = [];
+  const delayStep = opt.delayStep !== undefined ? opt.delayStep : 0.05;
+  for (let i = 0; i < n; i++) {
+    const a = (opt.angle0 || 0) + (i / n) * TAU + rand(-0.12, 0.12);
+    const rr = opt.ring === false ? 0 : rad * rand(0.82, 1.05);
+    const px = cx + Math.cos(a) * rr, pz = cz + Math.sin(a) * rr, gy = groundY(px, pz);
+    const sc = rand(opt.sMin || 0.85, opt.sMax || 1.25);
+    const sw = new THREE.Group();
+    const blade = new THREE.Mesh(bladeGeo, mat); blade.position.y = 1.95; sw.add(blade);
+    const tip = new THREE.Mesh(tipGeo, mat); tip.position.y = 3.35; sw.add(tip);
+    const guard = new THREE.Mesh(guardGeo, mat); guard.position.y = 0.72; sw.add(guard);
+    const grip = new THREE.Mesh(gripGeo, mat); grip.position.y = 0.32; sw.add(grip);
+    sw.position.set(px, gy, pz);
+    const ry = rand(0, TAU);
+    sw.rotation.set(rand(-0.1, 0.1), ry, rand(-0.1, 0.1));
+    sw.scale.setScalar(0.01);
+    sw.visible = false;
+    grp.add(sw);
+    swords.push({ sw, px, pz, gy, sc, ry, delay: (opt.startT || 0) + delayStep * i, popped: false });
+  }
+  const maxDelay = (opt.startT || 0) + delayStep * n + 0.05;
+  const total = maxDelay + life + 0.05;
+  addVfx({ t: 0, life: total, update(dt) {
+    this.t += dt;
+    for (const s of swords) {
+      const tt = this.t - s.delay;
+      if (tt < 0) { s.sw.visible = false; continue; }
+      s.sw.visible = true;
+      const rp = clamp(tt / 0.22, 0, 1);
+      const sink = easeIn(clamp((tt - (life - 0.32)) / 0.3, 0, 1));
+      const rise = easeOut(rp) * (1 + 0.1 * Math.sin(rp * Math.PI));
+      const sy = Math.max(0.01, rise * (1 - sink));
+      const sxz = s.sc * (0.72 + 0.28 * rise);
+      s.sw.scale.set(sxz, s.sc * sy, sxz);
+      s.sw.position.y = s.gy - (1 - rp) * 2.2 * s.sc;
+      s.sw.rotation.y = s.ry + (opt.spin ? tt * opt.spin : 0);
+      if (!s.popped && rp > 0.55) {
+        s.popped = true;
+        spawnSprite({ pos: new THREE.Vector3(s.px, s.gy + 0.4, s.pz), color: opt.color || 0xffe9a0, scale: 0.75 * s.sc, endScale: 2.1 * s.sc, life: 0.3, fadePow: 2.0, opacity: 0.85, fog: false });
+      }
+    }
+    if (this.t >= total) { scene.remove(grp); mat.dispose(); return false; }
+    return true;
+  } });
+  return grp;
+}
+
+/* ---------- 바닥 십자(+/X자) 참격 흔적 — 3D 빛 막대 2개가 교차 ---------- */
+function spawn3dCross(cx, cz, opt) {
+  opt = opt || {};
+  const arm = opt.arm || 4.0, width = opt.width || 0.55, life = opt.life || 1.2;
+  const col = opt.color || 0xffe08a;
+  const ang = opt.angle !== undefined ? opt.angle : 0;
+  const y = opt.y !== undefined ? opt.y : groundY(cx, cz) + 0.14;
+  const mat = vfx3dAddMat(col, 0.95);
+  const geo = vfx3dGeo('box1', () => new THREE.BoxGeometry(1, 1, 1));
+  const grp = new THREE.Group(); grp.position.set(cx, y, cz); scene.add(grp);
+  const b1 = new THREE.Mesh(geo, mat); b1.scale.set(width, 0.06, arm * 2); grp.add(b1);
+  const b2 = new THREE.Mesh(geo, mat); b2.scale.set(arm * 2, 0.06, width); grp.add(b2);
+  const b3 = new THREE.Mesh(geo, mat); b3.scale.set(arm * 0.9, 0.06, width * 0.42); b3.rotation.y = Math.PI / 4; grp.add(b3);
+  const b4 = new THREE.Mesh(geo, mat); b4.scale.set(arm * 0.9, 0.06, width * 0.42); b4.rotation.y = -Math.PI / 4; grp.add(b4);
+  const growT = opt.grow !== undefined ? opt.grow : 0.2;
+  // 기울어진 땅 위에서도 눌리지 않게 지형 기울기 + 방향(ang) 사분곱
+  grp.quaternion.copy(vfxGroundTilt(cx, cz)).multiply(new THREE.Quaternion().setFromAxisAngle(_VFX_UP, ang));
+  addVfx({ t: 0, life, update(dt) {
+    this.t += dt; const p = this.t / life;
+    if (p >= 1) { scene.remove(grp); mat.dispose(); return false; }
+    const s = lerp(0.1, 1, easeOut(clamp(this.t / growT, 0, 1)));
+    grp.scale.set(s, 1, s);
+    mat.opacity = 0.95 * Math.min(1, this.t * 14) * (p > 0.5 ? 1 - (p - 0.5) / 0.5 : 1);
+    return true;
+  } });
+  return grp;
+}
+
+/* ---------- 용암 바위 기둥 + 붉은 불꽃 분수 (버서커) ---------- */
+function spawn3dLavaPillars(cx, cz, opt) {
+  opt = opt || {};
+  const pal = VFX3D_PAL.rock;
+  const mat = vfx3dStdMat(pal);
+  const geo = vfx3dGeo('lavaPillar', () => new THREE.ConeGeometry(0.55, 1, 5, 1));
+  const n = opt.count || 6, rad = opt.radius || 4.2, life = opt.life || 1.3;
+  const delayStep = opt.delayStep !== undefined ? opt.delayStep : 0.05, riseT = opt.riseT || 0.2, sinkT = opt.sinkT || 0.3;
+  const grp = new THREE.Group(); scene.add(grp);
+  const items = [];
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * TAU + (opt.angle0 || 0) + rand(-0.25, 0.25);
+    const rr = (opt.ring === false ? rad * Math.sqrt(rand(0.05, 1)) : rad * rand(0.7, 1.05));
+    const px = cx + Math.cos(a) * rr, pz = cz + Math.sin(a) * rr;
+    const gy = groundY(px, pz) - 0.3;
+    const h = rand(opt.hMin || 2.2, opt.hMax || 4.0);
+    const w = rand(opt.wMin || 0.9, opt.wMax || 1.55);
+    const m = new THREE.Mesh(geo, mat);
+    m.position.set(px, gy, pz);
+    m.rotation.set(rand(-0.16, 0.16), rand(0, TAU), rand(-0.16, 0.16));
+    m.scale.set(w, 0.01, w);
+    grp.add(m);
+    items.push({ m, gy, h, px, pz, delay: (opt.startT || 0) + delayStep * i + rand(0, 0.04), popped: false, top: gy + h });
+  }
+  const maxDelay = (opt.startT || 0) + delayStep * n + 0.05;
+  const total = maxDelay + life + riseT;
+  const holdEnd = life + (opt.startT || 0);
+  let emT = 0;
+  addVfx({ t: 0, life: total, update(dt) {
+    this.t += dt;
+    const sp = clamp((this.t - (holdEnd - 0.05)) / sinkT, 0, 1);
+    emT -= dt; const emit = emT <= 0 && this.t < holdEnd; if (emit) emT = opt.emitEvery || 0.1;
+    for (const it of items) {
+      const tt = this.t - it.delay;
+      if (tt < 0) continue;
+      const rp = clamp(tt / riseT, 0, 1);
+      const sy = Math.max(0.01, it.h * easeOut(rp) * (1 + 0.12 * Math.sin(rp * Math.PI)) * (1 - easeIn(sp)));
+      it.m.scale.y = sy; it.m.position.y = it.gy + sy * 0.5;
+      if (!it.popped && rp > 0.5) {
+        it.popped = true;
+        for (let q = 0; q < 2; q++) { const aa = rand(0, TAU); spawnSprite({ pos: new THREE.Vector3(it.px, it.gy + it.h * 0.5, it.pz), vel: new THREE.Vector3(Math.cos(aa) * rand(1, 3), rand(2, 5.5), Math.sin(aa) * rand(1, 3)), color: pick([0xff7a20, 0xffb050, 0xff4a10]), scale: rand(0.5, 1.0), endScale: 0.08, life: rand(0.3, 0.6), gravity: 4, drag: 1.0, fog: false }); }
+      }
+      if (emit && rp >= 0.6 && sp < 0.4) {
+        spawnSprite({ pos: new THREE.Vector3(it.px + rand(-0.3, 0.3), it.gy + it.h * sy * 0.92, it.pz + rand(-0.3, 0.3)), vel: new THREE.Vector3(rand(-0.6, 0.6), rand(2.6, 5.2), rand(-0.6, 0.6)), color: pick([0xff8a2a, 0xff5a1a, 0xffd05a]), scale: rand(0.4, 0.9), endScale: 0.06, life: rand(0.3, 0.6), drag: 0.6, fog: false });
+      }
+    }
+    if (this.t >= total) { scene.remove(grp); mat.dispose(); return false; }
+    return true;
+  } });
+  return grp;
+}
+
+/* ---------- 뼈 감옥 (Bone Prison Ring) — 안쪽으로 휘어 서는 뼈 갈비 + 뼈 고리 (사령술사) ---------- */
+function spawn3dBonePrison(cx, cz, radius, opt) {
+  opt = opt || {};
+  const n = opt.count || 10, life = opt.life || 1.6;
+  const mat = vfx3dStdMat({ color: opt.color || 0xd6e6d8, emissive: opt.emissive || 0x2aa898, ei: opt.ei || 0.95, rough: 0.72, metal: 0.05 });
+  const ribGeo = vfx3dGeo('boneRib', () => new THREE.CylinderGeometry(0.3, 0.62, 1, 5));
+  const knGeo = vfx3dGeo('boneKnuckle', () => new THREE.OctahedronGeometry(0.5, 0));
+  const torGeo = vfx3dGeo('boneTorus', () => new THREE.TorusGeometry(0.5, 0.05, 6, 24));
+  const grp = new THREE.Group(); scene.add(grp);
+  const H = opt.height || clamp(radius * 0.85, 2.2, 4.6);
+  const tilt = 0.36;
+  const delayStep = opt.delayStep !== undefined ? opt.delayStep : 0.025;
+  const ribs = [];
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * TAU + (opt.angle0 || 0);
+    const px = cx + Math.cos(a) * radius, pz = cz + Math.sin(a) * radius, gyP = groundY(px, pz);
+    const rib = new THREE.Group();
+    const bone = new THREE.Mesh(ribGeo, mat); bone.scale.set(radius * 0.1, H, radius * 0.1); bone.position.y = H * 0.5; rib.add(bone);
+    const kn = new THREE.Mesh(knGeo, mat); kn.scale.setScalar(radius * 0.12); kn.position.y = H + radius * 0.02; rib.add(kn);
+    rib.position.set(px, gyP - 0.25, pz);
+    rib.quaternion.setFromAxisAngle(new THREE.Vector3(-Math.sin(a), 0, Math.cos(a)), tilt);
+    rib.scale.set(1, 0.01, 1);
+    grp.add(rib);
+    ribs.push({ rib, delay: delayStep * i + rand(0, 0.02) });
+  }
+  const bands = [];
+  for (const fr of [0.42, 0.82]) {
+    const yy = H * fr, R = Math.max(0.35, radius - (yy + 0.25) * Math.tan(tilt));
+    const bt = new THREE.Mesh(torGeo, mat); bt.rotation.x = Math.PI / 2; bt.position.set(cx, groundY(cx, cz) + yy, cz);
+    bt.userData.R = R; bt.scale.setScalar(0.01); bt.visible = false;
+    grp.add(bt); bands.push(bt);
+  }
+  const total = life + 0.35;
+  addVfx({ t: 0, life: total, update(dt) {
+    this.t += dt;
+    const sp = clamp((this.t - (life - 0.05)) / 0.3, 0, 1);
+    for (const it of ribs) {
+      const tt = this.t - it.delay;
+      if (tt < 0) { it.rib.visible = false; continue; }
+      it.rib.visible = true;
+      const rp = clamp(tt / 0.18, 0, 1);
+      const sy = Math.max(0.01, easeOut(rp) * (1 + 0.1 * Math.sin(rp * Math.PI)) * (1 - easeIn(sp)));
+      it.rib.scale.y = sy;
+    }
+    const bk = easeOut(clamp((this.t - 0.12) / 0.24, 0, 1)) * (1 - easeIn(sp));
+    for (const bt of bands) { bt.visible = bk > 0.02; bt.scale.setScalar(Math.max(0.01, bt.userData.R * 2 * bk)); }
+    if (this.t >= total) { scene.remove(grp); mat.dispose(); return false; }
+    return true;
+  } });
+  return grp;
+}
+
+/* ---------- 하늘에서 내리꽂히는 거대 3D 지그재그 번개 줄기 (대마법사) ---------- */
+function spawn3dLightningStrike(cx, cy, cz, opt) {
+  opt = opt || {};
+  const col = opt.color || 0xbfe8ff, life = opt.life || 0.34;
+  const thick = opt.thick || 0.32, topY = (cy || 0) + (opt.height || 24);
+  const mat = vfx3dAddMat(col, 0.95);
+  const matW = vfx3dAddMat(0xffffff, 0.95);
+  const geo = vfx3dGeo('box1', () => new THREE.BoxGeometry(1, 1, 1));
+  const grp = new THREE.Group(); scene.add(grp);
+  const N = opt.segs || 9;
+  const ty = (cy || 0) + 0.4;
+  const pts = [];
+  for (let i = 0; i <= N; i++) {
+    const k = i / N;
+    const jr = (i === 0 || i === N) ? 0 : (1 - Math.abs(k - 0.5)) * 2.6 + 0.7;
+    pts.push(new THREE.Vector3(lerp(cx + (opt.offX || 1.8), cx, k) + rand(-jr, jr), lerp(topY, ty, k), lerp(cz + (opt.offZ || -1.4), cz, k) + rand(-jr, jr)));
+  }
+  const up = new THREE.Vector3(0, 1, 0);
+  const addSeg = (p0, p1, th, m) => {
+    const mid = p0.clone().add(p1).multiplyScalar(0.5), dir = p1.clone().sub(p0), len = dir.length() || 0.01;
+    const mesh = new THREE.Mesh(geo, m); mesh.position.copy(mid); mesh.scale.set(th, len * 1.05, th); mesh.quaternion.setFromUnitVectors(up, dir.normalize()); grp.add(mesh);
+  };
+  const branchAt = 2 + Math.floor(rand(0, 3));
+  for (let i = 0; i < N; i++) {
+    addSeg(pts[i], pts[i + 1], thick, mat);
+    addSeg(pts[i], pts[i + 1], thick * 0.42, matW);
+    if (i === branchAt || i === branchAt + 3) {
+      const p0 = pts[i].clone().lerp(pts[i + 1], 0.5);
+      const bd = new THREE.Vector3(rand(-1, 1), -0.55, rand(-1, 1)).normalize();
+      const bl = pts[i].distanceTo(pts[i + 1]) * rand(0.8, 1.25);
+      addSeg(p0, p0.clone().addScaledVector(bd, bl), thick * 0.6, mat);
+    }
+  }
+  // 착탄 섬광 + 충격파 링 + 흩어지는 전기 파편
+  spawnSprite({ pos: new THREE.Vector3(cx, (cy || 0) + 1.1, cz), color: col, scale: 2.2, endScale: 6.8, life: 0.26, fadePow: 1.8, opacity: 0.95, fog: false });
+  spawnSprite({ pos: new THREE.Vector3(cx, (cy || 0) + 0.4, cz), color: 0xffffff, scale: 1.4, endScale: 4.0, life: 0.18, fadePow: 2.1, opacity: 0.95, fog: false });
+  spawnRing({ pos: new THREE.Vector3(cx, cy || 0, cz), r0: 0.5, r1: opt.ringR || 3.6, color: col, life: 0.36, y: (cy || 0) + 0.07, coreColor: 0xffffff });
+  for (let q = 0; q < 10; q++) { const a = rand(0, TAU), sp = rand(2.5, 7); spawnSprite({ pos: new THREE.Vector3(cx + rand(-0.5, 0.5), (cy || 0) + rand(0.4, 1.4), cz + rand(-0.5, 0.5)), vel: new THREE.Vector3(Math.cos(a) * sp, rand(1, 5), Math.sin(a) * sp), color: pick([col, 0xffffff, 0x6ab8ff]), scale: rand(0.22, 0.5), endScale: 0.02, life: rand(0.2, 0.45), drag: 1.8, fog: false }); }
+  addVfx({ t: 0, life, update(dt) {
+    this.t += dt; const p = this.t / life;
+    if (p >= 1) { scene.remove(grp); mat.dispose(); matW.dispose(); return false; }
+    const fl = 0.65 + 0.35 * Math.sin(G.time * 70 + this.t * 130);
+    mat.opacity = Math.pow(1 - p, 0.7) * fl; matW.opacity = Math.pow(1 - p, 0.9) * fl;
+    const w = 1 + 0.45 * Math.pow(1 - p, 2) * Math.sin(G.time * 55);
+    grp.scale.set(w, 1, w);
+    return true;
+  } });
+  return grp;
+}
+
+/* ---------- 화염/영혼 토네이도 기둥 (대마법사 화염 · 버서커 회오리 · 사령술사 영혼 안개) ---------- */
+function spawn3dFireTornado(cx, cz, opt) {
+  opt = opt || {};
+  const life = opt.life || 1.2, rad = opt.radius || 2.6, hgt = opt.height || 6.5;
+  const col = opt.color || 0xff8a3a, col2 = opt.core || 0xffe9a0;
+  const mat = vfx3dAddMat(col, 0.55), mat2 = vfx3dAddMat(col2, 0.45);
+  const geo = vfx3dGeo('tornado', () => new THREE.CylinderGeometry(0.22, 1.0, 1, 10, 4, true));
+  const grp = new THREE.Group(); scene.add(grp);
+  const outer = new THREE.Mesh(geo, mat); grp.add(outer);
+  const inner = new THREE.Mesh(geo, mat2); grp.add(inner);
+  grp.position.set(cx, groundY(cx, cz) - 0.1, cz);
+  let emT = 0;
+  addVfx({ t: 0, life, update(dt) {
+    this.t += dt; const p = this.t / life;
+    if (p >= 1) { scene.remove(grp); mat.dispose(); mat2.dispose(); return false; }
+    if (opt.follow) { const fp = opt.follow(); if (fp) { grp.position.x = fp.x; grp.position.z = fp.z; grp.position.y = (fp.y !== undefined ? fp.y : groundY(fp.x, fp.z)) - 0.1; } }
+    const grow = easeOut(Math.min(1, p / 0.16)), fade = p > 0.68 ? 1 - (p - 0.68) / 0.32 : 1;
+    outer.rotation.y += dt * 7.5; inner.rotation.y -= dt * 10;
+    const w = grow * (1 + 0.08 * Math.sin(G.time * 16));
+    outer.scale.set(rad * w, hgt * grow, rad * w); outer.position.y = hgt * 0.5 * grow;
+    inner.scale.set(rad * 0.45 * w, hgt * 0.82 * grow, rad * 0.45 * w); inner.position.y = hgt * 0.41 * grow;
+    mat.opacity = 0.55 * fade * (0.78 + 0.22 * Math.sin(G.time * 21)); mat2.opacity = 0.45 * fade * (0.8 + 0.2 * Math.sin(G.time * 27 + 1));
+    emT -= dt;
+    if (emT <= 0) {
+      emT = opt.emitEvery || 0.08;
+      const a = rand(0, TAU), rr = rad * rand(0.2, 0.75);
+      spawnSprite({ pos: new THREE.Vector3(grp.position.x + Math.cos(a) * rr, grp.position.y + rand(0.3, hgt * 0.75 * grow), grp.position.z + Math.sin(a) * rr), vel: new THREE.Vector3(-Math.sin(a) * rand(1.5, 3.2), rand(2.2, 4.6), Math.cos(a) * rand(1.5, 3.2)), color: pick([col, col2, col]), scale: rand(0.35, 0.75), endScale: 0.05, life: rand(0.3, 0.55), drag: 0.8, fog: false });
+    }
+    return true;
+  } });
+  return grp;
+}
+
+/* ---------- 땅에 비스듬히 꽂히는 3D 화살 뭉치 (레인저) ---------- */
+function spawn3dArrowsStuck(cx, cz, opt) {
+  opt = opt || {};
+  const n = opt.count || 5, rad = opt.radius || 1.2, life = opt.life || 1.0, big = opt.big || 1.0;
+  const mat = vfx3dStdMat({ color: opt.color || 0xffe9a0, emissive: opt.emissive || 0xffb030, ei: opt.ei || 1.25, rough: 0.35, metal: 0.45 });
+  const shaftGeo = vfx3dGeo('arrowShaft3d', () => new THREE.CylinderGeometry(0.5, 0.5, 1, 5));
+  const tipGeo = vfx3dGeo('arrowTip3d', () => new THREE.ConeGeometry(0.5, 1, 5));
+  const grp = new THREE.Group(); scene.add(grp);
+  const arrows = [];
+  const delayStep = opt.delayStep !== undefined ? opt.delayStep : 0.03;
+  for (let i = 0; i < n; i++) {
+    const a = rand(0, TAU), rr = n > 1 ? rad * Math.sqrt(Math.random()) : 0;
+    const px = cx + Math.cos(a) * rr, pz = cz + Math.sin(a) * rr, gy = groundY(px, pz);
+    const g2 = new THREE.Group();
+    const sh = new THREE.Mesh(shaftGeo, mat); sh.scale.set(0.075 * big, 1.55 * big, 0.075 * big); sh.position.y = 0.78 * big; g2.add(sh);
+    const tp = new THREE.Mesh(tipGeo, mat); tp.scale.set(0.2 * big, 0.52 * big, 0.2 * big); tp.position.y = 1.72 * big; g2.add(tp);
+    const fl = new THREE.Mesh(tipGeo, mat); fl.scale.set(0.3 * big, 0.34 * big, 0.3 * big); fl.rotation.x = Math.PI; fl.position.y = 0.2 * big; g2.add(fl);
+    const ta = rand(0, TAU), tilt = rand(0.32, 0.7);
+    g2.rotation.set(Math.sin(ta) * tilt, rand(0, TAU), -Math.cos(ta) * tilt);
+    g2.position.set(px, gy - 0.3 * big, pz);
+    g2.scale.setScalar(0.01);
+    grp.add(g2);
+    arrows.push({ g: g2, delay: (opt.startT || 0) + delayStep * i + rand(0, 0.03) });
+  }
+  const maxDelay = (opt.startT || 0) + delayStep * n + 0.04;
+  const total = maxDelay + life;
+  addVfx({ t: 0, life: total, update(dt) {
+    this.t += dt;
+    for (const it of arrows) {
+      const tt = this.t - it.delay;
+      if (tt < 0) { it.g.visible = false; continue; }
+      it.g.visible = true;
+      const rp = clamp(tt / 0.12, 0, 1);
+      const sp = clamp((tt - (life - 0.26)) / 0.24, 0, 1);
+      const s = easeOut(rp) * (1 - easeIn(sp));
+      it.g.scale.setScalar(Math.max(0.01, s));
+    }
+    if (this.t >= total) { scene.remove(grp); mat.dispose(); return false; }
+    return true;
+  } });
+  return grp;
+}
+
+/* ---------- 검붉은 그림자 잔상 분신 (암살자) — 저비용 3D 실루엣 ---------- */
+function spawn3dSilhouette(x, z, heading, opt) {
+  opt = opt || {};
+  const col = opt.color || 0xa01828, life = opt.life || 0.42;
+  const gy = groundY(x, z), sc = opt.scale || 1.0;
+  const mat = vfx3dAddMat(col, 0.62);
+  const bodyGeo = vfx3dGeo('silBody', () => new THREE.ConeGeometry(0.52, 1.9, 7, 1, true));
+  const headGeo = vfx3dGeo('silHead', () => new THREE.SphereGeometry(0.26, 8, 6));
+  const grp = new THREE.Group();
+  const body = new THREE.Mesh(bodyGeo, mat); body.position.y = 0.95; grp.add(body);
+  const cape = new THREE.Mesh(bodyGeo, mat); cape.position.y = 0.78; cape.scale.set(1.35, 0.85, 0.3); cape.rotation.x = 0.3; grp.add(cape);
+  const head = new THREE.Mesh(headGeo, mat); head.position.y = 1.98; grp.add(head);
+  grp.position.set(x, gy, z); grp.rotation.y = heading || 0; grp.scale.setScalar(sc);
+  scene.add(grp);
+  addVfx({ t: 0, life, update(dt) {
+    this.t += dt; const p = this.t / life;
+    if (p >= 1) { scene.remove(grp); mat.dispose(); return false; }
+    const e = easeOut(Math.min(1, p * 5));
+    grp.scale.set(sc * (0.85 + 0.25 * e), sc * (0.9 + 0.25 * e), sc * (0.85 + 0.25 * e));
+    mat.opacity = 0.62 * Math.pow(1 - p, 1.3);
+    return true;
+  } });
+  return grp;
 }
 
 /* ==========================================================================
@@ -25407,7 +25819,8 @@ function spawnFireField(cx, cz, radius, lifeT, mult, def, st) {
 /* 독칼 폭풍(암살자) — 녹보라 독안개 장판: 장판 위 적에게 맹독+출혈 DoT·둔화 지속 피해 */
 function spawnVenomField(cx, cz, radius, lifeT, dmgPerTick, def, st) {
   const gy = groundY(cx, cz);
-  spawnDecal({ tex: TEX.runeCircleCyan, pos: new THREE.Vector3(cx, gy + 0.05, cz), size: radius * 2.15, life: lifeT, opacity: 0.8, hold: 0.78, scaleFrom: 0.2, spin: 1.3, color: 0x7aff6a });
+  spawnDecal({ tex: TEX.crackCyan, pos: new THREE.Vector3(cx, gy + 0.05, cz), size: radius * 2.0, life: lifeT, opacity: 0.82, hold: 0.78, scaleFrom: 0.2, color: 0x7aff6a });
+  spawn3dSpikes(cx, cz, { type: 'poison', count: 9, radius: radius * 0.92, ring: true, hMin: 1.0, hMax: 1.9, wMin: 0.35, wMax: 0.62, tilt: 0.42, life: lifeT + 0.15, delayStep: 0.02, riseT: 0.22, sinkT: 0.4 });
   spawnDecal({ tex: TEX.glow, pos: new THREE.Vector3(cx, gy + 0.045, cz), size: radius * 2.3, life: lifeT, opacity: 0.5, hold: 0.75, scaleFrom: 0.25, color: 0x4a9a3a, normal: true });
   spawnDecal({ tex: TEX.glow, pos: new THREE.Vector3(cx, gy + 0.04, cz), size: radius * 1.7, life: lifeT, opacity: 0.42, hold: 0.75, scaleFrom: 0.25, color: 0x9a5ae0, normal: true });
   let tickT = 0.15, emT = 0;
@@ -25461,7 +25874,8 @@ function applyBurnAround(cx, cz, radius, dmgPerTick, ticks, type) {
 /* 신성 장판(천상의 심판) — 황금 룬 장판 + 주기적 성광 피해 */
 function spawnHolyField(cx, cz, radius, lifeT, mult, def, st, col) {
   const gy = groundY(cx, cz), c = col || 0xffd45a;
-  spawnDecal({ tex: TEX.runeCircleGold, pos: new THREE.Vector3(cx, gy + 0.055, cz), size: radius * 2.15, life: lifeT, opacity: 0.85, hold: 0.75, scaleFrom: 0.2, spin: 1.1, color: c });
+  spawnDecal({ tex: TEX.crackCyan, pos: new THREE.Vector3(cx, gy + 0.055, cz), size: radius * 2.0, life: lifeT, opacity: 0.8, hold: 0.75, scaleFrom: 0.2, color: 0xffe08a });
+  spawn3dSwords(cx, cz, { count: 6, radius: radius * 0.9, life: lifeT + 0.1, delayStep: 0.05, sMin: 0.55, sMax: 0.85 });
   spawnDecal({ tex: TEX.glow, pos: new THREE.Vector3(cx, gy + 0.045, cz), size: radius * 2.2, life: lifeT, opacity: 0.32, hold: 0.75, scaleFrom: 0.2, color: c });
   let tickT = 0.2, moteT = 0;
   addVfx({ t: 0, life: lifeT, update(dt) {
@@ -25490,7 +25904,7 @@ function spawnAllyUnit(role, x, z, dmg, dur) {
     if (actor) {
       const root = new THREE.Group(); root.position.set(x, gy, z); scene.add(root); root.add(actor.model);
       const ringCol = role === 'shadow' ? 0xa66bff : 0x5fe0c8;
-      const ringMat = new THREE.MeshBasicMaterial({ map: TEX.runeCircleCyan, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, color: ringCol });
+      const ringMat = new THREE.MeshBasicMaterial({ map: TEX.glow, transparent: true, opacity: 0.42, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, color: ringCol });
       const aura = new THREE.Mesh(new THREE.PlaneGeometry(role === 'shadow' ? 2.5 : 2.2, role === 'shadow' ? 2.5 : 2.2), ringMat); aura.rotation.x = -Math.PI / 2; aura.position.y = 0.06; root.add(aura);
       const ally = { kind: role, root, actor, model: actor.model, mixer: actor.mixer, acts: actor.acts, curAct: null, curActAction: null, rigged: true, mats: actor.mats,
         pos: new THREE.Vector3(x, gy, z), heading: 0, dmg, life: dur, maxLife: dur, atkCd: rand(0.2, 0.6), atkT: -1, hitDone: false, aura, animT: rand(0, 6) };
@@ -25643,10 +26057,10 @@ function skillLineHit(ox, oz, heading, range, halfWidth, def, st, opt) {
    ========================================================================== */
 const ULT_VIS = {
   heavenly_judgment: { main: 0xffe08a, pal: [0xffb040, 0xffd45a, 0xfff0b0, 0xaad0ff, 0xffffff], core: 0xffffff, ring: 0xffe8b0, pillar: 0xfff0c0, decal: 0xfff0c0, rune: 'runeCircleGold', crack: 'crackOrange' },
-  hell_rift_3way:   { main: 0xff6a20, pal: [0xff3a10, 0xff6a20, 0xff9a40, 0xffd080], core: 0xfff2d0, ring: 0xff7a20, pillar: 0xff6a20, decal: 0xffb070, rune: 'runeCircleRed', crack: 'crackOrange' },
-  meteor_shower:    { main: 0xff8a3a, pal: [0xff4a10, 0xff8a20, 0xffc050, 0x9a9cff, 0xfff0c0], core: 0xfff6d8, ring: 0xffa040, pillar: 0xffa040, decal: 0xffb070, rune: 'runeCircleRed', crack: 'crackOrange' },
-  bloodmoon_xslash: { main: 0xc24cff, pal: [0xff1a2a, 0xb44cff, 0xff5a8a, 0xe8d0ff], core: 0xffe8ff, ring: 0xc24cff, pillar: 0xb44cff, decal: 0xff2a4a, rune: 'runeCircleRed', crack: 'crackCyan' },
-  arrow_downpour:   { main: 0xa0e070, pal: [0x44d174, 0xa0ff80, 0xffd45a, 0xffffff], core: 0xffffff, ring: 0xa0ff80, pillar: 0xa0ff90, decal: 0xa0ff90, rune: 'runeCircleGold', crack: 'crackOrange' },
+  hell_rift_3way:   { main: 0xff6a20, pal: [0xff3a10, 0xff6a20, 0xff9a40, 0xffd080], core: 0xfff2d0, ring: 0xff7a20, pillar: 0xff6a20, decal: 0xffb070, crack: 'crackOrange' },
+  meteor_shower:    { main: 0xff8a3a, pal: [0xff4a10, 0xff8a20, 0xffc050, 0x9a9cff, 0xfff0c0], core: 0xfff6d8, ring: 0xffa040, pillar: 0xffa040, decal: 0xffb070, crack: 'crackOrange' },
+  bloodmoon_xslash: { main: 0xc24cff, pal: [0xff1a2a, 0xb44cff, 0xff5a8a, 0xe8d0ff], core: 0xffe8ff, ring: 0xc24cff, pillar: 0xb44cff, decal: 0xff2a4a, crack: 'crackCyan' },
+  arrow_downpour:   { main: 0xa0e070, pal: [0x44d174, 0xa0ff80, 0xffd45a, 0xffffff], core: 0xffffff, ring: 0xa0ff80, pillar: 0xa0ff90, decal: 0xa0ff90, crack: 'crackOrange' },
   abyss_of_dead:    { main: 0x50e0c0, pal: [0x0e6a5c, 0x3ae0c0, 0x9ff4e4, 0xffffff], core: 0xffffff, ring: 0x50e0c0, pillar: 0x50e0c0, decal: 0x8fe8d8, rune: 'runeCircleCyan', crack: 'crackCyan' },
 };
 /* 4번 궁극기 시전 직후 — 2.0초 기 모으기 시작 (이중 룬 마법진 · 에너지 흡수 · 파동 링 4회 · 1.4초 후 스파크/아크 · 상승 빛기둥) */
@@ -25661,10 +26075,21 @@ function startUltCharge(h, s, def, st) {
   h.ultChargeT = 2.0; h.ultCharge = 0;
   h.moveSpd = 0; h.speed = 0;
   SFX.ultCharge();
-  // (1) 발밑 이중 룬 마법진 — 서서히 커지며 빠르게 회전 (depthTest:false · 경사 대응)
-  const runeTex = TEX[vis.rune] || TEX.runeCircleGold;
-  spawnDecal({ tex: runeTex, pos: new THREE.Vector3(gx, gy + 0.05, gz), size: 7.4 * R, life: 2.12, opacity: 0.92, hold: 0.9, scaleFrom: 0.16, growFrac: 0.96, spin: 3.4, color: vis.main, fadeIn: 0.12 });
-  spawnDecal({ tex: runeTex, pos: new THREE.Vector3(gx, gy + 0.05, gz), size: 4.4 * R, life: 2.12, opacity: 0.95, hold: 0.9, scaleFrom: 0.1, growFrac: 0.96, spin: -4.6, color: 0xffffff, fadeIn: 0.12, rot: rand(0, TAU) });
+  // (1) 궁극기 기 모으기 문양 — 성기사(황금 룬)·사령술사(녹청 룬)만 룬 마법진, 나머지 4직업은 3D 구조물로 대체 (2026-12-26 마법진 대청소)
+  const runeTex = vis.rune ? TEX[vis.rune] : null;
+  if (runeTex) {
+    spawnDecal({ tex: runeTex, pos: new THREE.Vector3(gx, gy + 0.05, gz), size: 7.4 * R, life: 2.12, opacity: 0.92, hold: 0.9, scaleFrom: 0.16, growFrac: 0.96, spin: 3.4, color: vis.main, fadeIn: 0.12 });
+    spawnDecal({ tex: runeTex, pos: new THREE.Vector3(gx, gy + 0.05, gz), size: 4.4 * R, life: 2.12, opacity: 0.95, hold: 0.9, scaleFrom: 0.1, growFrac: 0.96, spin: -4.6, color: 0xffffff, fadeIn: 0.12, rot: rand(0, TAU) });
+  } else {
+    spawnDecal({ tex: vis.crack === 'crackCyan' ? TEX.crackCyan : TEX.crackOrange, pos: new THREE.Vector3(gx, gy + 0.05, gz), size: 8.6 * R, life: 2.12, opacity: 0.9, hold: 0.88, scaleFrom: 0.14, growFrac: 0.96, color: vis.decal, fadeIn: 0.12 });
+    if (fx === 'hell_rift_3way') spawn3dLavaPillars(gx, gz, { count: 4, radius: 3.7 * R, life: 1.75, hMin: 2.0, hMax: 3.4, delayStep: 0.3, riseT: 0.3, sinkT: 0.25, emitEvery: 0.18 });
+    else if (fx === 'meteor_shower') spawn3dSpikes(gx, gz, { type: 'arcane', count: 7, radius: 3.7 * R, ring: true, hMin: 1.5, hMax: 2.9, wMin: 0.42, wMax: 0.72, tilt: 0.14, life: 1.75, delayStep: 0.16, riseT: 0.26, sinkT: 0.22 });
+    else if (fx === 'bloodmoon_xslash') spawn3dCross(gx, gz, { arm: 4.6 * R, width: 0.62, color: 0xff2030, angle: 0.785, life: 2.05, grow: 0.95, y: gy + 0.16 });
+    else if (fx === 'arrow_downpour') spawn3dArrowsStuck(gx, gz, { count: 7, radius: 3.1 * R, life: 1.85, delayStep: 0.16, big: 1.25 });
+  }
+  // 궁극기 기 모으기 3D 모티프 — 성기사는 황금 빛의 검, 사령술사는 뼈 감옥이 함께 솟는다
+  if (fx === 'heavenly_judgment') spawn3dSwords(gx, gz, { count: 5, radius: 3.5 * R, life: 1.8, delayStep: 0.28, sMin: 0.75, sMax: 1.05 });
+  else if (fx === 'abyss_of_dead') spawn3dBonePrison(gx, gz, 3.8 * R, { count: 8, life: 1.8, delayStep: 0.16, height: 3.4 });
   // (2) 가느다란 하늘 빛기중 — 점점 두꺼워지고 밝아짐
   spawnLightPillar(new THREE.Vector3(gx, gy, gz), vis.main, { radius: 0.5, height: 28, life: 2.08, grow: true });
   // (3) 0→2초 가속 에너지 입자 흡수 + 0.6/1.15/1.6/1.85 파동 링 + 1.4초 후 스파크/번개 아크
@@ -25964,7 +26389,6 @@ function updateSkill(dt) {
       for (const f of [1.8, 3.6, 5.4]) { const p = P(f); p.y = gY(p.x, p.z) + 1.1; spawnSlashArc({ _geo: f < 2.5 ? ARC_GEO.c1 : ARC_GEO.c2, tex: TEX.arc3, color: col, pos: [p.x, p.y, p.z], rotX: -Math.PI / 2 + 0.15, rotY: h.heading, startAngle: 2.4, sweep: -1.7, scaleFrom: 0.5, scaleTo: 1.25 * R, life: 0.35, bulge: 0.7, opacity: 0.95 }); }
       const c1 = P(3.4); c1.y = gY(c1.x, c1.z) + 0.05;
       spawnDecal({ tex: TEX.crackCyan, pos: c1, size: 10 * R, life: 1.5, opacity: 0.85, hold: 0.35, scaleFrom: 0.25, color: 0xffe0a0 });
-      spawnDecal({ tex: TEX.runeCircleGold, pos: c1, size: 7 * R, life: 1.0, opacity: 0.7, hold: 0.3, scaleFrom: 0.2, spin: 1.5 });
       const rc = P(1.6); rc.y = gY(rc.x, rc.z) + 0.07;
       spawnRing({ pos: rc, r0: 0.6, r1: 5.8 * R, color: 0xffd45a, life: 0.5, y: rc.y });
       spawnRing({ pos: rc, r0: 0.4, r1: 3.6 * R, color: 0xfff4d0, life: 0.32, y: rc.y });
@@ -26060,7 +26484,6 @@ function updateSkill(dt) {
     if (!s.f1 && t >= 0.12) {
       s.f1 = true; SFX.growl(); SFX.dome(); shake(0.6);
       for (let k = 0; k < 3; k++) scheduleVfx(k * 0.1, () => spawnRing({ pos: new THREE.Vector3(hx, hy + 0.06, hz), r0: 0.8 + k * 0.5, r1: (4.2 + k * 1.4) * R, color: 0xff5a2a, life: 0.5 }));
-      spawnDecal({ tex: TEX.runeCircleRed, pos: new THREE.Vector3(hx, gY(hx, hz) + 0.07, hz), size: 10 * R, life: 1.0, opacity: 0.8, hold: 0.4, scaleFrom: 0.2, spin: 1.2 });
       spawnSmokeCloud(new THREE.Vector3(hx, hy, hz), 0xc03a20, { count: 12, radius: 2.6 });
       spawnOrbitFx(new THREE.Vector3(hx, hy, hz), 0xff5a2a, { shape: 'orb', count: 4, radius: 1.9, y: 1.4, life: 0.9, spin: 4, matColor: 0xff7a50 });
       for (let k = 0; k < 18; k++) { const a = rand(0, TAU), rr = rand(1, 4); spawnSprite({ pos: new THREE.Vector3(hx + Math.cos(a) * rr, hy + rand(0.4, 2.2), hz + Math.sin(a) * rr), vel: new THREE.Vector3(Math.cos(a) * rand(1, 3), rand(1, 3), Math.sin(a) * rand(1, 3)), color: pick([0xff5a2a, 0xff8a50]), scale: rand(0.3, 0.7), endScale: 0.03, life: rand(0.5, 0.9), drag: 1.2 }); }
@@ -26132,7 +26555,6 @@ function updateSkill(dt) {
       spawnOrbitFx(tc, 0x9fe8ff, { shape: 'crystal', count: 7, radius: 3.1, y: 1.35, life: 0.94, spin: 7.5, matColor: 0xc8f4ff });
       for (let k = 0; k < 4; k++) spawnSlashArc({ _geo: ARC_GEO.whirl, tex: TEX.arc2, color: k % 2 ? col : 0xffffff, pos: [tc.x, hy + 0.6 + k * 0.4, tc.z], rotX: -Math.PI / 2 + rand(-0.3, 0.3), rotY: 0, startAngle: rand(0, TAU), sweep: rand(10, 14), scaleFrom: 0.42, scaleTo: 1.12 + k * 0.05, life: 0.44 + k * 0.05, bulge: 0.42, opacity: 0.95, parent: scene });
       spawnRing({ pos: tc, r0: 0.5, r1: 5.4 * R, color: 0x9fe8ff, life: 0.6 });
-      spawnDecal({ tex: TEX.runeCircleCyan, pos: new THREE.Vector3(hx, gY(hx, hz) + 0.07, hz), size: 10.5 * R, life: 1.1, opacity: 0.75, hold: 0.45, scaleFrom: 0.2, spin: -1.0 });
       for (let k = 0; k < 30; k++) { const a = rand(0, TAU), rr = rand(0.6, 4.2); spawnSprite({ pos: new THREE.Vector3(tc.x + Math.cos(a) * rr, hy + rand(0.3, 2.4), tc.z + Math.sin(a) * rr), vel: new THREE.Vector3(-Math.sin(a) * rand(2, 5), rand(0.2, 1.2), Math.cos(a) * rand(2, 5)), color: pick([0x9fe8ff, 0xffffff, 0x6fc8ff]), scale: rand(0.2, 0.52), endScale: 0.03, life: rand(0.3, 0.6), drag: 1.6 }); }
     }
     const tickTimes = [0.16, 0.4, 0.64];
@@ -26149,7 +26571,6 @@ function updateSkill(dt) {
       const p = new THREE.Vector3(hx, hy + 0.02, hz);
       spawnRuneDome(p, 0x66ccff);
       spawnOrbitFx(p, 0x7ab8ff, { shape: 'orb', count: 4, radius: 1.55, y: 1.5, life: 0.92, spin: 3.2, matColor: 0x9fd4ff });
-      spawnDecal({ tex: TEX.runeCircleCyan, pos: new THREE.Vector3(hx, gY(hx, hz) + 0.07, hz), size: 11 * R, life: 1.3, opacity: 0.8, hold: 0.5, scaleFrom: 0.2, spin: 0.8 });
       healHero(h.maxHp * 0.25);
       h.shield = Math.round(h.maxHp * 0.3 + st.def * 1.2 + 60); h.shieldT = 8;
       popup(new THREE.Vector3(hx, hy + 1.9, hz + 0.5), '마력 보호막', 'gold');
@@ -26244,7 +26665,6 @@ function updateSkill(dt) {
       spawnSmokeCloud(new THREE.Vector3(hx, hy, hz), 0x6a4c9a, { count: 22, radius: 3.0 });
       spawnSmokeCloud(new THREE.Vector3(hx, hy, hz), 0x2a1a44, { count: 10, radius: 1.8 });
       spawnRing({ pos: new THREE.Vector3(hx, hy + 0.06, hz), r0: 0.6, r1: 5.2 * R, color: 0x9a7ad8, life: 0.5 });
-      spawnDecal({ tex: TEX.runeCircleCyan, pos: new THREE.Vector3(hx, gY(hx, hz) + 0.07, hz), size: 8.5 * R, life: 1.0, opacity: 0.65, hold: 0.4, scaleFrom: 0.2, color: 0xb08cff });
       healHero(h.maxHp * 0.2);
       if (def.buff) {
         if (def.buff.spd) { h.buffSpd = def.buff.spd; h.buffSpdT = 8; }
@@ -26337,7 +26757,6 @@ function updateSkill(dt) {
       const cc = meteorClusterCenter(skillFindTarget(17 * R, s.tgtEnemy), 3, R);
       if (cc) { target = new THREE.Vector3(cc.x, 0, cc.z); target.y = gY(target.x, target.z); }
       s.target = target;
-      spawnDecal({ tex: TEX.runeCircleCyan, pos: new THREE.Vector3(target.x, target.y + 0.07, target.z), size: 11 * R, life: 1.0, opacity: 0.7, hold: 0.55, scaleFrom: 0.2, color: 0xa0ff90, spin: 1.0 });
       const N = 12;
       for (let k = 0; k < N; k++) {
         const a = rand(0, TAU), rr = rand(0, 4.4) * R;
@@ -26386,7 +26805,6 @@ function updateSkill(dt) {
       spawnOrbitFx(tc, 0x60e0d0, { shape: 'bone', count: 6, radius: 3.0, y: 1.35, life: 0.94, spin: -5.5, matColor: 0xd8f0e8 });
       for (let k = 0; k < 4; k++) spawnSlashArc({ _geo: ARC_GEO.whirl, tex: TEX.arc2, color: k % 2 ? col : 0xc8fff4, pos: [tc.x, hy + 0.6 + k * 0.4, tc.z], rotX: -Math.PI / 2 + rand(-0.3, 0.3), rotY: 0, startAngle: rand(0, TAU), sweep: rand(-14, -10), scaleFrom: 0.42, scaleTo: 1.1 + k * 0.05, life: 0.44 + k * 0.05, bulge: 0.4, opacity: 0.9, parent: scene });
       spawnRing({ pos: tc, r0: 0.5, r1: 5.3 * R, color: 0x60e0d0, life: 0.6 });
-      spawnDecal({ tex: TEX.runeCircleCyan, pos: new THREE.Vector3(hx, gY(hx, hz) + 0.07, hz), size: 10 * R, life: 1.1, opacity: 0.7, hold: 0.45, scaleFrom: 0.2, spin: 1.2 });
       for (let k = 0; k < 22; k++) { const a = rand(0, TAU), rr = rand(0.6, 4.0); spawnSprite({ pos: new THREE.Vector3(tc.x + Math.cos(a) * rr, hy + rand(0.3, 2.2), tc.z + Math.sin(a) * rr), vel: new THREE.Vector3(-Math.sin(a) * rand(2, 5), rand(0.2, 1.4), Math.cos(a) * rand(2, 5)), color: pick([0x60e0d0, 0xb0fff0, 0x2aa898]), scale: rand(0.22, 0.55), endScale: 0.03, life: rand(0.3, 0.6), drag: 1.5 }); }
     }
     const tickTimes = [0.16, 0.4, 0.64];
@@ -26403,7 +26821,6 @@ function updateSkill(dt) {
       const p = new THREE.Vector3(hx, hy + 0.02, hz);
       spawnRuneDome(p, 0x5fe0c8);
       spawnSmokeCloud(p, 0x3ab8a8, { count: 14, radius: 2.2 });
-      spawnDecal({ tex: TEX.runeCircleCyan, pos: new THREE.Vector3(hx, gY(hx, hz) + 0.07, hz), size: 9.5 * R, life: 1.2, opacity: 0.8, hold: 0.45, scaleFrom: 0.2, spin: 0.9 });
       healHero(h.maxHp * 0.2);
       if (def.buff && def.buff.leech) { h.buffLeech = def.buff.leech; h.buffLeechT = 8; h._statsDirty = true; }
       popup(new THREE.Vector3(hx, hy + 2.2, hz + 0.5), '해골 전사 2기 소환!', 'skill');
@@ -26427,7 +26844,6 @@ function updateSkill(dt) {
       const tgt = s.tgtEnemy && !s.tgtEnemy.dead && !(s.tgtEnemy.isLair && !s.tgtEnemy.active) ? s.tgtEnemy : nearestEnemy(h.pos, 15 * R);
       if (tgt) { target.set(tgt.pos.x, tgt.pos.y, tgt.pos.z); }
       s.target = target;
-      spawnDecal({ tex: TEX.runeCircleCyan, pos: new THREE.Vector3(target.x, gY(target.x, target.z) + 0.07, target.z), size: 13 * R, life: 1.3, opacity: 0.85, hold: 0.5, scaleFrom: 0.2, spin: 1.4 });
       spawnRing({ pos: new THREE.Vector3(target.x, target.y + 0.07, target.z), r0: 0.8, r1: 7.4 * R, color: 0x50e0c0, life: 0.5 });
       spawnRing({ pos: new THREE.Vector3(target.x, target.y + 0.07, target.z), r0: 0.4, r1: 4.6 * R, color: 0xd0fff8, life: 0.34 });
       spawnLightPillar(target, 0x50e0c0, { radius: 1.8, height: 22, life: 0.6, ringR: 7.6 * R });
@@ -26450,6 +26866,7 @@ function updateSkill(dt) {
         const to = new THREE.Vector3(hx + fwd.x * 11 * R, hy + 1.4, hz + fwd.z * 11 * R);
         spawnOrbProj(from, to, 0x9fd8ff, { size: 0.36, speed: 46, dur: 0.2, onHit: (tp) => {
           spawnLightningBolt(from, tp, 0x8fd8ff, { life: 0.2 });
+          spawn3dLightningStrike(tp.x, tp.y, tp.z, { color: 0xbfe8ff, life: 0.34, thick: 0.34, height: 22 });
           skillAreaHit(tp.x, tp.z, 1.8 * R, def, st, { mult: 1.0, kbPow: 3, kbTime: 0.15, type: 'skill' });
         } });
       } else {
@@ -26473,6 +26890,9 @@ function updateSkill(dt) {
           scheduleVfx(i * 0.055, () => {
             spawnLightningBolt(ppos, tpos, i === 0 ? 0xcfefff : 0x8fd0ff, { life: 0.24 });
             spawnLightningBolt(ppos.clone().add(new THREE.Vector3(rand(-0.8, 0.8), rand(-0.4, 0.4), rand(-0.8, 0.8))), tpos, 0xffffff, { life: 0.16 });
+            // 하늘에서 내리꽂히는 거대 3D 지그재그 번개 줄기 — 첫 타겟은 천정낙뢰, 연쇄 대상은 짧은 하늘 줄기
+            if (i === 0) spawn3dLightningStrike(ref.pos.x, ref.pos.y, ref.pos.z, { color: 0xbfe8ff, life: 0.38, thick: 0.38, height: 25, ringR: 3.8 * R });
+            else if (i === 1) spawn3dLightningStrike(ref.pos.x, ref.pos.y, ref.pos.z, { color: 0x8fd0ff, life: 0.26, thick: 0.24, height: 15, ringR: 2.4 * R, segs: 6 });
             const gyT = groundY(ref.pos.x, ref.pos.z);
             spawnRing({ pos: new THREE.Vector3(ref.pos.x, gyT + 0.07, ref.pos.z), r0: 0.3, r1: 2.9 * R, color: 0x9fe0ff, life: 0.32, y: gyT + 0.07 });
             for (let q = 0; q < 9; q++) spawnSprite({ pos: tpos.clone(), vel: new THREE.Vector3(rand(-4, 4), rand(0.5, 4.5), rand(-4, 4)), color: pick([0x9fe0ff, 0xffffff, 0x6ab8ff]), scale: rand(0.24, 0.6), endScale: 0.02, life: rand(0.22, 0.5), drag: 2 });
@@ -26499,13 +26919,19 @@ function updateSkill(dt) {
       const cx = target.x, cz = target.z, rad = (def.radius || 6.2) * R, lifeT = def.dur || 4.0;
       const gy0 = gY(cx, cz);
       s.target = new THREE.Vector3(cx, gy0, cz);
-      spawnDecal({ tex: TEX.runeCircleCyan, pos: new THREE.Vector3(cx, gy0 + 0.06, cz), size: rad * 2.15, life: lifeT, opacity: 0.8, hold: 0.72, scaleFrom: 0.2, spin: -0.8, color: 0x9fe8ff });
+      spawnDecal({ tex: TEX.crackCyan, pos: new THREE.Vector3(cx, gy0 + 0.06, cz), size: rad * 2.1, life: lifeT, opacity: 0.85, hold: 0.72, scaleFrom: 0.2, color: 0x9fe8ff });
+      spawnDecal({ tex: TEX.glow, pos: new THREE.Vector3(cx, gy0 + 0.05, cz), size: rad * 2.3, life: lifeT, opacity: 0.32, hold: 0.72, scaleFrom: 0.22, color: 0x5fc8ff });
+      spawn3dSpikes(cx, cz, { type: 'ice', count: 14, radius: rad * 0.95, hMin: 2.0, hMax: 4.2, wMin: 0.6, wMax: 1.15, tilt: 0.22, life: 1.35, delayStep: 0.03, riseT: 0.16, sinkT: 0.34 });
       spawnRing({ pos: new THREE.Vector3(cx, 0, cz), r0: 0.6, r1: rad * 1.15, color: 0x9fe8ff, life: 0.55, y: gy0 + 0.07 });
-      let tickT = 0.05, fallT = 0;
+      let tickT = 0.05, fallT = 0, waveT = 0.95;
       addVfx({ t: 0, life: lifeT, update(dt2) {
         this.t += dt2; const p = clamp(this.t / lifeT, 0, 1);
         const fade = p > 0.85 ? (1 - (p - 0.85) / 0.15) : 1;
-        tickT -= dt2; fallT -= dt2;
+        tickT -= dt2; fallT -= dt2; waveT -= dt2;
+        if (waveT <= 0 && this.t < lifeT - 0.9) {   // 3D 얼음 가시밭이 1초마다 새로 솟아오른다
+          waveT = 0.95;
+          spawn3dSpikes(cx + rand(-1.1, 1.1), cz + rand(-1.1, 1.1), { type: 'ice', count: 8, radius: rad * 0.8, hMin: 1.5, hMax: 3.4, wMin: 0.5, wMax: 0.95, tilt: 0.24, life: 0.95, delayStep: 0.025, riseT: 0.16, sinkT: 0.3 });
+        }
         if (tickT <= 0) {
           tickT = 0.5;
           const rr = skillAreaHit(cx, cz, rad, def, st, { mult: 0.62, kbPow: 0.6, kbTime: 0.08, type: 'skill', slowT: 1.15 });
@@ -26546,7 +26972,8 @@ function updateSkill(dt) {
       const coreGlow = new THREE.Sprite(coreGlowMat); coreGlow.scale.set(7.2, 7.2, 1); coreGlow.position.copy(core.position); scene.add(coreGlow);
       const halo2Mat = new THREE.MeshBasicMaterial({ color: 0xc8a4ff, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false });
       const halo2 = new THREE.Mesh(new THREE.TorusGeometry(2.5, 0.07, 8, 40), halo2Mat); halo2.position.copy(core.position); halo2.rotation.x = -0.9; halo2.rotation.z = 0.6; scene.add(halo2);
-      spawnDecal({ tex: TEX.runeCircleCyan, pos: new THREE.Vector3(cx, gy0 + 0.06, cz), size: pr * 2.45, life: pd + 0.25, opacity: 0.8, hold: 0.8, scaleFrom: 0.2, spin: 2.6, color: 0x9a6cff });
+      spawnDecal({ tex: TEX.crackCyan, pos: new THREE.Vector3(cx, gy0 + 0.06, cz), size: pr * 2.35, life: pd + 0.25, opacity: 0.9, hold: 0.8, scaleFrom: 0.2, color: 0x9a6cff });
+      spawn3dSpikes(cx, cz, { type: 'arcane', count: 8, radius: pr * 0.9, ring: true, hMin: 2.2, hMax: 4.0, wMin: 0.5, wMax: 0.9, tilt: 0.12, life: pd - 0.1, delayStep: 0.04, riseT: 0.3, sinkT: 0.3 });
       /* 2026-12-23: 스킬 중 PointLight 추가/제거 금지 — 조명 개수가 바뀌면 three.js 가 씬 전체 셰이더를 재컴파일해
          안드로이드 WebView 에서 수 초 프리즈·WebGL 컨텍스트 유실을 일으킨다. 발광 스프라이트(coreGlow)로 대체. */
       let exploded = false, spinT = 0;
@@ -26601,7 +27028,9 @@ function updateSkill(dt) {
       const cx = target.x, cz = target.z, gyT = gY(cx, cz);
       s.target = new THREE.Vector3(cx, gyT, cz);
       const N = Math.min(5, 4 + ((S.hero.level || 1) >= 20 ? 1 : 0));
-      spawnDecal({ tex: TEX.runeCircleRed, pos: new THREE.Vector3(cx, gyT + 0.05, cz), size: 15 * R, life: 1.3, opacity: 0.66, hold: 0.6, scaleFrom: 0.2, color: 0xff9a4a, spin: 0.9 });
+      spawnDecal({ tex: TEX.crackOrange, pos: new THREE.Vector3(cx, gyT + 0.05, cz), size: 13 * R, life: 1.3, opacity: 0.8, hold: 0.6, scaleFrom: 0.25, color: 0xff9a4a });
+      spawn3dFireTornado(cx, cz, { life: 1.35, radius: 3.3 * R, height: 8.0, color: 0xff8a3a, core: 0xffe0a0, emitEvery: 0.17 });
+      spawn3dLavaPillars(cx, cz, { count: 3, radius: 3.6 * R, life: 1.05, hMin: 1.8, hMax: 3.2, wMin: 0.8, wMax: 1.3, delayStep: 0.06, riseT: 0.2, sinkT: 0.3, emitEvery: 0.22 });
       for (let k = 0; k < N; k++) {
         const a = (k / N) * TAU + rand(-0.4, 0.4), rr = k === 0 ? 0 : rand(1.2, 4.4) * R;
         const px = cx + Math.cos(a) * rr, pz = cz + Math.sin(a) * rr, gy2 = gY(px, pz);
@@ -26609,7 +27038,8 @@ function updateSkill(dt) {
           const tpos = new THREE.Vector3(px, gy2, pz);
           spawnMeteor(tpos, (tp) => {
             spawnLightPillar(tp, 0xffa040, { radius: 2.0, height: 32, life: 0.68, ringR: 7.4 * R });
-            spawnExplosion(tp, 6.4 * R, { pal: [0xff4a10, 0xff8a20, 0xffc050, 0xfff0c0], core: 0xfff6d8, decalColor: 0xffb070 });
+            if (k < 1) spawn3dFireTornado(tp.x, tp.z, { life: 1.1, radius: 2.8 * R, height: 7.0, color: 0xff8a3a, core: 0xffe0a0, emitEvery: 0.15 });
+            spawnExplosion(tp, 6.4 * R, { pal: [0xff4a10, 0xff8a20, 0xffc050, 0xfff0c0], core: 0xfff6d8, decalColor: 0xffb070, countScale: 0.62, coreMul: 0.8 });
             skillAreaHit(tp.x, tp.z, 5.9 * R, def, st, { mult: 1.0, kbPow: 8, kbTime: 0.34, type: 'fire' });
             spawnFireField(tp.x, tp.z, 3.9 * R, 3.6, 0.24, def, st);
           }, { color: 0xff8a3a, flame: 0xffc070, size: 1.55, teleColor: 0xffb070 });
@@ -26683,7 +27113,9 @@ function updateSkill(dt) {
       spawnRuneDome(p, 0xffd45a);
       spawnLightPillar(new THREE.Vector3(hx, gY(hx, hz), hz), 0xffe08a, { radius: 2.5 * R, height: 18, life: 0.58, ringR: 6.2 * R });
       spawnOrbitFx(new THREE.Vector3(hx, hy, hz), 0xffd45a, { shape: 'orb', count: 5, radius: 2.1, y: 1.4, life: 0.95, spin: 4.2, matColor: 0xffe9b0 });
-      spawnDecal({ tex: TEX.runeCircleGold, pos: new THREE.Vector3(hx, gY(hx, hz) + 0.07, hz), size: 12.5 * R, life: 1.3, opacity: 0.85, hold: 0.5, scaleFrom: 0.2, spin: 0.9 });
+      spawnDecal({ tex: TEX.crackCyan, pos: new THREE.Vector3(hx, gY(hx, hz) + 0.07, hz), size: 12 * R, life: 1.4, opacity: 0.85, hold: 0.5, scaleFrom: 0.2, color: 0xffe08a });
+      spawn3dSwords(hx, hz, { count: 6, radius: 4.4 * R, life: 1.75, delayStep: 0.045 });
+      spawn3dCross(hx, hz, { arm: 4.2 * R, width: 0.72, color: 0xffe08a, life: 1.5, grow: 0.35, y: gY(hx, hz) + 0.17 });
       healHero(h.maxHp * 0.22 + 0, '결계');
       h.shield = Math.round(h.maxHp * 0.32 + st.def * 1.3 + 60); h.shieldT = 8;
       h.reflectT = 8; h.reflectPct = 0.35;
@@ -26703,14 +27135,18 @@ function updateSkill(dt) {
       if (cc) { target = new THREE.Vector3(cc.x, 0, cc.z); target.y = gY(target.x, target.z); }
       const cx = target.x, cz = target.z;
       s.target = target;
-      spawnDecal({ tex: TEX.runeCircleGold, pos: new THREE.Vector3(cx, target.y + 0.05, cz), size: 15 * R, life: 1.5, opacity: 0.6, hold: 0.65, scaleFrom: 0.2, spin: 0.7, color: 0xaad6ff });
+      spawnDecal({ tex: TEX.crackCyan, pos: new THREE.Vector3(cx, target.y + 0.05, cz), size: 14 * R, life: 1.5, opacity: 0.8, hold: 0.65, scaleFrom: 0.25, color: 0xffe9a0 });
+      spawn3dSwords(cx, cz, { count: 6, radius: 4.8 * R, life: 1.9, delayStep: 0.06 });
+      spawn3dCross(cx, cz, { arm: 5.4 * R, width: 0.85, color: 0xfff0b0, life: 1.6, grow: 0.45, y: target.y + 0.16 });
       for (let k = 0; k < 5; k++) {
         const a = (k / 4) * TAU + 0.4, rr = k === 0 ? 0 : rand(2.4, 3.8) * R;
         const px = cx + Math.cos(a) * rr, pz = cz + Math.sin(a) * rr, gy2 = gY(px, pz);
         scheduleVfx(0.14 + k * 0.16, () => {
           const tp = new THREE.Vector3(px, gy2, pz);
           spawnLightPillar(tp, 0xfff0b0, { radius: 2.0, height: 30, life: 0.62, ringR: 5.8 * R });
-          spawnExplosion(tp, 4.0 * R, { pal: [0xffb040, 0xffd45a, 0xfff0b0, 0xffffff], core: 0xffffff, decalColor: 0xfff0c0, sfx: 'none' });
+          spawnExplosion(tp, 4.0 * R, { pal: [0xffb040, 0xffd45a, 0xfff0b0, 0xffffff], core: 0xffffff, decalColor: 0xfff0c0, sfx: 'none', countScale: 0.52, coreMul: 0.8 });
+          spawn3dCross(px, pz, { arm: 2.7 * R, width: 0.52, color: 0xfff0b0, life: 1.0, grow: 0.2, y: gy2 + 0.17 });
+          if (k % 2 === 0) spawn3dSwords(px, pz, { count: 1, radius: 0, ring: false, life: 1.0, sMin: 0.8, sMax: 1.05 });
           skillAreaHit(px, pz, 3.6 * R, def, st, { mult: 0.8, kbPow: 5, kbTime: 0.22, type: 'gold' });
           SFX.quake(); shake(0.28);
         });
@@ -26790,6 +27226,8 @@ function updateSkill(dt) {
       const gy2 = gY(cx, cz);
       const p = new THREE.Vector3(cx, gy2 + 0.05, cz);
       spawnDecal({ tex: TEX.crackOrange, pos: p, size: 13 * R, life: 2.2, opacity: 0.95, hold: 0.45, scaleFrom: 0.25, color: 0xff7a3a });
+      spawn3dLavaPillars(cx, cz, { count: 7, radius: 4.2 * R, life: 1.25, hMin: 2.0, hMax: 3.9, wMin: 0.85, wMax: 1.45, delayStep: 0.045, riseT: 0.18, sinkT: 0.3, emitEvery: 0.11 });
+      spawn3dFireTornado(cx, cz, { life: 1.0, radius: 3.0 * R, height: 7.2, color: 0xff6a2a, core: 0xffd080 });
       spawnRing({ pos: p, r0: 0.5, r1: 5.8 * R, color: 0xff5a2a, life: 0.48, y: gy2 + 0.07 });
       spawnRing({ pos: p, r0: 0.4, r1: 3.8 * R, color: 0xffd0a0, life: 0.3, y: gy2 + 0.07 });
       spawnRing({ pos: p, r0: 0.3, r1: 7.4 * R, color: 0xffb070, life: 0.42, y: gy2 + 0.06 });
@@ -26816,6 +27254,7 @@ function updateSkill(dt) {
     if (!s.f1 && t >= 0.05) {
       s.f1 = true; SFX.bloodWhirl(); shake(0.3);
       const tc = new THREE.Vector3(hx, hy, hz);
+      spawn3dFireTornado(hx, hz, { life: 1.12, radius: 2.5 * R, height: 6.0, color: 0xff3a30, core: 0xffb080, follow: () => G.hero.pos });
       spawnOrbitFx(tc, 0xff3a30, { shape: 'blade', count: 6, radius: 2.6, y: 1.15, life: 0.98, spin: 12, matColor: 0xff5a48 });
       for (let k = 0; k < 5; k++) spawnSlashArc({ _geo: ARC_GEO.whirl, tex: TEX.arc3, color: k % 2 ? col : 0xffb0a0, pos: [tc.x, hy + 0.55 + k * 0.36, tc.z], rotX: -Math.PI / 2 + rand(-0.35, 0.35), rotY: 0, startAngle: rand(0, TAU), sweep: rand(10, 15), scaleFrom: 0.42, scaleTo: 1.24 + k * 0.06, life: 0.5 + k * 0.05, bulge: 0.48, opacity: 0.98, parent: scene });
       spawnRing({ pos: tc, r0: 0.5, r1: 5.4 * R, color: 0xff3a30, life: 0.58 });
@@ -26840,7 +27279,9 @@ function updateSkill(dt) {
     if (!s.f1 && t >= 0.12) {
       s.f1 = true; SFX.berserkRoar(); SFX.dome(); shake(0.65);
       for (let k = 0; k < 3; k++) scheduleVfx(k * 0.1, () => spawnRing({ pos: new THREE.Vector3(h.pos.x, h.pos.y + 0.06, h.pos.z), r0: 0.8 + k * 0.5, r1: (5.0 + k * 1.6) * R, color: 0xff5a2a, life: 0.52 }));
-      spawnDecal({ tex: TEX.runeCircleRed, pos: new THREE.Vector3(hx, gY(hx, hz) + 0.07, hz), size: 12 * R, life: 1.0, opacity: 0.85, hold: 0.4, scaleFrom: 0.2, spin: 1.2 });
+      spawnDecal({ tex: TEX.crackOrange, pos: new THREE.Vector3(hx, gY(hx, hz) + 0.07, hz), size: 12 * R, life: 1.2, opacity: 0.9, hold: 0.4, scaleFrom: 0.25 });
+      spawn3dLavaPillars(hx, hz, { count: 6, radius: 4.6 * R, life: 1.0, hMin: 1.8, hMax: 3.3, wMin: 0.8, wMax: 1.35, delayStep: 0.045, riseT: 0.18, sinkT: 0.3, emitEvery: 0.12 });
+      spawn3dFireTornado(hx, hz, { life: 0.95, radius: 2.7 * R, height: 6.4, color: 0xff5a2a, core: 0xffc070 });
       spawnSmokeCloud(new THREE.Vector3(hx, hy, hz), 0xc03a20, { count: 12, radius: 2.6 });
       spawnOrbitFx(new THREE.Vector3(hx, hy, hz), 0xff5a2a, { shape: 'orb', count: 4, radius: 1.9, y: 1.4, life: 0.9, spin: 4, matColor: 0xff7a50 });
       for (let k = 0; k < 18; k++) { const a = rand(0, TAU), rr = rand(1, 4); spawnSprite({ pos: new THREE.Vector3(hx + Math.cos(a) * rr, hy + rand(0.4, 2.2), hz + Math.sin(a) * rr), vel: new THREE.Vector3(Math.cos(a) * rand(1, 3), rand(1, 3), Math.sin(a) * rand(1, 3)), color: pick([0xff5a2a, 0xff8a50, 0xffc060]), scale: rand(0.3, 0.7), endScale: 0.03, life: rand(0.5, 0.9), drag: 1.2 }); }
@@ -26871,10 +27312,11 @@ function updateSkill(dt) {
           const d = dists[k] * R, px = hx + Math.sin(ang) * d + rand(-0.3, 0.3), pz = hz + Math.cos(ang) * d + rand(-0.3, 0.3);
           scheduleVfx(0.1 + ri * 0.035 + k * 0.085, () => {
             const gy2 = gY(px, pz); const p = new THREE.Vector3(px, gy2 + 0.05, pz);
-            spawnDecal({ tex: TEX.crackOrange, pos: p, size: 5.6 * R, life: 1.9, opacity: 0.95, hold: 0.4, scaleFrom: 0.22, rot: rand(0, TAU) });
+            spawnDecal({ tex: TEX.crackOrange, pos: p, size: 5.6 * R, life: 1.4, opacity: 0.95, hold: 0.4, scaleFrom: 0.22, rot: rand(0, TAU) });
             spawnRing({ pos: p, r0: 0.45, r1: 3.6 * R, color: 0xff7a20, life: 0.44, y: gy2 + 0.07 });
             spawnRing({ pos: p, r0: 0.3, r1: 2.4 * R, color: 0xffd080, life: 0.3, y: gy2 + 0.07 });
             spawnLightPillar(p, 0xff6a20, { radius: 1.25, height: 11, life: 0.42, ringR: 2.9 * R });
+            if (k < 2) spawn3dLavaPillars(px, pz, { count: 2, radius: 1.5 * R, life: 0.85, hMin: 1.5, hMax: 2.7, wMin: 0.55, wMax: 0.95, delayStep: 0.05, riseT: 0.16, sinkT: 0.26, emitEvery: 0.26 });
             for (let q = 0; q < 14; q++) { const a = rand(0, TAU), rr = rand(0.2, 1.8); spawnSprite({ pos: new THREE.Vector3(px + Math.cos(a) * rr, gy2 + rand(0.3, 1.2), pz + Math.sin(a) * rr), vel: new THREE.Vector3(Math.cos(a) * rand(1, 4), rand(2, 6), Math.sin(a) * rand(1, 4)), color: pick([0xff7a20, 0xffb050, 0xff4a10]), scale: rand(0.4, 1.0), endScale: 0.05, life: rand(0.4, 0.8), gravity: 4 }); }
             skillAreaHit(px, pz, 2.7 * R, def, st, { mult: 0.36, kbPow: 5.0, kbTime: 0.24, type: 'fire' });
             applyBurnAround(px, pz, 2.7 * R, Math.max(4, Math.round(h.stats.atk * 0.2 * def.mult)), 6, 'fire');
@@ -26919,7 +27361,8 @@ function updateSkill(dt) {
       if (Math.hypot(p2.x - e.pos.x, p2.z - e.pos.z) > 3.2) {   // 벽에 막혀 멀리 밀려났으면 대상 쪽으로 보정
         p2.set(e.pos.x + (px - e.pos.x) * 0.14, hy, e.pos.z + (pz - e.pos.z) * 0.14); clampWorldPos(p2);
       }
-      // 출발지 잔상 링
+      // 출발지 잔상 링 + 검붉은 그림자 잔상 분신
+      spawn3dSilhouette(px, pz, Math.atan2(p2.x - px, p2.z - pz), { color: 0x9a1424, life: 0.34, scale: 1.08 });
       spawnRing({ pos: new THREE.Vector3(px, hy + 0.06, pz), r0: 0.3, r1: 2.0 * R, color: 0x7a5cff, life: 0.3 });
       for (let q = 0; q < 5; q++) { const qq = q / 5; spawnSprite({ pos: new THREE.Vector3(lerp(px, p2.x, qq) + rand(-0.25, 0.25), hy + rand(0.5, 1.7), lerp(pz, p2.z, qq) + rand(-0.25, 0.25)), color: pick([0x6a3c9a, 0xa66bff, 0x8fd0ff]), scale: rand(0.45, 0.95), endScale: 0.14, life: 0.24 + qq * 0.05, opacity: 0.62, normal: true, fadePow: 1.6 }); }
       // 도착지: 보라/청자 잔상(애프터이미지) 링 + 연기
@@ -26931,6 +27374,9 @@ function updateSkill(dt) {
       h.heading = ah; h.targetHeading = ah; s.aimHeading = ah;
       // 날카로운 X자 대각 검기 궤적 (보라 + 청자)
       const ey = e.pos.y + (e.bodyH || 1.4) * 0.55;
+      // 바닥 검붉은 X자 참격 흔적 + 잔상 분신
+      spawn3dCross(e.pos.x, e.pos.z, { arm: 1.95 * R, width: 0.42, color: 0xff2a3a, angle: 0.785, life: 0.9, grow: 0.12, y: gY(e.pos.x, e.pos.z) + 0.16 });
+      spawn3dSilhouette(p2.x, p2.z, ah, { color: 0xb81a2c, life: 0.36, scale: 1.05 });
       for (let k = 0; k < 2; k++) {
         spawnSlashArc({ _geo: ARC_GEO.c1, tex: TEX.arc1, color: k ? 0x9fe0ff : col, pos: [e.pos.x, ey, e.pos.z], rotX: k ? 0.5 : -0.5, rotY: (G.cam ? G.cam.yaw : 0) + (k ? 0.78 : -0.78), startAngle: 1.25, sweep: -2.1, scaleFrom: 0.35, scaleTo: 1.08 * R, life: 0.24, bulge: 0.66, opacity: 0.98 });
       }
@@ -27005,7 +27451,12 @@ function updateSkill(dt) {
       spawnSmokeCloud(new THREE.Vector3(hx, hy, hz), 0x1a0f30, { count: 12, radius: 2.0 });
       spawnRuneDome(new THREE.Vector3(hx, hy + 0.02, hz), 0x8a6ac8);
       spawnRing({ pos: new THREE.Vector3(hx, hy + 0.06, hz), r0: 0.6, r1: 6.2 * R, color: 0x9a7ad8, life: 0.52 });
-      spawnDecal({ tex: TEX.runeCircleCyan, pos: new THREE.Vector3(hx, gY(hx, hz) + 0.07, hz), size: 11 * R, life: 1.0, opacity: 0.78, hold: 0.4, scaleFrom: 0.2, color: 0xb08cff });
+      spawnDecal({ tex: TEX.crackCyan, pos: new THREE.Vector3(hx, gY(hx, hz) + 0.07, hz), size: 10.5 * R, life: 1.0, opacity: 0.8, hold: 0.4, scaleFrom: 0.2, color: 0xb08cff });
+      // 검붉은 그림자 잔상 분신 3기 + 그림자 가시
+      spawn3dSilhouette(hx - fwd.x * 0.9, hz - fwd.z * 0.9, h.heading, { color: 0x9a1424, life: 0.5, scale: 1.15 });
+      spawn3dSilhouette(hx - fwd.x * 2.0 - fwd.z * 1.4, hz - fwd.z * 2.0 + fwd.x * 1.4, h.heading - 0.5, { color: 0x7a1830, life: 0.46, scale: 1.05 });
+      spawn3dSilhouette(hx - fwd.x * 2.0 + fwd.z * 1.4, hz - fwd.z * 2.0 - fwd.x * 1.4, h.heading + 0.5, { color: 0x7a1830, life: 0.46, scale: 1.05 });
+      spawn3dSpikes(hx, hz, { type: 'shadow', count: 6, radius: 3.8 * R, ring: true, hMin: 1.2, hMax: 2.2, wMin: 0.4, wMax: 0.7, tilt: 0.4, life: 0.85, delayStep: 0.03, riseT: 0.16, sinkT: 0.28 });
       healHero(h.maxHp * 0.18);
       if (def.buff) {
         if (def.buff.spd) { h.buffSpd = def.buff.spd; h.buffSpdT = 8; }
@@ -27033,7 +27484,9 @@ function updateSkill(dt) {
       s.f1 = true; SFX.bloodmoonX(); shake(0.35);
       const gy0 = gY(hx, hz);
       const rc = new THREE.Vector3(hx, gy0 + 0.06, hz);
-      spawnDecal({ tex: TEX.runeCircleRed, pos: rc, size: 16.5 * R, life: 1.15, opacity: 0.95, hold: 0.55, scaleFrom: 0.15, spin: 1.6, color: 0xff1a2a });
+      spawnDecal({ tex: TEX.crackCyan, pos: rc, size: 14.5 * R, life: 1.15, opacity: 0.95, hold: 0.55, scaleFrom: 0.15, color: 0xff1a2a });
+      spawn3dCross(hx, hz, { arm: 7.4 * R, width: 1.05, color: 0xff1a2a, angle: 0.785, life: 1.15, grow: 0.3, y: gy0 + 0.16 });
+      spawn3dSilhouette(hx - fwd.x * 1.2, hz - fwd.z * 1.2, h.heading, { color: 0xb81a2c, life: 0.55, scale: 1.2 });
       spawnDecal({ tex: TEX.glow, pos: new THREE.Vector3(hx, gy0 + 0.05, hz), size: 17.5 * R, life: 1.1, opacity: 0.6, hold: 0.5, scaleFrom: 0.2, color: 0x8a0818, normal: true });
       spawnRing({ pos: rc, r0: 0.6, r1: 8.4 * R, color: 0xff2a3a, life: 0.62 });
       spawnRing({ pos: rc, r0: 0.4, r1: 9.8 * R, color: 0xff8090, life: 0.42 });
@@ -27054,8 +27507,9 @@ function updateSkill(dt) {
           spawnSlashArc({ _geo: ARC_GEO.c3, tex: TEX.arc2, color: 0xffe0e6, pos: [cx, gy2 + 1.22, cz], rotX: 0.12, rotY: base, startAngle: 1.5, sweep: -3.0, scaleFrom: 0.25, scaleTo: 4.0 * R, life: 0.3, bulge: 0.62, opacity: 0.95 });
         }
         // 진홍·칠흑 대폭발: 파편 + 균열 데칼 + 가는 빛기둥
-        spawnExplosion(new THREE.Vector3(cx, gy2, cz), 8.2 * R, { pal: [0xff1a2a, 0xc01020, 0xff5a6a, 0xffd0d8], core: 0xffe8ec, decalColor: 0xff2a3a, crack: TEX.crackCyan, sfx: 'none' });
+        spawnExplosion(new THREE.Vector3(cx, gy2, cz), 8.2 * R, { pal: [0xff1a2a, 0xc01020, 0xff5a6a, 0xffd0d8], core: 0xffe8ec, decalColor: 0xff2a3a, crack: TEX.crackCyan, sfx: 'none', countScale: 0.78, coreMul: 0.85 });
         spawnDecal({ tex: TEX.crackCyan, pos: new THREE.Vector3(cx, gy2 + 0.05, cz), size: 17 * R, life: 1.8, opacity: 0.95, hold: 0.4, scaleFrom: 0.2, color: 0xff2030 });
+        spawn3dCross(cx, cz, { arm: 8.4 * R, width: 0.9, color: 0xff2436, angle: 0.785, life: 1.5, grow: 0.12, y: gy2 + 0.17 });
         spawnLightPillar(new THREE.Vector3(cx, gy2, cz), 0xff2436, { radius: 1.5, height: 22, life: 0.5, ringR: 8.0 * R });
         for (let k = 0; k < 36; k++) { const a = rand(0, TAU), sp = rand(3, 12); spawnSprite({ pos: new THREE.Vector3(cx + rand(-1, 1), gy2 + rand(0.4, 2.0), cz + rand(-1, 1)), vel: new THREE.Vector3(Math.cos(a) * sp, rand(1.5, 7), Math.sin(a) * sp), color: pick([0xff1a2a, 0x8a0818, 0xff8090, 0x100208]), scale: rand(0.3, 0.8), endScale: 0.03, life: rand(0.35, 0.8), gravity: 4, drag: 1.3 }); }
         const r = skillAreaHit(cx, cz, 7.2 * R, def, st, { kbPow: 7.0, kbTime: 0.3, type: 'skill' });
@@ -27171,6 +27625,7 @@ function updateSkill(dt) {
             spawnRing({ pos: new THREE.Vector3(tx, gyI + 0.07, tz), r0: 0.3, r1: 2.4 * R, color: 0x9ff0a0, life: 0.26, y: gyI + 0.07, coreColor: 0xffe27a });
             for (let q = 0; q < 3; q++) { const a2 = rand(0, TAU); spawnSprite({ pos: new THREE.Vector3(tx, gyI + 0.4, tz), vel: new THREE.Vector3(Math.cos(a2) * rand(2, 5), rand(1, 3.5), Math.sin(a2) * rand(2, 5)), color: pick([0x9ff0a0, 0xffe27a, 0xffffff]), scale: rand(0.22, 0.45), endScale: 0.03, life: rand(0.18, 0.34), gravity: 5, drag: 1.5, fog: false }); }
             const rr = skillAreaHit(tx, tz, 1.75 * R, def, st, { mult: 0.5, kbPow: 1.9, kbTime: 0.12, type: 'skill' });
+            if (k === 3) spawn3dArrowsStuck(tx, tz, { count: 1, radius: 0.2, life: 0.85, big: 1.15, color: 0xffe27a, emissive: 0xffb030 });
             if (rr.hits && !volHit[vi]) { volHit[vi] = true; shake(0.24); hitstop(0.02); SFX.hit(false); }
           } });
       }
@@ -27226,6 +27681,7 @@ function updateSkill(dt) {
         spawnRing({ pos: new THREE.Vector3(ix, gyI + 0.07, iz), r0: 0.5, r1: (big ? 4.6 : 3.4) * R, color: 0x9fe8ff, life: 0.4, y: gyI + 0.07, coreColor: 0xffffff });
         spawnRing({ pos: new THREE.Vector3(ix, gyI + 0.07, iz), r0: 0.3, r1: (big ? 2.8 : 2.1) * R, color: 0xffffff, life: 0.26, y: gyI + 0.07, coreColor: 0x6fd0ff });
         spawnDecal({ tex: TEX.crackCyan, pos: new THREE.Vector3(ix, gyI + 0.05, iz), size: (big ? 9.5 : 7) * R, life: 1.6, opacity: 0.9, hold: 0.4, scaleFrom: 0.22, color: 0xbfeaff });
+        spawn3dSpikes(ix, iz, { type: 'ice', count: big ? 12 : 8, radius: (big ? 3.3 : 2.3) * R, ring: true, hMin: 1.6, hMax: 3.2, wMin: 0.5, wMax: 0.95, tilt: 0.26, life: 1.05, delayStep: 0.02, riseT: 0.14, sinkT: 0.3 });
         const rr = skillAreaHit(ix, iz, (big ? 4.0 : 3.1) * R, def, st, { kbPow: 3.4, kbTime: 0.16, type: 'skill', slowT: 2.8 });
         let froze = 0;
         for (const e of G.enemies) {
@@ -27247,7 +27703,8 @@ function updateSkill(dt) {
       const trX = ox, trZ = oz, trGy = oy;
       const trapC = new THREE.Mesh(new THREE.OctahedronGeometry(0.32, 0), new THREE.MeshStandardMaterial({ color: 0xd8f8ff, emissive: 0x6fd0ff, emissiveIntensity: 2.0, roughness: 0.2 }));
       trapC.position.set(trX, trGy + 0.55, trZ); trapC.scale.set(0.8, 1.3, 0.8); scene.add(trapC);
-      spawnDecal({ tex: TEX.runeCircleCyan, pos: new THREE.Vector3(trX, trGy + 0.06, trZ), size: 3.4, life: 12, opacity: 0.8, hold: 0.94, scaleFrom: 0.25, spin: 1.4, color: 0x9fe8ff });
+      const trapSpikes = spawn3dSpikes(trX, trZ, { type: 'ice', count: 8, radius: 1.75, ring: true, hMin: 0.95, hMax: 1.8, wMin: 0.36, wMax: 0.62, tilt: 0.34, life: 12, delayStep: 0.02, riseT: 0.18, sinkT: 0.3 });
+      spawnDecal({ tex: TEX.glow, pos: new THREE.Vector3(trX, trGy + 0.06, trZ), size: 3.4, life: 12, opacity: 0.55, hold: 0.94, scaleFrom: 0.25, color: 0x4ab8ff, normal: true });
       addVfx({ t: 0, life: 12, update(dt2) {
         this.t += dt2; trapC.rotation.y += dt2 * 2.6; trapC.position.y = trGy + 0.55 + Math.sin(this.t * 4) * 0.1;
         let trig = false;
@@ -27256,7 +27713,9 @@ function updateSkill(dt) {
         }
         if (trig) {
           scene.remove(trapC); trapC.geometry.dispose(); trapC.material.dispose();
+          if (trapSpikes && trapSpikes.userData.vfxItem) { const ti = trapSpikes.userData.vfxItem; ti.life = Math.min(ti.life, ti.t + 0.42); }
           SFX.blizzard(); shake(0.5);
+          spawn3dSpikes(trX, trZ, { type: 'ice', count: 12, radius: 3.4 * R, ring: true, hMin: 1.8, hMax: 3.5, wMin: 0.55, wMax: 1.0, tilt: 0.26, life: 1.0, delayStep: 0.02, riseT: 0.14, sinkT: 0.3 });
           spawnExplosion(new THREE.Vector3(trX, trGy, trZ), 4.2 * R, { pal: [0x4ab8ff, 0x9fe8ff, 0xd8f8ff, 0xffffff], core: 0xffffff, decalColor: 0xbfeaff, sfx: 'none', crack: TEX.crackCyan, noShake: true, noHitstop: true, countScale: 0.6 });
           spawnLightPillar(new THREE.Vector3(trX, trGy, trZ), 0x9fe8ff, { radius: 1.6, height: 18, life: 0.48, ringR: 5.0 * R });
           const rr = skillAreaHit(trX, trZ, 4.0 * R, def, st, { mult: 0.75, kbPow: 4.5, kbTime: 0.2, type: 'skill', slowT: 3.4 });
@@ -27264,7 +27723,7 @@ function updateSkill(dt) {
           if (rr.hits) SFX.hit(false);
           return false;
         }
-        if (this.t >= this.life) { scene.remove(trapC); trapC.geometry.dispose(); trapC.material.dispose(); return false; }
+        if (this.t >= this.life) { scene.remove(trapC); trapC.geometry.dispose(); trapC.material.dispose(); if (trapSpikes && trapSpikes.userData.vfxItem) { const ti = trapSpikes.userData.vfxItem; ti.life = Math.min(ti.life, ti.t + 0.42); } return false; }
         return true;
       } });
     }
@@ -27284,7 +27743,8 @@ function updateSkill(dt) {
         if (cc) { target = new THREE.Vector3(cc.x, 0, cc.z); target.y = gY(target.x, target.z); }
         const cx = target.x, cz = target.z, gyT = target.y, rad = 5.2 * R, lifeT = 4.0;
         s.target = target;
-        spawnDecal({ tex: TEX.runeCircleCyan, pos: new THREE.Vector3(cx, gyT + 0.06, cz), size: rad * 2.3, life: lifeT, opacity: 0.8, hold: 0.75, scaleFrom: 0.2, spin: 1.5, color: 0xa0ff90 });
+        spawnDecal({ tex: TEX.crackCyan, pos: new THREE.Vector3(cx, gyT + 0.06, cz), size: rad * 2.15, life: lifeT, opacity: 0.8, hold: 0.75, scaleFrom: 0.22, color: 0xa0ff90 });
+        spawn3dArrowsStuck(cx, cz, { count: 11, radius: rad * 0.82, life: lifeT, delayStep: 0.05, big: 1.25, color: 0xd8ffb0, emissive: 0x6ad86a });
         spawnDecal({ tex: TEX.crackOrange, pos: new THREE.Vector3(cx, gyT + 0.05, cz), size: rad * 1.7, life: lifeT, opacity: 0.6, hold: 0.75, scaleFrom: 0.25, color: 0xff8a3a });
         spawnRing({ pos: new THREE.Vector3(cx, gyT + 0.07, cz), r0: 0.6, r1: rad * 1.2, color: 0xa0e070, life: 0.52, y: gyT + 0.07 });
         let tickT = 0.15, burnT = 0.9, arrowT = 0;
@@ -27317,7 +27777,8 @@ function updateSkill(dt) {
         if (cc) { target = new THREE.Vector3(cc.x, 0, cc.z); target.y = gY(target.x, target.z); }
         const cx = target.x, cz = target.z, gyT = target.y, rad = 5.2 * R, lifeT = 3.6;
         s.target = target;
-        spawnDecal({ tex: TEX.runeCircleCyan, pos: new THREE.Vector3(cx, gyT + 0.06, cz), size: rad * 2.3, life: lifeT + 0.5, opacity: 0.8, hold: 0.75, scaleFrom: 0.2, spin: 1.5, color: 0xa0ff90 });
+        spawnDecal({ tex: TEX.crackCyan, pos: new THREE.Vector3(cx, gyT + 0.06, cz), size: rad * 2.15, life: lifeT + 0.5, opacity: 0.8, hold: 0.75, scaleFrom: 0.22, color: 0xa0ff90 });
+        spawn3dArrowsStuck(cx, cz, { count: 11, radius: rad * 0.82, life: lifeT, delayStep: 0.05, big: 1.2 });
         spawnDecal({ tex: TEX.crackOrange, pos: new THREE.Vector3(cx, gyT + 0.05, cz), size: rad * 1.7, life: lifeT + 0.5, opacity: 0.6, hold: 0.75, scaleFrom: 0.25, color: 0xff8a3a });
         spawnRing({ pos: new THREE.Vector3(cx, gyT + 0.07, cz), r0: 0.6, r1: rad * 1.2, color: 0xa0e070, life: 0.52, y: gyT + 0.07 });
         const GOLD = [0xffd45a, 0xffe9a0, 0xa0ff80, 0xffffff];
@@ -27330,6 +27791,7 @@ function updateSkill(dt) {
           if (vol) {
             spawnLightPillar(new THREE.Vector3(px, gyP, pz), 0xb8ff70, { radius: 0.42, height: 9.5, life: 0.22, ringR: 1.2 * R, noFlare: true });
             spawnDecal({ tex: TEX.crackOrange, pos: new THREE.Vector3(px, gyP + 0.05, pz), size: 2.6 * R, life: 0.9, opacity: 0.7, hold: 0.25, scaleFrom: 0.3, color: 0xffb050 });
+            if (Math.random() < 0.4) spawn3dArrowsStuck(px, pz, { count: 2, radius: 0.5, life: 0.9, big: 1.1 });
           }
           for (let q = 0; q < 4; q++) { const a = rand(0, TAU), sp = rand(1.8, 5.2); spawnSprite({ pos: new THREE.Vector3(px, gyP + 0.25, pz), vel: new THREE.Vector3(Math.cos(a) * sp, rand(1.2, 4.2), Math.sin(a) * sp), color: pick(GOLD), scale: rand(0.22, 0.5), endScale: 0.03, life: rand(0.2, 0.4), gravity: 5, drag: 1.4, fog: false }); }
           const rr = skillAreaHit(px, pz, 2.35 * R, def, st, { mult: 0.38, kbPow: 0.5, kbTime: 0.06, type: 'skill' });
@@ -27367,7 +27829,8 @@ function updateSkill(dt) {
             const mfl = new THREE.Sprite(mfm); mfl.scale.set(5.5, 11, 1); mfl.position.z = -3.8; mag.add(mfl);
             mag.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3().subVectors(mend, mstart).normalize());
             mag.position.copy(mstart); scene.add(mag);
-            spawnDecal({ tex: TEX.runeCircleGold, pos: new THREE.Vector3(mx0, mgy + 0.07, mz0), size: 11 * R, life: 0.62, opacity: 0.95, hold: 0.5, scaleFrom: 0.2, spin: 2.2, color: 0xffd45a });
+            spawnDecal({ tex: TEX.crackOrange, pos: new THREE.Vector3(mx0, mgy + 0.07, mz0), size: 10 * R, life: 0.62, opacity: 0.9, hold: 0.5, scaleFrom: 0.25, color: 0xffd45a });
+            spawn3dArrowsStuck(mx0, mz0, { count: 7, radius: 1.7 * R, life: 0.95, big: 1.5, delayStep: 0.02, color: 0xffe9a0, emissive: 0xffb030 });
             addVfx({ t: 0, life: 0.62, update(dt3) {
               this.t += dt3; const p = clamp(this.t / 0.62, 0, 1), e = Math.pow(p, 1.7);
               mag.position.lerpVectors(mstart, mend, e);
@@ -27410,6 +27873,7 @@ function updateSkill(dt) {
           const gyT = gY(tp.x, tp.z);
           spawnRing({ pos: new THREE.Vector3(tp.x, gyT + 0.07, tp.z), r0: 0.4, r1: 3.5 * R, color: 0x4fe8d0, life: 0.38, y: gyT + 0.07 });
           spawnRing({ pos: new THREE.Vector3(tp.x, gyT + 0.07, tp.z), r0: 0.3, r1: 2.1 * R, color: 0xb8fff4, life: 0.26, y: gyT + 0.07 });
+          spawn3dSpikes(tp.x, tp.z, { type: 'bone', count: 5, radius: 1.9 * R, hMin: 1.0, hMax: 2.0, wMin: 0.38, wMax: 0.62, tilt: 0.3, life: 0.8, delayStep: 0.025, riseT: 0.14, sinkT: 0.26 });
           for (let q = 0; q < 18; q++) spawnSprite({ pos: tp.clone(), vel: new THREE.Vector3(rand(-4, 4), rand(0.5, 4), rand(-4, 4)), color: pick([0x4fe8d0, 0xb0fff0, 0x2aa898]), scale: rand(0.28, 0.62), endScale: 0.02, life: rand(0.26, 0.52), drag: 1.6 });
           const rr = skillAreaHit(tp.x, tp.z, 2.3 * R, def, st, { kbPow: 3.4, kbTime: 0.2, type: 'skill' });
           if (rr.hits) {
@@ -27477,7 +27941,7 @@ function updateSkill(dt) {
       s.target = new THREE.Vector3(cx, gyT, cz);
       spawnSpikes(new THREE.Vector3(cx, gyT, cz), 0x60d8c0, { count: 20, radius: 4.6 * R });
       spawnDecal({ tex: TEX.crackCyan, pos: new THREE.Vector3(cx, gyT + 0.05, cz), size: 11.5 * R, life: 1.7, opacity: 0.95, hold: 0.4, scaleFrom: 0.2, color: 0x60d8c0 });
-      spawnDecal({ tex: TEX.runeCircleCyan, pos: new THREE.Vector3(cx, gyT + 0.06, cz), size: 11 * R, life: 1.35, opacity: 0.85, hold: 0.45, scaleFrom: 0.2, spin: 1.5, color: 0x60d8c0 });
+      spawn3dBonePrison(cx, cz, 4.3 * R, { count: 12, life: 1.4, height: 4.0 });
       spawnRing({ pos: new THREE.Vector3(cx, gyT + 0.07, cz), r0: 0.5, r1: 5.6 * R, color: 0x60d8c0, life: 0.52, y: gyT + 0.07 });
       spawnRing({ pos: new THREE.Vector3(cx, gyT + 0.07, cz), r0: 0.4, r1: 3.4 * R, color: 0xd0fff8, life: 0.34, y: gyT + 0.07 });
       spawnSprite({ pos: new THREE.Vector3(cx, gyT + 0.9, cz), color: 0xb0fff0, scale: 2.2, endScale: 7.6 * R, life: 0.32, fadePow: 2.0, opacity: 0.92 });
@@ -27496,9 +27960,10 @@ function updateSkill(dt) {
         const ex = cand.e.pos.x, ez = cand.e.pos.z;
         scheduleVfx(0.14 + k * 0.13, () => {
           const g2 = gY(ex, ez);
-          spawnExplosion(new THREE.Vector3(ex, g2, ez), 3.8 * R, { pal: [0x1a8a78, 0x4fe8d0, 0xb0fff0, 0xffffff], core: 0xffffff, decalColor: 0x8fe8d8, sfx: 'none', crack: TEX.crackCyan });
+          spawnExplosion(new THREE.Vector3(ex, g2, ez), 3.8 * R, { pal: [0x1a8a78, 0x4fe8d0, 0xb0fff0, 0xffffff], core: 0xffffff, decalColor: 0x8fe8d8, sfx: 'none', crack: TEX.crackCyan, countScale: 0.42, coreMul: 0.7 });
           spawnRing({ pos: new THREE.Vector3(ex, g2 + 0.07, ez), r0: 0.4, r1: 3.8 * R, color: 0x60d8c0, life: 0.38, y: g2 + 0.07 });
           spawnSpikes(new THREE.Vector3(ex, g2, ez), 0x60d8c0, { count: 8, radius: 2.4 * R });
+          if (k < 2) spawn3dSpikes(ex, ez, { type: 'bone', count: 6, radius: 2.1 * R, hMin: 1.3, hMax: 2.5, wMin: 0.42, wMax: 0.7, tilt: 0.28, life: 0.8, delayStep: 0.025, riseT: 0.14, sinkT: 0.26 });
           skillAreaHit(ex, ez, 3.2 * R, def, st, { mult: 0.72, kbPow: 4.2, kbTime: 0.2, type: 'skill', slowT: 2.2 });
           SFX.hit(false); shake(0.24);
         });
@@ -27532,8 +27997,8 @@ function updateSkill(dt) {
       const sp = new THREE.Vector3(sx, 0, sz); clampWorldPos(sp); sx = sp.x; sz = sp.z;
       const gyS = gY(sx, sz);
       s.target = new THREE.Vector3(sx, gyS, sz);
-      // 착지 지점 연출 — 룬·균열·연기·뼈 가시 + 원격 충격파
-      spawnDecal({ tex: TEX.runeCircleCyan, pos: new THREE.Vector3(sx, gyS + 0.07, sz), size: 12 * R, life: 1.3, opacity: 0.9, hold: 0.45, scaleFrom: 0.2, spin: 1.4, color: 0x5fe0c8 });
+      // 착지 지점 연출 — 뼈 감옥·균열·연기·뼈 가시 + 원격 충격파 (마법진은 영웅 발밑 소환진만 유지)
+      spawn3dBonePrison(sx, sz, 4.3 * R, { count: 12, life: 1.5, height: 4.2 });
       spawnDecal({ tex: TEX.crackCyan, pos: new THREE.Vector3(sx, gyS + 0.05, sz), size: 10.5 * R, life: 1.5, opacity: 0.88, hold: 0.4, scaleFrom: 0.2, color: 0x5fe0c8 });
       spawnRing({ pos: new THREE.Vector3(sx, gyS + 0.07, sz), r0: 0.5, r1: 5.6 * R, color: 0x5fe0c8, life: 0.52, y: gyS + 0.07 });
       spawnRing({ pos: new THREE.Vector3(sx, gyS + 0.07, sz), r0: 0.4, r1: 3.5 * R, color: 0xb8fff4, life: 0.34, y: gyS + 0.07 });
@@ -27578,7 +28043,10 @@ function updateSkill(dt) {
       const cp = new THREE.Vector3(cx, 0, cz); clampWorldPos(cp); cx = cp.x; cz = cp.z;
       const gy0 = gY(cx, cz), rad = 6.0 * R, lifeT = 3.5;
       s.target = new THREE.Vector3(cx, gy0, cz);
-      spawnDecal({ tex: TEX.runeCircleCyan, pos: new THREE.Vector3(cx, gy0 + 0.06, cz), size: rad * 2.35, life: lifeT + 0.3, opacity: 0.9, hold: 0.75, scaleFrom: 0.2, spin: -1.1, color: 0x50e0c0 });
+      // 궁극기(사신의 영혼 해방)만 녹청 룬 마법진 유지 — 4번 '망자의 심연'은 뼈 감옥 + 영혼 안개 기둥으로
+      if (def.isUlt) spawnDecal({ tex: TEX.runeCircleCyan, pos: new THREE.Vector3(cx, gy0 + 0.06, cz), size: rad * 2.35, life: lifeT + 0.3, opacity: 0.9, hold: 0.75, scaleFrom: 0.2, spin: -1.1, color: 0x50e0c0 });
+      spawn3dBonePrison(cx, cz, rad * 0.86, { count: 12, life: lifeT + 0.1, height: 4.4, delayStep: 0.04 });
+      spawn3dFireTornado(cx, cz, { life: lifeT, radius: rad * 0.42, height: 7.5, color: 0x3ae0c0, core: 0x9ff4e4, emitEvery: 0.11 });
       spawnDecal({ tex: TEX.crackCyan, pos: new THREE.Vector3(cx, gy0 + 0.05, cz), size: rad * 1.9, life: lifeT + 0.3, opacity: 0.86, hold: 0.6, scaleFrom: 0.25, color: 0x50e0c0 });
       spawnRing({ pos: new THREE.Vector3(cx, gy0 + 0.07, cz), r0: 0.6, r1: rad * 1.2, color: 0x50e0c0, life: 0.56, y: gy0 + 0.07 });
       let tickT = 0.2, absorb = 0, burst = false;
@@ -27695,7 +28163,7 @@ function spawnAllySkeleton(x, z, dmg, dur) {
   const gy = groundY(x, z);
   root.position.set(x, gy, z);
   // 아군 표식 오라 (청록)
-  const ringMat = new THREE.MeshBasicMaterial({ map: TEX.runeCircleCyan, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+  const ringMat = new THREE.MeshBasicMaterial({ map: TEX.glow, transparent: true, opacity: 0.42, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, color: 0x5fe0c8 });
   const aura = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 2.2), ringMat); aura.rotation.x = -Math.PI / 2; aura.position.y = 0.06; root.add(aura);
   const ally = { root, model, parts, mats: [], sharedModel: true, pos: new THREE.Vector3(x, gy, z), heading: 0, dmg, life: dur, maxLife: dur, atkCd: rand(0.2, 0.6), atkT: -1, hitDone: false, aura,
     animT: rand(0, 6) };
@@ -31146,6 +31614,84 @@ function enemyShootArrow(e, heroPos) {
 function eAct(e, name) { return (e && e.acts) ? e.acts[name] : null; }
 
 /* ---------- 몬스터 AI 업데이트 ---------- */
+/* ==========================================================================
+   2026-12-26 — 적 몸에 직접 붙는 상태이상 3D 연출 (지면 마법진 대체)
+   · 빙결/둔화(e.slowT>0): 몸 주변 소형 3D 얼음 수정 + 차가운 안개
+   · 연소(e.dotT>0 && dotType==='fire'): 몸 주변 주황 불티 상승
+   · 독/출혈(poison·bleed): 녹색·진홍 방울 상승
+   · 기절/감전(e.stagger>0): 머리 위 전기 별 스파크
+   · 지오·머티리얼 전부 공유(_ENEMY_ST_ASSET) → 적마다 생성/해제 없음(누수 0) · 원본 몹 머티리얼 불변(색 번짐 0)
+   ========================================================================== */
+let _ENEMY_ST_ASSET = null;
+function enemyStatusAssets() {
+  if (_ENEMY_ST_ASSET) return _ENEMY_ST_ASSET;
+  _ENEMY_ST_ASSET = {
+    shard: new THREE.OctahedronGeometry(0.17, 0),
+    drop: new THREE.SphereGeometry(0.09, 6, 4),
+    star: new THREE.OctahedronGeometry(0.15, 0),
+    iceMat: new THREE.MeshStandardMaterial({ color: 0xd8f6ff, roughness: 0.15, metalness: 0.2, emissive: 0x5fd0ff, emissiveIntensity: 1.6 }),
+    emberMat: new THREE.MeshBasicMaterial({ color: 0xff8a2a, toneMapped: false }),
+    sparkMat: new THREE.MeshBasicMaterial({ color: 0xfff07a, toneMapped: false }),
+    poisonMat: new THREE.MeshBasicMaterial({ color: 0x8aff6a, toneMapped: false }),
+    bleedMat: new THREE.MeshBasicMaterial({ color: 0xff3a4a, toneMapped: false }),
+  };
+  return _ENEMY_ST_ASSET;
+}
+function ensureEnemyStatusFx(e) {
+  if (e.stFx) return e.stFx;
+  const A = enemyStatusAssets();
+  const g = new THREE.Group(); g.visible = false; e.root.add(g);
+  const R = Math.max(0.35, e.radius || 0.6), bh = e.bodyH || 1.4;
+  const ice = [];
+  for (let i = 0; i < 3; i++) {
+    const m = new THREE.Mesh(A.shard, A.iceMat);
+    const a = i * 2.094 + 0.5;
+    m.position.set(Math.cos(a) * R * 1.05, bh * (0.3 + i * 0.22), Math.sin(a) * R * 1.05);
+    ice.push(m); g.add(m);
+  }
+  const burn = [];
+  for (let i = 0; i < 2; i++) { const m = new THREE.Mesh(A.drop, A.emberMat); m.position.set((i ? 0.5 : -0.5) * R, bh * 0.4, (i ? -0.4 : 0.3) * R); burn.push(m); g.add(m); }
+  const dot = [];
+  for (let i = 0; i < 2; i++) { const m = new THREE.Mesh(A.drop, A.poisonMat); m.position.set((i ? -0.45 : 0.45) * R, bh * 0.3, 0); m.scale.setScalar(0.01); dot.push(m); g.add(m); }
+  const stun = [];
+  for (let i = 0; i < 1; i++) { const m = new THREE.Mesh(A.star, A.sparkMat); m.position.set(0.3, bh + 0.4, 0); stun.push(m); g.add(m); }
+  e.stFx = { g, ice, burn, dot, stun, t: 0, emT: 0 };
+  return e.stFx;
+}
+function updateEnemyStatusFx(e, dt, dHero) {
+  const st = e.slowT > 0, bu = e.dotT > 0 && e.dotType === 'fire', po = e.dotT > 0 && (e.dotType === 'poison' || e.dotType === 'bleed'), sp = e.stagger > 0;
+  if (!st && !bu && !po && !sp) { if (e.stFx && e.stFx.g.visible) e.stFx.g.visible = false; return; }
+  if (dHero > 32 || !e.built) { if (e.stFx && e.stFx.g.visible) e.stFx.g.visible = false; return; }
+  const fx = ensureEnemyStatusFx(e); const t = (fx.t += dt);
+  fx.g.visible = true;
+  const R = Math.max(0.35, e.radius || 0.6), bh = e.bodyH || 1.4;
+  for (let i = 0; i < fx.ice.length; i++) {
+    const m = fx.ice[i]; m.visible = st;
+    if (st) { m.rotation.y += dt * (1.4 + i * 0.35); m.rotation.x += dt * 0.4; const s = (1.0 + i * 0.16) * (1 + 0.1 * Math.sin(t * 7 + i * 1.7)); m.scale.set(s * 0.9, s * 1.3, s * 0.9); }
+  }
+  for (let i = 0; i < fx.burn.length; i++) {
+    const m = fx.burn[i]; m.visible = bu;
+    if (bu) { const cyc = ((t * (0.85 + i * 0.22) + i * 0.41) % 1); m.position.y = bh * (0.15 + 0.98 * cyc); m.scale.setScalar(((1 - cyc) * 1.38 + 0.25) * (0.95 + 0.15 * Math.sin(t * 23 + i))); }
+  }
+  for (let i = 0; i < fx.dot.length; i++) {
+    const m = fx.dot[i]; m.visible = po;
+    if (po) { m.material = e.dotType === 'bleed' ? enemyStatusAssets().bleedMat : enemyStatusAssets().poisonMat; const cyc = ((t * (0.9 + i * 0.3) + i * 0.5) % 1); m.position.y = bh * (0.1 + 0.9 * cyc); m.scale.setScalar(((1 - cyc) * 1.1 + 0.2) * 0.95); }
+  }
+  for (let i = 0; i < fx.stun.length; i++) {
+    const m = fx.stun[i]; m.visible = sp;
+    if (sp) { const a = t * 5.2 + i * Math.PI; m.position.set(Math.cos(a) * 0.34, bh + 0.42 + Math.sin(t * 7 + i) * 0.06, Math.sin(a) * 0.34); m.rotation.y += dt * 6; m.scale.setScalar(0.95 + 0.2 * Math.sin(t * 14 + i)); }
+  }
+  fx.emT -= dt;
+  if (fx.emT <= 0) {
+    fx.emT = 0.34 + rand(0, 0.22);
+    const bx = e.pos.x + rand(-0.3, 0.3) * R, bz = e.pos.z + rand(-0.3, 0.3) * R, by = e.pos.y;
+    if (st) spawnSprite({ pos: new THREE.Vector3(bx, by + rand(0.3, 0.8) * bh, bz), vel: new THREE.Vector3(0, rand(0.2, 0.8), 0), color: 0xbfe8ff, scale: 0.34, endScale: 0.05, life: 0.45, opacity: 0.6, fog: false });
+    else if (bu) spawnSprite({ pos: new THREE.Vector3(bx, by + rand(0.4, 0.9) * bh, bz), vel: new THREE.Vector3(rand(-0.4, 0.4), rand(1.2, 2.6), rand(-0.4, 0.4)), color: pick([0xff8a2a, 0xffb050, 0xff5a1a]), scale: rand(0.2, 0.4), endScale: 0.03, life: 0.5, drag: 0.6, fog: false });
+    else if (sp) spawnSprite({ pos: new THREE.Vector3(bx, by + bh + 0.45, bz), color: 0xfff07a, scale: 0.3, endScale: 0.04, life: 0.22, fog: false });
+    else if (po) spawnSprite({ pos: new THREE.Vector3(bx, by + rand(0.2, 0.6) * bh, bz), vel: new THREE.Vector3(0, rand(0.5, 1.4), 0), color: e.dotType === 'bleed' ? 0xff3a4a : 0x8aff6a, scale: 0.26, endScale: 0.03, life: 0.45, fog: false });
+  }
+}
+
 function updateEnemies(dt) {
   const h = G.hero;
   if (!h) return;
@@ -31215,6 +31761,7 @@ function updateEnemies(dt) {
     // ----- dead -----
     if (e.dead) {
       e.deadT += dt; e.respawnT -= dt;
+      if (e.stFx && e.stFx.g.visible) e.stFx.g.visible = false;
       if (dHero < 60 && e.built) {
         if (e.root.visible) {
           if ((e.rigged || e.isDpGob) && e.acts && e.acts.death) {
@@ -31468,6 +32015,7 @@ function updateEnemies(dt) {
     e.pos.y = regionGroundY(e.region || 1, e.pos.x, e.pos.z);
     e.root.position.copy(e.pos);
     e.root.rotation.y = e.heading;
+    updateEnemyStatusFx(e, dt, dHero);
     // farLod(28m 밖)는 애니메이션(믹서/절차 IK·관절)을 1/3 프레임으로 완화 — 가까운 몬스터·전투는 매 프레임 그대로
     if (!farLod || lodFrame) {
       const adt = farLod ? dt * lodEvery : dt;
