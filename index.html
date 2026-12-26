@@ -31733,6 +31733,8 @@ function drawMinimapFog(ctx, c, k, SZ, h, reg) {
   ctx.save(); ctx.imageSmoothingEnabled = true;
   ctx.drawImage(F.canvas, c + (B.minX - h.pos.x) * k, c + (B.minZ - h.pos.z) * k, (B.maxX - B.minX) * k, (B.maxZ - B.minZ) * k);
   ctx.restore();
+  // 맵 끝 경계 — 안개 이미지 바로 위(안개가 덮어도 또렷) · 거점·발견 소굴·게이트 마커보다 아래 레이어
+  if (typeof drawMinimapFieldBorder === 'function') drawMinimapFieldBorder(ctx, c, k, SZ, h, reg);
   // 마을(안전구역) — 안개 위에서도 항상 표시
   { const sx = c + (G.safeZone.x - h.pos.x) * k, sy = c + (G.safeZone.z - h.pos.z) * k;
     ctx.strokeStyle = 'rgba(90,180,255,.9)'; ctx.lineWidth = 2.2; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.arc(sx, sy, G.safeZone.r * k, 0, TAU); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = 'rgba(50,120,220,.16)'; ctx.fill(); }
@@ -31753,6 +31755,64 @@ function drawMinimapFog(ctx, c, k, SZ, h, reg) {
       ctx.textBaseline = 'alphabetic';
     }
   }
+}
+
+/* ---------- 필드 '맵 끝' 경계 (미니맵·월드맵 공용) ----------
+   2026-12-26 "미니지도에도 지도끝표시해줭" — clampWorldPos 실제 이동 한계와 일치시킨다
+   · 1지역: 필드 x ±204(FIELD_HALF) · 북 -305(FIELD_NORTH) · 남 45(FENCE_Z-1) + 남쪽 전초기지 캠프 돌출(x ±17.5 · z 76)
+   · 2~6지역: x ±198(REGION_FIELD.half+2) · 북 -304.5(north-0.5) · 남 41(south+1.5) + 남쪽 게이트 통로(|x|≤4.6 · z 43.2) */
+function fieldBorderOf(reg) {
+  reg = (reg | 0) || 1;
+  if (reg === 1) return { x0: -FIELD_HALF, x1: FIELD_HALF, z0: FIELD_NORTH, z1: FENCE_Z - 1.0 };
+  return { x0: -REGION_FIELD.half - 2, x1: REGION_FIELD.half + 2, z0: REGION_FIELD.north - 0.5, z1: REGION_FIELD.south + 1.5 };
+}
+/* 경계 외곽선 폴리곤 (월드 좌표 · 시계 방향) */
+function fieldBorderPoly(reg) {
+  const B = fieldBorderOf(reg);
+  if ((reg | 0) === 1) {
+    const cx = 17.5, cz = 76.0;
+    return [[B.x0, B.z0], [B.x1, B.z0], [B.x1, B.z1], [cx, B.z1], [cx, cz], [-cx, cz], [-cx, B.z1], [B.x0, B.z1]];
+  }
+  const gw = 4.6, gz = 43.2;
+  return [[B.x0, B.z0], [B.x1, B.z0], [B.x1, B.z1], [gw, B.z1], [gw, gz], [-gw, gz], [-gw, B.z1], [B.x0, B.z1]];
+}
+let _mmBorderHatch = null;
+function _mmBorderHatchPat(ctx) {
+  if (_mmBorderHatch) return _mmBorderHatch;
+  const t = document.createElement('canvas'); t.width = t.height = 12;
+  const g = t.getContext('2d');
+  g.strokeStyle = 'rgba(196,176,150,.16)'; g.lineWidth = 1.3;
+  g.beginPath(); g.moveTo(-3, 15); g.lineTo(15, -3); g.moveTo(-3, 3); g.lineTo(3, -3); g.moveTo(9, 15); g.lineTo(15, 9); g.stroke();
+  _mmBorderHatch = ctx.createPattern(t, 'repeat');
+  return _mmBorderHatch;
+}
+/* 필드 미니맵: 플레이 가능 영역 바깥을 어둡게 + 사선 해치, 경계선은 검은 아웃라인 + 금색 라인 */
+function drawMinimapFieldBorder(ctx, c, k, SZ, h, reg) {
+  const P = fieldBorderPoly(reg);
+  const mx = wx => c + (wx - h.pos.x) * k, my = wz => c + (wz - h.pos.z) * k;
+  const tracePoly = () => {
+    ctx.beginPath();
+    ctx.moveTo(mx(P[0][0]), my(P[0][1]));
+    for (let i = 1; i < P.length; i++) ctx.lineTo(mx(P[i][0]), my(P[i][1]));
+    ctx.closePath();
+  };
+  ctx.save();
+  ctx.lineJoin = 'round';
+  // 바깥(절벽 너머) — 캔버스 전체에서 플레이 가능 폴리곤을 evenodd 로 비우고 바깥만 어둡게 + 해치
+  ctx.beginPath();
+  ctx.rect(-4, -4, SZ + 8, SZ + 8);
+  ctx.moveTo(mx(P[0][0]), my(P[0][1]));
+  for (let i = 1; i < P.length; i++) ctx.lineTo(mx(P[i][0]), my(P[i][1]));
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(8,6,12,0.72)'; ctx.fill('evenodd');
+  const hp = _mmBorderHatchPat(ctx);
+  if (hp) { ctx.fillStyle = hp; ctx.fill('evenodd'); }
+  // 경계선 — 굵은 검은 아웃라인 + 금색 라인 (녹색·안개 배경 위에서도 즉시 구분)
+  tracePoly();
+  ctx.strokeStyle = 'rgba(6,4,2,0.92)'; ctx.lineWidth = 5.5; ctx.stroke();
+  tracePoly();
+  ctx.strokeStyle = 'rgba(255,196,108,0.88)'; ctx.lineWidth = 2.2; ctx.stroke();
+  ctx.restore();
 }
 
 /* ---------- 풀화면 토글 (주소창 제거용 ⛶) ---------- */
@@ -32115,6 +32175,7 @@ function setupInput() {
     const closeHc = () => { if (hc) hc.classList.add('hidden'); };
     if (rBtn) rBtn.addEventListener('click', (e) => {
       e.preventDefault(); e.stopPropagation();
+      if (typeof hudEditActive === 'function' && hudEditActive()) return;   // 버튼 위치 편집 중에는 재도전 확인창을 열지 않는다(드래그 전용)
       try { SFX.click(); } catch (err) {}
       if (G.zone === 'lair') { toast('소굴 안에서는 재도전할 수 없습니다 — [소굴 나가기] 후 이용하세요', 2400); return; }
       if (G.hero && G.hero.state === 'dead') { toast('쓰러진 상태에서는 재도전할 수 없습니다', 2000); return; }
@@ -32127,6 +32188,7 @@ function setupInput() {
     if (hcOk) hcOk.addEventListener('click', (e) => {
       e.preventDefault(); e.stopPropagation();
       closeHc();
+      if (typeof hudEditActive === 'function' && hudEditActive()) return;
       if (typeof confirmRegionReset === 'function') confirmRegionReset();
     });
   }
@@ -34776,8 +34838,8 @@ function drawWorldMap(cv) {
     ctx.beginPath(); ctx.ellipse(tx(x), tz(z), r, r * 0.8, 0, 0, TAU); ctx.fill();
   }
   // 플레이 가능 경계 (지역별 420×420 확장)
-  const bx0 = reg === 1 ? -FIELD_HALF : -REGION_FIELD.half, bx1 = reg === 1 ? FIELD_HALF : REGION_FIELD.half;
-  const bz0 = reg === 1 ? FIELD_NORTH : REGION_FIELD.north, bz1 = reg === 1 ? FENCE_Z - 1.0 : 39.5;
+  const FB = fieldBorderOf(reg);   // 미니맵 '맵 끝' 경계와 동일한 실제 이동 한계(clampWorldPos)
+  const bx0 = FB.x0, bx1 = FB.x1, bz0 = FB.z0, bz1 = FB.z1;
   ctx.strokeStyle = 'rgba(150,120,70,.45)'; ctx.lineWidth = 2; ctx.setLineDash([6, 5]);
   ctx.strokeRect(tx(bx0), tz(bz0), tx(bx1) - tx(bx0), tz(bz1) - tz(bz0)); ctx.setLineDash([]);
   // 거점(안전구역)
@@ -35413,6 +35475,7 @@ const HUD_ITEMS = [
   { key: 'zoomer', sel: '.zoomer', label: '줌' },
   { key: 'miniIcons', sel: '.mini-icons', label: '미니 아이콘' },
   { key: 'fs', sel: '#fsToggle', label: '풀화면' },
+  { key: 'retry', sel: '#btnRetry', label: '재도전' },
   { key: 'joy', sel: '#joy', label: '조이스틱' },
   { key: 'potHp', sel: '#potHpBtn', label: 'HP 물약' },
   { key: 'potMp', sel: '#potMpBtn', label: 'MP 물약' },
@@ -35430,16 +35493,45 @@ let _hudDrag = null;
 function hudEditActive() { return !!G.hudEdit; }
 function hudItemEl(key) { const it = HUD_ITEMS.find(i => i.key === key); return it ? $(it.sel) : null; }
 
+/* position:fixed 자식의 좌표 원점 — transform 이 걸린 HUD 조상(예: .mini-icons)이 있으면
+   그 박스의 패딩 박스 좌상단이 fixed 자식의 containing block 이 된다.
+   (2026-12-26: #fsToggle·#btnRetry 가 편집 모드에서 .mini-icons 의 translate(-50%,-50%) 때문에
+    화면 밖으로 튀어나가 드래그가 안 되던 버그 수정 — 조상 원점만큼 빼고 좌표를 넣는다) */
+function hudFixedOrigin(el) {
+  let ox = 0, oy = 0;
+  for (let a = el && el.parentElement; a && a !== document.body && a !== document.documentElement; a = a.parentElement) {
+    const cs = getComputedStyle(a);
+    if (cs.transform && cs.transform !== 'none') {
+      const r = a.getBoundingClientRect();
+      ox = r.left + (a.clientLeft || 0); oy = r.top + (a.clientTop || 0);
+      break;
+    }
+  }
+  return { ox, oy };
+}
+function setFixedCenter(el, cx, cy) {
+  const o = hudFixedOrigin(el);
+  el.style.left = (cx - o.ox) + 'px'; el.style.top = (cy - o.oy) + 'px';
+}
+/* transform 조상(.mini-icons 등) 안의 fixed 자식은 조상 박스가 최종 크기로 확정된 뒤 좌표를 한 번 더 보정한다
+   (자식이 플로우에서 빠지면 조상 박스 폭과 원점이 바뀌어 자식이 밀리던 문제) */
+function refreshFixedChildPos(list) {
+  for (const q of list) {
+    const o = hudFixedOrigin(q.el);
+    if (o.ox || o.oy) setFixedCenter(q.el, q.cx, q.cy);
+  }
+}
 function applyEditPos(el, cx, cy) {
   el.style.position = 'fixed';
-  el.style.left = cx + 'px'; el.style.top = cy + 'px';
   el.style.right = 'auto'; el.style.bottom = 'auto'; el.style.margin = '0';
+  el.style.transition = 'none';   // .skill 의 transform 0.05s 트랜지션 때문에 translate(-50%,-50%) 가 지연·정지되던 문제 방지
   el.style.transform = 'translate(-50%,-50%)';
   el.style.zIndex = '55';
   el.style.pointerEvents = 'auto';
+  setFixedCenter(el, cx, cy);
 }
 function clearHudInline(el) {
-  ['position', 'left', 'top', 'right', 'bottom', 'margin', 'transform', 'zIndex', 'pointerEvents'].forEach(p => { el.style[p] = ''; });
+  ['position', 'left', 'top', 'right', 'bottom', 'margin', 'transform', 'zIndex', 'pointerEvents', 'transition'].forEach(p => { el.style[p] = ''; });
 }
 /* 저장된 HUD 위치가 화면 밖으로 넘치지 않도록 보정 — 특히 넓은 퀘스트 배너가 왼쪽 화면 밖으로 잘리던 문제([메인] 텍스트 왼쪽 끝 잘림) 방지
    2026-12-24: 요소의 실제 width/height 기준(중심 좌표 클램프)으로 보강 — 저장 좌표가 0.05 처럼 좌상단이어도 화면 밖으로 잘리지 않는다 */
@@ -35499,14 +35591,15 @@ function applyHudLayout() {
     const p = G.hudLayout[it.key]; if (!p || typeof p.x !== 'number' || typeof p.y !== 'number') continue;
     if (it.key === 'dock' && p.y < 0.30) { delete G.hudLayout[it.key]; changed = true; }
   }
-  // 2026-12-25 줌 바가 화면 오른쪽 아래(전투 버튼 구역)에 저장돼 있으면 폐기 — 기본(미니맵 아래)으로 복귀
-  { const zp = G.hudLayout.zoomer; if (zp && typeof zp.x === 'number' && typeof zp.y === 'number' && zp.x > 0.5 && zp.y > 0.55) { delete G.hudLayout.zoomer; changed = true; } }
+  // 2026-12-26: 사용자가 직접 옮겨 저장한 줌 바 위치는 어디든 유지한다(자동 폐기 삭제)
+  const placed = [];
   for (const it of HUD_ITEMS) {
     const el = $(it.sel); if (!el) continue;
     const p = G.hudLayout[it.key];
     if (p && typeof p.x === 'number' && typeof p.y === 'number') {
       el.style.position = 'fixed';
       el.style.right = 'auto'; el.style.bottom = 'auto'; el.style.margin = '0';
+      el.style.transition = 'none';
       el.style.transform = 'translate(-50%,-50%)';
       el.style.zIndex = '55'; el.style.pointerEvents = 'auto';
       // 실제 요소 크기로 안전 클램프 — 어떤 버튼/바도 화면 밖으로 잘리지 않는다
@@ -35514,13 +35607,17 @@ function applyHudLayout() {
       const hw = r.width / 2, hh = r.height / 2;
       const mx = Math.min(hw + 6, W / 2), my = Math.min(hh + 6, H / 2);
       const cx = clamp(p.x * W, mx, W - mx), cy = clamp(p.y * H, my, H - my);
-      el.style.left = cx + 'px'; el.style.top = cy + 'px';
+      setFixedCenter(el, cx, cy);
+      placed.push({ el, cx, cy });
       if (Math.abs(cx - p.x * W) > 0.5 || Math.abs(cy - p.y * H) > 0.5) { G.hudLayout[it.key] = { x: +(cx / W).toFixed(4), y: +(cy / H).toFixed(4) }; changed = true; }
     } else clearHudInline(el);
   }
+  refreshFixedChildPos(placed);
   if (!G.hudEdit) {
     if (resolveHudOverlaps()) changed = true;
-    if (zoomerNeedsHeal()) { if (anchorZoomerBelowMinimap()) changed = true; }
+    // 2026-12-26: 줌 바 자동 복구는 사용자가 직접 배치해 저장한 위치가 없을 때(기본 배치가 깨진 경우)만 —
+    //            편집 모드에서 [완료] 직후 사용자가 맞춘 배치를 자동으로 되돌리지 않는다
+    if (!G.hudLayout.zoomer && zoomerNeedsHeal()) { if (anchorZoomerBelowMinimap()) changed = true; }
   }
   if (changed) { try { saveHudLayout(); } catch (e) {} }
 }
@@ -35530,39 +35627,24 @@ function _hudRectsOverlap(a, b, pad) {
   const p = pad || 0;
   return a.left < b.right - p && a.right > b.left + p && a.top < b.bottom - p && a.bottom > b.top + p;
 }
+/* 2026-12-26 제보 "위치가 자동으로 움직여" — 저장된 사용자 배치를 겹침만으로 자동 삭제하지 않는다.
+   · 부모-자식(.mini-icons ↔ #fsToggle/#btnRetry)은 구조상 겹치는 게 정상 → 절대 겹침 판정에서 제외
+   · 버튼이 2px 스쳤다거나 전투 버튼과 조금 닿았다는 이유로 기본 위치로 튕겨내지 않는다
+   · 좌표가 비정상(NaN)이거나 실제로 화면 밖으로 나간 항목만 기본 위치로 복구한다 */
 function resolveHudOverlaps() {
   if (!G.hudLayout || typeof G.hudLayout !== 'object') return false;
-  const CORE = { currencies: 1, minimap: 1, dock: 1, vitals: 1, quest: 1 };
-  const PAIRS = [
-    ['vitals', 'dock'], ['quest', 'dock'], ['minimap', 'dock'], ['currencies', 'dock'], ['miniIcons', 'dock'], ['fs', 'dock'], ['zoomer', 'dock'], ['map', 'dock'], ['shop', 'dock'],
-    ['miniIcons', 'currencies'], ['fs', 'currencies'], ['miniIcons', 'minimap'], ['fs', 'minimap'],
-    ['map', 'minimap'], ['shop', 'minimap'], ['zoomer', 'minimap'], ['map', 'shop'],
-    ['zoomer', 'currencies'], ['map', 'currencies'], ['shop', 'currencies'], ['minimap', 'currencies'],
-    // 2026-12-25 줌 바 ↔ 전투 버튼 겹침 — 겹치면 사용자 전투 배치는 두고 줌 바만 기본 위치로 되돌린다
-    ['zoomer', 'attack'], ['zoomer', 'ult'], ['zoomer', 'skill1'], ['zoomer', 'skill2'], ['zoomer', 'skill3'], ['zoomer', 'skill4'], ['zoomer', 'potHp'], ['zoomer', 'potMp'], ['zoomer', 'joy'],
-    ['miniIcons', 'zoomer'], ['fs', 'zoomer'], ['miniIcons', 'map'], ['fs', 'map'], ['miniIcons', 'shop'], ['fs', 'shop'],
-    ['miniIcons', 'fs'],
-    ['dock', 'potHp'], ['dock', 'potMp'], ['dock', 'attack'], ['dock', 'skill1'], ['dock', 'skill2'], ['dock', 'skill3'], ['dock', 'skill4'], ['dock', 'ult'], ['dock', 'joy'], ['dock', 'autoPot'],
-    ['potHp', 'joy'], ['potMp', 'attack'], ['attack', 'skill1'], ['skill1', 'skill2'], ['skill2', 'skill3'], ['skill3', 'skill4'],
-    ['skill1', 'ult'], ['skill3', 'ult'], ['ult', 'attack'], ['ult', 'potMp'], ['ult', 'potHp'],
-  ];
+  const W = window.innerWidth, H = window.innerHeight;
   let changed = false;
-  for (let pass = 0; pass < 3; pass++) {
-    let any = false;
-    for (const [ka, kb] of PAIRS) {
-      const hasA = !!G.hudLayout[ka], hasB = !!G.hudLayout[kb];
-      if (!hasA && !hasB) continue;
-      const ea = hudItemEl(ka), eb = hudItemEl(kb); if (!ea || !eb) continue;
-      if (!ea.getClientRects().length || !eb.getClientRects().length) continue;   // 숨김 요소 제외 (position:fixed 는 offsetParent 가 null 이라 rect 로 판정)
-      const ra = ea.getBoundingClientRect(), rb = eb.getBoundingClientRect();
-      if (ra.width < 2 || rb.width < 2) continue;
-      if (!_hudRectsOverlap(ra, rb, 2)) continue;
-      const victim = (hasA && hasB) ? (CORE[ka] ? kb : ka) : (hasA ? ka : kb);
-      delete G.hudLayout[victim];
-      const ev = hudItemEl(victim); if (ev) clearHudInline(ev);
-      changed = true; any = true;
+  for (const key of Object.keys(G.hudLayout)) {
+    const p = G.hudLayout[key];
+    if (!p || typeof p.x !== 'number' || typeof p.y !== 'number' || !isFinite(p.x) || !isFinite(p.y)) { delete G.hudLayout[key]; changed = true; continue; }
+    const el = hudItemEl(key); if (!el) continue;
+    if (!el.getClientRects().length) continue;
+    const r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2) continue;
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    if (cx < -4 || cx > W + 4 || cy < -4 || cy > H + 4) {
+      delete G.hudLayout[key]; clearHudInline(el); changed = true;
     }
-    if (!any) break;
   }
   if (changed) { try { saveHudLayout(); } catch (e) {} }
   return changed;
@@ -35578,25 +35660,31 @@ function startHudEdit() {
   if (G.invOpen) closeInventory();
   if (G.panel) closePanel();
   if (G.charOpen) closeCharSelect(true);
+  { const hc = $('#hudConfirm'); if (hc) hc.classList.add('hidden'); }   // 편집 중 확인창 잔여물 제거
   cancelJoysticks();
   G.hudEdit = true;
   G.auto.on && stopAutoMove('cancel');
-  // 현재(기본 or 저장된) 위치를 픽셀 중심으로 고정
+  // 2026-12-26: 편집 진입 시 모든 rect 를 먼저 읽는다 — 하나씩 position:fixed 로 빼면 형제들이 리플로우되어
+  //   스킬1·2·3·4 가 두 쌍으로 겹치고 상점·월드맵·물약·줌바가 밀려나며 .mini-icons 안의 자식이 조상 transform 에
+  //   붙어 좌표가 튀던 문제 수정
   const W = window.innerWidth, H = window.innerHeight;
+  const rects = {};
+  for (const it of HUD_ITEMS) { const el = $(it.sel); if (el) rects[it.key] = el.getBoundingClientRect(); }
+  const placed = [];
   for (const it of HUD_ITEMS) {
     const el = $(it.sel); if (!el) continue;
+    const r = rects[it.key]; if (!r || (!r.width && !r.height)) continue;
     el.classList.add('hud-edit-item');
-    const r = el.getBoundingClientRect();
-    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-    applyEditPos(el, clamp(cx, 8, W - 8), clamp(cy, 8, H - 8));
-    if (G.hudLayout[it.key]) {
-      // 저장된 위치가 있으면 그 위치(비율)로 — 화면 밖으로 나가지 않게 클램프
-      const hw = r.width / 2, hh = r.height / 2;
-      const mx = Math.min(hw + 6, W / 2), my = Math.min(hh + 6, H / 2);
-      el.style.left = clamp(G.hudLayout[it.key].x * W, mx, W - mx) + 'px';
-      el.style.top = clamp(G.hudLayout[it.key].y * H, my, H - my) + 'px';
-    }
+    const hw = r.width / 2, hh = r.height / 2;
+    let cx = r.left + hw, cy = r.top + hh;
+    const p = G.hudLayout[it.key];
+    if (p && typeof p.x === 'number' && typeof p.y === 'number') { cx = p.x * W; cy = p.y * H; }
+    const mx = Math.min(hw + 6, W / 2), my = Math.min(hh + 6, H / 2);
+    cx = clamp(cx, mx, W - mx); cy = clamp(cy, my, H - my);
+    applyEditPos(el, cx, cy);
+    placed.push({ el, cx, cy });
   }
+  refreshFixedChildPos(placed);
   $('#hudEditBar').classList.remove('hidden');
   $$('.tabbar button').forEach(x => x.classList.remove('active'));
   toast('버튼 위치 편집 모드 — HUD 버튼을 드래그해서 옮기세요', 2000);
@@ -35626,18 +35714,23 @@ function resetHudLayout() {
   saveHudLayout();
   if (G.hudEdit) {
     const W = window.innerWidth, H = window.innerHeight;
-    for (const it of HUD_ITEMS) {
-      const el = $(it.sel); if (!el) continue;
-      clearHudInline(el);
-    }
-    // 기본 CSS 배치로 돌아간 뒤 다시 편집용 고정 좌표로
+    for (const it of HUD_ITEMS) { const el = $(it.sel); if (el) clearHudInline(el); }
+    // 기본 CSS 배치로 돌아간 뒤(리플로우 완료 후) 모든 rect 를 한 번에 읽어 편집용 고정 좌표로
     requestAnimationFrame(() => {
+      const rects = {};
+      for (const it of HUD_ITEMS) { const el = $(it.sel); if (el) rects[it.key] = el.getBoundingClientRect(); }
+      const placed = [];
       for (const it of HUD_ITEMS) {
         const el = $(it.sel); if (!el) continue;
-        const r = el.getBoundingClientRect();
-        applyEditPos(el, clamp(r.left + r.width / 2, 8, W - 8), clamp(r.top + r.height / 2, 8, H - 8));
+        const r = rects[it.key]; if (!r || (!r.width && !r.height)) continue;
+        el.classList.add('hud-edit-item');
+        const cx = clamp(r.left + r.width / 2, 8, W - 8), cy = clamp(r.top + r.height / 2, 8, H - 8);
+        applyEditPos(el, cx, cy);
+        placed.push({ el, cx, cy });
       }
+      refreshFixedChildPos(placed);
       toast('HUD 버튼을 기본 위치로 되돌렸습니다', 1600);
+      updateHudEditBar();
     });
   } else { applyHudLayout(); toast('HUD 버튼을 기본 위치로 되돌렸습니다', 1600); }
   updateHudEditBar();
@@ -35670,7 +35763,8 @@ function initHudEdit() {
     e.preventDefault(); e.stopPropagation();
     const key = HUD_ITEMS.find(i => el.matches(i.sel))?.key || null;
     const r = el.getBoundingClientRect();
-    _hudDrag = { el, key, id: e.pointerId, offX: e.clientX - (r.left + r.width / 2), offY: e.clientY - (r.top + r.height / 2) };
+    _hudDrag = { el, key, id: e.pointerId, offX: e.clientX - (r.left + r.width / 2), offY: e.clientY - (r.top + r.height / 2),
+      lastCx: r.left + r.width / 2, lastCy: r.top + r.height / 2 };
     el.classList.add('dragging');
     try { el.setPointerCapture && el.setPointerCapture(e.pointerId); } catch (_) {}
   }, true);
@@ -35686,8 +35780,19 @@ function initHudEdit() {
     const hw = r.width / 2, hh = r.height / 2;
     const cx = clamp(e.clientX - _hudDrag.offX, Math.min(hw, W / 2), W - Math.min(hw, W / 2));
     const cy = clamp(e.clientY - _hudDrag.offY, Math.min(hh, H / 2), H - Math.min(hh, H / 2));
-    el.style.left = cx + 'px'; el.style.top = cy + 'px';
+    setFixedCenter(el, cx, cy);
+    const dx = cx - _hudDrag.lastCx, dy = cy - _hudDrag.lastCy;
+    _hudDrag.lastCx = cx; _hudDrag.lastCy = cy;
     if (_hudDrag.key) G.hudLayout[_hudDrag.key] = { x: +(cx / W).toFixed(4), y: +(cy / H).toFixed(4) };
+    // 부모(예: .mini-icons)를 끌면 안에 든 자식 HUD 항목(#fsToggle·#btnRetry)도 따라 움직이므로
+    // 저장 좌표도 같은 델타만큼 함께 옮겨 [완료] 직후 자식만 제자리로 튕기지 않게 한다
+    if (Math.abs(dx) > 0.01 || Math.abs(dy) > 0.01) {
+      for (const it of HUD_ITEMS) {
+        if (!G.hudLayout[it.key]) continue;
+        const oe = $(it.sel); if (!oe || oe === el || !el.contains(oe)) continue;
+        G.hudLayout[it.key] = { x: +(clamp(G.hudLayout[it.key].x + dx / W, 0, 1)).toFixed(4), y: +(clamp(G.hudLayout[it.key].y + dy / H, 0, 1)).toFixed(4) };
+      }
+    }
     updateHudEditBar();
   }, { passive: false });
   const up = e => {
