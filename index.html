@@ -8836,7 +8836,7 @@ const MOB_DEFS = {
   orc: { name: '오크 전사', model: 'orc', scale: 1.95, hp: 595, dmg: 46, spd: 2.85, exp: 16, gold: [8, 13], tier: 0.6, tint: 0xffffff, aggroR: 8.5, atkRange: 2.55, atkCd: [1.15, 1.75], radius: 0.80, respawn: 25, tags: ['orc'] },
   orc_brute: { name: '오크 투사', model: 'orc', scale: 2.3, hp: 1232, dmg: 68, spd: 2.95, exp: 34, gold: [16, 26], tier: 0.95, tint: 0xffe4d0, aggroR: 8.5, atkRange: 2.8, atkCd: [1.25, 1.9], radius: 0.95, respawn: 35, tags: ['orc'] },
   goblin: { name: '고블린 약탈자', model: 'goblin', scale: 1.15, hp: 266, dmg: 30, spd: 4.6, exp: 9, gold: [4, 8], tier: 0.35, tint: 0xffffff, aggroR: 9.5, atkRange: 1.8, atkCd: [0.55, 0.9], radius: 0.42, respawn: 25, tags: ['goblin'] },
-  goblin_archer: { name: '고블린 궁수', model: 'goblin_archer', scale: 1.15, hp: 350, dmg: 41, spd: 3.5, exp: 12, gold: [5, 9], tier: 0.4, tint: 0xffffff, aggroR: 11.5, atkRange: 10, atkCd: [1.6, 2.3], radius: 0.42, respawn: 25, ranged: true, keepDist: 6.6, boltSpeed: 24, tags: ['goblin'] },
+  goblin_archer: { name: '고블린 궁수', model: 'goblin_archer', scale: 1.15, hp: 350, dmg: 41, spd: 3.5, exp: 12, gold: [5, 9], tier: 0.4, tint: 0xffffff, aggroR: 11.5, atkRange: 10, atkCd: [1.6, 2.3], radius: 0.42, respawn: 25, ranged: true, keepDist: 6.6, boltSpeed: 10.5, tags: ['goblin'] },
   skeleton: { name: '해골 병사', model: 'skeleton', scale: 1.85, hp: 567, dmg: 47, spd: 2.6, exp: 15, gold: [7, 12], tier: 0.55, tint: 0xffffff, aggroR: 8.5, atkRange: 2.4, atkCd: [0.95, 1.45], radius: 0.72, respawn: 25, tags: ['skeleton'] },
   wolf: { name: '숲의 거대 늑대', model: 'wolf', scale: 1.55, hp: 728, dmg: 57, spd: 4.2, exp: 24, gold: [10, 16], tier: 0.8, tint: 0xffffff, aggroR: 11.5, atkRange: 2.5, atkCd: [0.9, 1.35], radius: 0.85, respawn: 25, charge: true, tags: ['wolf'] },
   golem: { name: '바위 골렘', model: 'golem', scale: 2.5, hp: 3808, dmg: 139, spd: 1.75, exp: 78, gold: [30, 48], tier: 1.35, tint: 0xffffff, aggroR: 8.5, atkRange: 3.2, atkCd: [2.0, 2.7], radius: 1.15, respawn: 35, slam: true, slamR: 3.6, tags: ['golem'] },
@@ -8845,9 +8845,9 @@ const MOB_DEFS = {
   lair_berserk: { name: '피의 오크 광전사', model: 'orc', scale: 2.25, hp: 1064, dmg: 68, spd: 3.15, exp: 34, gold: [16, 26], tier: 0.95, tint: 0xffa48c, aggroR: 8.2, atkRange: 2.8, atkCd: [1.0, 1.55], radius: 0.95, respawn: 0, lair: true, tags: ['orc'] },
   lair_grom: { name: '피갑옷 족장 그롬', model: 'orc', scale: 2.72, hp: 18870, dmg: 317, spd: 3.1, exp: 2000, gold: [0, 0], tier: 2.8, tint: 0xff9a80, aggroR: 12, atkRange: 3.3, atkCd: [1.25, 1.9], radius: 1.35, boss: true, bossAoe: 4.0, respawn: 0, lair: true, runeAura: true, aura: 0xff3a2a, tags: ['lair_boss'] },
   /* ---- 1지역 신규 몹 5종 (기존 7종 + 신규 5종 = 12종 · 외형/행동 차별화) ---- */
-  orc_shaman: { name: '오크 비전술사', model: 'orc_shaman', scale: 1.95, hp: 500, dmg: 52, spd: 2.6, exp: 18, gold: [9, 14], tier: 0.7, tint: 0xffffff, aggroR: 11, atkRange: 11, atkCd: [1.7, 2.4], radius: 0.6, respawn: 25, ranged: true, keepDist: 7.5, boltSpeed: 22, tags: ['orc', 'caster'] },
-  goblin_shaman: { name: '고블린 주술사', model: 'goblin_shaman', scale: 1.25, hp: 300, dmg: 38, spd: 3.4, exp: 12, gold: [5, 9], tier: 0.45, tint: 0xffffff, aggroR: 11, atkRange: 10.5, atkCd: [1.5, 2.2], radius: 0.45, respawn: 25, ranged: true, keepDist: 7.0, boltSpeed: 24, tags: ['goblin', 'caster'] },
-  skeleton_archer: { name: '해골 궁수', model: 'skeleton_archer', scale: 1.75, hp: 420, dmg: 44, spd: 3.0, exp: 13, gold: [6, 10], tier: 0.5, tint: 0xffffff, aggroR: 11.5, atkRange: 10.5, atkCd: [1.5, 2.1], radius: 0.5, respawn: 25, ranged: true, keepDist: 7.0, boltSpeed: 25, tags: ['skeleton', 'archer'] },
+  orc_shaman: { name: '오크 비전술사', model: 'orc_shaman', scale: 1.95, hp: 500, dmg: 52, spd: 2.6, exp: 18, gold: [9, 14], tier: 0.7, tint: 0xffffff, aggroR: 11, atkRange: 11, atkCd: [1.7, 2.4], radius: 0.6, respawn: 25, ranged: true, keepDist: 7.5, boltSpeed: 10, tags: ['orc', 'caster'] },
+  goblin_shaman: { name: '고블린 주술사', model: 'goblin_shaman', scale: 1.25, hp: 300, dmg: 38, spd: 3.4, exp: 12, gold: [5, 9], tier: 0.45, tint: 0xffffff, aggroR: 11, atkRange: 10.5, atkCd: [1.5, 2.2], radius: 0.45, respawn: 25, ranged: true, keepDist: 7.0, boltSpeed: 10.5, tags: ['goblin', 'caster'] },
+  skeleton_archer: { name: '해골 궁수', model: 'skeleton_archer', scale: 1.75, hp: 420, dmg: 44, spd: 3.0, exp: 13, gold: [6, 10], tier: 0.5, tint: 0xffffff, aggroR: 11.5, atkRange: 10.5, atkCd: [1.5, 2.1], radius: 0.5, respawn: 25, ranged: true, keepDist: 7.0, boltSpeed: 11, tags: ['skeleton', 'archer'] },
   black_wolf: { name: '검은 갈기 늑대', model: 'black_wolf', scale: 1.7, hp: 640, dmg: 60, spd: 4.8, exp: 22, gold: [10, 15], tier: 0.85, tint: 0xffffff, aggroR: 11.5, atkRange: 2.4, atkCd: [0.75, 1.15], radius: 0.78, respawn: 25, charge: true, tags: ['wolf', 'beast'] },
   forest_treant: { name: '숲의 나무정령', model: 'forest_treant', scale: 2.1, hp: 980, dmg: 72, spd: 2.1, exp: 30, gold: [14, 22], tier: 0.95, tint: 0xffffff, aggroR: 8.5, atkRange: 2.8, atkCd: [1.4, 2.0], radius: 0.9, respawn: 35, slam: true, slamR: 2.8, tags: ['treant'] },
   /* ---- 2026-12-23 300×300 확장 신규 몹 3종 (자폭 · 돌진 · 광역강타) ---- */
@@ -8856,7 +8856,7 @@ const MOB_DEFS = {
   thorn_golem: { name: '가시나무 골렘', model: 'thorn_golem', scale: 2.15, hp: 1500, dmg: 82, spd: 2.0, exp: 36, gold: [16, 26], tier: 1.0, tint: 0xffffff, aggroR: 8.5, atkRange: 2.9, atkCd: [1.4, 2.0], radius: 0.95, respawn: 35, slam: true, slamR: 3.2, tags: ['treant', 'brute'] },
   /* ---- 2026-12-23 5대 업데이트 신규 몹 2종 (돌진 · 독 원거리) ---- */
   orc_raider: { name: '오크 약탈 돌격병', model: 'orc_raider', scale: 2.05, hp: 700, dmg: 56, spd: 3.3, exp: 22, gold: [10, 16], tier: 0.8, tint: 0xffd8b8, aggroR: 10.5, atkRange: 2.7, atkCd: [0.95, 1.45], radius: 0.82, respawn: 25, charge: true, tags: ['orc', 'raider'] },
-  goblin_venom: { name: '고블린 독침 궁수', model: 'goblin_venom', scale: 1.2, hp: 330, dmg: 42, spd: 3.9, exp: 13, gold: [5, 9], tier: 0.45, tint: 0xc8ffb0, aggroR: 12, atkRange: 10.5, atkCd: [1.4, 2.0], radius: 0.45, respawn: 25, ranged: true, keepDist: 7.0, boltSpeed: 26, elem: 'poison', tags: ['goblin', 'archer'] },
+  goblin_venom: { name: '고블린 독침 궁수', model: 'goblin_venom', scale: 1.2, hp: 330, dmg: 42, spd: 3.9, exp: 13, gold: [5, 9], tier: 0.45, tint: 0xc8ffb0, aggroR: 12, atkRange: 10.5, atkCd: [1.4, 2.0], radius: 0.45, respawn: 25, ranged: true, keepDist: 7.0, boltSpeed: 11, elem: 'poison', tags: ['goblin', 'archer'] },
 };
 const MOB_KINDS = Object.keys(MOB_DEFS);
 
@@ -8874,25 +8874,25 @@ const AFFIXES = {
    · unlock = { gold, gems, region(도달 지역), level } — 등급별 해금 조건
    ========================================================================== */
 const MOUNTS = [
-  { id: 'horse', name: '그림자 발굽 군마', short: '군마', cls: 'steed', accent: '#c8a06a', spdBonus: 0.70, hpBonus: 0, defBonus: 0, seatY: 0.82, hover: false,
+  { id: 'horse', name: '그림자 발굽 군마', short: '군마', cls: 'steed', accent: '#c8a06a', spdBonus: 0.70, hpBonus: 0, defBonus: 0, seatY: 1.74, hover: false,
     unlock: { gold: 600 }, desc: '다듬어진 흑갈색 군마. 균형 잡힌 기본 탈것 — 이동속도 +70%.',
     badge: `<svg viewBox="0 0 64 64"><defs><linearGradient id="mhb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6a5650"/><stop offset="1" stop-color="#201816"/></linearGradient></defs><ellipse cx="32" cy="34" rx="27" ry="27" fill="#c8a06a" opacity=".14"/><path d="M18 56 C18 44 22 36 30 32 L30 22 C30 16 34 12 38 10 L44 16 L41 19 L45 23 C48 30 46 42 40 48 L40 56 Z" fill="url(#mhb)" stroke="#e8c890" stroke-width="1.6"/><path d="M30 20 L22 14 L26 24 Z" fill="#3a2a22"/><path d="M40 16 L46 8 L44 18 Z" fill="#3a2a22"/><circle cx="39" cy="24" r="2" fill="#ffd27a"/><path d="M22 48 L22 58 M36 48 L36 58" stroke="#c8a06a" stroke-width="3" stroke-linecap="round"/></svg>` },
-  { id: 'dark_steed', name: '암흑 군마', short: '암흑 군마', cls: 'steed', accent: '#ff4a3a', spdBonus: 0.85, hpBonus: 0.04, defBonus: 0.04, seatY: 0.84, hover: false,
+  { id: 'dark_steed', name: '암흑 군마', short: '암흑 군마', cls: 'steed', accent: '#ff4a3a', spdBonus: 0.85, hpBonus: 0.04, defBonus: 0.04, seatY: 1.74, hover: false,
     unlock: { gold: 2500 }, desc: '윤기 나는 흑철 갑주 군마 · 붉은 안광 · 어두운 발굽 먼지. 이동속도 +85% · 체력/방어 +4%.',
     badge: `<svg viewBox="0 0 64 64"><defs><linearGradient id="mdb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a3544"/><stop offset="1" stop-color="#0c0a10"/></linearGradient></defs><ellipse cx="32" cy="34" rx="27" ry="27" fill="#ff4a3a" opacity=".16"/><path d="M17 57 C17 44 22 36 30 32 L30 22 C30 16 34 12 38 10 L45 16 L42 19 L46 24 C49 31 47 43 40 48 L40 57 Z" fill="url(#mdb)" stroke="#7a6a88" stroke-width="1.6"/><path d="M31 20 L21 13 L26 25 Z" fill="#141018"/><path d="M41 15 L47 7 L45 18 Z" fill="#141018"/><path d="M33 34 L42 36 M34 42 L42 43" stroke="#8a7c98" stroke-width="2.4"/><circle cx="39" cy="24" r="2.4" fill="#ff3a2a"/><path d="M39 24 l4 -2 l-4 -2" stroke="#ff8a6a" stroke-width="1.2" fill="none"/><path d="M22 48 L22 58 M36 48 L36 58" stroke="#ff4a3a" stroke-width="3" stroke-linecap="round"/></svg>` },
-  { id: 'frost_wolf', name: '서리 늑대', short: '서리 늑대', cls: 'wolf', accent: '#9fe8ff', spdBonus: 0.95, hpBonus: 0.05, defBonus: 0.03, seatY: 0.86, hover: false,
+  { id: 'frost_wolf', name: '서리 늑대', short: '서리 늑대', cls: 'wolf', accent: '#9fe8ff', spdBonus: 0.95, hpBonus: 0.05, defBonus: 0.03, seatY: 1.62, hover: false,
     unlock: { gold: 6000 }, desc: '거대 백은·청회 늑대 · 서리 갈기 · 푸른 얼음 발자국. 이동속도 +95% · 체력 +5% · 방어 +3%.',
     badge: `<svg viewBox="0 0 64 64"><defs><linearGradient id="mfw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2fbff"/><stop offset="1" stop-color="#7fa8c8"/></linearGradient></defs><ellipse cx="32" cy="34" rx="27" ry="27" fill="#9fe8ff" opacity=".18"/><path d="M14 20 L20 8 L26 18 L30 10 L34 20 L42 12 L48 18 L46 26 L50 34 L42 38 L42 50 C34 54 26 54 20 50 L20 38 L14 32 Z" fill="url(#mfw)" stroke="#dff6ff" stroke-width="1.6"/><path d="M24 28 L28 30 M36 28 L40 30" stroke="#3a607a" stroke-width="2" fill="none"/><circle cx="26" cy="30" r="1.8" fill="#4fd0ff"/><circle cx="38" cy="30" r="1.8" fill="#4fd0ff"/><path d="M29 37 L32 40 L35 37 L32 44 Z" fill="#2a445a"/><path d="M18 46 l2 8 M26 50 l1 8 M36 50 l1 8 M44 46 l-2 8" stroke="#cfeeff" stroke-width="2.2" stroke-linecap="round"/></svg>` },
-  { id: 'obsidian_dragon', name: '흑요석 드래곤', short: '흑요석 용', cls: 'dragon', accent: '#b06cff', spdBonus: 1.08, hpBonus: 0.08, defBonus: 0.08, seatY: 1.14, hover: true, thumb: './thumbs/mount_obsidian_dragon.webp',
+  { id: 'obsidian_dragon', name: '흑요석 드래곤', short: '흑요석 용', cls: 'dragon', accent: '#b06cff', spdBonus: 1.08, hpBonus: 0.08, defBonus: 0.08, seatY: 2.00, hover: true, thumb: './thumbs/mount_obsidian_dragon.webp',
     unlock: { gems: 25 }, desc: '검은 비늘·굽은 긴 목과 꼬리·뿔·펄럭이는 박쥐형 거대 날개 · 보라/주황 용암 눈 · 호버링. 이동속도 +108% · 체력/방어 +8%.',
     badge: `<svg viewBox="0 0 64 64"><defs><linearGradient id="mob" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a3a66"/><stop offset="1" stop-color="#0c0814"/></linearGradient></defs><ellipse cx="32" cy="34" rx="28" ry="28" fill="#b06cff" opacity=".18"/><path d="M8 22 Q18 28 22 40 Q18 34 12 34 Z" fill="#3a1e5a" stroke="#8a5cd0" stroke-width="1.2"/><path d="M56 22 Q46 28 42 40 Q46 34 52 34 Z" fill="#3a1e5a" stroke="#8a5cd0" stroke-width="1.2"/><path d="M30 56 C26 46 28 34 32 26 L27 14 L25 4 L34 12 L37 2 L42 14 L48 10 L45 24 C50 32 48 46 40 56 Z" fill="url(#mob)" stroke="#8a6ad0" stroke-width="1.6"/><path d="M36 28 L42 30" stroke="#ff8a3a" stroke-width="2.4"/><circle cx="36" cy="25" r="2.2" fill="#b45cff"/><circle cx="43" cy="27" r="1.8" fill="#ff8a3a"/><path d="M33 36 L41 39 L39 46 L34 48 Z" fill="#6a3ab0" opacity=".7"/></svg>` },
-  { id: 'frost_wyvern', name: '서리 와이번', short: '서리 와이번', cls: 'wyvern', accent: '#bfeaff', spdBonus: 1.16, hpBonus: 0.07, defBonus: 0.09, seatY: 1.16, hover: true, thumb: './thumbs/mount_frost_wyvern.webp',
+  { id: 'frost_wyvern', name: '서리 와이번', short: '서리 와이번', cls: 'wyvern', accent: '#bfeaff', spdBonus: 1.16, hpBonus: 0.07, defBonus: 0.09, seatY: 2.00, hover: true, thumb: './thumbs/mount_frost_wyvern.webp',
     unlock: { gems: 35, region: 5 }, desc: '청백 빙결 비룡 · 뾰족 얼음 뿔 · 펄럭이는 반투명 서리 날개 · 얼음 입김 파티클. 이동속도 +116% · 체력 +7% · 방어 +9%. (5지역 도달 + 보석 35)',
     badge: `<svg viewBox="0 0 64 64"><defs><linearGradient id="mwi" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2fdff"/><stop offset="1" stop-color="#5a9ac8"/></linearGradient></defs><ellipse cx="32" cy="34" rx="28" ry="28" fill="#bfeaff" opacity=".2"/><path d="M6 16 Q18 24 22 42 Q16 34 8 32 Z" fill="#bfeaff" opacity=".65" stroke="#e8fbff" stroke-width="1.2"/><path d="M58 16 Q46 24 42 42 Q48 34 56 32 Z" fill="#bfeaff" opacity=".65" stroke="#e8fbff" stroke-width="1.2"/><path d="M30 58 C27 46 29 34 33 26 L29 12 L28 2 L34 12 L36 4 L40 14 L46 8 L44 22 C48 32 47 46 40 58 Z" fill="url(#mwi)" stroke="#e8fbff" stroke-width="1.6"/><path d="M34 26 L30 18 M40 24 L44 16" stroke="#8fe0ff" stroke-width="2" stroke-linecap="round"/><circle cx="37" cy="26" r="2" fill="#2a8ad8"/><path d="M36 38 L42 40" stroke="#ffffff" stroke-width="1.8"/></svg>` },
-  { id: 'inferno_dragon', name: '지옥 화염룡', short: '화염룡', cls: 'dragon', accent: '#ff8a3a', spdBonus: 1.24, hpBonus: 0.10, defBonus: 0.10, seatY: 1.16, hover: true, thumb: './thumbs/mount_inferno_dragon.webp',
+  { id: 'inferno_dragon', name: '지옥 화염룡', short: '화염룡', cls: 'dragon', accent: '#ff8a3a', spdBonus: 1.24, hpBonus: 0.10, defBonus: 0.10, seatY: 2.00, hover: true, thumb: './thumbs/mount_inferno_dragon.webp',
     unlock: { gold: 15000, region: 6 }, desc: '검붉은 화산룡 · 붉은 날개 막 · 불꽃 등뼈 · 불씨 꼬리 트레일. 이동속도 +124% · 체력/방어 +10%. (6지역 도달 + 15,000골드)',
     badge: `<svg viewBox="0 0 64 64"><defs><linearGradient id="mif" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a02a1a"/><stop offset="1" stop-color="#2a0806"/></linearGradient></defs><ellipse cx="32" cy="34" rx="28" ry="28" fill="#ff6a2a" opacity=".2"/><path d="M6 18 Q18 26 22 42 Q16 34 8 32 Z" fill="#8a1c14" stroke="#ff8a3a" stroke-width="1.3"/><path d="M58 18 Q46 26 42 42 Q48 34 56 32 Z" fill="#8a1c14" stroke="#ff8a3a" stroke-width="1.3"/><path d="M30 58 C26 46 29 34 33 26 L28 14 L27 4 L34 12 L38 2 L42 14 L48 10 L45 24 C50 32 48 46 40 58 Z" fill="url(#mif)" stroke="#ff9a4a" stroke-width="1.6"/><path d="M34 30 l4 -8 l2 8 l5 -10" stroke="#ffb03a" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="37" cy="26" r="2.2" fill="#ffd05a"/><path d="M40 38 L46 42 L44 50" stroke="#ff7a2a" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>` },
-  { id: 'golden_dragon', name: '황금 성룡', short: '황금 성룡', cls: 'dragon', accent: '#ffd45a', spdBonus: 1.35, hpBonus: 0.12, defBonus: 0.12, seatY: 1.16, hover: true, thumb: './thumbs/mount_golden_dragon.webp',
+  { id: 'golden_dragon', name: '황금 성룡', short: '황금 성룡', cls: 'dragon', accent: '#ffd45a', spdBonus: 1.35, hpBonus: 0.12, defBonus: 0.12, seatY: 2.00, hover: true, thumb: './thumbs/mount_golden_dragon.webp',
     unlock: { gems: 60, level: 30 }, desc: '신성한 황금빛 고룡 · 넓은 광채 날개 · 황금 오라. 이동속도 +135% · 체력/방어 +12%. (Lv.30 + 보석 60)',
     badge: `<svg viewBox="0 0 64 64"><defs><linearGradient id="mgd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff4c0"/><stop offset="1" stop-color="#a06a14"/></linearGradient></defs><ellipse cx="32" cy="34" rx="29" ry="29" fill="#ffd45a" opacity=".24"/><path d="M4 14 Q18 24 22 42 Q15 33 6 31 Z" fill="#ffe9a0" opacity=".8" stroke="#fff8d8" stroke-width="1.2"/><path d="M60 14 Q46 24 42 42 Q49 33 58 31 Z" fill="#ffe9a0" opacity=".8" stroke="#fff8d8" stroke-width="1.2"/><path d="M30 58 C26 46 29 34 33 26 L28 14 L27 4 L34 12 L38 2 L42 14 L48 10 L45 24 C50 32 48 46 40 58 Z" fill="url(#mgd)" stroke="#fff6c8" stroke-width="1.8"/><circle cx="37" cy="26" r="2.2" fill="#ffffff"/><path d="M32 8 l1.4 3 3 1.4 -3 1.4 -1.4 3 -1.4-3 -3-1.4 3-1.4z" fill="#ffffff"/><path d="M18 44 l1.2 2.6 2.6 1.2 -2.6 1.2 -1.2 2.6 -1.2-2.6 -2.6-1.2 2.6-1.2z" fill="#fff2b8"/></svg>` },
 ];
@@ -8906,7 +8906,7 @@ function hasMountId(id) {
 function ownedMountList() { return MOUNTS.filter(m => hasMountId(m.id)); }
 function activeMount() { return mountById((S.hero && S.hero.mountEquipped) || 'horse'); }
 function mountSpeedMul() { return 1 + (activeMount().spdBonus || 0.70); }
-function mountSeatY() { const m = activeMount(); const bob = (typeof mountBobY === 'function') ? mountBobY(m.id) : 0; const drop = (G.hero && G.hero._rideDrop) || 0; if (typeof mntGlbSeatY === 'function') { const gy = mntGlbSeatY(m.id); if (gy != null) return gy + bob - drop; } return (m.seatY || 0.82) + bob - drop; }
+function mountSeatY() { const m = activeMount(); const bob = (typeof mountBobY === 'function') ? mountBobY(m.id) : 0; const drop = (G.hero && G.hero._rideDrop) || 0; if (typeof mntGlbSeatY === 'function') { const gy = mntGlbSeatY(m.id); if (gy != null) return gy + bob - drop; } return (m.seatY || 1.74) + bob - drop; }
 function mountUnlockText(m) {
   const u = m.unlock || {}, parts = [];
   if (u.gold) parts.push(u.gold.toLocaleString() + ' 골드');
@@ -10210,26 +10210,26 @@ function defRegMob(kind, o) {
 /* 2지역 — 고대 유적 숲 */
 defRegMob('ruin_treant',    { reg: 2, name: '유적 나무정령', scale: 2.2, hp: 1050, dmg: 62, spd: 2.2, tier: 0.95, atkRange: 2.8, slam: true, slamR: 2.8, atkCd: [1.4, 2.0], radius: 0.95, tags: ['treant'] });
 defRegMob('moss_stalker',   { reg: 2, name: '이끼 추적자', scale: 1.75, hp: 540, dmg: 54, spd: 4.4, tier: 0.7, charge: true, atkRange: 2.2, atkCd: [0.8, 1.2], radius: 0.7, tags: ['beast'] });
-defRegMob('ruin_archer',    { reg: 2, name: '유적 해골 궁수', scale: 1.65, hp: 460, dmg: 50, spd: 3.2, tier: 0.7, ranged: true, boltSpeed: 26, keepDist: 7.0, atkRange: 11, atkCd: [1.5, 2.1], radius: 0.55, tags: ['archer'], elem: 'poison' });
-defRegMob('vine_cultist',   { reg: 2, name: '덩굴 주술사', scale: 1.7, hp: 560, dmg: 58, spd: 2.8, tier: 0.85, ranged: true, boltSpeed: 22, keepDist: 7.5, atkRange: 11.5, atkCd: [1.7, 2.4], radius: 0.6, summon: { kind: 'moss_stalker', max: 2, cd: 9, n: 1 }, tags: ['caster'], elem: 'poison' });
+defRegMob('ruin_archer',    { reg: 2, name: '유적 해골 궁수', scale: 1.65, hp: 460, dmg: 50, spd: 3.2, tier: 0.7, ranged: true, boltSpeed: 11, keepDist: 7.0, atkRange: 11, atkCd: [1.5, 2.1], radius: 0.55, tags: ['archer'], elem: 'poison' });
+defRegMob('vine_cultist',   { reg: 2, name: '덩굴 주술사', scale: 1.7, hp: 560, dmg: 58, spd: 2.8, tier: 0.85, ranged: true, boltSpeed: 10, keepDist: 7.5, atkRange: 11.5, atkCd: [1.7, 2.4], radius: 0.6, summon: { kind: 'moss_stalker', max: 2, cd: 9, n: 1 }, tags: ['caster'], elem: 'poison' });
 defRegMob('stone_sentinel', { reg: 2, name: '유적 석상 병사', scale: 2.1, hp: 1350, dmg: 74, spd: 2.5, tier: 1.0, atkRange: 2.7, slam: true, slamR: 3.0, atkCd: [1.5, 2.1], radius: 0.9, tags: ['golem'] });
-defRegMob('glade_wisp',     { reg: 2, name: '숲의 도깨비불', scale: 1.5, hp: 380, dmg: 62, spd: 4.8, tier: 0.8, ranged: true, boltSpeed: 28, keepDist: 8.0, atkRange: 12, atkCd: [1.2, 1.8], radius: 0.5, tags: ['floater'] });
+defRegMob('glade_wisp',     { reg: 2, name: '숲의 도깨비불', scale: 1.5, hp: 380, dmg: 62, spd: 4.8, tier: 0.8, ranged: true, boltSpeed: 11.5, keepDist: 8.0, atkRange: 12, atkCd: [1.2, 1.8], radius: 0.5, tags: ['floater'] });
 defRegMob('ruin_colossus',  { reg: 2, name: '유적의 거상', scale: 2.98, hp: 26000, dmg: 600, spd: 2.9, tier: 2.1, boss: true, atkRange: 3.4, atkCd: [1.3, 1.9], slam: true, slamR: 4.2, bossAoe: 4.0, radius: 1.35, respawn: 120, aura: 0x8cff6a, runeAura: true, tags: ['boss'], exp: 1100, gold: [260, 420] });
 defRegMob('lair_sylvan',    { reg: 2, name: '유적의 수호정령', scale: 3.0, hp: 32000, dmg: 680, spd: 2.7, tier: 2.2, boss: true, atkRange: 3.4, atkCd: [1.3, 1.9], slam: true, slamR: 4.4, bossAoe: 4.2, radius: 1.35, respawn: 0, lair: true, aura: 0xb4ff8a, runeAura: true, tags: ['lair_boss'], exp: 2600, gold: [0, 0] });
 /* 3지역 — 저주받은 황야 묘지 */
 defRegMob('crypt_mummy',    { reg: 3, name: '지하 미라', scale: 2.05, hp: 1250, dmg: 78, spd: 2.4, tier: 0.95, atkRange: 2.7, atkCd: [1.3, 1.9], radius: 0.85, tags: ['mummy'] });
-defRegMob('grave_banshee',  { reg: 3, name: '울부짖는 원귀', scale: 1.9, hp: 720, dmg: 80, spd: 4.0, tier: 0.9, ranged: true, boltSpeed: 26, keepDist: 8.0, atkRange: 12, atkCd: [1.3, 1.9], radius: 0.55, elem: 'frost', tags: ['floater'] });
-defRegMob('bone_archer',    { reg: 3, name: '저주받은 석궁수', scale: 1.75, hp: 640, dmg: 74, spd: 3.2, tier: 0.8, ranged: true, boltSpeed: 30, keepDist: 7.5, atkRange: 12, atkCd: [1.3, 1.9], radius: 0.55, tags: ['archer'] });
+defRegMob('grave_banshee',  { reg: 3, name: '울부짖는 원귀', scale: 1.9, hp: 720, dmg: 80, spd: 4.0, tier: 0.9, ranged: true, boltSpeed: 11, keepDist: 8.0, atkRange: 12, atkCd: [1.3, 1.9], radius: 0.55, elem: 'frost', tags: ['floater'] });
+defRegMob('bone_archer',    { reg: 3, name: '저주받은 석궁수', scale: 1.75, hp: 640, dmg: 74, spd: 3.2, tier: 0.8, ranged: true, boltSpeed: 12, keepDist: 7.5, atkRange: 12, atkCd: [1.3, 1.9], radius: 0.55, tags: ['archer'] });
 defRegMob('cursed_hound',   { reg: 3, name: '저주받은 사냥개', scale: 1.8, hp: 760, dmg: 84, spd: 4.9, tier: 0.85, charge: true, atkRange: 2.2, atkCd: [0.8, 1.15], radius: 0.7, tags: ['beast'] });
 defRegMob('tomb_gargoyle',  { reg: 3, name: '무덤 가고일', scale: 1.95, hp: 1050, dmg: 92, spd: 4.2, tier: 0.95, charge: true, atkRange: 2.5, atkCd: [0.95, 1.4], radius: 0.8, tags: ['winged'] });
-defRegMob('grave_caller',   { reg: 3, name: '무덤 소환사', scale: 1.8, hp: 820, dmg: 86, spd: 2.8, tier: 0.95, ranged: true, boltSpeed: 24, keepDist: 8.0, atkRange: 12, atkCd: [1.6, 2.3], radius: 0.6, summon: { kind: 'crypt_mummy', max: 2, cd: 10, n: 1 }, tags: ['caster'] });
+defRegMob('grave_caller',   { reg: 3, name: '무덤 소환사', scale: 1.8, hp: 820, dmg: 86, spd: 2.8, tier: 0.95, ranged: true, boltSpeed: 10.5, keepDist: 8.0, atkRange: 12, atkCd: [1.6, 2.3], radius: 0.6, summon: { kind: 'crypt_mummy', max: 2, cd: 10, n: 1 }, tags: ['caster'] });
 defRegMob('barrow_king',    { reg: 3, name: '고분의 왕', scale: 3.1, hp: 42000, dmg: 980, spd: 3.1, tier: 2.2, boss: true, atkRange: 3.4, atkCd: [1.25, 1.85], slam: true, slamR: 4.4, bossAoe: 4.2, radius: 1.3, respawn: 120, aura: 0xb48cff, runeAura: true, tags: ['boss'], exp: 1900, gold: [420, 680] });
 defRegMob('lair_lich',      { reg: 3, name: '납골당 대리치', scale: 3.0, hp: 50000, dmg: 1080, spd: 2.8, tier: 2.4, boss: true, atkRange: 3.4, atkCd: [1.3, 1.9], slam: true, slamR: 4.6, bossAoe: 4.4, radius: 1.25, respawn: 0, lair: true, aura: 0xd08cff, runeAura: true, summon: { kind: 'crypt_mummy', max: 3, cd: 11, n: 2 }, tags: ['lair_boss'], exp: 4200, gold: [0, 0] });
 /* 4지역 — 붉은 모래 협곡 */
 defRegMob('sand_scorpion',  { reg: 4, name: '거대 모래전갈', scale: 2.0, hp: 1900, dmg: 128, spd: 4.4, tier: 0.95, charge: true, atkRange: 2.5, atkCd: [0.85, 1.25], radius: 0.82, elem: 'poison', tags: ['scorpion'] });
 defRegMob('dune_raider',    { reg: 4, name: '모래 약탈자', scale: 2.0, hp: 1750, dmg: 122, spd: 3.6, tier: 0.9, atkRange: 2.6, atkCd: [1.0, 1.5], radius: 0.78, tags: ['raider'] });
 defRegMob('canyon_ogre',    { reg: 4, name: '협곡 오거', scale: 2.5, hp: 3300, dmg: 164, spd: 2.6, tier: 1.15, atkRange: 2.9, slam: true, slamR: 3.2, atkCd: [1.4, 2.0], radius: 1.0, tags: ['ogre'] });
-defRegMob('sand_priest',    { reg: 4, name: '모래 신관', scale: 1.95, hp: 1600, dmg: 138, spd: 2.9, tier: 1.0, ranged: true, boltSpeed: 26, keepDist: 8.0, atkRange: 12.5, atkCd: [1.6, 2.3], radius: 0.62, summon: { kind: 'sand_scorpion', max: 1, cd: 12, n: 1 }, tags: ['caster'] });
+defRegMob('sand_priest',    { reg: 4, name: '모래 신관', scale: 1.95, hp: 1600, dmg: 138, spd: 2.9, tier: 1.0, ranged: true, boltSpeed: 11, keepDist: 8.0, atkRange: 12.5, atkCd: [1.6, 2.3], radius: 0.62, summon: { kind: 'sand_scorpion', max: 1, cd: 12, n: 1 }, tags: ['caster'] });
 defRegMob('dust_vulture',   { reg: 4, name: '먼지 독수리', scale: 1.9, hp: 1500, dmg: 140, spd: 5.0, tier: 0.95, charge: true, atkRange: 2.4, atkCd: [0.85, 1.25], radius: 0.78, tags: ['winged'] });
 defRegMob('sand_golem',     { reg: 4, name: '모래 골렘', scale: 2.5, hp: 4200, dmg: 176, spd: 2.3, tier: 1.2, atkRange: 3.0, slam: true, slamR: 3.4, atkCd: [1.7, 2.4], radius: 1.05, tags: ['golem'] });
 defRegMob('sand_titan',     { reg: 4, name: '모래 거신', scale: 3.4, hp: 72000, dmg: 1560, spd: 2.9, tier: 2.4, boss: true, atkRange: 3.6, atkCd: [1.25, 1.85], slam: true, slamR: 4.6, bossAoe: 4.4, radius: 1.4, respawn: 120, aura: 0xff9a4a, runeAura: true, tags: ['boss'], exp: 3100, gold: [640, 980] });
@@ -10237,8 +10237,8 @@ defRegMob('lair_scorpion',  { reg: 4, name: '여왕 전갈', scale: 3.25, hp: 86
 /* 5지역 — 서리 송곳니 설원 */
 defRegMob('frost_wolf',     { reg: 5, name: '서리 송곳니 늑대', scale: 2.0, hp: 2800, dmg: 190, spd: 5.0, tier: 1.0, charge: true, atkRange: 2.4, atkCd: [0.8, 1.2], radius: 0.8, elem: 'frost', tags: ['beast'] });
 defRegMob('ice_troll',      { reg: 5, name: '얼음 트롤', scale: 2.6, hp: 5200, dmg: 240, spd: 2.6, tier: 1.2, atkRange: 3.0, slam: true, slamR: 3.4, atkCd: [1.4, 2.0], radius: 1.05, tags: ['troll'] });
-defRegMob('glacier_shaman', { reg: 5, name: '빙하 주술사', scale: 2.0, hp: 2500, dmg: 210, spd: 2.9, tier: 1.05, ranged: true, boltSpeed: 26, keepDist: 8.0, atkRange: 12.5, atkCd: [1.5, 2.2], radius: 0.62, elem: 'frost', summon: { kind: 'frost_wolf', max: 2, cd: 11, n: 1 }, tags: ['caster'] });
-defRegMob('frost_archer',   { reg: 5, name: '서리 궁수', scale: 1.9, hp: 2300, dmg: 196, spd: 3.3, tier: 1.0, ranged: true, boltSpeed: 32, keepDist: 7.5, atkRange: 12.5, atkCd: [1.25, 1.8], radius: 0.56, elem: 'frost', tags: ['archer'] });
+defRegMob('glacier_shaman', { reg: 5, name: '빙하 주술사', scale: 2.0, hp: 2500, dmg: 210, spd: 2.9, tier: 1.05, ranged: true, boltSpeed: 11, keepDist: 8.0, atkRange: 12.5, atkCd: [1.5, 2.2], radius: 0.62, elem: 'frost', summon: { kind: 'frost_wolf', max: 2, cd: 11, n: 1 }, tags: ['caster'] });
+defRegMob('frost_archer',   { reg: 5, name: '서리 궁수', scale: 1.9, hp: 2300, dmg: 196, spd: 3.3, tier: 1.0, ranged: true, boltSpeed: 12.5, keepDist: 7.5, atkRange: 12.5, atkCd: [1.25, 1.8], radius: 0.56, elem: 'frost', tags: ['archer'] });
 defRegMob('snow_yeti',      { reg: 5, name: '설원 예티', scale: 2.7, hp: 6200, dmg: 260, spd: 2.9, tier: 1.25, atkRange: 3.1, slam: true, slamR: 3.5, atkCd: [1.5, 2.1], radius: 1.1, tags: ['yeti'] });
 defRegMob('crystal_golem',  { reg: 5, name: '수정 골렘', scale: 2.6, hp: 7000, dmg: 244, spd: 2.3, tier: 1.3, atkRange: 3.1, slam: true, slamR: 3.6, atkCd: [1.7, 2.4], radius: 1.08, tags: ['golem'] });
 defRegMob('frost_jarl',     { reg: 5, name: '서리 영주', scale: 3.4, hp: 118000, dmg: 2380, spd: 3.3, tier: 2.6, boss: true, atkRange: 3.6, atkCd: [1.2, 1.8], slam: true, slamR: 4.6, bossAoe: 4.4, radius: 1.4, respawn: 120, aura: 0x9fe8ff, runeAura: true, elem: 'frost', tags: ['boss'], exp: 4800, gold: [900, 1400] });
@@ -10246,29 +10246,29 @@ defRegMob('lair_frostking', { reg: 5, name: '얼어붙은 왕', scale: 3.45, hp:
 /* 6지역 — 잿빛 화산 성채 */
 defRegMob('ash_knight',     { reg: 6, name: '잿빛 기사', scale: 2.2, hp: 5600, dmg: 350, spd: 3.7, tier: 1.2, atkRange: 2.8, atkCd: [1.0, 1.45], radius: 0.85, tags: ['knight'] });
 defRegMob('lava_imp',       { reg: 6, name: '용암 임프', scale: 1.6, hp: 2400, dmg: 420, spd: 5.2, tier: 1.1, atkRange: 2.0, atkCd: [0.7, 1.0], radius: 0.55, explode: { r: 3.4 }, tags: ['imp'] });
-defRegMob('flame_cultist',  { reg: 6, name: '화염 사교도', scale: 2.0, hp: 4400, dmg: 380, spd: 2.9, tier: 1.25, ranged: true, boltSpeed: 28, keepDist: 8.0, atkRange: 12.5, atkCd: [1.4, 2.0], radius: 0.62, elem: 'burn', summon: { kind: 'lava_imp', max: 2, cd: 11, n: 1 }, tags: ['caster'] });
+defRegMob('flame_cultist',  { reg: 6, name: '화염 사교도', scale: 2.0, hp: 4400, dmg: 380, spd: 2.9, tier: 1.25, ranged: true, boltSpeed: 11.5, keepDist: 8.0, atkRange: 12.5, atkCd: [1.4, 2.0], radius: 0.62, elem: 'burn', summon: { kind: 'lava_imp', max: 2, cd: 11, n: 1 }, tags: ['caster'] });
 defRegMob('magma_golem',    { reg: 6, name: '용암 골렘', scale: 2.7, hp: 11000, dmg: 430, spd: 2.3, tier: 1.4, atkRange: 3.2, slam: true, slamR: 3.8, atkCd: [1.7, 2.4], radius: 1.1, explode: { r: 3.0 }, tags: ['golem'] });
 defRegMob('ember_drake',    { reg: 6, name: '불씨 비룡', scale: 2.2, hp: 5200, dmg: 400, spd: 5.2, tier: 1.25, charge: true, atkRange: 2.6, atkCd: [0.85, 1.2], radius: 0.85, elem: 'burn', tags: ['winged'] });
-defRegMob('cinder_wraith',  { reg: 6, name: '잿불 망령', scale: 2.0, hp: 4200, dmg: 390, spd: 4.4, tier: 1.2, ranged: true, boltSpeed: 30, keepDist: 8.0, atkRange: 12.5, atkCd: [1.2, 1.8], radius: 0.6, elem: 'burn', tags: ['floater'] });
+defRegMob('cinder_wraith',  { reg: 6, name: '잿불 망령', scale: 2.0, hp: 4200, dmg: 390, spd: 4.4, tier: 1.2, ranged: true, boltSpeed: 12, keepDist: 8.0, atkRange: 12.5, atkCd: [1.2, 1.8], radius: 0.6, elem: 'burn', tags: ['floater'] });
 defRegMob('volcano_lord',   { reg: 6, name: '화산 군주', scale: 3.5, hp: 190000, dmg: 3750, spd: 3.3, tier: 2.9, boss: true, atkRange: 3.6, atkCd: [1.15, 1.75], slam: true, slamR: 4.8, bossAoe: 4.6, radius: 1.45, respawn: 120, aura: 0xff5a2a, runeAura: true, explode: { r: 0 }, elem: 'burn', tags: ['boss'], exp: 7600, gold: [1400, 2200] });
 defRegMob('lair_ashlord',   { reg: 6, name: '잿빛 군주', scale: 3.5, hp: 230000, dmg: 4100, spd: 3.1, tier: 3.1, boss: true, atkRange: 3.6, atkCd: [1.15, 1.75], slam: true, slamR: 5.0, bossAoe: 4.8, radius: 1.45, respawn: 0, lair: true, aura: 0xffcf5a, runeAura: true, elem: 'burn', tags: ['lair_boss'], exp: 15000, gold: [0, 0] });
-defRegMob('rift_herald',    { reg: 6, name: '균열의 전령', scale: 2.6, hp: 9000, dmg: 420, spd: 3.6, tier: 2.0, ranged: true, boltSpeed: 30, keepDist: 7.0, atkRange: 12.5, atkCd: [1.2, 1.8], radius: 0.8, tags: ['rift'] });
+defRegMob('rift_herald',    { reg: 6, name: '균열의 전령', scale: 2.6, hp: 9000, dmg: 420, spd: 3.6, tier: 2.0, ranged: true, boltSpeed: 12, keepDist: 7.0, atkRange: 12.5, atkCd: [1.2, 1.8], radius: 0.8, tags: ['rift'] });
 
 /* ==== 신규 몹 20종 정의 (2~6지역 각 4종 · 근접/원거리/돌진/강타/속성/빠른형/튼튼형 차별화) ==== */
 /* 2지역 신규 4종 */
 defRegMob('bark_brute', { reg: 2, name: '수피 거인', scale: 2.5, hp: 1500, dmg: 86, spd: 2.4, tier: 1.05, atkRange: 2.9, slam: true, slamR: 3.2, atkCd: [1.4, 2.0], radius: 1.0, tags: ['treant', 'brute'] });
-defRegMob('ruin_priest', { reg: 2, name: '유적 사제', scale: 1.85, hp: 620, dmg: 66, spd: 2.8, tier: 0.9, ranged: true, boltSpeed: 24, keepDist: 7.5, atkRange: 11.5, atkCd: [1.6, 2.3], radius: 0.6, summon: { kind: 'moss_stalker', max: 1, cd: 12, n: 1 }, tags: ['caster'] });
+defRegMob('ruin_priest', { reg: 2, name: '유적 사제', scale: 1.85, hp: 620, dmg: 66, spd: 2.8, tier: 0.9, ranged: true, boltSpeed: 10.5, keepDist: 7.5, atkRange: 11.5, atkCd: [1.6, 2.3], radius: 0.6, summon: { kind: 'moss_stalker', max: 1, cd: 12, n: 1 }, tags: ['caster'] });
 defRegMob('glade_hawk', { reg: 2, name: '숲의 매', scale: 1.7, hp: 520, dmg: 60, spd: 5.2, tier: 0.8, charge: true, atkRange: 2.2, atkCd: [0.75, 1.1], radius: 0.62, tags: ['winged'] });
 defRegMob('ruin_scarab', { reg: 2, name: '유적 풍뎅이', scale: 1.8, hp: 900, dmg: 70, spd: 3.8, tier: 0.85, charge: true, atkRange: 2.4, atkCd: [0.9, 1.3], radius: 0.72, elem: 'poison', tags: ['scorpion'] });
 /* 3지역 신규 4종 */
 defRegMob('bone_knight', { reg: 3, name: '저주받은 기사', scale: 2.15, hp: 1600, dmg: 96, spd: 3.2, tier: 1.1, atkRange: 2.8, slam: true, slamR: 2.9, atkCd: [1.2, 1.7], radius: 0.85, tags: ['knight'] });
 defRegMob('tomb_bat', { reg: 3, name: '무덤 박쥐', scale: 1.55, hp: 620, dmg: 76, spd: 5.4, tier: 0.8, charge: true, atkRange: 2.0, atkCd: [0.6, 0.95], radius: 0.55, tags: ['winged'] });
 defRegMob('plague_ghoul', { reg: 3, name: '역병 구울', scale: 2.0, hp: 980, dmg: 90, spd: 3.6, tier: 0.95, atkRange: 2.4, atkCd: [0.9, 1.3], radius: 0.75, tags: ['ghoul'] });
-defRegMob('crypt_seer', { reg: 3, name: '납골당 예언자', scale: 1.85, hp: 820, dmg: 90, spd: 2.9, tier: 1.0, ranged: true, boltSpeed: 26, keepDist: 8.0, atkRange: 12, atkCd: [1.5, 2.2], radius: 0.6, elem: 'frost', summon: { kind: 'tomb_bat', max: 2, cd: 11, n: 1 }, tags: ['caster'] });
+defRegMob('crypt_seer', { reg: 3, name: '납골당 예언자', scale: 1.85, hp: 820, dmg: 90, spd: 2.9, tier: 1.0, ranged: true, boltSpeed: 11, keepDist: 8.0, atkRange: 12, atkCd: [1.5, 2.2], radius: 0.6, elem: 'frost', summon: { kind: 'tomb_bat', max: 2, cd: 11, n: 1 }, tags: ['caster'] });
 /* 4지역 신규 4종 */
 defRegMob('sand_assassin', { reg: 4, name: '모래 암살자', scale: 1.9, hp: 1750, dmg: 136, spd: 4.6, tier: 0.95, atkRange: 2.3, atkCd: [0.7, 1.05], radius: 0.7, tags: ['raider'] });
 defRegMob('dune_worm', { reg: 4, name: '모래 벌레', scale: 2.4, hp: 2400, dmg: 150, spd: 3.4, tier: 1.05, charge: true, atkRange: 2.6, atkCd: [0.95, 1.35], radius: 0.95, elem: 'poison', tags: ['scorpion'] });
-defRegMob('sun_priest', { reg: 4, name: '태양 신관', scale: 1.95, hp: 1650, dmg: 142, spd: 2.9, tier: 1.05, ranged: true, boltSpeed: 27, keepDist: 8.0, atkRange: 12.5, atkCd: [1.5, 2.1], radius: 0.62, tags: ['caster'] });
+defRegMob('sun_priest', { reg: 4, name: '태양 신관', scale: 1.95, hp: 1650, dmg: 142, spd: 2.9, tier: 1.05, ranged: true, boltSpeed: 11, keepDist: 8.0, atkRange: 12.5, atkCd: [1.5, 2.1], radius: 0.62, tags: ['caster'] });
 defRegMob('canyon_raptor', { reg: 4, name: '협곡 랩터', scale: 1.85, hp: 1700, dmg: 138, spd: 5.2, tier: 1.0, charge: true, atkRange: 2.3, atkCd: [0.8, 1.15], radius: 0.72, tags: ['beast'] });
 /* 5지역 신규 4종 */
 defRegMob('frost_revenant', { reg: 5, name: '서리 망령', scale: 2.15, hp: 3600, dmg: 226, spd: 3.4, tier: 1.2, atkRange: 2.8, slam: true, slamR: 3.0, atkCd: [1.2, 1.7], radius: 0.85, elem: 'frost', tags: ['knight'] });
@@ -10285,7 +10285,7 @@ defRegMob('lava_brute', { reg: 6, name: '용암 광전사', scale: 2.6, hp: 9000
 /* 1지역 신규 3종 (02b_data.js MOB_DEFS 에 정식 등록 · 여기서는 헌트/태그 일관성용 설명만) */
 /* 2지역 신규 3종 */
 defRegMob('moss_lurker', { reg: 2, name: '이끼 잠복자', scale: 1.85, hp: 640, dmg: 60, spd: 4.6, tier: 0.8, charge: true, atkRange: 2.3, atkCd: [0.8, 1.15], radius: 0.72, tags: ['beast'] });
-defRegMob('rune_sentinel', { reg: 2, name: '룬 파수병', scale: 1.9, hp: 640, dmg: 66, spd: 2.9, tier: 0.9, ranged: true, boltSpeed: 26, keepDist: 7.5, atkRange: 11.5, atkCd: [1.5, 2.2], radius: 0.62, summon: { kind: 'glade_hawk', max: 1, cd: 12, n: 1 }, elem: 'poison', tags: ['caster'] });
+defRegMob('rune_sentinel', { reg: 2, name: '룬 파수병', scale: 1.9, hp: 640, dmg: 66, spd: 2.9, tier: 0.9, ranged: true, boltSpeed: 11, keepDist: 7.5, atkRange: 11.5, atkCd: [1.5, 2.2], radius: 0.62, summon: { kind: 'glade_hawk', max: 1, cd: 12, n: 1 }, elem: 'poison', tags: ['caster'] });
 defRegMob('ancient_root', { reg: 2, name: '고대 뿌리 거수', scale: 2.45, hp: 1750, dmg: 92, spd: 2.0, tier: 1.15, atkRange: 3.0, slam: true, slamR: 3.4, atkCd: [1.5, 2.1], radius: 1.05, tags: ['treant'] });
 /* 3지역 신규 3종 */
 defRegMob('corpse_bloater', { reg: 3, name: '역병 부풀음괴물', scale: 1.95, hp: 980, dmg: 92, spd: 3.4, tier: 0.95, atkRange: 2.3, atkCd: [0.9, 1.3], radius: 0.78, explode: { r: 3.4 }, tags: ['mummy'] });
@@ -10294,23 +10294,23 @@ defRegMob('tomb_brute', { reg: 3, name: '저주받은 무덤 거인', scale: 2.5
 /* 4지역 신규 3종 */
 defRegMob('sand_bomber', { reg: 4, name: '모래 폭탄 딱정벌레', scale: 1.75, hp: 1450, dmg: 150, spd: 4.8, tier: 1.0, atkRange: 2.2, atkCd: [0.8, 1.15], radius: 0.72, explode: { r: 3.6 }, elem: 'burn', tags: ['scorpion'] });
 defRegMob('canyon_troll', { reg: 4, name: '협곡 바위트롤', scale: 2.6, hp: 3900, dmg: 178, spd: 2.5, tier: 1.25, atkRange: 3.0, slam: true, slamR: 3.6, atkCd: [1.5, 2.1], radius: 1.08, tags: ['troll'] });
-defRegMob('mirage_mage', { reg: 4, name: '신기루 술사', scale: 1.95, hp: 1700, dmg: 150, spd: 3.0, tier: 1.05, ranged: true, boltSpeed: 28, keepDist: 8.0, atkRange: 12.5, atkCd: [1.5, 2.2], radius: 0.62, summon: { kind: 'canyon_raptor', max: 2, cd: 11, n: 1 }, tags: ['caster'] });
+defRegMob('mirage_mage', { reg: 4, name: '신기루 술사', scale: 1.95, hp: 1700, dmg: 150, spd: 3.0, tier: 1.05, ranged: true, boltSpeed: 11.5, keepDist: 8.0, atkRange: 12.5, atkCd: [1.5, 2.2], radius: 0.62, summon: { kind: 'canyon_raptor', max: 2, cd: 11, n: 1 }, tags: ['caster'] });
 /* 5지역 신규 3종 */
 defRegMob('frost_nova', { reg: 5, name: '서리 폭발 정령', scale: 1.8, hp: 2100, dmg: 220, spd: 4.9, tier: 1.05, atkRange: 2.2, atkCd: [0.8, 1.2], radius: 0.6, explode: { r: 3.8 }, elem: 'frost', tags: ['floater'] });
 defRegMob('frost_giant', { reg: 5, name: '서리 거인', scale: 2.85, hp: 7600, dmg: 280, spd: 2.5, tier: 1.32, atkRange: 3.1, slam: true, slamR: 3.8, atkCd: [1.5, 2.1], radius: 1.12, elem: 'frost', tags: ['brute'] });
-defRegMob('ice_lancer', { reg: 5, name: '빙창 기사', scale: 2.1, hp: 3000, dmg: 236, spd: 3.3, tier: 1.12, ranged: true, boltSpeed: 34, keepDist: 7.5, atkRange: 12.5, atkCd: [1.3, 1.9], radius: 0.58, elem: 'frost', tags: ['knight'] });
+defRegMob('ice_lancer', { reg: 5, name: '빙창 기사', scale: 2.1, hp: 3000, dmg: 236, spd: 3.3, tier: 1.12, ranged: true, boltSpeed: 13, keepDist: 7.5, atkRange: 12.5, atkCd: [1.3, 1.9], radius: 0.58, elem: 'frost', tags: ['knight'] });
 /* 6지역 신규 3종 */
 defRegMob('cinder_imp', { reg: 6, name: '잿불 폭탄 임프', scale: 1.65, hp: 3000, dmg: 460, spd: 5.4, tier: 1.15, atkRange: 2.0, atkCd: [0.7, 1.0], radius: 0.55, explode: { r: 4.0 }, elem: 'burn', tags: ['imp'] });
-defRegMob('ash_summoner', { reg: 6, name: '잿빛 소환사', scale: 2.1, hp: 5200, dmg: 430, spd: 3.0, tier: 1.3, ranged: true, boltSpeed: 30, keepDist: 8.0, atkRange: 12.5, atkCd: [1.4, 2.0], radius: 0.64, elem: 'burn', summon: { kind: 'cinder_imp', max: 2, cd: 10, n: 1 }, tags: ['caster'] });
+defRegMob('ash_summoner', { reg: 6, name: '잿빛 소환사', scale: 2.1, hp: 5200, dmg: 430, spd: 3.0, tier: 1.3, ranged: true, boltSpeed: 12, keepDist: 8.0, atkRange: 12.5, atkCd: [1.4, 2.0], radius: 0.64, elem: 'burn', summon: { kind: 'cinder_imp', max: 2, cd: 10, n: 1 }, tags: ['caster'] });
 defRegMob('inferno_knight', { reg: 6, name: '지옥불 기사', scale: 2.35, hp: 8200, dmg: 470, spd: 3.4, tier: 1.4, atkRange: 2.9, slam: true, slamR: 3.6, atkCd: [1.2, 1.7], radius: 0.88, elem: 'burn', tags: ['knight'] });
 
 /* ==== 2026-12-23 5대 업데이트 신규 몹 10종 (2~6지역 각 2종 · 돌진/원거리/광역/소환/자폭) ==== */
 defRegMob('glade_warden', { reg: 2, name: '숲의 파수꾼', scale: 2.2, hp: 1700, dmg: 92, spd: 2.7, tier: 1.05, atkRange: 2.9, slam: true, slamR: 3.1, atkCd: [1.3, 1.9], radius: 0.92, tags: ['knight'] });
-defRegMob('spore_cultist', { reg: 2, name: '포자 술사', scale: 1.75, hp: 760, dmg: 72, spd: 2.9, tier: 0.95, ranged: true, boltSpeed: 26, keepDist: 7.5, atkRange: 11.5, atkCd: [1.5, 2.2], radius: 0.6, summon: { kind: 'ruin_scarab', max: 2, cd: 11, n: 1 }, elem: 'poison', tags: ['caster'] });
+defRegMob('spore_cultist', { reg: 2, name: '포자 술사', scale: 1.75, hp: 760, dmg: 72, spd: 2.9, tier: 0.95, ranged: true, boltSpeed: 11, keepDist: 7.5, atkRange: 11.5, atkCd: [1.5, 2.2], radius: 0.6, summon: { kind: 'ruin_scarab', max: 2, cd: 11, n: 1 }, elem: 'poison', tags: ['caster'] });
 defRegMob('crypt_reaper', { reg: 3, name: '납골당 수확자', scale: 2.2, hp: 1950, dmg: 118, spd: 3.4, tier: 1.12, charge: true, atkRange: 2.7, atkCd: [0.9, 1.35], radius: 0.85, tags: ['knight'] });
-defRegMob('hex_priest', { reg: 3, name: '속박의 저주술사', scale: 1.9, hp: 980, dmg: 104, spd: 2.9, tier: 1.05, ranged: true, boltSpeed: 27, keepDist: 8.0, atkRange: 12, atkCd: [1.5, 2.2], radius: 0.6, elem: 'frost', summon: { kind: 'tomb_bat', max: 2, cd: 11, n: 1 }, tags: ['caster'] });
+defRegMob('hex_priest', { reg: 3, name: '속박의 저주술사', scale: 1.9, hp: 980, dmg: 104, spd: 2.9, tier: 1.05, ranged: true, boltSpeed: 11, keepDist: 8.0, atkRange: 12, atkCd: [1.5, 2.2], radius: 0.6, elem: 'frost', summon: { kind: 'tomb_bat', max: 2, cd: 11, n: 1 }, tags: ['caster'] });
 defRegMob('canyon_reaver', { reg: 4, name: '협곡 약탈귀', scale: 2.15, hp: 2600, dmg: 158, spd: 3.8, tier: 1.08, atkRange: 2.6, slam: true, slamR: 2.9, atkCd: [1.0, 1.5], radius: 0.82, tags: ['raider'] });
-defRegMob('sand_warden', { reg: 4, name: '모래 파수꾼', scale: 2.1, hp: 2400, dmg: 164, spd: 3.2, tier: 1.1, ranged: true, boltSpeed: 30, keepDist: 7.5, atkRange: 12.5, atkCd: [1.3, 1.9], radius: 0.58, elem: 'burn', tags: ['knight'] });
+defRegMob('sand_warden', { reg: 4, name: '모래 파수꾼', scale: 2.1, hp: 2400, dmg: 164, spd: 3.2, tier: 1.1, ranged: true, boltSpeed: 12, keepDist: 7.5, atkRange: 12.5, atkCd: [1.3, 1.9], radius: 0.58, elem: 'burn', tags: ['knight'] });
 defRegMob('frost_warlord', { reg: 5, name: '서리 전사장', scale: 2.4, hp: 6200, dmg: 268, spd: 3.3, tier: 1.3, atkRange: 3.0, slam: true, slamR: 3.5, atkCd: [1.25, 1.8], radius: 0.95, elem: 'frost', tags: ['knight'] });
 defRegMob('glacier_giant', { reg: 5, name: '빙하 거인', scale: 2.95, hp: 8200, dmg: 292, spd: 2.4, tier: 1.35, atkRange: 3.2, slam: true, slamR: 3.9, atkCd: [1.55, 2.2], radius: 1.15, elem: 'frost', tags: ['brute'] });
 defRegMob('ash_reaper', { reg: 6, name: '잿불 수확자', scale: 2.3, hp: 8800, dmg: 480, spd: 3.6, tier: 1.4, atkRange: 2.9, slam: true, slamR: 3.5, atkCd: [1.15, 1.65], radius: 0.9, elem: 'burn', tags: ['knight'] });
@@ -20743,27 +20743,36 @@ function spawnArrowProj(from, to, color, opt) {
   const dist = dir.length() || 0.01;
   dir.normalize();
   const g = new THREE.Group();
+  const col = color || 0x8aff9a;
+  const tipS = opt.tipScale || 1, glowS = opt.glowScale || 1, thick = opt.thick || 1;
   const shaftMat = new THREE.MeshBasicMaterial({ color: opt.shaft || 0xd8c8a0, toneMapped: false });
-  const tipMat = new THREE.MeshBasicMaterial({ color: color || 0x8aff9a, toneMapped: false });
-  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 1.4, 5), shaftMat); shaft.rotation.x = Math.PI / 2; g.add(shaft);
-  const tip = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.4, 6), tipMat); tip.rotation.x = Math.PI / 2; tip.position.z = 0.78; g.add(tip);
-  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX.glow, color: color || 0x8aff9a, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.95, toneMapped: false }));
-  glow.scale.set(1.4, 1.4, 1); glow.position.z = 0.35; g.add(glow);
+  const tipMat = new THREE.MeshBasicMaterial({ color: col, toneMapped: false });
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.045 * thick, 0.045 * thick, 1.4, 5), shaftMat); shaft.rotation.x = Math.PI / 2; g.add(shaft);
+  const tip = new THREE.Mesh(new THREE.ConeGeometry(0.13 * tipS, 0.4 * tipS, 6), tipMat); tip.rotation.x = Math.PI / 2; tip.position.z = 0.78; g.add(tip);
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX.glow, color: col, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.95, toneMapped: false }));
+  glow.scale.set(1.4 * glowS, 1.4 * glowS, 1); glow.position.z = 0.35; g.add(glow);
+  // 밝은 꼬리 발광(적 화살 시인성) — 같은 SpriteMaterial/TEX.glow 재사용이라 새 셰이더 0
+  let tailSprite = null;
+  if (opt.tail) {
+    tailSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX.glow, color: opt.tailColor != null ? opt.tailColor : col, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.85, toneMapped: false }));
+    tailSprite.scale.set(0.95 * glowS, 0.95 * glowS, 1); tailSprite.position.z = -0.78; g.add(tailSprite);
+  }
   g.position.copy(from);
   g.lookAt(to);
   // three.js lookAt makes +Z face target? Object3D.lookAt orients -Z? For non-camera objects lookAt points +Z... we flip if needed visually symmetric; use quaternion setFromUnitVectors(Z, dir)
   g.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), dir);
   scene.add(g);
   const speed = opt.speed || 34;
-  const dur = clamp(dist / speed, 0.05, 0.6);
+  // maxDur: 먼 거리에서도 지정 속도를 유지하기 위한 상한 (기본 0.6초 — 너무 느린 화살은 비행이 길어짐)
+  const dur = clamp(dist / speed, opt.minDur || 0.05, opt.maxDur || 0.6);
   let trailT = 0;
   addVfx({
     t: 0, life: dur, update(dt) {
       this.t += dt; const k = Math.min(1, this.t / dur);
       g.position.lerpVectors(from, to, k);
       trailT += dt;
-      if (trailT > 0.026) { trailT = 0; spawnSprite({ pos: g.position.clone(), color: color || 0x8aff9a, scale: 0.38, endScale: 0.02, life: 0.24, opacity: 0.92 }); }
-      if (k >= 1) { scene.remove(g); shaft.geometry.dispose(); tip.geometry.dispose(); shaftMat.dispose(); tipMat.dispose(); glow.material.dispose(); opt.onArrive && opt.onArrive(to); return false; }
+      if (trailT > 0.026) { trailT = 0; spawnSprite({ pos: g.position.clone(), color: col, scale: 0.38 * (opt.trailScale || 1), endScale: 0.02, life: 0.24, opacity: 0.92 }); }
+      if (k >= 1) { scene.remove(g); shaft.geometry.dispose(); tip.geometry.dispose(); shaftMat.dispose(); tipMat.dispose(); glow.material.dispose(); if (tailSprite) tailSprite.material.dispose(); opt.onArrive && opt.onArrive(to); return false; }
       return true;
     }
   });
@@ -30909,15 +30918,22 @@ function damageHero(amount, srcPos) {
   if (h.hp <= 0) heroDie();
 }
 
-/* ---------- 궁수 화살 (도착 시 맞으면 피해 · 옆으로 피하면 회피) ---------- */
+/* ---------- 궁수 화살 (도착 시 맞으면 피해 · 옆으로 피하면 회피) ----------
+   2026-12-26 "원거리몹애들 무빙하면 안 맞게해줘":
+   · 비행 속도 = 몹별 boltSpeed(10~13 m/s) — 제자리면 그대로 꽂히고, 발사 뒤 옆으로 걸으면 충분히 벗어난다
+   · 직선 비행만(유도·추적 없음). 조준점은 발사 0.2초 전에 고정(RANGED_AIM_LOCK) — 그 뒤 무빙이 회피 창
+   · 피격 판정 반경 1.35 → 0.9m 로 축소 */
+const RANGED_AIM_LOCK = 0.2;
+const RANGED_HIT_R = 0.9;
 function enemyShootArrow(e, heroPos) {
   const from = new THREE.Vector3(e.pos.x, e.pos.y + e.bodyH * 0.72, e.pos.z);
   const to = new THREE.Vector3(heroPos.x, heroPos.y + 1.1, heroPos.z);
-  spawnArrowProj(from, to, 0xa0ff6a, {
-    shaft: 0x3a2a1a, speed: e.def.boltSpeed || 24,
+  const boltSpd = clamp(e.def.boltSpeed || 11, 9, 13.5);   // 구 데이터가 남아 있어도 13.5m/s 상한(회피 가능 속도)
+  spawnArrowProj(from, to, 0xff5a3c, {   // 적색 팁 + 밝은 꼬리로 시인성 확보
+    shaft: 0xffe2a8, speed: boltSpd, maxDur: 1.6, minDur: 0.08, tipScale: 1.35, glowScale: 1.55, thick: 1.2, tail: true, tailColor: 0xffb060, trailScale: 1.25,
     onArrive: (tp) => {
       const hh = G.hero; if (!hh || hh.state === 'dead') return;
-      if (Math.hypot(hh.pos.x - tp.x, hh.pos.z - tp.z) < 1.35) damageHero(e.dmg * rand(0.9, 1.1), e.pos);
+      if (Math.hypot(hh.pos.x - tp.x, hh.pos.z - tp.z) < RANGED_HIT_R) damageHero(e.dmg * rand(0.9, 1.1), e.pos);
       else popup(new THREE.Vector3(tp.x, tp.y + 0.9, tp.z), '회피!', 'skill');
     }
   });
@@ -31123,7 +31139,7 @@ function updateEnemies(dt) {
         } else {
           e.heading = angleLerp(e.heading, Math.atan2(ddx, ddz), 1 - Math.exp(-9 * dt));
           if (e.cooldown <= 0) {
-            e.state = 'attack'; e.atkT = 0; e.atkHit = false;
+            e.state = 'attack'; e.atkT = 0; e.atkHit = false; e.aimPos = null;
             setEnemyAct(e, 'attack', eAct(e, 'attack'), (e.rigged || e.isDpGob) ? mobAtkTs(e) : 1.6);
           } else {
             setEnemyAct(e, 'idle', eAct(e, 'idle'), 1);
@@ -31162,10 +31178,14 @@ function updateEnemies(dt) {
       if (e.atkT < e.atkHitT && e.kbT >= e.kbDur && !e.def.ranged) {
         e.pos.x += Math.sin(e.heading) * 0.7 * dt; e.pos.z += Math.cos(e.heading) * 0.7 * dt;
       }
+      // 원거리 몹: 발사 직전 0.2초 동안 조준점(영웅 위치 스냅샷)을 고정 — 그 사이 옆으로 빠지면 빗나간다
+      if (e.def.ranged && !e.atkHit && !e.aimPos && e.atkT >= e.atkHitT - RANGED_AIM_LOCK) {
+        e.aimPos = { x: h.pos.x, y: h.pos.y, z: h.pos.z };
+      }
       if (!e.atkHit && e.atkT >= e.atkHitT) {
         e.atkHit = true;
         if (e.def.ranged) {
-          enemyShootArrow(e, h.pos);
+          enemyShootArrow(e, e.aimPos || h.pos); e.aimPos = null;
         } else if (e.def.slam) {
           // 바위 골렘 둔한 강타 (광역)
           const sr = (e.isChampion ? e.def.slamR * 1.3 : e.def.slamR) || 3.6;
@@ -33999,7 +34019,7 @@ window.DFGLB = {
     drawMinimap(); return this.state();
   },
   // ---- 몬스터 ----
-  enemy(i) { const e = G.enemies[i]; return e ? { kind: e.kind, name: e.name, lv: e.lv, hp: e.hp, maxHp: e.maxHp, dmg: +e.dmg.toFixed(2), kbT: +e.kbT.toFixed(3), kbDur: +e.kbDur.toFixed(3), champion: !!e.isChampion, boss: !!e.isBoss, region: e.region || 1, lair: !!e.isLair, state: e.state, aggro: e.aggro, dead: e.dead, pos: [e.pos.x, e.pos.z], home: [e.home.x, e.home.z] } : null; },
+  enemy(i) { const e = G.enemies[i]; return e ? { kind: e.kind, name: e.name, lv: e.lv, hp: e.hp, maxHp: e.maxHp, dmg: +e.dmg.toFixed(2), kbT: +e.kbT.toFixed(3), kbDur: +e.kbDur.toFixed(3), champion: !!e.isChampion, boss: !!e.isBoss, region: e.region || 1, lair: !!e.isLair, state: e.state, aggro: e.aggro, dead: e.dead, pos: [e.pos.x, e.pos.z], home: [e.home.x, e.home.z], ranged: !!e.def.ranged, boltSpeed: e.def.boltSpeed || null, atkRange: e.atkRange, atkT: +(e.atkT || 0).toFixed(3), atkHitT: +(e.atkHitT || 0).toFixed(3), atkHit: !!e.atkHit, aim: e.aimPos ? [e.aimPos.x, e.aimPos.z] : null } : null; },
   setEnemyPos(i, x, z) { const e = G.enemies[i]; if (e) { e.pos.set(x, groundY(x, z), z); e.home.set(x, groundY(x, z), z); } },
   setEnemyHp(i, hp) { const e = G.enemies[i]; if (e) { e.hp = hp; updateEnemyBar(e); } },
   forceAggro(i) { const e = G.enemies[i]; if (e) aggroEnemy(e, true); },
@@ -34060,6 +34080,21 @@ window.DFGLB = {
     };
     const g = h.mount && h.mount.userData.glb;
     return { visY: +h.vis.position.y.toFixed(3), seatY: mountSeatY(), vis: visBox(h.vis), mount: visBox(h.mount), glb: g ? visBox(g.wrap) : null, glbCur: g ? g.curKey : null, glbClips: g ? Object.keys(g.acts) : null };
+  },
+  /* 탑승 자세 검증용 — 골반(엉덩이) 월드 높이 vs 안장 표면 높이.
+     pelvisY ≈ seatTop + 0.04 면 안장 위에 정확히 올라앉은 것(음수 visY 는 꺼짐 폭이 아니라 pelvis 기준으로 판단) */
+  rideProbe() {
+    const h = G.hero; if (!h) return null;
+    const rp = h.root.position, V = new THREE.Vector3();
+    const bone = (h.dpActor && h.dpActor.rideB && h.dpActor.rideB.pelvis) || (h.bones && (h.bones.Hips || h.bones.Pelvis || h.bones.pelvis)) || null;
+    let pelvisY = null; if (bone) { bone.getWorldPosition(V); pelvisY = +(V.y - rp.y).toFixed(3); }
+    const m = activeMount();
+    const glbSeat = (typeof mntGlbSeatY === 'function') ? mntGlbSeatY(m.id) : null;
+    const bob = (typeof mountBobY === 'function') ? mountBobY(m.id) : 0;
+    const seatTop = +((glbSeat != null ? glbSeat : (m.seatY || 0)) + bob).toFixed(3);
+    return { cls: S.classId, actor: h.dpActor ? h.dpActor.cfg.model : 'legacy', mount: h.mountId, mounted: !!h.mounted, glb: glbSeat != null,
+      seatTop: seatTop, pelvisY: pelvisY, pelvisMinusSeat: pelvisY == null ? null : +(pelvisY - seatTop).toFixed(3),
+      visY: +h.vis.position.y.toFixed(3), drop: +(h._rideDrop || 0).toFixed(3) };
   },
   mountGlbInfo() {
     const h = G.hero, m = h && h.mount, ud = m && m.userData, g = ud && ud.glb;
