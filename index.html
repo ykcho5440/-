@@ -661,17 +661,19 @@ html,body{margin:0;height:100%;background:#05070a;overflow:hidden;user-select:no
 .cs-title em{font-style:normal;color:#ffb04a;font-size:13px;margin-left:5px}
 .cs-sub{flex:1;font-size:11px;color:#b9a983;line-height:1.35}
 #charClose{width:28px;height:28px;border-radius:4px;border:1px solid #7a6234;background:linear-gradient(180deg,#3a2f1d,#19140c);color:#ffd9a0;font-size:13px;font-weight:800;cursor:pointer;flex:0 0 auto}
-.cs-cards{flex:1;min-height:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.cs-cards{flex:1;min-height:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;overflow-y:auto}
+.cs-cards::-webkit-scrollbar{width:5px}.cs-cards::-webkit-scrollbar-thumb{background:#5a4a2a;border-radius:3px}
+@media (max-width:980px){.cs-cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}}
 .cs-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 7px 6px;border-radius:8px;cursor:pointer;
   background:var(--cbg,#16151a);border:2px solid #3a3222;overflow:hidden;transition:transform .16s,border-color .16s,box-shadow .16s}
 .cs-card:hover{transform:translateY(-3px);border-color:#8a6d3a;z-index:2}
 .cs-card.sel{border-color:var(--cc,#ffb04a);transform:translateY(-4px) scale(1.04);z-index:3;animation:csSelGlow 1.8s ease-in-out infinite}
 @keyframes csSelGlow{0%,100%{box-shadow:0 0 0 2px rgba(0,0,0,.65),0 0 16px var(--cc,#ffb04a),inset 0 0 22px rgba(255,255,255,.05);border-color:var(--cc,#ffb04a)}
   50%{box-shadow:0 0 0 2px rgba(0,0,0,.65),0 0 30px var(--cc,#ffb04a),0 0 54px var(--cc,#ffb04a),inset 0 0 30px rgba(255,255,255,.12);border-color:#fff8dc}}
-.cs-top{width:100%;display:flex;align-items:baseline;justify-content:center;gap:5px;position:relative}
-.cs-name{font-size:16px;font-weight:900;color:var(--cc,#ffe6a8);text-shadow:0 2px 3px #000;letter-spacing:.5px}
-.cs-en{font-size:8.5px;font-weight:700;color:#8d8168;letter-spacing:1px}
-.cs-diff{position:absolute;right:0;top:0;font-size:8.5px;font-weight:800;color:#d8c9a4;border:1px solid #5a4a2a;border-radius:7px;padding:0 4px;background:rgba(0,0,0,.35)}
+.cs-top{width:100%;display:flex;align-items:baseline;justify-content:center;gap:4px;position:relative;flex-wrap:wrap}
+.cs-name{font-size:14px;font-weight:900;color:var(--cc,#ffe6a8);text-shadow:0 2px 3px #000;letter-spacing:.3px;white-space:nowrap}
+.cs-en{display:none}
+.cs-diff{position:static;order:9;font-size:8px;font-weight:800;color:#d8c9a4;border:1px solid #5a4a2a;border-radius:7px;padding:0 4px;background:rgba(0,0,0,.35);line-height:1.2}
 /* 직업 일러스트 + 살아 움직이는 배경/전투 이펙트 */
 .cs-portrait{position:relative;width:100%;flex:1 1 auto;min-height:110px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:6px;isolation:isolate}
 .cs-aura{position:absolute;left:50%;top:46%;width:136%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;z-index:0;pointer-events:none;
@@ -681,11 +683,15 @@ html,body{margin:0;height:100%;background:#05070a;overflow:hidden;user-select:no
 .cs-card[data-class="assassin"] .cs-aura{opacity:.34;animation-duration:3.9s}
 .cs-card[data-class="ranger"] .cs-aura{opacity:.34}
 .cs-card[data-class="necromancer"] .cs-aura{animation-duration:3.7s}
+.cs-card[data-class="arcane_armor"] .cs-aura{background:radial-gradient(circle,#66ecff 0%,#a81c1c 46%,transparent 68%);opacity:.38;animation-duration:2.6s}
+.cs-card[data-class="heavy_gunner"] .cs-aura{background:radial-gradient(circle,#ffa040 0%,#3a463d 48%,transparent 68%);opacity:.34;animation-duration:3s}
 .cs-mist{position:absolute;inset:-18%;border-radius:50%;z-index:0;opacity:0;filter:blur(10px);pointer-events:none;
   background:conic-gradient(from 0deg,transparent 0deg,var(--fx) 70deg,transparent 150deg,var(--fx2) 240deg,transparent 320deg)}
 .cs-card[data-class="assassin"] .cs-mist{opacity:.4;animation:csSpin 7.5s linear infinite}
 .cs-card[data-class="necromancer"] .cs-mist{opacity:.32;animation:csSpin 12s linear infinite reverse}
 .cs-card[data-class="berserker"] .cs-mist{opacity:.26;background:radial-gradient(ellipse at 50% 88%,#ff6a20 0%,#a81c00 38%,transparent 66%);filter:blur(9px);animation:csFlicker 1.6s ease-in-out infinite}
+.cs-card[data-class="arcane_armor"] .cs-mist{opacity:.28;animation:csSpin 9s linear infinite}
+.cs-card[data-class="heavy_gunner"] .cs-mist{opacity:.22;animation:csSpin 13s linear infinite reverse}
 @keyframes csFlicker{0%,100%{opacity:.14}50%{opacity:.42}}
 .cs-rune-wrap{position:absolute;left:50%;top:47%;width:124%;aspect-ratio:1;transform:translate(-50%,-50%);z-index:1;pointer-events:none;opacity:.74}
 .cs-rune{width:100%;height:100%;display:block;transform-origin:50% 50%;animation:csSpin 16s linear infinite;animation-delay:calc(var(--i,0) * -1.3s);
@@ -701,12 +707,19 @@ html,body{margin:0;height:100%;background:#05070a;overflow:hidden;user-select:no
 .cs-card[data-class="ranger"] .cs-rune{animation-duration:14s}
 .cs-card[data-class="paladin"] .cs-rune{animation-duration:18s}
 .cs-card[data-class="necromancer"] .cs-rune{animation-duration:22s;animation-direction:reverse}
+.cs-card[data-class="arcane_armor"] .cs-rune{animation-duration:10s}
+.cs-card[data-class="heavy_gunner"] .cs-rune{animation-duration:16s;animation-direction:reverse}
 @keyframes csSpin{to{transform:rotate(360deg)}}
 .cs-beam{position:absolute;left:50%;bottom:0;width:38%;height:100%;transform:translateX(-50%);z-index:1;pointer-events:none;opacity:0;mix-blend-mode:screen;
   background:linear-gradient(0deg,transparent 0%,var(--fx) 22%,var(--fx2) 52%,transparent 92%);filter:blur(4px)}
 .cs-card[data-class="paladin"] .cs-beam{width:46%}
 .cs-card[data-class="archmage"] .cs-beam{width:30%}
 .cs-card[data-class="necromancer"] .cs-beam{width:26%}
+.cs-card[data-class="paladin"] .cs-beam{width:46%}
+.cs-card[data-class="archmage"] .cs-beam{width:30%}
+.cs-card[data-class="necromancer"] .cs-beam{width:26%}
+.cs-card[data-class="arcane_armor"] .cs-beam{width:34%;animation:csBeam 3.4s ease-in-out infinite;animation-delay:calc(var(--i,0) * -.7s)}
+.cs-card[data-class="heavy_gunner"] .cs-beam{width:28%;animation:csBeam 3.8s ease-in-out infinite;animation-delay:calc(var(--i,0) * -.7s)}
 .cs-card[data-class="paladin"] .cs-beam,.cs-card[data-class="archmage"] .cs-beam,.cs-card[data-class="necromancer"] .cs-beam{animation:csBeam 3.4s ease-in-out infinite;animation-delay:calc(var(--i,0) * -.7s)}
 @keyframes csBeam{0%,100%{opacity:.10;transform:translateX(-50%) scaleX(.8)}50%{opacity:.44;transform:translateX(-50%) scaleX(1.12)}}
 .cs-art-wrap{position:absolute;inset:5px 0 0 0;z-index:3;animation:csIdle 3.8s ease-in-out infinite;animation-delay:calc(var(--i,0) * -.62s);will-change:transform}
@@ -729,6 +742,8 @@ html,body{margin:0;height:100%;background:#05070a;overflow:hidden;user-select:no
 .cs-card[data-class="ranger"] .cs-p{background:var(--fx2);box-shadow:0 0 6px var(--fx2),0 0 14px var(--fx);animation-name:csFirefly;animation-timing-function:ease-in-out}
 @keyframes csFirefly{0%,100%{transform:translate(0,0) scale(.6);opacity:.15}25%{opacity:1}50%{transform:translate(var(--dx,0),calc(var(--dy,30px) * -.6)) scale(1.1)}75%{opacity:.9}}
 .cs-card[data-class="necromancer"] .cs-p{background:var(--fx2);box-shadow:0 0 7px var(--fx),0 0 16px var(--fx);animation-name:csSoul}
+.cs-card[data-class="arcane_armor"] .cs-p{background:var(--fx2);box-shadow:0 0 7px var(--fx),0 0 16px var(--fx);animation-name:csSoul}
+.cs-card[data-class="heavy_gunner"] .cs-p{background:var(--fx2);box-shadow:0 0 6px var(--fx),0 0 13px var(--fx);animation-name:csEmber}
 @keyframes csSoul{0%{transform:translate(0,0) scale(.4);opacity:0}14%{opacity:.9}50%{transform:translate(calc(var(--dx,0) * .5),calc(var(--dy,70px) * -.5)) scale(1.25);opacity:.75}100%{transform:translate(var(--dx,0),calc(var(--dy,70px) * -1)) scale(.8);opacity:0}}
 
 /* 스킬 시전 미리보기 오버레이 — .cast 클래스가 붙은 동안에만 1회 재생 */
@@ -768,6 +783,21 @@ html,body{margin:0;height:100%;background:#05070a;overflow:hidden;user-select:no
   background:linear-gradient(0deg,transparent,var(--fx) 25%,var(--fx2) 65%,#fff 100%);filter:blur(1.5px) drop-shadow(0 0 12px var(--fx))}
 .cs-card.cast .sk-necromancer .spear{animation:csSpear .7s ease-out both}
 @keyframes csSpear{0%{opacity:0;transform:translateX(-50%) scaleY(.05)}14%{opacity:1;transform:translateX(-50%) scaleY(1)}60%{opacity:.8}100%{opacity:0;transform:translateX(-50%) scaleY(1.05)}}
+/* 아케인 기갑병 — 가슴 아크 코어 점등 + 청백 유니빔 */
+.sk-arcane_armor .aaCore{position:absolute;left:50%;top:47%;width:20%;aspect-ratio:1;transform:translate(-50%,-50%) scale(.2);border-radius:50%;opacity:0;background:radial-gradient(circle,#fff 0%,var(--fx2) 30%,var(--fx) 62%,transparent 72%);filter:drop-shadow(0 0 12px var(--fx))}
+.cs-card.cast .sk-arcane_armor .aaCore{animation:csAaCore .8s ease-out both}
+@keyframes csAaCore{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.2)}55%{opacity:.9;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.6)}}
+.sk-arcane_armor .aaBeam{position:absolute;left:50%;top:47%;width:120%;height:10%;transform-origin:0 50%;transform:translateY(-50%) scaleX(.05);opacity:0;border-radius:10px;background:linear-gradient(90deg,#fff 0%,var(--fx2) 22%,var(--fx) 60%,transparent 100%);filter:blur(1px) drop-shadow(0 0 12px var(--fx))}
+.sk-arcane_armor .aaBeam.b{top:55%;height:4%}
+.cs-card.cast .sk-arcane_armor .aaBeam{animation:csAaBeam .72s ease-out .06s both}
+.cs-card.cast .sk-arcane_armor .aaBeam.b{animation-delay:.16s}
+@keyframes csAaBeam{0%{opacity:0;transform:translateY(-50%) scaleX(.02) scaleY(.4)}12%{opacity:1;transform:translateY(-50%) scaleX(1) scaleY(1.3)}65%{opacity:.9;transform:translateY(-50%) scaleX(1) scaleY(1)}100%{opacity:0;transform:translateY(-50%) scaleX(1.05) scaleY(.3)}}
+/* 중화기 폭격병 — 개틀링 예광탄 연사 */
+.sk-heavy_gunner .mg{position:absolute;left:10%;width:70%;height:3px;border-radius:3px;opacity:0;transform-origin:0 50%;background:linear-gradient(90deg,#fff 0%,var(--fx2) 40%,var(--fx) 80%,transparent 100%);box-shadow:0 0 10px var(--fx),0 0 18px var(--fx)}
+.sk-heavy_gunner .mg.m1{top:50%}.sk-heavy_gunner .mg.m2{top:44%}.sk-heavy_gunner .mg.m3{top:56%}.sk-heavy_gunner .mg.m4{top:48%;width:60%}.sk-heavy_gunner .mg.m5{top:53%;width:82%}
+.cs-card.cast .sk-heavy_gunner .mg{animation:csMg .5s linear both}
+.cs-card.cast .sk-heavy_gunner .mg.m2{animation-delay:.06s}.cs-card.cast .sk-heavy_gunner .mg.m3{animation-delay:.12s}.cs-card.cast .sk-heavy_gunner .mg.m4{animation-delay:.18s}.cs-card.cast .sk-heavy_gunner .mg.m5{animation-delay:.24s}
+@keyframes csMg{0%{opacity:0;transform:translateX(-8%) scaleX(.4)}8%{opacity:1;transform:translateX(0) scaleX(1.15)}22%{opacity:.25;transform:translateX(4%) scaleX(.9)}30%{opacity:1;transform:translateX(8%) scaleX(1.05)}60%{opacity:.9}100%{opacity:0;transform:translateX(35%) scaleX(.8)}}
 /* 직업 선택 창이 닫히면(숨김/비활성) 모든 장식 애니메이션 정지 — 발열 0 */
 #charSelect:not(.on) .cs-card,#charSelect:not(.on) .cs-card *{animation-play-state:paused!important}
 .cs-role{font-size:10.5px;font-weight:800;color:#f2e7c9;text-align:center;line-height:1.25}
@@ -796,7 +826,7 @@ html,body{margin:0;height:100%;background:#05070a;overflow:hidden;user-select:no
   .cs-sub{font-size:9.5px}
   .cs-cards{gap:5px}
   .cs-card{padding:5px 5px 4px;gap:2px}
-  .cs-name{font-size:13px}.cs-en{display:none}
+  .cs-name{font-size:12.5px}.cs-en{display:none}
   .cs-portrait{min-height:92px}
   .cs-rune-wrap{width:132%}
   .cs-p{box-shadow:0 0 4px var(--fx),0 0 8px var(--fx)}
@@ -7901,6 +7931,14 @@ const SFX = (() => {
         const f = combo === 3 ? 2400 : 2900;
         noise(combo === 3 ? 0.2 : 0.14, 0.36, 'highpass', f, 1200, 1.6, 0, 0.003);
         tone('sine', combo === 3 ? 760 : 900, 240, 0.1, 0.16, 0, 0.003);
+      } else if (cid === 'arcane_armor') { // 아케인 기갑병 — 손바닥 리펄서 에너지 "삐붕!"
+        tone('sawtooth', combo === 3 ? 700 : 560, combo === 3 ? 1900 : 1500, 0.15, 0.2, 0, 0.003, 26);
+        tone('sine', 320, 110, 0.13, 0.16, 0.008);
+        noise(0.12, 0.18, 'highpass', 3000, 1800, 1.2, 0, 0.003);
+      } else if (cid === 'heavy_gunner') { // 중화기 폭격병 — 묵직한 총성・기계식 클릭
+        noise(0.1, 0.5, 'lowpass', 2400, 400, 0.9, 0, 0.002);
+        tone('square', combo === 3 ? 170 : 150, 55, 0.09, 0.32, 0, 0.002);
+        if (combo === 3) noise(0.16, 0.55, 'lowpass', 1800, 200, 0.9, 0, 0.004);
       } else {                            // 성기사 — 묵직한 검 스윙
         noise(0.26, 0.44, 'bandpass', 1500, 280, 1.2, 0, 0.004);
         tone('sine', 420, 110, 0.18, 0.18, 0, 0.004);
@@ -7921,6 +7959,13 @@ const SFX = (() => {
         noise(crit ? 0.12 : 0.08, crit ? 0.42 : 0.32, 'bandpass', 1500, 320, 1.4, 0, 0.003);
         tone('triangle', crit ? 320 : 260, 90, 0.1, crit ? 0.34 : 0.26, 0, 0.003);
         if (crit) tone('sine', 920, 380, 0.14, 0.16, 0.01);
+      } else if (cid === 'arcane_armor') { // 아크 에너지 적중 — 청백 팅!
+        tone('sine', crit ? 1400 : 1100, 340, 0.12, crit ? 0.42 : 0.32, 0, 0.002);
+        noise(crit ? 0.14 : 0.09, crit ? 0.36 : 0.26, 'highpass', 3200, 1200, 1.2, 0, 0.002);
+        if (crit) tone('triangle', 1800, 600, 0.14, 0.18, 0.01);
+      } else if (cid === 'heavy_gunner') { // 철갑탄 적중 — "탕!"
+        noise(crit ? 0.13 : 0.09, crit ? 0.5 : 0.38, 'bandpass', 1400, 300, 1.2, 0, 0.002);
+        tone('square', crit ? 240 : 200, 70, 0.09, crit ? 0.36 : 0.28, 0, 0.002);
       } else {                            // 근접(성기사·버서커·암살자)
         tone('sine', crit ? 180 : 150, 46, 0.14, crit ? 0.62 : 0.46, 0, 0.004);
         noise(crit ? 0.14 : 0.09, crit ? 0.5 : 0.34, 'lowpass', 1600, 260, 1, 0, 0.003);
@@ -8159,6 +8204,71 @@ const SFX = (() => {
       tone('sine', 132 - k * 12, 34, 0.28, 0.5, 0, 0.005);
       noise(0.12, 0.32, 'highpass', 3200, 1600, 1.2, 0.012, 0.003);
     },
+    /* ---------- 2026-12-27 신직업 2종 전용 합성음 ---------- */
+    repulsor() {      // 아케인 기갑병 리펄서 캐논 — 청백 에너지 발사 "삐이잉-"
+      tone('sawtooth', 1150, 260, 0.28, 0.24, 0, 0.004, 16);
+      tone('sine', 2200, 620, 0.22, 0.16, 0.01);
+      noise(0.26, 0.24, 'highpass', 2800, 1400, 1.1, 0.02, 0.01);
+      tone('sine', 110, 42, 0.22, 0.3, 0, 0.004);
+    },
+    unibeam() {       // 코어 유니빔 — 1.2초 지속 굵은 레이저 굉음
+      tone('sawtooth', 460, 190, 1.15, 0.18, 0, 0.03, 3);
+      tone('sine', 1380, 520, 1.1, 0.1, 0, 0.06, 2);
+      tone('sine', 110, 55, 1.15, 0.34, 0, 0.02);
+      noise(1.15, 0.3, 'bandpass', 1700, 800, 1.6, 0, 0.08);
+      noise(0.3, 0.38, 'highpass', 3000, 1800, 1.0, 0, 0.02);
+    },
+    heroLanding() {   // 히어로 랜딩 — 추진 "슈우웅" 상승음
+      noise(0.42, 0.42, 'bandpass', 500, 2400, 1.2, 0, 0.04);
+      tone('sawtooth', 180, 760, 0.4, 0.18, 0, 0.03, 5);
+    },
+    missilePod() {    // 호밍 미사일 포드 — 연속 팡팡팡 발사음
+      for (let i = 0; i < 4; i++) { noise(0.12, 0.34, 'highpass', 1900, 700, 1.3, i * 0.075, 0.004); tone('triangle', 520 + i * 40, 160, 0.1, 0.14, i * 0.075, 0.004); }
+      noise(0.4, 0.24, 'bandpass', 900, 1800, 1.0, 0.02, 0.08);
+    },
+    orbitalAim() {    // 궤도 조준 — 하늘에서 좁혀오는 저음 삐-익
+      tone('sine', 880, 1320, 0.3, 0.18, 0, 0.02);
+      tone('square', 70, 60, 0.3, 0.24, 0, 0.01);
+    },
+    orbitalLaser() {  // 위성 레이저 착탄 — 하늘에서 내리꽂히는 거대 광선
+      noise(0.7, 0.8, 'lowpass', 1600, 70, 0.8, 0, 0.004);
+      tone('sine', 98, 28, 0.62, 0.85, 0, 0.004);
+      tone('sawtooth', 1500, 220, 0.5, 0.16, 0, 0.004, 22);
+      noise(0.6, 0.42, 'highpass', 2600, 4200, 0.8, 0.02, 0.03);
+    },
+    bazooka() {       // 바주카 — "쾅!" 묵직한 로켓 발사
+      noise(0.34, 0.62, 'lowpass', 1300, 110, 0.9, 0, 0.004);
+      tone('sawtooth', 200, 52, 0.3, 0.36, 0, 0.005);
+      noise(0.22, 0.3, 'highpass', 2200, 900, 1.0, 0.03, 0.02);
+    },
+    gatling() {       // 개틀링 난사 시작 — 기계 예열 + 시동
+      tone('square', 130, 190, 0.18, 0.2, 0, 0.01, 8);
+      noise(0.3, 0.3, 'bandpass', 1600, 900, 1.8, 0.02, 0.06);
+    },
+    gatlingShot() {   // 개틀링 단발 — 짧은 다다다
+      noise(0.06, 0.3, 'lowpass', 2800, 800, 0.9, 0, 0.001);
+      tone('square', 210, 95, 0.05, 0.14, 0, 0.001);
+    },
+    turretDeploy() {  // 터렛 & 지뢰밭 설치 — 금속 찰칵 + 발동음
+      tone('square', 280, 160, 0.09, 0.2, 0, 0.003);
+      tone('triangle', 640, 900, 0.12, 0.16, 0.07);
+      noise(0.16, 0.3, 'bandpass', 1200, 500, 1.5, 0.02, 0.01);
+    },
+    carpetBomb() {    // 융단 폭격 — 하늘의 폭탄 휘슬
+      noise(0.5, 0.3, 'bandpass', 2400, 520, 1.6, 0, 0.05);
+      tone('sine', 420, 120, 0.45, 0.16, 0, 0.05, 2);
+    },
+    nukeAlarm() {     // 전술 핵 미사일 경보 — 두 음 경보
+      for (let i = 0; i < 2; i++) { tone('square', i ? 620 : 440, i ? 660 : 460, 0.2, 0.16, i * 0.24, 0.01); }
+      tone('sine', 60, 50, 0.5, 0.3, 0, 0.01);
+    },
+    nukeBoom() {      // 전술 핵 미사일 착탄 — 엄청난 저음 대폭발
+      noise(1.7, 0.95, 'lowpass', 1500, 40, 0.7, 0, 0.005);
+      tone('sine', 66, 20, 1.5, 1.0, 0, 0.005);
+      tone('sawtooth', 120, 40, 0.9, 0.3, 0, 0.005, 6);
+      noise(0.8, 0.55, 'highpass', 2200, 3800, 0.7, 0.03, 0.03);
+      noise(0.5, 0.3, 'lowpass', 700, 100, 0.9, 0.35, 0.15);
+    },
   };
 })();
 
@@ -8258,6 +8368,8 @@ const SND = (() => {
     if (cid === 'ranger') return ['bow', 0.66, 0.95 + Math.random() * 0.1]; // 활시위/화살
     if (cid === 'berserker') return combo === 3 ? ['swing_heavy', 0.78, 0.76 * r] : ['swing_heavy', 0.64, 0.86 * r]; // 낮고 거친 대검/도끼
     if (cid === 'assassin') return ['swing_light', 0.58, (combo === 3 ? 1.16 : 1.36) * r]; // 가볍고 날카로운 단검
+    if (cid === 'arcane_armor') return ['fireball', 0.46, (combo === 3 ? 1.78 : 1.6) * r];  // 아크 리펄서 에너지 빔
+    if (cid === 'heavy_gunner') return null;                                                // 합성 저음 총성(01_audio.js)
     return combo === 1 ? ['swing_thick', 0.6, 0.94 * r] : combo === 2 ? ['swing_thick', 0.62, 1.05 * r] : ['swing_heavy', 0.7, 1.0 * r]; // 성기사 묵직한 검
   });
   wrap('hit', (crit, clsId) => {
@@ -8265,6 +8377,8 @@ const SND = (() => {
     if (cid === 'archmage') return ['fireball', crit ? 0.55 : 0.42, 1.28 * r];     // 비전 적중
     if (cid === 'necromancer') return ['fireball', crit ? 0.55 : 0.42, 0.74 * r];   // 영혼 적중
     if (cid === 'ranger') return ['bone_hit', crit ? 0.6 : 0.46, (crit ? 0.9 : 1.12) * r]; // 화살 퍽
+    if (cid === 'arcane_armor') return ['fireball', crit ? 0.55 : 0.42, (crit ? 1.46 : 1.36) * r]; // 아크 적중
+    if (cid === 'heavy_gunner') return null;                                                  // 합성 철갑탄 적중음
     return crit ? ['sword_crit', 0.7, 0.95 + Math.random() * 0.1] : [Math.random() < 0.5 ? 'sword_hit1' : 'sword_hit2', 0.55, 0.95 + Math.random() * 0.15];
   });
   wrap('kill', () => [Math.random() < 0.5 ? 'goblin_die' : 'bone_hit', 0.6, 0.9 + Math.random() * 0.2]);
@@ -8273,6 +8387,8 @@ const SND = (() => {
     if (cid === 'archmage') return ['fireball', 0.5, 1.3];
     if (cid === 'necromancer') return ['fireball', 0.5, 0.7];
     if (cid === 'ranger') return ['bow', 0.6, 1.12];
+    if (cid === 'arcane_armor') return ['fireball', 0.46, 1.3];
+    if (cid === 'heavy_gunner') return null;
     return ['swing_thick', 0.65, 1.25];
   });
   wrap('quake', () => ['fireball', 0.6, 0.6]);
@@ -8851,6 +8967,34 @@ const CLASSES = [
       { name: '망자의 심연', kind: 'meteor', fx: 'abyss_of_dead', mp: 55, cd: 14, mult: 1.2, col: 0x50e0c0, desc: '18m 가장 밀집한 무리 중심 — 반경 6m 청록 저주 장판 3.5초(중앙 끌어당김·둔화) + 영혼 대폭발 + 대량 HP 흡수' },
     ],
     ult: { name: '사신의 영혼 해방', isUlt: true, kind: 'meteor', fx: 'abyss_of_dead', mp: 0, cd: 45, mult: 1.3, col: 0x50e0c0, desc: '【궁극기】 2.0초 기 모으기(무적·MISS) → 18m 지정 청록·흑골 망자의 심연 + 파바박 5연타 연쇄 대폭발 (45초 쿨)' },
+  },
+  /* ---------- 2026-12-27 신직업 7번 — 아케인 기갑병 (빨강·황금 마도 슈트 + 청백 아크 코어) ---------- */
+  {
+    id: 'arcane_armor', name: '아케인 기갑병', en: 'ARCANE ARMOR', color: '#ff5a3a', tint: 0xff7a66, cape: 0x8a1414, glow: 0x66ecff, aura: 0x66ecff, auraName: '아크 청광',
+    diff: '보통', role: '중거리 광역 · 아크 리펄서 슈트', weaponType: 'repulsor', offhand: null, armorType: 'arkplate',
+    desc: '빨강·황금 마도 철갑 슈트와 청백 아크 코어. 손바닥 리펄서 빔·미사일 포드·코어 유니빔으로 중거리에서 적 무리를 쓸어버린다.',
+    mods: { hp: 0.93, mp: 1.35, atk: 1.03, def: 0.88, spd: 1.05, crit: 8, skill: 1.25, leech: 0, range: 11, arc: 0.50, swing: 0.34, ranged: true },
+    skills: [
+      { name: '리펄서 캐논', kind: 'smash', fx: 'repulsor_cannon', mp: 18, cd: 4.5, mult: 3.2, col: 0x66ecff, desc: '양손에서 청백 고에너지 빔 직선 관통 + 착탄 폭발 스파크 + 넉백' },
+      { name: '호밍 미사일 포드', kind: 'whirl', fx: 'homing_missile_pod', mp: 28, cd: 7.0, mult: 0.75, col: 0xffb040, desc: '어깨 포드에서 적에게 휘어 날아가는 소형 유도 미사일 8발 연속 폭격' },
+      { name: '히어로 랜딩', kind: 'guard', fx: 'hero_landing', mp: 42, cd: 9.0, mult: 2.9, col: 0x66ecff, buff: { shield: 0.12 }, desc: '목표 지점으로 솟구쳤다 쾅! 내리찍기 — 지진 충격파 링 + 주변 5m 기절 + 금속 파편 + 짧은 에너지 보호막' },
+      { name: '코어 유니빔', kind: 'meteor', fx: 'core_unibeam', mp: 55, cd: 12.0, mult: 0.75, col: 0x9ff4ff, desc: '가슴 아크 코어에서 전방 14m 극태 청백 레이저(1.2초 지속 4틱)로 일직선 소각 + 지면 그을림' },
+    ],
+    ult: { name: '궤도 위성 폭격', isUlt: true, kind: 'meteor', fx: 'orbital_strike', mp: 0, cd: 45, mult: 4.2, col: 0x8fefff, desc: '【궁극기】 2.0초 기 모으기(무적·MISS) → 하늘에서 붉은 조준 링이 잡힌 뒤 거대 위성 레이저가 쾅! 내리꽂혀 광역 대폭발 (45초 쿨)' },
+  },
+  /* ---------- 2026-12-27 신직업 8번 — 중화기 폭격병 (올리브·건메탈 전술 중장갑 + 개틀링/바주카/터렛/핵) ---------- */
+  {
+    id: 'heavy_gunner', name: '중화기 폭격병', en: 'HEAVY GUNNER', color: '#9ad46a', tint: 0x9aa88c, cape: 0x2a3324, glow: 0xffa040, aura: 0xffa040, auraName: '화염 주황',
+    diff: '보통', role: '원거리 화력 제압 · 중화기', weaponType: 'gatling', offhand: null, armorType: 'tacplate',
+    desc: '올리브·건메탈 전술 중장갑과 회전 개틀링. 바주카·개틀링 난사·자동 터렛·융단 폭격·전술 핵 미사일로 전장을 초토화한다.',
+    mods: { hp: 1.06, mp: 1.05, atk: 1.10, def: 1.02, spd: 0.96, crit: 6, skill: 1.05, leech: 0, range: 13, arc: 0.42, swing: 0.36, ranged: true },
+    skills: [
+      { name: '바주카 포격', kind: 'smash', fx: 'bazooka_barrage', mp: 18, cd: 4.5, mult: 2.8, col: 0xff9a3a, desc: '묵직한 로켓탄 발사 → 직격 및 반경 4.5m 광역 폭발 + 파편 + 넉백' },
+      { name: '개틀링 난사', kind: 'whirl', fx: 'gatling_spray', mp: 28, cd: 7.5, mult: 0.13, col: 0xffc050, desc: '3.5초간 전방 부채꼴로 초고속 탄막 난사(0.14초 간격) — 이동하며 사격 가능!' },
+      { name: '터렛 & 지뢰밭', kind: 'guard', fx: 'turret_minefield', mp: 42, cd: 10.0, mult: 0.26, col: 0xffa040, desc: '현 위치에 자동 포탑 1기(8초간 자동 사격) 설치 + 주변 지뢰 3개(적 접근 시 폭파)' },
+      { name: '융단 폭격', kind: 'meteor', fx: 'carpet_bombing', mp: 55, cd: 12.5, mult: 0.72, col: 0xff7a2a, desc: '지정 방향 일직선에 폭탄 6발이 시간차로 쾅쾅쾅! 연속 투하 + 3초 화염 장판' },
+    ],
+    ult: { name: '전술 핵 미사일', isUlt: true, kind: 'meteor', fx: 'tactical_nuke', mp: 0, cd: 45, mult: 2.0, col: 0xffb040, desc: '【궁극기】 2.0초 기 모으기(무적·MISS) → 거대 핵 미사일 수직 낙하 + 화면 진동 + 주황·백색 버섯구름 대폭발 (45초 쿨)' },
   },
 ];
 const classById = id => CLASSES.find(c => c.id === id) || CLASSES[0];
@@ -25331,6 +25475,53 @@ function makeOrb(runeCol) {
   glow.scale.set(0.62, 0.62, 1); g.add(glow);
   return g;
 }
+/* ---------- 2026-12-27 신직업 무기: 아케인 기갑병 리펄서 건틀릿 · 중화기 폭격병 회전 개틀링 ---------- */
+function makeRepulsorGauntlet(runeCol) {
+  const g = new THREE.Group();
+  const red = new THREE.MeshStandardMaterial({ color: 0xa81c1c, metalness: 0.88, roughness: 0.3, emissive: 0x2a0606, emissiveIntensity: 0.5 });
+  const gold = wMatGold();
+  const glowM = wMatRune(runeCol || 0x66ecff);
+  // 전완 화염기 장갑 (굵은 아머드 건틀릿)
+  const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.11, 0.46, 10), red); arm.position.y = 0.2; arm.castShadow = true; g.add(arm);
+  const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.13, 0.09, 10), gold); cuff.position.y = 0.42; g.add(cuff);
+  const palm = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.12, 12), gold); palm.position.y = 0.5; g.add(palm);
+  // 손바닥 리펄서 발광 원반 + 이중 링 + 글로우
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(0.058, 20), glowM); disc.rotation.x = -Math.PI / 2; disc.position.y = 0.565; g.add(disc);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.066, 0.014, 6, 20), gold); ring.rotation.x = Math.PI / 2; ring.position.y = 0.566; g.add(ring);
+  const core = new THREE.Mesh(new THREE.SphereGeometry(0.026, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false })); core.position.y = 0.57; g.add(core);
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX.glow, color: runeCol || 0x66ecff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.5, toneMapped: false }));
+  glow.scale.set(0.4, 0.4, 1); glow.position.y = 0.6; g.add(glow);
+  const tipM = new THREE.Object3D(); tipM.position.set(0, 0.62, 0); g.add(tipM);
+  const baseM = new THREE.Object3D(); baseM.position.set(0, 0.24, 0); g.add(baseM);
+  g.userData.tip = tipM; g.userData.base = baseM;
+  return g;
+}
+function makeGatling(runeCol) {
+  const g = new THREE.Group();
+  const gun = new THREE.MeshStandardMaterial({ color: 0x48525c, metalness: 0.5, roughness: 0.45, emissive: 0x0c1014, emissiveIntensity: 0.25 });
+  const olive = new THREE.MeshStandardMaterial({ color: 0x627a56, metalness: 0.35, roughness: 0.58, emissive: 0x18220f, emissiveIntensity: 0.3 });
+  const brass = new THREE.MeshStandardMaterial({ color: 0xc89a3a, metalness: 0.9, roughness: 0.32, emissive: 0x2a1c04, emissiveIntensity: 0.4 });
+  // 리시버 + 등 모듈 + 탄약통
+  const recv = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.19, 0.58), gun); recv.position.set(0, 0.28, -0.04); recv.castShadow = true; g.add(recv);
+  const top = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.1, 0.36), olive); top.position.set(0, 0.42, -0.06); g.add(top);
+  const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.125, 0.2, 12), olive); drum.rotation.z = Math.PI / 2; drum.position.set(0.16, 0.2, -0.12); g.add(drum);
+  const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.3, 8), wMatLeather()); grip.position.set(0, 0.05, 0.06); grip.rotation.x = 0.25; g.add(grip);
+  // 6연장 회전 총신 (g.userData.spin 으로 회전)
+  const spin = new THREE.Group(); spin.position.set(0, 0.3, 0.2); g.add(spin);
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.12, 12), gun); hub.rotation.x = Math.PI / 2; hub.position.z = 0.05; spin.add(hub);
+  for (let i = 0; i < 6; i++) {
+    const a = i / 6 * TAU;
+    const b = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.74, 8), gun); b.rotation.x = Math.PI / 2; b.position.set(Math.cos(a) * 0.062, Math.sin(a) * 0.062, 0.4); spin.add(b);
+  }
+  const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.105, 0.07, 12), brass); collar.rotation.x = Math.PI / 2; collar.position.z = 0.68; spin.add(collar);
+  // 총구 화염 글로우
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX.glow, color: runeCol || 0xffa040, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.45, toneMapped: false }));
+  glow.scale.set(0.38, 0.38, 1); glow.position.set(0, 0.3, 0.82); g.add(glow);
+  const tipM = new THREE.Object3D(); tipM.position.set(0, 0.3, 0.84); g.add(tipM);
+  const baseM = new THREE.Object3D(); baseM.position.set(0, 0.3, 0.1); g.add(baseM);
+  g.userData.tip = tipM; g.userData.base = baseM; g.userData.spin = spin;
+  return g;
+}
 function buildClassWeapons(classId) {
   const cls = classById(classId);
   const out = [];
@@ -25350,6 +25541,11 @@ function buildClassWeapons(classId) {
       out[1].rotation.z = Math.PI; break;
     case 'bow': attach(makeBow(cls.glow), h.bones.LeftHand, [0, 6.4, 0]); break;
     case 'scythe': attach(makeScythe(cls.glow), h.bones.RightHand, [0, 6.5, 0]); break;
+    case 'repulsor':
+      attach(makeRepulsorGauntlet(cls.glow), h.bones.RightHand, [0, 6.2, 0]);
+      attach(makeRepulsorGauntlet(cls.glow), h.bones.LeftHand, [0, 6.2, 0]);
+      break;
+    case 'gatling': attach(makeGatling(cls.glow), h.bones.RightHand, [0, 6.2, 0]); break;
   }
   // 대마법사 보조장비: 마도서/보주를 왼팔에 장착 (한손 마법봉 + 보조 조합)
   if (cls.id === 'archmage' && typeof INV !== 'undefined' && INV && INV.equipped && INV.equipped.shield) {
@@ -25606,6 +25802,22 @@ const RANGED_POSE = {
     pole: [[0, IDLE_POLE], [0.28, [-1.1, 1.52, -0.28]], [0.45, [-0.82, 1.06, 0.3]], [1, IDLE_POLE]],
     twist: [[0, 0], [0.28, -0.32], [0.45, 0.3], [0.7, 0.22], [1, 0]],
     lean: [[0, 0], [0.28, -0.05], [0.45, 0.14], [1, 0]],
+  },
+  arcane_armor: { // 손바닥 리펄서를 앞으로 뻗어 청백 빔을 쏘는 자세
+    hand: [[0, IDLE_HAND], [0.22, [-0.36, 1.5, -0.12]], [0.36, [-0.32, 1.44, 0.78]], [0.62, [-0.3, 1.44, 0.72]], [1, IDLE_HAND]],
+    pole: [[0, IDLE_POLE], [0.22, [-1.02, 1.5, -0.28]], [0.36, [-0.92, 1.32, 0.06]], [1, IDLE_POLE]],
+    lhand: [[0, IDLE_LHAND], [0.22, [0.36, 1.5, -0.12]], [0.36, [0.32, 1.44, 0.78]], [0.62, [0.3, 1.44, 0.72]], [1, IDLE_LHAND]],
+    lpole: [[0, IDLE_LPOLE], [0.22, [1.02, 1.5, -0.28]], [0.36, [0.92, 1.32, 0.06]], [1, IDLE_LPOLE]],
+    twist: [[0, 0], [0.22, -0.16], [0.36, 0.12], [1, 0]],
+    lean: [[0, 0], [0.22, -0.04], [0.36, 0.06], [1, 0]],
+  },
+  heavy_gunner: { // 개틀링을 허리에 붙여 앞으로 고정하고 반동을 버티는 자세
+    hand: [[0, IDLE_HAND], [0.2, [-0.36, 1.34, 0.12]], [0.36, [-0.3, 1.3, 0.48]], [0.6, [-0.3, 1.32, 0.44]], [1, IDLE_HAND]],
+    pole: [[0, IDLE_POLE], [0.2, [-1.0, 1.42, -0.22]], [0.36, [-0.94, 1.26, -0.06]], [1, IDLE_POLE]],
+    lhand: [[0, IDLE_LHAND], [0.2, [0.34, 1.28, 0.22]], [0.36, [0.26, 1.24, 0.54]], [0.6, [0.26, 1.26, 0.5]], [1, IDLE_LHAND]],
+    lpole: [[0, IDLE_LPOLE], [0.2, [1.0, 1.38, -0.2]], [0.36, [0.92, 1.24, 0.02]], [1, IDLE_LPOLE]],
+    twist: [[0, 0], [0.2, -0.12], [0.36, 0.08], [1, 0]],
+    lean: [[0, 0], [0.2, -0.05], [0.36, 0.05], [1, 0]],
   },
 };
 const _scaleKeys = (keys, k) => keys.map(([t, v]) => [t * k, v]);
@@ -26263,10 +26475,11 @@ function heroAttackHit(def, combo) {
   if (def.ranged) {
     // 원거리: 사거리 내 가장 가까운 적(없으면 전방 허공으로 발사)
     const tgt = nearestEnemy(h.pos, st.range + 1.5);
-    const handPos = heroLocalToWorld([-0.3, 1.45, 0.6]);
+    const handPos = heroShotOrigin(cls.id, combo);
     if (tgt) {
       const amount = Math.round((st.atk * 0.95 + 6) * def.mult);
       const crit = Math.random() < critChance;
+      heroRangedMuzzleFx(cls, combo, handPos);
       spawnBolt(handPos, new THREE.Vector3(tgt.pos.x, tgt.pos.y + tgt.bodyH * 0.62, tgt.pos.z), cls.glow, combo === 3);
       applyDamage(tgt, { amount, crit, type: combo === 3 ? 'skill' : 'norm', kbDir: new THREE.Vector3(tgt.pos.x - h.pos.x, 0, tgt.pos.z - h.pos.z).normalize(), kbPow: def.kb || 1.1, kbTime: 0.09, src: h.pos, legK: 'basic' });
       totalDmg += amount * (crit ? critMul : 1); hits++;
@@ -26295,7 +26508,9 @@ function heroAttackHit(def, combo) {
         prev = next;
       }
     } else {
-      spawnBolt(handPos, heroLocalToWorld([-0.3, 1.4, 12]), cls.glow, combo === 3);
+      heroRangedMuzzleFx(cls, combo, handPos);
+      const far = handPos.clone(); far.x += Math.sin(h.heading) * 12; far.z += Math.cos(h.heading) * 12; far.y = (h.pos.y || 0) + 1.4;
+      spawnBolt(handPos, far, cls.glow, combo === 3);
     }
   } else {
     const radius = st.range * 1.08 + 0.45, halfAngle = clamp(st.arc, 0.8, 1.6);
@@ -26402,7 +26617,8 @@ function updateAttack(dt) {
       // 가는 화이트 코어 라인 1줄 — "칼같은" 선명도
       spawnSlashArc(Object.assign({}, spec, { tex: TEX[def.arc.texKey], color: 0xffffff, scaleFrom: spec.scaleFrom * 0.96, scaleTo: spec.scaleTo * (big3 ? 1.03 : 0.99), life: spec.life * 0.62, opacity: big3 ? 0.8 : 0.45 }));
     } else if (def.ranged) {
-      const hand = heroLocalToWorld([-0.3, 1.45, 0.62]);
+      const hand = heroShotOrigin(S.classId, a.combo);
+      heroRangedMuzzleFx(h.stats.cls, a.combo, hand);
       spawnSprite({ pos: hand, color: h.stats.cls.glow, scale: 0.8, endScale: 2.0, life: 0.16, opacity: 0.9 });
     }
   }
@@ -26443,6 +26659,28 @@ function spawnBolt(from, to, color, big) {
   for (let i = 0; i < 6; i++) {
     const k = i / 6; const p = new THREE.Vector3().lerpVectors(from, to, k * rand(0.5, 0.95));
     spawnSprite({ pos: p, color: color || 0x8fd0ff, scale: rand(0.2, 0.45), endScale: 0.02, life: rand(0.15, 0.3), drag: 2 });
+  }
+}
+
+/* ---------- 2026-12-27 신직업 원거리 평타 — 손/총구 위치 + 직업 전용 머즐 이펙트 ---------- */
+function heroShotOrigin(clsId, combo) {
+  const id = clsId || S.classId;
+  if (id === 'arcane_armor') return heroLocalToWorld([combo === 2 ? 0.32 : -0.32, 1.44, 0.62]);
+  if (id === 'heavy_gunner') return heroLocalToWorld([-0.2, 1.3, 1.0]);
+  return heroLocalToWorld([-0.3, 1.45, 0.6]);
+}
+function heroRangedMuzzleFx(cls, combo, pos) {
+  const id = cls && cls.id;
+  if (id === 'arcane_armor') {
+    spawnSprite({ pos: pos.clone(), color: 0xffffff, scale: 0.7, endScale: 1.9, life: 0.14, fadePow: 2.2, opacity: 0.95, fog: false });
+    spawnSprite({ pos: pos.clone(), color: 0x66ecff, scale: 1.0, endScale: 2.6, life: 0.2, fadePow: 1.8, opacity: 0.6, fog: false });
+    for (let q = 0; q < 4; q++) { const a = rand(0, TAU); spawnSprite({ pos: pos.clone(), vel: new THREE.Vector3(Math.cos(a) * rand(1.2, 3), rand(0.4, 1.6), Math.sin(a) * rand(1.2, 3)), color: pick([0x66ecff, 0xffffff, 0x9ff4ff]), scale: rand(0.12, 0.26), endScale: 0.02, life: rand(0.1, 0.2), drag: 2, fog: false }); }
+  } else if (id === 'heavy_gunner') {
+    const f = G.hero ? G.hero.heading : 0;
+    spawnSprite({ pos: new THREE.Vector3(pos.x + Math.sin(f) * 0.2, pos.y, pos.z + Math.cos(f) * 0.2), color: 0xffe0a0, scale: 0.75, endScale: 1.8, stretchY: 1.3, life: 0.09, fadePow: 2.4, opacity: 0.95, fog: false });
+    spawnSprite({ pos: pos.clone(), color: 0xff9a3a, scale: 0.95, endScale: 2.2, life: 0.13, fadePow: 1.9, opacity: 0.65, fog: false });
+    for (let q = 0; q < 3; q++) { const a = rand(0, TAU); spawnSprite({ pos: pos.clone(), vel: new THREE.Vector3(Math.cos(a) * rand(2, 5), rand(0.6, 2.2), Math.sin(a) * rand(2, 5)), color: pick([0xffc050, 0xffe6a0, 0xff7a2a]), scale: rand(0.1, 0.22), endScale: 0.02, life: rand(0.1, 0.22), gravity: 6, drag: 2, fog: false }); }
+    spawnSprite({ pos: pos.clone(), vel: new THREE.Vector3(Math.cos(f + 1.6) * rand(1.6, 2.6), rand(1.6, 2.6), Math.sin(f + 1.6) * rand(1.6, 2.6)), color: 0xd8b04a, scale: 0.12, endScale: 0.05, life: 0.45, gravity: 12, drag: 0.6, normal: true, opacity: 0.9, fog: false });
   }
 }
 
@@ -26911,6 +27149,9 @@ const ULT_VIS = {
   bloodmoon_xslash: { main: 0xc24cff, pal: [0xff1a2a, 0xb44cff, 0xff5a8a, 0xe8d0ff], core: 0xffe8ff, ring: 0xc24cff, pillar: 0xb44cff, decal: 0xff2a4a, crack: 'crackCyan' },
   arrow_downpour:   { main: 0xa0e070, pal: [0x44d174, 0xa0ff80, 0xffd45a, 0xffffff], core: 0xffffff, ring: 0xa0ff80, pillar: 0xa0ff90, decal: 0xa0ff90, crack: 'crackOrange' },
   abyss_of_dead:    { main: 0x50e0c0, pal: [0x0e6a5c, 0x3ae0c0, 0x9ff4e4, 0xffffff], core: 0xffffff, ring: 0x50e0c0, pillar: 0x50e0c0, decal: 0x8fe8d8, rune: 'runeCircleCyan', crack: 'crackCyan' },
+  /* 2026-12-27 신직업 2종 궁극기 — 아케인 기갑병 궤도 위성 폭격 · 중화기 폭격병 전술 핵 미사일 */
+  orbital_strike:   { main: 0x8fefff, pal: [0x1a4a8a, 0x2ab8ff, 0x9ff4ff, 0xffe6a0], core: 0xffffff, ring: 0x66ecff, pillar: 0xbfeaff, decal: 0x9fe8ff, crack: 'crackCyan' },
+  tactical_nuke:    { main: 0xffb040, pal: [0xff5a10, 0xff8a20, 0xffc050, 0xfff0c0], core: 0xfff6d8, ring: 0xffa040, pillar: 0xffb040, decal: 0xffb070, crack: 'crackOrange' },
 };
 /* 4번 궁극기 시전 직후 — 2.0초 기 모으기 시작 (이중 룬 마법진 · 에너지 흡수 · 파동 링 4회 · 1.4초 후 스파크/아크 · 상승 빛기둥) */
 function startUltCharge(h, s, def, st) {
@@ -26939,6 +27180,7 @@ function startUltCharge(h, s, def, st) {
   // 궁극기 기 모으기 3D 모티프 — 성기사는 황금 빛의 검, 사령술사는 뼈 감옥이 함께 솟는다
   if (fx === 'heavenly_judgment') spawn3dSwords(gx, gz, { count: 5, radius: 3.5 * R, life: 1.8, delayStep: 0.28, sMin: 0.75, sMax: 1.05 });
   else if (fx === 'abyss_of_dead') spawn3dBonePrison(gx, gz, 3.8 * R, { count: 8, life: 1.8, delayStep: 0.16, height: 3.4 });
+  else if (typeof newClassUltCharge === 'function') { try { newClassUltCharge(fx, gx, gz, gy, R, vis); } catch (e) {} }
   // (2) 가느다란 하늘 빛기중 — 점점 두꺼워지고 밝아짐
   spawnLightPillar(new THREE.Vector3(gx, gy, gz), vis.main, { radius: 0.5, height: 28, life: 2.08, grow: true });
   // (3) 0→2초 가속 에너지 입자 흡수 + 0.6/1.15/1.6/1.85 파동 링 + 1.4초 후 스파크/번개 아크
@@ -26985,7 +27227,7 @@ function startUltCharge(h, s, def, st) {
    2026-12-24: 중장갑 전사(성기사)·광전사(버서커)는 허공 부유를 완전히 빼고 땅을 딛은 낮은 무릎 굽힘(웅크림) → 기상하며 검/도끼를 하늘로 치켜드는 묵직한 기세로 변경 */
 function applyUltChargePose(dt, s) {
   const h = G.hero; const t = s.t, cd = s.chargeDur || 2.0, k = clamp(t / cd, 0, 1);
-  const heavy = (S.classId === 'paladin' || S.classId === 'berserker');
+  const heavy = (S.classId === 'paladin' || S.classId === 'berserker' || S.classId === 'heavy_gunner');
   if (heavy) {
     /* ① 땅 접지(y=0 고정) — 발이 땅에서 뜨지 않는다 */
     h.vis.position.y = 0;
@@ -27053,7 +27295,7 @@ function ultReleaseBurst(h, s, def, st, aimH, R) {
   const fwd = new THREE.Vector3(Math.sin(aimH), 0, Math.cos(aimH));
   // 본 효과 중심 (원거리 지정 4번은 18m 밀집 무리 중심 유지)
   let cx = hx, cz = hz;
-  if (fx === 'heavenly_judgment' || fx === 'meteor_shower' || fx === 'arrow_downpour') {
+  if (fx === 'heavenly_judgment' || fx === 'meteor_shower' || fx === 'arrow_downpour' || fx === 'orbital_strike' || fx === 'tactical_nuke') {
     const mc = meteorClusterCenter(skillFindTarget(17 * R, s.tgtEnemy), 4, R);
     if (mc) { cx = mc.x; cz = mc.z; } else { cx = hx + fwd.x * 5.8; cz = hz + fwd.z * 5.8; }
   } else if (fx === 'abyss_of_dead') {
@@ -27064,6 +27306,14 @@ function ultReleaseBurst(h, s, def, st, aimH, R) {
   const cp = new THREE.Vector3(cx, 0, cz); clampWorldPos(cp); cx = cp.x; cz = cp.z;
   const cgy = groundY(cx, cz);
   const cc = new THREE.Vector3(cx, cgy, cz);
+  /* 2026-12-27 신직업 2종은 각 fx 핸들러가 조준 링 → 위성 레이저 / 핵 미사일 → 버섯구름 피니셔를 전담한다.
+     여기서는 목표 좌표만 넘기고 영웅 발밑 짧은 충격파만 내고 끝낸다(중복 대폭발·먼저 터지는 연출 방지). */
+  if (fx === 'orbital_strike' || fx === 'tactical_nuke') {
+    s.ultX = cx; s.ultZ = cz;
+    spawnRing({ pos: new THREE.Vector3(hx, gy0, hz), r0: 0.8, r1: 8.5 * R, color: main, life: 0.4, thin: true, y: gy0 + 0.07, coreColor: 0xffffff });
+    SFX.ultBurst(); hitstop(0.03);
+    return;
+  }
   const crackTex = TEX[vis.crack] || TEX.crackOrange;
   // 0.00s 개방 정점 — 초대형 순백+직업색 이중 충격파 링 + 메인 빛기둥 + 짧은 순백 플레어(0.16s)
   hitstop(0.065); shake(0.45);
@@ -29214,6 +29464,10 @@ function updateSkill(dt) {
       } });
     }
     if (finish(dur)) return;
+  } else if (typeof NEWCLASS_FX !== 'undefined' && NEWCLASS_FX[fx]) {
+    /* 2026-12-27 신직업 2종 전용 스킬 핸들러 (05h_newclasses.js) */
+    const _dur = NEWCLASS_FX[fx]({ s, t, h, def, st, fx, aimH, R, i, hx, hz, hy, fwd, P, gY });
+    if (_dur && finish(_dur)) return;
   } else {
     // fallback (모든 직업 스킬에 fx 지정됨)
     if (t >= 0.6) { h.state = 'idle'; h.skill = null; h.blend = 0; }
@@ -29481,6 +29735,21 @@ const DP_HERO_CFG = {
     skills: [{ n: 'km_cast_bolt', s: [0.85, 1.95] }, { n: 'km_staff_sweep_2h', s: [0.60, 2.20] }, { n: 'km_cast_circle_summon', s: [1.20, 3.90] }, { n: 'km_cast_beam_hold', s: [0.80, 3.00] }],
     death: 'km_death_forward', hit: 'hit_to_head_staff',
   },
+  /* ---------- 2026-12-27 신직업 2종 — Darkplates 기사 리깅 재사용 + 전용 메시 재질(빨강·황금 / 올리브·건메탈) + 3D 애드온 파츠 ---------- */
+  arcane_armor: {
+    model: 'knight', tint: null, walkSpeed: 1.45, runSpeed: 5.2,
+    idle: 'km_warrior_idle_b_sword', walk: 'km_walk_forward_sword', run: 'km_walk_forward_sword',
+    atk: [{ n: 'km_attack_slash_sword', s: [0.70, 1.95] }, { n: 'km_attack_combo', s: [0.85, 2.95] }, { n: 'km_spin_slash', s: [0.45, 1.75] }],
+    skills: [{ n: 'cast_a_spell', s: [2.40, 4.60] }, { n: 'km_battle_cry', s: [0.30, 2.20] }, { n: 'km_attack_overhead', s: [0.55, 2.15] }, { n: 'cast_a_spell', s: [2.40, 4.60] }, { n: 'km_rally_troops', s: [0.40, 3.60] }],
+    death: 'km_death_forward', hit: 'km_hit_front',
+  },
+  heavy_gunner: {
+    model: 'knight', tint: null, walkSpeed: 1.45, runSpeed: 5.2,
+    idle: 'km_warrior_idle_b_sword', walk: 'km_walk_forward_sword', run: 'km_walk_forward_sword',
+    atk: [{ n: 'km_attack_slash_sword', s: [0.70, 1.95] }, { n: 'km_attack_combo', s: [0.85, 2.95] }, { n: 'km_spin_slash', s: [0.45, 1.75] }],
+    skills: [{ n: 'km_attack_overhead', s: [0.55, 2.15] }, { n: 'km_attack_combo', s: [0.85, 2.95] }, { n: 'km_battle_cry', s: [0.30, 2.20] }, { n: 'cast_a_spell', s: [2.40, 4.60] }, { n: 'km_battle_cry', s: [0.30, 2.20] }],
+    death: 'km_death_forward', hit: 'km_hit_front',
+  },
 };
 
 function dpGetClip(actor, spec) {
@@ -29540,6 +29809,9 @@ function dpMakeHeroActor(classId) {
       }
     }
   });
+  if (classId === 'arcane_armor' || classId === 'heavy_gunner') {
+    try { dpNewClassLook(classId, model); } catch (e) { console.warn('[DP] class look failed', e); }
+  }
   const raw = {}; gltf.animations.forEach(c => { raw[c.name] = c; });
   // 걷기/달리기 클립의 pelvis 상하 바운스 완화 (Darkplates 단위 = m) — 성기사/버서커 6.5cm → 1.6cm
   // (원본 gltf.animations 는 몹이 공유하므로 건드리지 않고, 영웅 액터의 raw 맵만 새 클립으로 교체)
@@ -29547,8 +29819,136 @@ function dpMakeHeroActor(classId) {
     for (const k of ['walk', 'run']) { const cn = cfg[k]; if (cn && raw[cn]) raw[cn] = softenHipBounceClip(raw[cn], 0.016, 1); }
   }
   const actor = { cfg, wrap, model, mixer: new THREE.AnimationMixer(model), raw, clipCache: {}, cur: null, curKey: '' };
+  if (classId === 'arcane_armor' || classId === 'heavy_gunner') {
+    try { actor.addon = dpNewClassAddon(classId, model); } catch (e) { console.warn('[DP] addon failed', e); actor.addon = null; }
+  }
   G._dpHeroActors[key] = actor;
   return actor;
+}
+
+/* ==========================================================================
+   2026-12-27 신직업 2종 3D 외형 — Darkplates 기사 리깅을 재질 재염색 + 리깅 본에 애드온 파츠 부착
+   · 아케인 기갑병: 빨강(#a81c1c)·황금(#d8a62a) 메탈 + 가슴·손바닥·눈·추진기 청백 아크 코어(#66ecff) + 어깨 미사일 포드 + 등 제트팩
+   · 중화기 폭격병: 올리브(#3a463d)·건메탈(#282d32) 전술 중장갑 + 주황 고글 바이저 + 등 탄약 백팩
+   · 재질·지오메트리 캐시(1회 생성・공유) → 직업 전환 반복에도 메모리 누수 0 · 신규 셰이더 0 · PointLight 0
+   ========================================================================== */
+const DP_NEWCLASS_CACHE = {};
+function dpNcMat(key, make) { let m = DP_NEWCLASS_CACHE[key]; if (!m) m = DP_NEWCLASS_CACHE[key] = make(); return m; }
+function dpNcGeo(key, make) { let g = DP_NEWCLASS_CACHE[key]; if (!g) g = DP_NEWCLASS_CACHE[key] = make(); return g; }
+function dpNewClassLook(classId, model) {
+  const MAP = classId === 'arcane_armor' ? {
+    body: { color: 0xff3a2e, metalness: 0.42, roughness: 0.42, emissive: 0x8a1210, ei: 0.5 },
+    gauntlet: { color: 0xffc44a, metalness: 0.5, roughness: 0.36, emissive: 0x7a4a08, ei: 0.5 },
+    helmet: { color: 0xff3a2e, metalness: 0.44, roughness: 0.4, emissive: 0x8a1210, ei: 0.45 },
+    dark: { color: 0x3a2420, metalness: 0.2, roughness: 0.75, emissive: 0x0a0404, ei: 0.15 },
+  } : {
+    body: { color: 0x7a9876, metalness: 0.3, roughness: 0.58, emissive: 0x233426, ei: 0.55 },
+    gauntlet: { color: 0x4f5c68, metalness: 0.45, roughness: 0.5, emissive: 0x10161a, ei: 0.4 },
+    helmet: { color: 0x6c8c68, metalness: 0.34, roughness: 0.54, emissive: 0x1c2a1e, ei: 0.5 },
+    dark: { color: 0x2e3630, metalness: 0.2, roughness: 0.78, emissive: 0x060808, ei: 0.2 },
+  };
+  model.traverse(o => {
+    if (!(o.isMesh || o.isSkinnedMesh) || !o.material) return;
+    const nm = String(o.name || '') + '|' + String(o.material.name || '');
+    if (/Equipped|Longsword/i.test(nm)) return;   // 무기는 장착 아이템(exv) 이 담당
+    const k = /Skirt|Undersuit/i.test(nm) ? 'dark' : (/Gauntlet/i.test(nm) ? 'gauntlet' : (/Helmet/i.test(nm) ? 'helmet' : 'body'));
+    const c = MAP[k], m = o.material;
+    if (m.color) m.color.setHex(c.color);
+    // Darkplates 금속・率 기 텍스처는 스칼라 텍스처라 철저 값을 끌어내려 어둡게 만든다 — 신직업은 팩터를 직접 제어해 색이 살아나게
+    if ('metalnessMap' in m) m.metalnessMap = null;
+    if ('roughnessMap' in m) m.roughnessMap = null;
+    if ('metalness' in m) m.metalness = c.metalness;
+    if ('roughness' in m) m.roughness = c.roughness;
+    if (m.emissive) { m.emissive.setHex(c.emissive || 0x000000); m.emissiveIntensity = c.ei || 0; }
+    m.needsUpdate = true;
+  });
+}
+function dpNewClassAddon(classId, model) {
+  const B = {}; model.traverse(o => { if (o.isBone) B[o.name] = o; });
+  const add = (bone, obj, pos, rot) => { if (!bone) return null; bone.add(obj); obj.position.set(pos[0], pos[1], pos[2]); if (rot) obj.rotation.set(rot[0], rot[1], rot[2]); obj.traverse(x => { x.frustumCulled = false; }); return obj; };
+  const pulses = [];
+  const glowSprite = (col, scale, op) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX.glow, color: col, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: op === undefined ? 0.85 : op, toneMapped: false })); s.scale.set(scale, scale, 1); pulses.push({ sp: s, base: op === undefined ? 0.85 : op, ph: pulses.length * 1.9 }); return s; };
+  if (classId === 'arcane_armor') {
+    const redM = dpNcMat('aaRed', () => new THREE.MeshStandardMaterial({ color: 0xd62a22, metalness: 0.45, roughness: 0.42, emissive: 0x6a0e0c, emissiveIntensity: 0.45 }));
+    const goldM = dpNcMat('aaGold', () => new THREE.MeshStandardMaterial({ color: 0xd9a52a, metalness: 0.55, roughness: 0.36, emissive: 0x3a2404, emissiveIntensity: 0.22 }));
+    const coreM = dpNcMat('aaCore', () => new THREE.MeshStandardMaterial({ color: 0xdffaff, emissive: 0x66ecff, emissiveIntensity: 2.8, roughness: 0.15, metalness: 0.2 }));
+    const darkM = dpNcMat('aaDark', () => new THREE.MeshStandardMaterial({ color: 0x1a1414, metalness: 0.6, roughness: 0.5 }));
+    const discGeo = dpNcGeo('aaDisc', () => new THREE.CircleGeometry(0.052, 20));
+    const ringGeo = dpNcGeo('aaRing', () => new THREE.TorusGeometry(0.066, 0.015, 6, 20));
+    const sphGeo = dpNcGeo('aaSph', () => new THREE.SphereGeometry(0.35, 14, 10));
+    const cylGeo = dpNcGeo('aaCyl', () => new THREE.CylinderGeometry(0.055, 0.075, 0.22, 10));
+    const boxGeo = dpNcGeo('aaBox', () => new THREE.BoxGeometry(1, 1, 1));
+    // ① 가슴 아크 원자로 (spine_03 로컬: +X=정면, +Y=위, ±Z=좌우)
+    const core = new THREE.Group();
+    const cHousing = new THREE.Mesh(cylGeo, goldM); cHousing.rotation.z = -Math.PI / 2; cHousing.scale.set(1.25, 0.62, 1.25); core.add(cHousing);
+    const cRing = new THREE.Mesh(ringGeo, goldM); cRing.rotation.y = Math.PI / 2; cRing.position.x = 0.05; core.add(cRing);
+    const cDisc = new THREE.Mesh(discGeo, coreM); cDisc.rotation.y = Math.PI / 2; cDisc.position.x = 0.056; core.add(cDisc);
+    const cGlow = glowSprite(0x66ecff, 0.215, 0.5); cGlow.position.x = 0.075; core.add(cGlow);
+    add(B.spine_03, core, [0.17, 0.055, 0]);
+    // ② 눈 발광 (head 로컬 +X=정면, ±Z=좌우)
+    for (const sz of [-0.048, 0.048]) {
+      const eye = new THREE.Mesh(dpNcGeo('aaEye', () => new THREE.SphereGeometry(0.018, 8, 6)), coreM); add(B.head, eye, [0.108, 0.082, sz]);
+      const eg = glowSprite(0x9ff4ff, 0.12, 0.8); add(B.head, eg, [0.125, 0.082, sz]);
+    }
+    // ③ 등 제트팩 (빨강·황금 바디 + 청백 분사구 2개)
+    const jet = new THREE.Group();
+    const jBody = new THREE.Mesh(boxGeo, redM); jBody.scale.set(0.16, 0.34, 0.28); jet.add(jBody);
+    const jTrim = new THREE.Mesh(boxGeo, goldM); jTrim.scale.set(0.18, 0.05, 0.30); jTrim.position.y = 0.17; jet.add(jTrim);
+    for (const sz of [-0.145, 0.145]) {
+      const noz = new THREE.Mesh(cylGeo, goldM); noz.scale.set(0.9, 0.8, 0.9); noz.rotation.x = Math.PI; noz.position.set(-0.02, -0.2, sz); jet.add(noz);
+      const nz = glowSprite(0x66ecff, 0.5, 0.75); nz.position.set(-0.02, -0.34, sz); jet.add(nz);
+    }
+    add(B.spine_03, jet, [-0.165, 0.1, 0]);
+    // ④ 양어깨 미사일 포드 (빨강·황금 박스 + 주황 탄두 4개씩)
+    for (const side of [-1, 1]) {
+      const pod = new THREE.Group();
+      const pBody = new THREE.Mesh(boxGeo, redM); pBody.scale.set(0.22, 0.15, 0.13); pod.add(pBody);
+      const pCap = new THREE.Mesh(boxGeo, goldM); pCap.scale.set(0.05, 0.165, 0.145); pCap.position.x = 0.11; pod.add(pCap);
+      for (const dy of [-0.04, 0.04]) for (const dz of [-0.035, 0.035]) {
+        const tip = new THREE.Mesh(dpNcGeo('aaTip', () => new THREE.ConeGeometry(0.022, 0.075, 8)), dpNcMat('aaTipM', () => new THREE.MeshStandardMaterial({ color: 0xffb050, emissive: 0xff7a20, emissiveIntensity: 0.95, metalness: 0.4, roughness: 0.3 })));
+        tip.rotation.z = -Math.PI / 2; tip.position.set(0.145, dy, dz); pod.add(tip);
+      }
+      pod.scale.setScalar(0.88);
+      add(B.spine_03, pod, [0.0, 0.185, side * 0.235], [0, side * 0.25, 0]);
+    }
+    // ⑤ 양손바닥 리펄서 발광 (hand 로컬 +X≈정면)
+    for (const bn of ['hand_r', 'hand_l']) {
+      const pg = glowSprite(0x66ecff, 0.2, 0.55); add(B[bn], pg, [0.06, 0.07, 0]);
+      const pr = new THREE.Mesh(dpNcGeo('aaPalmRing', () => new THREE.TorusGeometry(0.036, 0.01, 5, 14)), coreM); add(B[bn], pr, [0.055, 0.075, 0], [0, Math.PI / 2, 0]);
+    }
+  } else {
+    const oliveM = dpNcMat('hgOlive', () => new THREE.MeshStandardMaterial({ color: 0x627a56, metalness: 0.32, roughness: 0.6, emissive: 0x18220f, emissiveIntensity: 0.35 }));
+    const gunM = dpNcMat('hgGun', () => new THREE.MeshStandardMaterial({ color: 0x48525c, metalness: 0.5, roughness: 0.46, emissive: 0x0c1014, emissiveIntensity: 0.25 }));
+    const orangeM = dpNcMat('hgOrange', () => new THREE.MeshStandardMaterial({ color: 0xff8c24, emissive: 0xff5a0a, emissiveIntensity: 1.15, roughness: 0.28, metalness: 0.15 }));
+    const brassM = dpNcMat('hgBrass', () => new THREE.MeshStandardMaterial({ color: 0xc89a3a, metalness: 0.9, roughness: 0.32, emissive: 0x2a1c04, emissiveIntensity: 0.4 }));
+    const boxGeo = dpNcGeo('hgBox', () => new THREE.BoxGeometry(1, 1, 1));
+    const cylGeo = dpNcGeo('hgCyl', () => new THREE.CylinderGeometry(0.02, 0.02, 0.1, 6));
+    // ① 주황 고글 바이저 (head 로컬 +X=정면)
+    const visor = new THREE.Mesh(boxGeo, orangeM); visor.scale.set(0.035, 0.036, 0.14); add(B.head, visor, [0.108, 0.082, 0]);
+    const vGlow = glowSprite(0xff8a20, 0.17, 0.55); add(B.head, vGlow, [0.135, 0.082, 0]);
+    // ② 등 탄약 백팩 (올리브 박스 + 건메탈 프레임 + 황동 탄띠)
+    const bp = new THREE.Group();
+    const bpBody = new THREE.Mesh(boxGeo, oliveM); bpBody.scale.set(0.19, 0.44, 0.36); bp.add(bpBody);
+    const bpFrame = new THREE.Mesh(boxGeo, gunM); bpFrame.scale.set(0.21, 0.07, 0.38); bpFrame.position.y = 0.2; bp.add(bpFrame);
+    const bpFrame2 = new THREE.Mesh(boxGeo, gunM); bpFrame2.scale.set(0.21, 0.07, 0.38); bpFrame2.position.y = -0.2; bp.add(bpFrame2);
+    const mgTop = new THREE.Mesh(boxGeo, gunM); mgTop.scale.set(0.14, 0.1, 0.46); mgTop.position.set(0, 0.27, 0); bp.add(mgTop);
+    for (let i = 0; i < 6; i++) {
+      const bl = new THREE.Mesh(cylGeo, brassM); bl.rotation.x = Math.PI / 2; bl.position.set(0.03, -0.13 + (i % 3) * 0.07, -0.2 + Math.floor(i / 3) * 0.07); bp.add(bl);
+    }
+    const hose = new THREE.Mesh(cylGeo, gunM); hose.rotation.x = Math.PI / 2; hose.scale.set(1.1, 2.4, 1.1); hose.position.set(0.02, 0.13, 0.24); bp.add(hose);
+    add(B.spine_03, bp, [-0.17, 0.11, 0]);
+    // ③ 어깨 방탄 패드 (올리브 + 주황 식별 줄무늬)
+    for (const side of [-1, 1]) {
+      const pad = new THREE.Group();
+      const pd = new THREE.Mesh(boxGeo, oliveM); pd.scale.set(0.25, 0.12, 0.19); pad.add(pd);
+      const st = new THREE.Mesh(boxGeo, orangeM); st.scale.set(0.02, 0.03, 0.1); st.position.set(0.13, 0.0, 0); pad.add(st);
+      add(B.spine_03, pad, [0.0, 0.2, side * 0.27], [0, side * 0.2, 0]);
+    }
+  }
+  return { pulses, update(dt, h) {
+    const tt = G.time || 0;
+    for (const p of pulses) { if (p.sp && p.sp.parent) p.sp.material.opacity = p.base * (0.76 + 0.24 * Math.sin(tt * 4.2 + p.ph)); }
+  } };
 }
 
 /* 직업 전환 시 호출 — DP 액터가 있으면 내장 검사 모델/절차 무기/망토를 숨기고 DP 모델 표시, 없으면 원복 */
@@ -29635,6 +30035,7 @@ function legacyRidePose(h) {
 /* 매 프레임(영웅 상태 → DP 애니메이션) */
 function dpHeroUpdate(dt) {
   const h = G.hero, a = h && h.dpActor; if (!a) return;
+  if (a.addon && a.addon.update) a.addon.update(dt, h);
   const cfg = a.cfg;
   // 2026-12-25 탈것 탑승 중 — 걷기/달리기 클립 대신 안장에 앉은 기마 자세(다리 벌림·무꿴 굽힘·상체 숙임)
   if (h.mounted && (h.state === 'idle' || h.state === 'move')) {
@@ -30661,7 +31062,7 @@ function updateMobProxy(reg, hero, gfx) {
        3단계  Lv.20+ / 고강화·전설↑ → 삼중 룬 링 + 빛기둥 기운 + 가벼운 상승 불티 (절전 모드에서는 불티·기둥 간소화)
    · 설정 토글 S.settings.heroAura (기본 ON) · 신규 셰이더 0개 · PointLight 0개 (기존 룬 캔버스 텍스처·글로우 스프라이트·Points 재사용)
    ========================================================================== */
-const HERO_AURA_DEFAULTS = { paladin: 0xffc84a, berserker: 0xff3a2a, archmage: 0x8a8cff, assassin: 0xa35bff, ranger: 0x44e07a, necromancer: 0x39e0c8 };
+const HERO_AURA_DEFAULTS = { paladin: 0xffc84a, berserker: 0xff3a2a, archmage: 0x8a8cff, assassin: 0xa35bff, ranger: 0x44e07a, necromancer: 0x39e0c8, arcane_armor: 0x66ecff, heavy_gunner: 0xffa040 };
 let _auraRoot = null, _auraBuilt = null, _auraSig = '', _auraInfo = null, _auraDpr = 1;
 
 function heroAuraStageInfo() {
@@ -30957,6 +31358,8 @@ function exvMakeWeapon(st) {
     case 'scythe': g = makeScythe(c); break;
     case 'dagger': g = makeDagger(c); break;
     case 'bow': g = makeBow(c); break;
+    case 'repulsor': g = makeRepulsorGauntlet(c); break;
+    case 'gatling': g = makeGatling(c); break;
     default: g = null;
   }
   if (!g) return null;
@@ -30977,7 +31380,7 @@ function exvDispose(o) {
 /* ---------- 정리 ---------- */
 function exvCleanup() {
   for (const a of EXV.attached) { if (a.obj && a.obj.parent) a.obj.parent.remove(a.obj); exvDispose(a.obj); }
-  EXV.attached = []; EXV.floaters = []; EXV.glows = []; EXV.mats = [];
+  EXV.attached = []; EXV.floaters = []; EXV.glows = []; EXV.mats = []; EXV.spinPart = null;
   for (const n of EXV.hidden) { try { n.visible = true; } catch (e) {} }
   EXV.hidden = [];
 }
@@ -31068,12 +31471,13 @@ function refreshHeroEquipVisual(force) {
         // 기본 무기 숨김
         for (const b of baked) { b.visible = false; EXV.hidden.push(b); }
         // 아이템 타입별 길이 보정(지팡이=0.80 · 마법봉=0.95 · 낫=0.86 · 검/도끼/대검=0.80)
-        const fitW = (wIt.type === 'wand') ? { y: -0.14, scale: 0.62 } : (wIt.type === 'scythe' ? { y: -1.02, scale: 0.86 } : (wIt.type === 'staff' ? { y: -0.96, scale: 0.80 } : (wIt.type === 'greatsword' ? { y: -0.30, scale: 0.94 } : (wIt.type === 'axe' ? { y: -0.30, scale: 0.92 } : { y: bFit.y, scale: bFit.scale }))));
+        const fitW = (wIt.type === 'wand') ? { y: -0.14, scale: 0.62 } : (wIt.type === 'scythe' ? { y: -1.02, scale: 0.86 } : (wIt.type === 'staff' ? { y: -0.96, scale: 0.80 } : (wIt.type === 'greatsword' ? { y: -0.30, scale: 0.94 } : (wIt.type === 'axe' ? { y: -0.30, scale: 0.92 } : (wIt.type === 'repulsor' ? { y: -0.12, scale: 0.80 } : (wIt.type === 'gatling' ? { y: -0.08, scale: 0.78 } : { y: bFit.y, scale: bFit.scale }))))));
         exvAttach(boneW, mesh, [bFit.x || 0, fitW.y, bFit.z || 0], bFit.rot, fitW.scale);
         // 등급 광휘(무기 끝에 작은 아이템 색 글로우)
         const gl = exvGlowSprite(wSt.hex, 0.16 + wSt.grade * 0.022, 0.34 + wSt.grade * 0.035);
-        gl.position.set(0, wIt.type === 'wand' ? 0.96 : (wIt.type === 'sword' ? 1.36 : (wIt.type === 'greatsword' ? 1.54 : (wIt.type === 'axe' ? 1.8 : (wIt.type === 'scythe' ? 1.98 : 2.05)))), 0);
+        gl.position.set(0, wIt.type === 'wand' ? 0.96 : (wIt.type === 'sword' ? 1.36 : (wIt.type === 'greatsword' ? 1.54 : (wIt.type === 'axe' ? 1.8 : (wIt.type === 'scythe' ? 1.98 : (wIt.type === 'repulsor' ? 0.66 : (wIt.type === 'gatling' ? 1.08 : 2.05)))))), 0);
         mesh.add(gl);
+        if (mesh.userData && mesh.userData.spin) EXV.spinPart = mesh.userData.spin;
         info.weapon = wIt.type; info.bakedHidden = baked.length; info.colors.weapon = '#' + wSt.col.getHexString();
       }
     }
@@ -31197,6 +31601,8 @@ function refreshHeroEquipVisual(force) {
 function heroEquipVisUpdate(dt) {
   if (!EXV.attached.length && !EXV.mats.length) return;
   const t = (G.time || 0);
+  // 중화기 폭격병 개틀링 총신 회전 — 개틀링 난사 중엔 초고속, 평상시엔 천천히
+  if (EXV.spinPart) EXV.spinPart.rotation.z += (dt || 0.016) * (t < (G.gatSpinUntil || 0) ? 34 : 1.5);
   for (const f of EXV.floaters) {
     const o = f.obj; if (!o || !o.parent) continue;
     o.position.y = f.baseY + Math.sin(t * 2.2 + f.ph) * f.bob * f.unit;
@@ -31225,6 +31631,8 @@ const EXV_PORTRAIT = {
   assassin: './thumbs/class_assassin.webp',
   ranger: './thumbs/class_ranger.webp',
   necromancer: './thumbs/class_necromancer.webp',
+  arcane_armor: './thumbs/class_arcane_armor.webp',
+  heavy_gunner: './thumbs/class_heavy_gunner.webp',
 };
 function classPortraitUrl(classId) {
   const id = classId || S.classId || 'paladin';
@@ -31248,6 +31656,813 @@ function equipVisInfo() {
   out.actor = h && h.dpActor ? h.dpActor.cfg.model : 'legacy';
   return out;
 }
+
+/* ==========================================================================
+   05h_newclasses.js — 2026-12-27 신직업 2종 스킬 연출 · 피니셔 (아케인 기갑병 · 중화기 폭격병)
+   · 아케인 기갑병(arcane_armor): 리펄서 캐논 · 호밍 미사일 포드 · 히어로 랜딩 · 코어 유니빔 · 궁극기 궤도 위성 폭격
+   · 중화기 폭격병(heavy_gunner): 바주카 포격 · 개틀링 난사 · 터렛 & 지뢰밭 · 융단 폭격 · 궁극기 전술 핵 미사일
+   · 공유 지오메트리 캐시(NC_GEO) 1회 생성 · 새 셰이더 0 · PointLight 0 · 시전 종료 시 머티리얼 dispose
+   ========================================================================== */
+const NC_GEO = {};
+function ncGeo(k, make) { let g = NC_GEO[k]; if (!g) g = NC_GEO[k] = make(); return g; }
+
+/* 에너지 빔 (원통 가산 발광 + 순백 코어) — from → to 사이에 붙인다 */
+function ncBeam(from, to, color, opt) {
+  opt = opt || {};
+  const col = color === undefined ? 0x66ecff : color;
+  const dir = new THREE.Vector3().subVectors(to, from); const len = dir.length() || 0.01; dir.normalize();
+  const geo = ncGeo('beamCyl', () => { const g = new THREE.CylinderGeometry(1, 1, 1, 10, 1, true); g.translate(0, 0.5, 0); return g; });
+  const mat = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: opt.opacity !== undefined ? opt.opacity : 0.9, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false });
+  const coreMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false });
+  const mesh = new THREE.Mesh(geo, mat), core = new THREE.Mesh(geo, coreMat);
+  mesh.position.copy(from); core.position.copy(from);
+  mesh.quaternion.setFromUnitVectors(Y_AXIS, dir); core.quaternion.copy(mesh.quaternion);
+  scene.add(mesh); scene.add(core);
+  const w = opt.width || 0.32, coreW = opt.coreWidth !== undefined ? opt.coreWidth : w * 0.42;
+  const life = opt.life || 0.3, growT = opt.growT !== undefined ? opt.growT : 0.05;
+  const baseOp = opt.opacity !== undefined ? opt.opacity : 0.9;
+  const wEnd = opt.endWidth !== undefined ? opt.endWidth : w;
+  addVfx({ t: 0, life, update(dt) {
+    this.t += dt; const p = this.t / life;
+    if (p >= 1) { scene.remove(mesh); scene.remove(core); mat.dispose(); coreMat.dispose(); return false; }
+    const g = growT > 0 ? easeOut(Math.min(1, this.t / growT)) : 1;
+    const k = lerp(1, wEnd / Math.max(0.001, w), clamp(this.t / life, 0, 1));
+    mesh.scale.set(w * g * k, len, w * g * k);
+    core.scale.set(coreW * g * k, len, coreW * g * k);
+    const tail = opt.hold ? clamp((life - this.t) / (opt.fadeTail || 0.14), 0, 1) : Math.pow(1 - p, opt.fadePow || 1.0);
+    const inK = Math.min(1, this.t * 40);
+    const flick = opt.flicker ? (0.82 + 0.18 * Math.sin(G.time * 78 + this.t * 60)) : 1;
+    mat.opacity = baseOp * tail * inK * flick;
+    coreMat.opacity = 0.95 * tail * inK * flick;
+    return true;
+  } });
+  return mesh;
+}
+
+/* 오렌지/청백 폭발 파편 한 줌 */
+function ncSparks(x, y, z, cols, n, sp0, sp1, size0, size1, life0, life1, grav) {
+  for (let i = 0; i < n; i++) {
+    const a = rand(0, TAU), el = rand(-0.2, 1.0), sp = rand(sp0, sp1);
+    spawnSprite({ pos: new THREE.Vector3(x + rand(-0.3, 0.3), y + rand(0.2, 1.2), z + rand(-0.3, 0.3)), vel: new THREE.Vector3(Math.cos(a) * Math.cos(el) * sp, Math.sin(el) * sp + 1.8, Math.sin(a) * Math.cos(el) * sp), color: pick(cols), scale: rand(size0, size1), endScale: 0.02, life: rand(life0, life1), gravity: grav === undefined ? 8 : grav, drag: 2.2, fog: false });
+  }
+}
+
+/* ---------- 아케인 기갑병 1: 리펄서 캐논 (양손 청백 빔 직선 관통 + 착탄 폭발 + 넉백) ---------- */
+function ncRepulsorCannon(c) {
+  const { s, t, h, def, st, aimH, R, hx, hz, fwd, P, gY } = c;
+  const dur = 0.66;
+  if (!s.f1 && t >= 0.05) {
+    s.f1 = true; SFX.repulsor(); shake(0.24);
+    const fx = Math.sin(aimH), fz = Math.cos(aimH);
+    const endX = hx + fx * 13 * R, endZ = hz + fz * 13 * R;
+    const endY = gY(endX, endZ) + 1.25;
+    // 양손에서 쏘는 두 줄기: 오른손 0.05s → 왼손 0.14s, 첫 줄기가 정통 타격
+    scheduleVfx(0.0, () => {
+      const o = P(0.62, -0.34, 1.42);
+      const e = new THREE.Vector3(endX, endY, endZ);
+      ncBeam(o, e, 0x66ecff, { width: 0.42, endWidth: 0.26, life: 0.3, growT: 0.04, fadePow: 1.3 });
+      if (TEX.vfx && TEX.vfx.lightning) spawnVfxRibbon(o, e, 'lightning', { width: 1.25, life: 0.24, color: 0xbff4ff, opacity: 0.85 });
+      spawnSprite({ pos: o.clone(), color: 0xffffff, scale: 0.9, endScale: 2.4, life: 0.16, fadePow: 2.2, opacity: 0.95, fog: false });
+      spawnSprite({ pos: o.clone(), color: 0x66ecff, scale: 1.3, endScale: 3.0, life: 0.22, fadePow: 1.8, opacity: 0.6, fog: false });
+      for (let k = 0; k < 10; k++) { const d = rand(0.6, 12.5) * R; spawnSprite({ pos: new THREE.Vector3(o.x + fx * d + rand(-0.4, 0.4), o.y + rand(-0.4, 0.4), o.z + fz * d + rand(-0.4, 0.4)), color: pick([0x66ecff, 0xffffff, 0x9ff4ff]), scale: rand(0.2, 0.45), endScale: 0.02, life: rand(0.12, 0.26), drag: 2, fog: false }); }
+      const r1 = skillLineHit(hx, hz, aimH, 13 * R, 1.15, def, st, { mult: 1.1, kbPow: 7.5, kbTime: 0.26, type: 'skill' });
+      if (r1.hits) { hitstop(0.03); SFX.hit(true); }
+    });
+    scheduleVfx(0.11, () => {
+      const o = P(0.62, 0.34, 1.42);
+      const e = new THREE.Vector3(endX, endY, endZ);
+      ncBeam(o, e, 0x9ff4ff, { width: 0.36, endWidth: 0.22, life: 0.28, growT: 0.04, fadePow: 1.3 });
+      if (TEX.vfx && TEX.vfx.lightning) spawnVfxRibbon(o, e, 'lightning', { width: 1.05, life: 0.22, color: 0xffffff, opacity: 0.8 });
+      spawnSprite({ pos: o.clone(), color: 0xffffff, scale: 0.8, endScale: 2.1, life: 0.15, fadePow: 2.2, opacity: 0.95, fog: false });
+      const r2 = skillLineHit(hx, hz, aimH, 13 * R, 1.05, def, st, { mult: 1.1, kbPow: 3.5, kbTime: 0.14, type: 'skill' });
+      if (r2.hits) SFX.hit(false);
+      // 착탄 지점: 첫 적(또는 최대 사거리 끝)에 청백 폭발 스파크 + 균열
+      const tg = skillFindTarget(13 * R, s.tgtEnemy);
+      let ix = endX, iz = endZ;
+      if (tg && Math.hypot(tg.pos.x - hx, tg.pos.z - hz) <= 13 * R) { ix = tg.pos.x; iz = tg.pos.z; }
+      const gy2 = gY(ix, iz); const ip = new THREE.Vector3(ix, gy2, iz);
+      spawnExplosion(ip, 2.7 * R, { pal: [0x0a3a7a, 0x2ab8ff, 0x9ff4ff, 0xffffff], core: 0xffffff, decalColor: 0x8fe8ff, crack: TEX.crackCyan, sfx: 'none', noHitstop: true, noShake: true, countScale: 0.32, coreMul: 0.36, crackLife: 1.1 });
+      spawnRing({ pos: ip, r0: 0.4, r1: 2.6 * R, color: 0x66ecff, life: 0.28, thin: true, y: gy2 + 0.07, coreColor: 0xffffff });
+      vfxBillboard(new THREE.Vector3(ix, gy2 + 1.2, iz), 'lightning', { size: 4.4 * R, life: 0.26, rot: rand(0, TAU), color: 0x9ff4ff, opacity: 0.85, grow: 1.2 });
+      ncSparks(ix, gy2 + 0.4, iz, [0x66ecff, 0x9ff4ff, 0xffffff, 0xd8e8ff], 12, 5, 12, 0.16, 0.36, 0.18, 0.42, 7);
+      shake(0.22);
+    });
+  }
+  return dur;
+}
+
+/* ---------- 아케인 기갑병 2: 호밍 미사일 포드 (어깨에서 유도 미사일 8발 연속 폭격) ---------- */
+function ncHomingMissilePod(c) {
+  const { s, t, h, def, st, R, hx, hz, P } = c;
+  const dur = 0.8;
+  if (!s.f1 && t >= 0.05) {
+    s.f1 = true; SFX.missilePod(); shake(0.16);
+    popup(new THREE.Vector3(hx, h.y + 2.4, hz + 0.4), '호밍 미사일 포드! 8발', 'skill');
+    const hitFx = (pos, tgt) => {
+      const px = pos.x, pz = pos.z, gy2 = c.gY(px, pz);
+      const ip = new THREE.Vector3(px, gy2, pz);
+      spawnExplosion(ip, 2.4 * R, { pal: [0x7a2408, 0xff7a20, 0xffc050, 0xfff0c0], core: 0xfff6d8, decalColor: 0xffb070, crack: TEX.crackOrange, sfx: 'none', noHitstop: true, noShake: true, countScale: 0.24, coreMul: 0.28, crackLife: 0.85 });
+      spawnRing({ pos: ip, r0: 0.3, r1: 2.2 * R, color: 0xff8a2a, life: 0.24, thin: true, y: gy2 + 0.07, core: false });
+      vfxBillboard(new THREE.Vector3(px, gy2 + 1.0, pz), 'fire', { size: 3.8 * R, life: 0.26, rot: rand(0, TAU), color: 0xff9a3a, opacity: 0.9, grow: 1.2 });
+      ncSparks(px, gy2 + 0.3, pz, [0xff8a2a, 0xffc050, 0xffe6a0, 0x5c4c3c], 10, 4, 10, 0.15, 0.34, 0.2, 0.46, 8);
+      const r = skillAreaHit(px, pz, 3.0 * R, def, st, { mult: 1, kbPow: 2.6, kbTime: 0.12, type: 'fire' });
+      if (r.hits) { shake(0.16); hitstop(0.012); SFX.hit(false); } else SFX.meteorBoom();
+    };
+    for (let i = 0; i < 8; i++) {
+      scheduleVfx(0.02 + i * 0.075, () => {
+        // 유도 대상: 가까운 순 8마리 순환(무리 전체에 고루 분산)
+        const cand = G.enemies.filter(e => !e.dead && !(e.isLair && !e.active) && enemyInActiveRegion(e) && Math.hypot(e.pos.x - hx, e.pos.z - hz) <= 15 * R);
+        cand.sort((a, b) => Math.hypot(a.pos.x - hx, a.pos.z - hz) - Math.hypot(b.pos.x - hx, b.pos.z - hz));
+        const tg = cand.length ? cand[i % Math.min(cand.length, 8)] : null;
+        const side = i % 2 ? 0.5 : -0.5;
+        const o = P(0.2, side, 2.02);
+        // 발사구 화염 + 연기
+        spawnSprite({ pos: o.clone(), color: 0xffe0a0, scale: 0.6, endScale: 1.8, life: 0.14, fadePow: 2.2, opacity: 0.95, fog: false });
+        for (let q = 0; q < 3; q++) spawnSprite({ pos: o.clone(), vel: new THREE.Vector3(rand(-1.2, 1.2), rand(0.4, 1.6), rand(-1.2, 1.2)), color: pick([0xffb040, 0x9a9a9a, 0xffffff]), scale: rand(0.2, 0.42), endScale: 0.8, life: rand(0.2, 0.4), normal: Math.random() < 0.4, opacity: 0.7, drag: 1.6, fog: false });
+        if (!tg) return;
+        ncLaunchMissile(o, tg, def, st, { color: 0xff9a3a, onHit: hitFx });
+      });
+    }
+  }
+  return dur;
+}
+function ncLaunchMissile(from, enemy, def, st, opt) {
+  opt = opt || {};
+  const col = opt.color || 0xff9a3a;
+  const bodyMat = new THREE.MeshStandardMaterial({ color: 0x8a8f96, metalness: 0.8, roughness: 0.35 });
+  const noseMat = new THREE.MeshStandardMaterial({ color: 0xd8a62a, metalness: 0.7, roughness: 0.3, emissive: 0x3a1c04, emissiveIntensity: 0.6 });
+  const bodyGeo = ncGeo('msBody', () => new THREE.CylinderGeometry(0.045, 0.045, 0.34, 8));
+  const noseGeo = ncGeo('msNose', () => new THREE.ConeGeometry(0.052, 0.16, 8));
+  const finGeo = ncGeo('msFin', () => new THREE.BoxGeometry(0.014, 0.08, 0.12));
+  const grp = new THREE.Group();
+  grp.add(new THREE.Mesh(bodyGeo, bodyMat));
+  const n = new THREE.Mesh(noseGeo, noseMat); n.position.y = 0.25; grp.add(n);
+  for (let i = 0; i < 3; i++) { const f = new THREE.Mesh(finGeo, bodyMat); const a = i / 3 * TAU; f.position.set(Math.cos(a) * 0.055, -0.15, Math.sin(a) * 0.055); f.rotation.y = -a; grp.add(f); }
+  const gm = new THREE.SpriteMaterial({ map: TEX.glow, color: col, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.9, toneMapped: false, fog: false });
+  const gs = new THREE.Sprite(gm); gs.scale.set(0.44, 0.44, 1); gs.position.y = -0.2; grp.add(gs);
+  grp.position.copy(from); scene.add(grp);
+  const pos = from.clone();
+  const dir = new THREE.Vector3(enemy.pos.x, enemy.pos.y + (enemy.bodyH || 1.4) * 0.55, enemy.pos.z).sub(from).normalize();
+  const speed = opt.speed || 19;
+  let tgt = enemy, life = 0, emT = 0, dead = false, trailT = 0;
+  addVfx({ t: 0, life: 2.8, update(dt) {
+    if (dead) return false;
+    if (!tgt || tgt.dead || !enemyInActiveRegion(tgt)) {
+      let best = null, bd = 16;
+      for (const e of G.enemies) { if (e.dead || (e.isLair && !e.active) || !enemyInActiveRegion(e)) continue; const d = Math.hypot(e.pos.x - pos.x, e.pos.z - pos.z); if (d < bd) { bd = d; best = e; } }
+      tgt = best;
+    }
+    let tx, ty, tz;
+    if (tgt) { tx = tgt.pos.x; ty = tgt.pos.y + (tgt.bodyH || 1.4) * 0.55; tz = tgt.pos.z; }
+    else { const hh = G.hero ? G.hero.heading : 0; tx = pos.x + Math.sin(hh) * 8; ty = pos.y - 1; tz = pos.z + Math.cos(hh) * 8; }
+    const want = new THREE.Vector3(tx - pos.x, ty - pos.y, tz - pos.z); const wd = want.length();
+    if (wd < 0.95 || life > 2.4) {
+      dead = true;
+      scene.remove(grp); bodyMat.dispose(); noseMat.dispose(); gm.dispose();
+      if (opt.onHit) opt.onHit(pos.clone(), tgt);
+      return false;
+    }
+    want.normalize();
+    dir.lerp(want, Math.min(1, dt * 7.5)).normalize();
+    pos.addScaledVector(dir, speed * dt);
+    grp.position.copy(pos);
+    grp.quaternion.setFromUnitVectors(Y_AXIS, dir);
+    life += dt; emT -= dt; trailT -= dt;
+    if (emT <= 0) { emT = 0.035; spawnSprite({ pos: pos.clone(), color: pick([col, 0xffd070, 0xffffff]), scale: rand(0.28, 0.5), endScale: 0.06, life: rand(0.16, 0.3), drag: 1.6, fog: false }); }
+    if (trailT <= 0) { trailT = 0.07; spawnSprite({ pos: pos.clone(), vel: new THREE.Vector3(rand(-0.4, 0.4), rand(0.2, 0.8), rand(-0.4, 0.4)), color: 0x9a9a9a, scale: rand(0.24, 0.4), endScale: 1.1, life: rand(0.35, 0.6), normal: true, opacity: 0.45, drag: 1.2 }); }
+    return true;
+  } });
+}
+
+/* ---------- 아케인 기갑병 3: 히어로 랜딩 (도약 → 쾅! 지진 충격파 + 5m 기절 + 금속 파편 + 보호막) ---------- */
+function ncHeroLanding(c) {
+  const { s, t, h, def, st, aimH, R, hx, hz, fwd, gY } = c;
+  const dur = 1.02;
+  if (!s.f1 && t >= 0.04) {
+    s.f1 = true; SFX.heroLanding(); shake(0.18);
+    // 목표 지점: 사거리 내 최우선 적(없으면 전방 5.8m), 최대 8.5m
+    const tg = skillFindTarget(12 * R, s.tgtEnemy);
+    let dx = hx + fwd.x * 5.8 * R, dz = hz + fwd.z * 5.8 * R;
+    if (tg) {
+      const d = Math.hypot(tg.pos.x - hx, tg.pos.z - hz);
+      const k = Math.min(1, (8.5 * R) / Math.max(0.01, d));
+      dx = hx + (tg.pos.x - hx) * k; dz = hz + (tg.pos.z - hz) * k;
+    }
+    const cp = new THREE.Vector3(dx, 0, dz); clampWorldPos(cp); dx = cp.x; dz = cp.z;
+    s.land = { sx: hx, sz: hz, tx: dx, tz: dz, done: false };
+    h.invuln = Math.max(h.invuln || 0, 0.6);
+    // 이륙 추진 화염
+    const gy0 = gY(hx, hz);
+    spawnRing({ pos: new THREE.Vector3(hx, gy0 + 0.07, hz), r0: 0.4, r1: 3.2 * R, color: 0x66ecff, life: 0.34, thin: true, coreColor: 0xffffff });
+    for (let q = 0; q < 14; q++) { const a = rand(0, TAU), rr = rand(0.2, 0.8); spawnSprite({ pos: new THREE.Vector3(hx + Math.cos(a) * rr, gy0 + rand(0.1, 0.5), hz + Math.sin(a) * rr), vel: new THREE.Vector3(Math.cos(a) * rand(1, 3.4), rand(-2.2, 0.6), Math.sin(a) * rand(1, 3.4)), color: pick([0x66ecff, 0xffffff, 0x9ff4ff, 0xffd070]), scale: rand(0.24, 0.55), endScale: 0.04, life: rand(0.24, 0.5), drag: 1.8, fog: false }); }
+  }
+  const L = s.land;
+  if (L && !L.done && s.f1) {
+    const fly0 = 0.04, fly1 = 0.56;
+    const k = clamp((t - fly0) / (fly1 - fly0), 0, 1);
+    if (k < 1) {
+      const e = smooth(k);
+      h.pos.x = lerp(L.sx, L.tx, e); h.pos.z = lerp(L.sz, L.tz, e); h.pos.y = gY(h.pos.x, h.pos.z);
+      h.vis.position.y = Math.sin(Math.PI * k) * 5.0;
+      // 비행 추진 불꽃 (발밑 청백 꼬리)
+      if (Math.random() < 0.9) { const px = h.pos.x + rand(-0.25, 0.25), pz = h.pos.z + rand(-0.25, 0.25); spawnSprite({ pos: new THREE.Vector3(px, h.pos.y + h.vis.position.y + 0.15, pz), vel: new THREE.Vector3(rand(-0.5, 0.5), rand(-2.5, -0.6), rand(-0.5, 0.5)), color: pick([0x66ecff, 0xffffff, 0x9ff4ff]), scale: rand(0.3, 0.6), endScale: 0.04, life: rand(0.18, 0.36), drag: 1.2, fog: false }); }
+    } else {
+      L.done = true; s.f2 = true;
+      h.pos.x = L.tx; h.pos.z = L.tz; h.pos.y = gY(L.tx, L.tz); h.vis.position.y = 0;
+      const gyT = gY(L.tx, L.tz), cx = L.tx, cz = L.tz, rad = 5.0 * R;
+      const ip = new THREE.Vector3(cx, gyT, cz);
+      SFX.quake(); SFX.meteorBoom(); shake(0.62); hitstop(0.055);
+      // 충격파 링(청백 얇은 이중) + 지진 균열 + 청백-백색 폭발 + 3D 금속/암석 파편
+      spawnRing({ pos: ip, r0: 0.8, r1: rad * 1.18, color: 0x66ecff, life: 0.38, thin: true, y: gyT + 0.07, coreColor: 0xffffff });
+      spawnRing({ pos: ip, r0: 0.5, r1: rad * 0.72, color: 0xffffff, life: 0.26, thin: true, y: gyT + 0.07, coreColor: 0x66ecff });
+      spawnDecal({ tex: TEX.crackCyan, pos: new THREE.Vector3(cx, gyT + 0.05, cz), size: rad * 2.2, life: 1.5, opacity: 0.82, hold: 0.45, scaleFrom: 0.2, color: 0x9fe8ff });
+      spawnExplosion(ip, rad * 0.86, { pal: [0x0a3a7a, 0x2ab8ff, 0x9ff4ff, 0xffffff], core: 0xffffff, decalColor: 0x8fe8ff, crack: TEX.crackCyan, sfx: 'none', noHitstop: true, noShake: true, noDecal: true, countScale: 0.52, coreMul: 0.42 });
+      vfxBillboard(new THREE.Vector3(cx, gyT + 1.2, cz), 'lightning', { size: 7.2 * R, life: 0.3, rot: rand(0, TAU), color: 0x9ff4ff, opacity: 0.85, grow: 1.2 });
+      spawn3dSpikes(cx, cz, { type: 'gold', count: 8, radius: rad * 0.86, hMin: 1.2, hMax: 2.5, wMin: 0.22, wMax: 0.42, tilt: 0.72, life: 0.42, delayStep: 0.02, riseT: 0.07, sinkT: 0.2 });
+      // 금속 파편 (은백·황금·청백)
+      ncSparks(cx, gyT + 0.5, cz, [0xd8dce4, 0xffd45a, 0x9fe8ff, 0xffffff, 0x6a7078], 26, 6, 15, 0.16, 0.4, 0.24, 0.6, 11);
+      // 피해 + 기절(보스 0.25 · 정예 0.55)
+      skillAreaHit(cx, cz, rad, def, st, { mult: 1, kbPow: 8.0, kbTime: 0.3, type: 'skill' });
+      for (const e of G.enemies) {
+        if (e.dead || (e.isLair && !e.active) || !enemyInActiveRegion(e)) continue;
+        if (Math.hypot(e.pos.x - cx, e.pos.z - cz) > rad + (e.radius || 0.5)) continue;
+        const kk = e.isBoss ? 0.25 : (e.isChampion ? 0.55 : 1);
+        e.stagger = Math.max(e.stagger || 0, 1.2 * kk);
+      }
+      // 짧은 에너지 보호막
+      h.shield = Math.max(h.shield || 0, Math.round(h.maxHp * 0.12 + st.def * 0.8 + 20)); h.shieldT = 5.0;
+      popup(new THREE.Vector3(cx, gyT + 2.4, cz), '히어로 랜딩!', 'skill');
+    }
+  }
+  return dur;
+}
+
+/* ---------- 아케인 기갑병 4: 코어 유니빔 (가슴 코어 → 전방 14m 극태 청백 레이저 1.2초 4틱 + 지면 그을림) ---------- */
+function ncCoreUnibeam(c) {
+  const { s, t, h, def, st, aimH, R, hx, hz, fwd } = c;
+  const dur = 1.46;
+  if (!s.f1 && t >= 0.08) {
+    s.f1 = true; SFX.unibeam(); shake(0.42); hitstop(0.03);
+    popup(new THREE.Vector3(hx, h.y + 2.4, hz + 0.4), '코어 유니빔!!', 'skill');
+    const beamT = 0.1, beamDur = 1.2;
+    const o = heroLocalToWorld([0, 1.42, 0.56]);
+    const ex = hx + Math.sin(aimH) * 14 * R, ez = hz + Math.cos(aimH) * 14 * R;
+    const ey = c.gY(ex, ez) + 1.15;
+    const e = new THREE.Vector3(ex, ey, ez);
+    // 1.2초 지속 극태 빔: 청백 외피 + 순백 코어 + 고화질 lightning 리본
+    ncBeam(o, e, 0x66ecff, { width: 0.56, endWidth: 0.4, life: beamDur + 0.08, growT: 0.09, hold: true, fadeTail: 0.16, opacity: 0.78, coreWidth: 0.22, flicker: true });
+    if (TEX.vfx && TEX.vfx.lightning) spawnVfxRibbon(o, e, 'lightning', { width: 1.9, life: 0.34, color: 0xbff4ff, opacity: 0.85 });
+    // 가슴 코어 발광 + 손발 스파크
+    const coreGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX.glow, color: 0x66ecff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.95, toneMapped: false, fog: false }));
+    coreGlow.scale.set(1.9, 1.9, 1); coreGlow.position.copy(o); scene.add(coreGlow);
+    const coreMat = coreGlow.material;
+    const sg = new THREE.SpriteMaterial({ map: TEX.glow, color: 0xffffff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.95, toneMapped: false, fog: false });
+    const spark = new THREE.Sprite(sg); spark.scale.set(1.6, 1.6, 1); scene.add(spark);
+    // 지면 그을림: 빔 경로를 따라 탄 자국 + 잔열
+    for (let d = 2.4; d < 13.5; d += 2.5) {
+      const px = hx + Math.sin(aimH) * d * R, pz = hz + Math.cos(aimH) * d * R, gy2 = c.gY(px, pz);
+      spawnDecal({ tex: TEX.glow, pos: new THREE.Vector3(px, gy2 + 0.045, pz), size: 4.2 * R, life: 2.6, opacity: 0.5, hold: 0.6, scaleFrom: 0.2, color: 0x0a1a22, normal: true });
+      spawnDecal({ tex: TEX.crackCyan, pos: new THREE.Vector3(px, gy2 + 0.05, pz), size: 4.0 * R, life: 2.4, opacity: 0.52, hold: 0.55, scaleFrom: 0.25, color: 0x5fd8ff, rot: rand(0, TAU) });
+      if (TEX.vfx && TEX.vfx.fire) spawnDecal({ tex: TEX.vfx.fire, pos: new THREE.Vector3(px, gy2 + 0.06, pz), size: 3.4 * R, life: 1.0, opacity: 0.4, hold: 0.3, scaleFrom: 0.3, color: 0x6ad0ff, rot: rand(0, TAU) });
+    }
+    // 빔 지속 동안: 매 프레임 자성 스파크·가슴 글로우 맥박·끝점 섬광
+    addVfx({ t: 0, life: beamDur + 0.08, update(dt) {
+      this.t += dt; const p = clamp(this.t / beamDur, 0, 1);
+      const hh = G.hero; if (!hh || hh.state === 'dead') { scene.remove(coreGlow); scene.remove(spark); coreMat.dispose(); sg.dispose(); return false; }
+      coreGlow.scale.setScalar(1.6 + 0.4 * Math.sin(this.t * 46));
+      coreMat.opacity = 0.95 * Math.min(1, this.t * 30) * (p > 0.9 ? (1 - p) / 0.1 : 1);
+      spark.position.set(ex, ey + rand(-0.3, 0.3), ez); spark.scale.setScalar(1.4 + 0.8 * Math.sin(this.t * 60));
+      sg.opacity = 0.9 * Math.min(1, this.t * 20) * (p > 0.9 ? (1 - p) / 0.1 : 1);
+      if (this.t < beamDur) {
+        for (let q = 0; q < 2; q++) { const d = rand(0.8, 13.4) * R, sx = hx + Math.sin(aimH) * d, sz = hz + Math.cos(aimH) * d; spawnSprite({ pos: new THREE.Vector3(sx + rand(-0.6, 0.6), c.gY(sx, sz) + rand(0.4, 1.9), sz + rand(-0.6, 0.6)), vel: new THREE.Vector3(rand(-2.6, 2.6), rand(0.8, 3.4), rand(-2.6, 2.6)), color: pick([0x66ecff, 0xffffff, 0x9ff4ff]), scale: rand(0.18, 0.42), endScale: 0.02, life: rand(0.14, 0.3), drag: 2, fog: false }); }
+      }
+      if (this.t >= beamDur + 0.08) { scene.remove(coreGlow); scene.remove(spark); coreMat.dispose(); sg.dispose(); return false; }
+      return true;
+    } });
+    // 4틱 피해 (0.16 / 0.46 / 0.76 / 1.06) — 각 틱 def.mult(0.58)
+    const tickTimes = [0.16, 0.46, 0.76, 1.06];
+    for (let k = 0; k < 4; k++) {
+      scheduleVfx(tickTimes[k], () => {
+        const r = skillLineHit(hx, hz, aimH, 14 * R, 2.4, def, st, { mult: 1, kbPow: 2.2, kbTime: 0.1, type: 'skill' });
+        if (r.hits) { shake(0.18); hitstop(0.016); SFX.hit(k === 3); } else SFX.zap();
+        spawnRing({ pos: new THREE.Vector3(ex, c.gY(ex, ez) + 0.07, ez), r0: 0.4, r1: 2.8 * R, color: 0x66ecff, life: 0.26, thin: true, coreColor: 0xffffff });
+        vfxBillboard(new THREE.Vector3(ex, ey, ez), 'lightning', { size: 4.6 * R, life: 0.22, rot: rand(0, TAU), color: 0x9ff4ff, opacity: 0.85 });
+      });
+    }
+  }
+  return dur;
+}
+
+/* ---------- 아케인 기갑병 궁극기: 궤도 위성 폭격 (붉은 조준 링 → 위성 레이저 3줄기 쾅! + 광역 대폭발) ---------- */
+function ncOrbitalStrike(c) {
+  const { s, t, h, def, st, R, fwd, aimH } = c;
+  const dur = 1.35;
+  if (!s.f1 && t >= 0.02) {
+    s.f1 = true;
+    const cx = s.ultX !== undefined ? s.ultX : (h.pos.x + fwd.x * 5.8);
+    const cz = s.ultZ !== undefined ? s.ultZ : (h.pos.z + fwd.z * 5.8);
+    const gy = c.gY(cx, cz), cc = new THREE.Vector3(cx, gy, cz);
+    popup(new THREE.Vector3(cx, gy + 2.8, cz), '궤도 위성 폭격!!', 'gold');
+    SFX.orbitalAim();
+    // 붉은 조준 링이 하늘에서 좁혀져 목표를 잠근다
+    spawnDecal({ tex: TEX.runeCircleRed || TEX.crackCyan, pos: new THREE.Vector3(cx, gy + 0.07, cz), size: 10.5 * R, life: 0.32, opacity: 0.95, hold: 0.35, scaleFrom: 1.5, growFrac: 0.95, spin: 5.5, color: 0xff3020 });
+    spawnRing({ pos: cc, r0: 9.5 * R, r1: 1.2 * R, color: 0xff3020, life: 0.3, thin: true, y: gy + 0.07, coreColor: 0xffd0c0 });
+    spawnRing({ pos: cc, r0: 7.0 * R, r1: 0.6 * R, color: 0xff6040, life: 0.24, thin: true, y: gy + 0.07, coreColor: 0xffffff });
+    spawnDecal({ tex: TEX.glow, pos: new THREE.Vector3(cx, gy + 0.05, cz), size: 7 * R, life: 0.3, opacity: 0.8, hold: 0.2, scaleFrom: 0.4, color: 0xff3020 });
+    scheduleVfx(0.3, () => {
+      // 거대 위성 레이저 3줄기 (중심 극태 + 좌우 보조) 하늘에서 수직 낙하
+      SFX.orbitalLaser(); shake(1.15); hitstop(0.07);
+      const top = new THREE.Vector3(cx, gy + 30, cz);
+      ncBeam(top, new THREE.Vector3(cx, gy + 0.2, cz), 0x8fefff, { width: 2.9 * Math.min(1.15, R), life: 0.66, growT: 0.06, hold: true, fadeTail: 0.22, opacity: 0.95, coreWidth: 1.05, flicker: true });
+      spawnLightPillar(cc, 0x8fefff, { radius: 3.0 * R, height: 44, life: 0.72, ringR: 9.5 * R, noFlare: true });
+      for (const sd of [-1, 1]) {
+        const sx = cx + Math.cos(aimH) * sd * 2.6 * R, sz = cz - Math.sin(aimH) * sd * 2.6 * R;
+        scheduleVfx(0.03 + (sd > 0 ? 0.05 : 0), () => {
+          ncBeam(new THREE.Vector3(sx, gy + 26, sz), new THREE.Vector3(sx, gy + 0.2, sz), 0x66ecff, { width: 1.15 * Math.min(1.1, R), life: 0.44, growT: 0.05, hold: true, fadeTail: 0.16, opacity: 0.85, coreWidth: 0.42 });
+          spawnLightPillar(new THREE.Vector3(sx, gy, sz), 0x9ff4ff, { radius: 1.2 * R, height: 26, life: 0.44, ringR: 4.2 * R, noFlare: true });
+        });
+      }
+      // 광역 대폭발: 순백-청백 폭발 + 초대형 충격파 링 + 하늘빛 비산 + 지면 균열
+      vfxBillboard(new THREE.Vector3(cx, gy + 1.4, cz), 'lightning', { size: 13 * R, life: 0.42, rot: rand(0, TAU), color: 0xbff4ff, opacity: 0.95, grow: 1.2 });
+      spawnExplosion(cc, 6.8 * R, { pal: [0x0a3a7a, 0x2ab8ff, 0x9ff4ff, 0xffffff], core: 0xffffff, decalColor: 0x8fe8ff, crack: TEX.crackCyan, sfx: 'none', noShake: true, noHitstop: true, countScale: 1.15, coreMul: 0.4, crackLife: 3.0 });
+      spawnRing({ pos: cc, r0: 1.2, r1: 10.5 * R, color: 0x66ecff, life: 0.5, thin: true, y: gy + 0.07, coreColor: 0xffffff });
+      spawnRing({ pos: cc, r0: 0.8, r1: 6.8 * R, color: 0xffffff, life: 0.34, thin: true, y: gy + 0.07, coreColor: 0x66ecff });
+      spawnDecal({ tex: TEX.crackCyan, pos: new THREE.Vector3(cx, gy + 0.05, cz), size: 19 * R, life: 3.2, opacity: 0.9, hold: 0.6, scaleFrom: 0.2, color: 0x8fe8ff });
+      spawnSprite({ pos: new THREE.Vector3(cx, gy + 3.2, cz), color: 0xffffff, scale: 3.5, endScale: 10.0, life: 0.26, fadePow: 2.0, opacity: 0.85, stretchY: 1.6, fog: false });
+      ncSparks(cx, gy + 0.6, cz, [0x66ecff, 0x9ff4ff, 0xffffff, 0xffe6a0, 0x2ab8ff], 40, 7, 18, 0.2, 0.5, 0.24, 0.66, 9);
+      // 2차 파바박 연쇄 폭발 4방향 (작게) + 피해
+      for (let bi = 0; bi < 4; bi++) {
+        scheduleVfx(0.08 + bi * 0.07, () => {
+          const ang = bi * 1.57 + rand(-0.3, 0.3), rr = rand(3.2, 6.4) * R;
+          const p2 = new THREE.Vector3(cx + Math.cos(ang) * rr, 0, cz + Math.sin(ang) * rr); clampWorldPos(p2);
+          const gy2 = c.gY(p2.x, p2.z), bp = new THREE.Vector3(p2.x, gy2, p2.z);
+          vfxBillboard(new THREE.Vector3(p2.x, gy2 + 1.1, p2.z), 'lightning', { size: 5.2 * R, life: 0.26, rot: rand(0, TAU), color: 0x9ff4ff, opacity: 0.9 });
+          spawnRing({ pos: bp, r0: 0.4, r1: 3.2 * R, color: 0x66ecff, life: 0.26, thin: true, y: gy2 + 0.07, coreColor: 0xffffff });
+          ncSparks(p2.x, gy2 + 0.4, p2.z, [0x66ecff, 0xffffff, 0xffe6a0], 10, 4, 10, 0.16, 0.34, 0.18, 0.4, 8);
+          shake(0.22); SFX.ultHit(bi);
+        });
+      }
+      // 피해: 반경 8.5m 광역 (궁극기 def.mult 3.0)
+      const r = skillAreaHit(cx, cz, 8.5 * R, def, st, { mult: 1, kbPow: 9.0, kbTime: 0.36, type: 'skill' });
+      if (r.hits) SFX.hit(true);
+    });
+  }
+  return dur;
+}
+
+/* ---------- 중화기 폭격병 1: 바주카 포격 (로켓탄 → 4.5m 광역 폭발 + 파편 + 넉백) ---------- */
+function ncBazookaBarrage(c) {
+  const { s, t, h, def, st, aimH, R, hx, hz, fwd, gY } = c;
+  const dur = 0.74;
+  if (!s.f1 && t >= 0.06) {
+    s.f1 = true; SFX.bazooka(); shake(0.26); hitstop(0.015);
+    const tg = skillFindTarget(14 * R, s.tgtEnemy);
+    let tx = hx + fwd.x * 7.5 * R, tz = hz + fwd.z * 7.5 * R;
+    if (tg) { tx = tg.pos.x; tz = tg.pos.z; }
+    const cp = new THREE.Vector3(tx, 0, tz); clampWorldPos(cp); tx = cp.x; tz = cp.z;
+    const from = heroLocalToWorld([-0.2, 1.32, 1.05]);
+    const ty = (tg ? tg.pos.y + (tg.bodyH || 1.4) * 0.55 : gY(tx, tz) + 0.8);
+    const to = new THREE.Vector3(tx, ty, tz);
+    // 총구 섬광 + 역추진 연기
+    spawnSprite({ pos: from.clone(), color: 0xffffff, scale: 1.0, endScale: 2.8, life: 0.14, fadePow: 2.2, opacity: 0.95, fog: false });
+    spawnSprite({ pos: from.clone(), color: 0xffa040, scale: 1.5, endScale: 3.6, life: 0.2, fadePow: 1.8, opacity: 0.7, fog: false });
+    for (let q = 0; q < 8; q++) spawnSprite({ pos: from.clone(), vel: new THREE.Vector3(-fwd.x * rand(1, 3) + rand(-1, 1), rand(0.4, 1.8), -fwd.z * rand(1, 3) + rand(-1, 1)), color: pick([0xffb040, 0xffe0a0, 0x9a9a9a]), scale: rand(0.3, 0.6), endScale: 1.2, life: rand(0.22, 0.45), normal: Math.random() < 0.35, opacity: 0.6, drag: 1.8, fog: false });
+    // 로켓 비행 (0.06→약 0.3s)
+    const bodyMat = new THREE.MeshStandardMaterial({ color: 0x4a5448, metalness: 0.75, roughness: 0.4 });
+    const tipMat = new THREE.MeshStandardMaterial({ color: 0xffb040, metalness: 0.5, roughness: 0.3, emissive: 0xff7a20, emissiveIntensity: 1.6 });
+    const grp = new THREE.Group();
+    const rb = new THREE.Mesh(ncGeo('bzkBody', () => new THREE.CylinderGeometry(0.09, 0.1, 0.62, 10)), bodyMat); grp.add(rb);
+    const rh = new THREE.Mesh(ncGeo('bzkHead', () => new THREE.ConeGeometry(0.12, 0.3, 10)), tipMat); rh.position.y = 0.46; grp.add(rh);
+    for (let i = 0; i < 4; i++) { const a = i / 4 * TAU; const f = new THREE.Mesh(ncGeo('bzkFin', () => new THREE.BoxGeometry(0.02, 0.14, 0.22)), bodyMat); f.position.set(Math.cos(a) * 0.14, -0.3, Math.sin(a) * 0.14); f.rotation.y = -a; grp.add(f); }
+    const fm = new THREE.SpriteMaterial({ map: TEX.glow, color: 0xff9a3a, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.95, toneMapped: false, fog: false });
+    const fs = new THREE.Sprite(fm); fs.scale.set(1.1, 1.1, 1); fs.position.y = -0.42; grp.add(fs);
+    const dir = new THREE.Vector3().subVectors(to, from); const dist = dir.length(); dir.normalize();
+    grp.position.copy(from); grp.quaternion.setFromUnitVectors(Y_AXIS, dir); scene.add(grp);
+    const flyT = clamp(dist / 26, 0.08, 0.42); let smokeT = 0, done = false;
+    addVfx({ t: 0, life: flyT + 0.02, update(dt2) {
+      if (done) return false;
+      this.t += dt2; const k = clamp(this.t / flyT, 0, 1), e = k;
+      grp.position.lerpVectors(from, to, e);
+      smokeT -= dt2;
+      if (smokeT <= 0) { smokeT = 0.035; spawnSprite({ pos: grp.position.clone(), color: pick([0xff9a3a, 0xffd070, 0xffffff]), scale: rand(0.38, 0.7), endScale: 0.08, life: rand(0.16, 0.3), drag: 1.6, fog: false }); spawnSprite({ pos: grp.position.clone().add(new THREE.Vector3(rand(-0.15, 0.15), rand(-0.15, 0.15), rand(-0.15, 0.15))), color: 0x9a9a9a, scale: rand(0.3, 0.5), endScale: 1.4, life: rand(0.32, 0.55), normal: true, opacity: 0.45, drag: 1.4 }); }
+      if (k >= 1) {
+        done = true; scene.remove(grp); bodyMat.dispose(); tipMat.dispose(); fm.dispose();
+        const gy2 = gY(tx, tz), ip = new THREE.Vector3(tx, gy2, tz), rad = 4.5 * R;
+        SFX.meteorBoom(); shake(0.55); hitstop(0.045);
+        vfxBillboard(new THREE.Vector3(tx, gy2 + 1.4, tz), 'fire', { size: 8.0 * R, life: 0.42, rot: rand(0, TAU), color: 0xff7a28, opacity: 0.95, grow: 1.18 });
+        vfxBillboard(new THREE.Vector3(tx, gy2 + 0.8, tz), 'fire', { size: 5.2 * R, life: 0.38, rot: rand(0, TAU), color: 0xc21c08, opacity: 0.75 });
+        spawnExplosion(ip, rad * 0.9, { pal: [0xff4a10, 0xff8a20, 0xffc050, 0xffe6a0], core: 0xfff6d8, decalColor: 0xffb070, crack: TEX.crackOrange, sfx: 'none', noHitstop: true, noShake: true, countScale: 0.6, coreMul: 0.46, crackLife: 1.6 });
+        spawnRing({ pos: ip, r0: 0.6, r1: rad * 1.15, color: 0xff8a2a, life: 0.32, thin: true, y: gy2 + 0.07, coreColor: 0xfff0c0 });
+        spawnRing({ pos: ip, r0: 0.4, r1: rad * 0.7, color: 0xffe6a0, life: 0.24, thin: true, y: gy2 + 0.07, coreColor: 0xffffff });
+        ncSparks(tx, gy2 + 0.5, tz, [0xff6a20, 0xffb050, 0xffe27a, 0x5c4c3c, 0x8a7a64], 24, 6, 15, 0.18, 0.42, 0.22, 0.55, 10);
+        for (let q = 0; q < 8; q++) { const a = rand(0, TAU), sp = rand(3, 8); spawnSprite({ pos: new THREE.Vector3(tx + Math.cos(a) * rand(0.4, 1.4), gy2 + 0.25, tz + Math.sin(a) * rand(0.4, 1.4)), vel: new THREE.Vector3(Math.cos(a) * sp, rand(1, 3), Math.sin(a) * sp), color: pick([0x3a2a20, 0x5c4c3c, 0x8a7a64]), scale: rand(0.4, 0.8), endScale: 2.0, life: rand(0.35, 0.6), normal: true, opacity: 0.42, drag: 2.4 }); }
+        const r = skillAreaHit(tx, tz, rad, def, st, { mult: 1, kbPow: 8.5, kbTime: 0.3, type: 'fire' });
+        if (r.hits) SFX.hit(true);
+        return false;
+      }
+      return true;
+    } });
+  }
+  return dur;
+}
+
+/* ---------- 중화기 폭격병 2: 개틀링 난사 (3.5초 · 0.14초 간격 탄막 · 이동하며 사격 가능) ---------- */
+function ncGatlingSpray(c) {
+  const { s, t, h, def, st, aimH, R } = c;
+  const dur = 0.5;
+  if (!s.f1 && t >= 0.04) {
+    s.f1 = true; SFX.gatling(); shake(0.2);
+    popup(new THREE.Vector3(h.pos.x, h.pos.y + 2.4, h.pos.z + 0.4), '개틀링 난사! 3.5초', 'gold');
+    const lifeT = 3.5, interval = 0.14, range = 13 * R;
+    h.mountBlockT = lifeT + 0.1;             // 난사 중 자동 탑승 차단 (이동·사격 자유)
+    G.gatSpinUntil = G.time + lifeT;          // 무기 개틀링 총신 회전 (exv)
+    let shotT = 0.04, shotN = 0;
+    addVfx({ t: 0, life: lifeT, update(dt) {
+      this.t += dt;
+      const hh = G.hero; if (!hh || hh.state === 'dead') return false;
+      shotT -= dt;
+      if (shotT > 0) return this.t < lifeT;
+      shotT = interval; shotN++;
+      // 조준: 전방 15m 내 가장 가까운 적 (없으면 현재 heading)
+      const hd = hh.heading;
+      let best = null, bs = 1e9;
+      for (const e of G.enemies) {
+        if (e.dead || (e.isLair && !e.active) || !enemyInActiveRegion(e)) continue;
+        const dx = e.pos.x - hh.pos.x, dz = e.pos.z - hh.pos.z, d = Math.hypot(dx, dz);
+        if (d > 15 * R) continue;
+        const dot = (dx * Math.sin(hd) + dz * Math.cos(hd)) / (d || 1);
+        const sc = d - dot * 6;             // 전방일수록 우선
+        if (sc < bs) { bs = sc; best = e; }
+      }
+      const muzzle = heroLocalToWorld([-0.2, 1.3, 1.05]);
+      let ax, ay, az;
+      if (best) { ax = best.pos.x; ay = best.pos.y + (best.bodyH || 1.4) * 0.58; az = best.pos.z; }
+      else { ax = hh.pos.x + Math.sin(hd) * range; ay = hh.pos.y + 1.2; az = hh.pos.z + Math.cos(hd) * range; }
+      // 좌우 부챗꼴 살짝 흔들림
+      const spread = 0.08 * Math.sin(shotN * 2.7);
+      const sp = clamp((shotN % 11) - 5, -5, 5) * 0.055;
+      let dx = ax - muzzle.x + Math.cos(hd + 1.57) * sp, dy = ay - muzzle.y, dz = az - muzzle.z + Math.sin(hd + 1.57) * sp;
+      dx += Math.cos(hd + 1.57 + spread * 2) * Math.abs(dy) * 0.25 + rand(-0.35, 0.35);
+      const len = Math.hypot(dx, dz) || 1; const dirx = dx / len, dirz = dz / len;
+      // 적중 판정: 광선 최근접 적 1~2마리 관통 (폭 0.42m)
+      let hitAny = null, hitCount = 0;
+      for (const e of G.enemies) {
+        if (e.dead || (e.isLair && !e.active) || !enemyInActiveRegion(e)) continue;
+        const ex = e.pos.x - muzzle.x, ez = e.pos.z - muzzle.z;
+        const along = ex * dirx + ez * dirz;
+        if (along < 0.4 || along > range) continue;
+        const perp = Math.abs(ex * dirz - ez * dirx);
+        if (perp > 0.75 + (e.radius || 0.5)) continue;
+        const mobY = e.pos.y + (e.bodyH || 1.4) * 0.58;
+        const ady = Math.abs(mobY - (muzzle.y + dy * clamp(along / len, 0, 1)));
+        if (ady > (e.bodyH || 1.4) * 0.55 + 0.6) continue;
+        skillDamage(e, def, st, 1, { kbDir: new THREE.Vector3(dirx, 0, dirz), kbPow: 0.9, kbTime: 0.05, type: 'norm', legK: 'basic' });
+        hitAny = e; hitCount++;
+        if (hitCount >= 2) break;
+      }
+      // 탄 궤적: 총구 섬광 + 고속 예광탄 + 황동 탄피 + 끝점 스파크
+      const endX = muzzle.x + dirx * Math.min(range, len), endZ = muzzle.z + dirz * Math.min(range, len);
+      const hitT = hitAny ? Math.hypot(hitAny.pos.x - muzzle.x, hitAny.pos.z - muzzle.z) : Math.min(range, len);
+      const tx = muzzle.x + dirx * hitT, tz = muzzle.z + dirz * hitT, ty = hitAny ? (hitAny.pos.y + (hitAny.bodyH || 1.4) * 0.58) : (muzzle.y + dy * (hitT / len));
+      ncBeam(muzzle, new THREE.Vector3(tx, ty, tz), 0xffc050, { width: 0.075, coreWidth: 0.03, life: 0.09, growT: 0, opacity: 0.95, fadePow: 0.9 });
+      for (let k = 0; k < 2; k++) spawnSprite({ pos: new THREE.Vector3(lerp(muzzle.x, tx, k ? 0.66 : 0.33), lerp(muzzle.y, ty, k ? 0.66 : 0.33), lerp(muzzle.z, tz, k ? 0.66 : 0.33)), color: pick([0xffd070, 0xfff0c0]), scale: rand(0.2, 0.34), endScale: 0.04, life: 0.1, fog: false });
+      spawnSprite({ pos: muzzle.clone(), color: 0xffffff, scale: 0.7, endScale: 1.7, life: 0.07, fadePow: 2.2, opacity: 0.95, fog: false });
+      spawnSprite({ pos: muzzle.clone(), color: 0xffa040, scale: 1.0, endScale: 2.1, life: 0.1, fadePow: 1.8, opacity: 0.7, fog: false });
+      spawnSprite({ pos: muzzle.clone(), vel: new THREE.Vector3(Math.cos(hd + 1.57) * rand(2, 3.4) + rand(-0.6, 0.6), rand(1.8, 3.2), Math.sin(hd + 1.57) * rand(2, 3.4) + rand(-0.6, 0.6)), color: 0xe8c050, scale: 0.13, endScale: 0.05, life: 0.55, gravity: 12, drag: 0.7, normal: true, opacity: 0.95, fog: false });
+      if (shotN % 3 === 0) shake(0.05);
+      if (shotN % 5 === 0) SFX.gatlingShot();
+      return this.t < lifeT;
+    } });
+  }
+  return dur;
+}
+
+/* ---------- 중화기 폭격병 3: 터렛 & 지뢰밭 (자동 포탑 1기 8초 + 지뢰 3개) ---------- */
+function ncTurretMinefield(c) {
+  const { s, t, h, def, st, aimH, R, hx, hz, gY } = c;
+  const dur = 0.72;
+  if (!s.f1 && t >= 0.06) {
+    s.f1 = true; SFX.turretDeploy(); shake(0.22);
+    popup(new THREE.Vector3(hx, h.y + 2.4, hz + 0.4), '자동 포탑 + 지뢰 3개 설치!', 'skill');
+    /* ---- 자동 포탑 1기 (8초) ---- */
+    const gyT = gY(hx, hz);
+    const oliveM = new THREE.MeshStandardMaterial({ color: 0x3a463d, metalness: 0.6, roughness: 0.5 });
+    const gunM = new THREE.MeshStandardMaterial({ color: 0x282d32, metalness: 0.85, roughness: 0.38 });
+    const litM = new THREE.MeshStandardMaterial({ color: 0xffd9a0, emissive: 0xff8a20, emissiveIntensity: 2.4, roughness: 0.2, metalness: 0.2 });
+    const tgrp = new THREE.Group(); tgrp.position.set(hx, gyT, hz); scene.add(tgrp);
+    const legG = ncGeo('turLeg', () => new THREE.CylinderGeometry(0.04, 0.055, 0.85, 8));
+    for (let i = 0; i < 3; i++) { const a = i / 3 * TAU + 0.5; const leg = new THREE.Mesh(legG, gunM); leg.position.set(Math.cos(a) * 0.34, 0.38, Math.sin(a) * 0.34); leg.rotation.set(Math.sin(a) * 0.42, 0, -Math.cos(a) * 0.42); tgrp.add(leg); }
+    const baseG = ncGeo('turBase', () => new THREE.CylinderGeometry(0.2, 0.26, 0.14, 10));
+    const tbase = new THREE.Mesh(baseG, gunM); tbase.position.y = 0.82; tgrp.add(tbase);
+    const post = new THREE.Mesh(ncGeo('turPost', () => new THREE.CylinderGeometry(0.09, 0.12, 0.36, 8)), oliveM); post.position.y = 1.05; tgrp.add(post);
+    const head = new THREE.Group(); head.position.y = 1.3; tgrp.add(head);
+    const hBody = new THREE.Mesh(ncGeo('turHead', () => new THREE.BoxGeometry(0.44, 0.28, 0.5)), oliveM); head.add(hBody);
+    const hVisor = new THREE.Mesh(ncGeo('turVisor', () => new THREE.BoxGeometry(0.3, 0.07, 0.06)), litM); hVisor.position.set(0, 0.08, 0.25); head.add(hVisor);
+    const barrelG = ncGeo('turBarrel', () => new THREE.CylinderGeometry(0.05, 0.05, 0.86, 8));
+    for (const sx of [-0.095, 0.095]) { const b = new THREE.Mesh(barrelG, gunM); b.rotation.x = Math.PI / 2; b.position.set(sx, -0.02, 0.62); head.add(b); }
+    const tg2 = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX.glow, color: 0xffa040, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.7, toneMapped: false, fog: false })); tg2.scale.set(0.7, 0.7, 1); tg2.position.set(0, 0, 1.05); head.add(tg2);
+    // 설치 먼지 + 링
+    spawnRing({ pos: new THREE.Vector3(hx, gyT + 0.07, hz), r0: 0.4, r1: 2.6 * R, color: 0xffa040, life: 0.3, thin: true, coreColor: 0xffffff });
+    for (let q = 0; q < 10; q++) { const a = rand(0, TAU), rr = rand(0.3, 1.2); spawnSprite({ pos: new THREE.Vector3(hx + Math.cos(a) * rr, gyT + 0.15, hz + Math.sin(a) * rr), vel: new THREE.Vector3(Math.cos(a) * rand(0.8, 2.4), rand(0.4, 1.4), Math.sin(a) * rand(0.8, 2.4)), color: pick([0x6a6250, 0x9a8c70, 0xffa040]), scale: rand(0.3, 0.6), endScale: 1.4, life: rand(0.3, 0.55), normal: Math.random() < 0.5, opacity: 0.5, drag: 1.8 }); }
+    // 포탑 사격 루프 (8초 · 0.62초 간격)
+    const turretLife = 8.0, fireInt = 0.62, range = 14 * R;
+    let fireT = 0.35, curYaw = 0, tEnd = false;
+    addVfx({ t: 0, life: turretLife + 0.05, update(dt) {
+      this.t += dt;
+      if (this.t >= turretLife) {
+        if (!tEnd) { tEnd = true; scene.remove(tgrp); oliveM.dispose(); gunM.dispose(); litM.dispose(); tg2.material.dispose(); }
+        return false;
+      }
+      // 가장 가까운 적 추적·회전
+      let best = null, bd = range;
+      for (const e of G.enemies) { if (e.dead || (e.isLair && !e.active) || !enemyInActiveRegion(e)) continue; const d = Math.hypot(e.pos.x - hx, e.pos.z - hz); if (d < bd) { bd = d; best = e; } }
+      if (best) {
+        const want = Math.atan2(best.pos.x - hx, best.pos.z - hz);
+        let diff = want - curYaw; while (diff > Math.PI) diff -= TAU; while (diff < -Math.PI) diff += TAU;
+        curYaw += diff * Math.min(1, dt * 9);
+      }
+      head.rotation.y = curYaw;
+      fireT -= dt;
+      if (fireT <= 0 && best) {
+        fireT = fireInt;
+        const bp = new THREE.Vector3(hx + Math.sin(curYaw) * 1.02, gyT + 1.28, hz + Math.cos(curYaw) * 1.02);
+        const tp = new THREE.Vector3(best.pos.x, best.pos.y + (best.bodyH || 1.4) * 0.58, best.pos.z);
+        ncBeam(bp, tp, 0xffc050, { width: 0.085, coreWidth: 0.035, life: 0.11, growT: 0, opacity: 0.95, fadePow: 0.9 });
+        spawnSprite({ pos: bp.clone(), color: 0xffffff, scale: 0.7, endScale: 1.7, life: 0.08, fadePow: 2.2, opacity: 0.95, fog: false });
+        spawnSprite({ pos: bp.clone(), color: 0xffa040, scale: 1.0, endScale: 2.1, life: 0.11, fadePow: 1.8, opacity: 0.7, fog: false });
+        for (let k = 0; k < 2; k++) spawnSprite({ pos: bp.clone().lerp(tp, k ? 0.6 : 0.3), color: pick([0xffd070, 0xfff0c0]), scale: rand(0.2, 0.32), endScale: 0.04, life: 0.11, fog: false });
+        const kd = new THREE.Vector3(best.pos.x - hx, 0, best.pos.z - hz); if (kd.lengthSq() < 0.01) kd.set(0, 0, 1); else kd.normalize();
+        skillDamage(best, def, st, 1, { kbDir: kd, kbPow: 1.2, kbTime: 0.06, type: 'norm', legK: 'basic' });
+        SFX.gatlingShot(); shake(0.05);
+        // 포신 반동
+        head.position.z = -0.05;
+      } else if (head.position.z < 0) head.position.z = Math.min(0, head.position.z + dt * 0.9);
+      return true;
+    } });
+    /* ---- 지뢰 3개 (반경 2.6~3.2m, 적 접근 시 폭파 · 10초 지속) ---- */
+    const mineMat = new THREE.MeshStandardMaterial({ color: 0x2a3028, metalness: 0.7, roughness: 0.5 });
+    const ledMat = new THREE.MeshStandardMaterial({ color: 0xffd9a0, emissive: 0xff5a20, emissiveIntensity: 2.8, roughness: 0.25, metalness: 0.2 });
+    const mGeo = ncGeo('mineBase', () => new THREE.CylinderGeometry(0.3, 0.34, 0.1, 12));
+    const mBump = ncGeo('mineBump', () => new THREE.CylinderGeometry(0.05, 0.05, 0.05, 6));
+    const a0 = aimH + 0.5;
+    for (let i = 0; i < 3; i++) {
+      const a = a0 + i * (TAU / 3) + rand(-0.2, 0.2), rr = rand(2.6, 3.3);
+      const mp = new THREE.Vector3(hx + Math.cos(a) * rr, 0, hz + Math.sin(a) * rr); clampWorldPos(mp);
+      const mx = mp.x, mz = mp.z, my = gY(mx, mz);
+      const mg = new THREE.Group(); mg.position.set(mx, my + 0.06, mz); scene.add(mg);
+      mg.add(new THREE.Mesh(mGeo, mineMat));
+      const led = new THREE.Mesh(mBump, ledMat); led.position.y = 0.08; mg.add(led);
+      for (let k = 0; k < 4; k++) { const bb = new THREE.Mesh(mBump, mineMat); bb.position.set(Math.cos(k * 1.57) * 0.17, 0.07, Math.sin(k * 1.57) * 0.17); mg.add(bb); }
+      const lg = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX.glow, color: 0xff6030, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.8, toneMapped: false, fog: false })); lg.scale.set(0.55, 0.55, 1); lg.position.y = 0.15; mg.add(lg);
+      spawnRing({ pos: new THREE.Vector3(mx, my + 0.07, mz), r0: 0.3, r1: 1.0, color: 0xff7a2a, life: 0.3, thin: true, core: false });
+      let blew = false, age = 0;
+      addVfx({ t: 0, life: 10.2, update(dt) {
+        this.t += dt; age += dt;
+        lg.material.opacity = 0.45 + 0.45 * Math.abs(Math.sin(age * 5 + i));
+        // 적 접근 감지 (반경 1.65m)
+        let near = null;
+        for (const e of G.enemies) { if (e.dead || (e.isLair && !e.active) || !enemyInActiveRegion(e)) continue; if (Math.hypot(e.pos.x - mx, e.pos.z - mz) < 1.65 + (e.radius || 0.4)) { near = e; break; } }
+        if (!blew && near) {
+          blew = true;
+          scene.remove(mg); mineMat.dispose(); ledMat.dispose(); lg.material.dispose();
+          const rad = 3.6 * R, ip = new THREE.Vector3(mx, my, mz);
+          SFX.meteorBoom(); shake(0.42); hitstop(0.035);
+          vfxBillboard(new THREE.Vector3(mx, my + 1.1, mz), 'fire', { size: 6.6 * R, life: 0.36, rot: rand(0, TAU), color: 0xff7a28, opacity: 0.95, grow: 1.18 });
+          spawnExplosion(ip, rad * 0.82, { pal: [0xff4a10, 0xff8a20, 0xffc050, 0xffe6a0], core: 0xfff6d8, decalColor: 0xffb070, crack: TEX.crackOrange, sfx: 'none', noHitstop: true, noShake: true, countScale: 0.46, coreMul: 0.4, crackLife: 1.3 });
+          spawnRing({ pos: ip, r0: 0.5, r1: rad * 1.12, color: 0xff8a2a, life: 0.3, thin: true, y: my + 0.07, coreColor: 0xfff0c0 });
+          ncSparks(mx, my + 0.4, mz, [0xff6a20, 0xffb050, 0xffe27a, 0x5c4c3c], 18, 6, 14, 0.16, 0.38, 0.22, 0.5, 9);
+          // 지뢰 폭발 피해: def.mult(0.26) × 3.0 ≈ 0.78 광역
+          skillAreaHit(mx, mz, rad, def, st, { mult: 3.0, kbPow: 7.0, kbTime: 0.26, type: 'fire' });
+          return false;
+        }
+        if (this.t >= 10.2) { scene.remove(mg); /* 공유 재질은 다른 지뢰가 아직 사용 중일 수 있어 여기서 dispose하지 않는다 */ return false; }
+        return true;
+      } });
+    }
+    // 공유 지뢰 재질은 마지막 지뢰 종료 후 10.4s 에 1회 정리
+    scheduleVfx(10.4, () => { try { mineMat.dispose(); ledMat.dispose(); } catch (e) {} });
+  }
+  return dur;
+}
+
+/* ---------- 중화기 폭격병 4: 융단 폭격 (일직선 폭탄 6발 시간차 쾅쾅쾅 + 3초 화염 장판) ---------- */
+function ncCarpetBombing(c) {
+  const { s, t, h, def, st, aimH, R, hx, hz, fwd, gY } = c;
+  const dur = 1.2;
+  if (!s.f1 && t >= 0.08) {
+    s.f1 = true; SFX.carpetBomb(); shake(0.24);
+    popup(new THREE.Vector3(hx, h.y + 2.4, hz + 0.4), '융단 폭격!!', 'gold');
+    const spots = [];
+    for (let i = 0; i < 6; i++) {
+      const d = (3.0 + i * 2.25) * R;
+      const p = new THREE.Vector3(hx + Math.sin(aimH) * d, 0, hz + Math.cos(aimH) * d); clampWorldPos(p);
+      spots.push({ x: p.x, z: p.z });
+    }
+    s.spots = spots;
+    const bombHit = (tx, tz, gy2, idx) => {
+      const ip = new THREE.Vector3(tx, gy2, tz), rad = 3.1 * R;
+      shake(0.34); hitstop(0.02); if (idx % 2 === 0) SFX.meteorBoom(); else SFX.hit(false);
+      vfxBillboard(new THREE.Vector3(tx, gy2 + 1.2, tz), 'fire', { size: 6.2 * R, life: 0.34, rot: rand(0, TAU), color: 0xff7a28, opacity: 0.95, grow: 1.18 });
+      spawnExplosion(ip, rad * 0.8, { pal: [0xff4a10, 0xff8a20, 0xffc050, 0xffe6a0], core: 0xfff6d8, decalColor: 0xffb070, crack: TEX.crackOrange, sfx: 'none', noHitstop: true, noShake: true, countScale: 0.36, coreMul: 0.34, crackLife: 1.1 });
+      spawnRing({ pos: ip, r0: 0.4, r1: rad * 1.12, color: 0xff8a2a, life: 0.26, thin: true, y: gy2 + 0.07, coreColor: 0xfff0c0 });
+      ncSparks(tx, gy2 + 0.4, tz, [0xff6a20, 0xffb050, 0xffe27a, 0x5c4c3c], 12, 5, 11, 0.16, 0.36, 0.2, 0.46, 9);
+      skillAreaHit(tx, tz, rad, def, st, { mult: 1, kbPow: 6.5, kbTime: 0.24, type: 'fire' });
+    };
+    spots.forEach((sp, i) => ncDropBomb(sp.x, sp.z, { fallT: 0.32, delay: 0.1 + i * 0.14, ox: 0, oz: 0.5, onImpact: (tx, tz, gy2) => bombHit(tx, tz, gy2, i) }));
+    // 3초 화염 장판: 폭탄 라인을 따라 화염 균열 + 불티·연기 + 0.5초 틱 피해 + 화상
+    scheduleVfx(0.55, () => {
+      for (const [d, rad] of [[5.4, 4.6], [10.6, 4.6]]) {
+        const px = hx + Math.sin(aimH) * d * R, pz = hz + Math.cos(aimH) * d * R, gy2 = gY(px, pz);
+        spawnDecal({ tex: TEX.crackOrange, pos: new THREE.Vector3(px, gy2 + 0.05, pz), size: rad * 2.0 * R, life: 3.2, opacity: 0.85, hold: 1.8 / 3.2, scaleFrom: 0.18, rot: rand(0, TAU), color: 0xff7a2a });
+        spawnDecal({ tex: TEX.glow, pos: new THREE.Vector3(px, gy2 + 0.045, pz), size: rad * 1.5 * R, life: 3.2, opacity: 0.34, hold: 1.8 / 3.2, scaleFrom: 0.22, color: 0xff5a1a });
+      }
+      const fieldR = 5.0 * R, fieldLife = 3.0, c1 = spots[1], c2 = spots[4];
+      let tickT = 0.12, emT = 0, smT = 0.14;
+      addVfx({ t: 0, life: fieldLife, update(dt2) {
+        this.t += dt2; tickT -= dt2; emT -= dt2; smT -= dt2;
+        if (tickT <= 0) {
+          tickT = 0.5;
+          for (const cc2 of [c1, c2]) { const r = skillAreaHit(cc2.x, cc2.z, fieldR, def, st, { mult: 0.3, kbPow: 0.4, kbTime: 0.06, type: 'fire' }); if (r.hits) shake(0.08); }
+        }
+        if (emT <= 0) {
+          emT = 0.07;
+          for (const cc2 of [c1, c2]) {
+            const a = rand(0, TAU), rr = Math.sqrt(Math.random()) * fieldR * 0.9;
+            const ex = cc2.x + Math.cos(a) * rr, ez = cc2.z + Math.sin(a) * rr, ey = gY(ex, ez);
+            spawnSprite({ pos: new THREE.Vector3(ex, ey + 0.22, ez), vel: new THREE.Vector3(rand(-0.5, 0.5), rand(1.8, 4.4), rand(-0.5, 0.5)), color: pick([0xff8a2a, 0xff5a1a, 0xffd05a]), scale: rand(0.3, 0.72), endScale: 0.05, life: rand(0.4, 0.85), drag: 0.8, fog: false });
+          }
+        }
+        if (smT <= 0) {
+          smT = 0.18;
+          const cc2 = Math.random() < 0.5 ? c1 : c2;
+          const a = rand(0, TAU), rr = Math.sqrt(Math.random()) * fieldR * 0.8;
+          const ex = cc2.x + Math.cos(a) * rr, ez = cc2.z + Math.sin(a) * rr, ey = gY(ex, ez);
+          spawnSprite({ pos: new THREE.Vector3(ex, ey + 0.45, ez), vel: new THREE.Vector3(rand(-0.5, 0.5), rand(1.4, 3.0), rand(-0.5, 0.5)), color: pick([0x2a221c, 0x4a3a2c, 0x6a5a4a]), scale: rand(0.35, 0.75), endScale: 1.6, life: rand(0.6, 1.1), normal: true, opacity: 0.34, drag: 0.7 });
+        }
+        return this.t < fieldLife;
+      } });
+    });
+    // 화상 DoT (장판 시작 후 1회 발동)
+    scheduleVfx(0.7, () => { for (const cc2 of [spots[1], spots[4]]) applyBurnAround(cc2.x, cc2.z, 5.0 * R, Math.max(4, Math.round(h.stats.atk * 0.26 * def.mult)), 5, 'fire'); });
+  }
+  return dur;
+}
+function ncDropBomb(tx, tz, opt) {
+  opt = opt || {};
+  const gy = groundY(tx, tz);
+  const bodyMat = new THREE.MeshStandardMaterial({ color: 0x3a463d, metalness: 0.65, roughness: 0.45, emissive: 0x1a0a02, emissiveIntensity: 0.3 });
+  const tipMat = new THREE.MeshStandardMaterial({ color: 0xffb040, metalness: 0.5, roughness: 0.3, emissive: 0xff7a20, emissiveIntensity: 1.4 });
+  const bg = ncGeo('bombBody', () => new THREE.CylinderGeometry(0.16, 0.2, 0.52, 10));
+  const ng = ncGeo('bombNose', () => new THREE.SphereGeometry(0.2, 10, 8));
+  const fg = ncGeo('bombFin', () => new THREE.BoxGeometry(0.03, 0.16, 0.2));
+  const grp = new THREE.Group();
+  grp.add(new THREE.Mesh(bg, bodyMat));
+  const nose = new THREE.Mesh(ng, tipMat); nose.scale.set(1, 0.72, 1); nose.position.y = -0.3; grp.add(nose);
+  for (let i = 0; i < 4; i++) { const a = i / 4 * TAU; const f = new THREE.Mesh(fg, bodyMat); f.position.set(Math.cos(a) * 0.19, 0.3, Math.sin(a) * 0.19); f.rotation.y = -a; grp.add(f); }
+  const gm = new THREE.SpriteMaterial({ map: TEX.glow, color: 0xff8a2a, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.85, toneMapped: false, fog: false });
+  const gs = new THREE.Sprite(gm); gs.scale.set(0.9, 0.9, 1); gs.position.y = -0.42; grp.add(gs);
+  const start = new THREE.Vector3(tx + (opt.ox || 0), gy + 14.5, tz - (opt.oz || 0));
+  const end = new THREE.Vector3(tx, gy + 0.3, tz);
+  grp.position.copy(start); scene.add(grp);
+  const fallT = opt.fallT || 0.34, delay = opt.delay || 0;
+  spawnRing({ pos: new THREE.Vector3(tx, gy + 0.07, tz), r0: 1.6, r1: 0.4, color: 0xff7a2a, life: Math.max(0.12, fallT + delay), thin: true, core: false });
+  addVfx({ t: -delay, life: delay + fallT + 0.02, update(dt) {
+    this.t += dt; if (this.t < 0) { grp.visible = false; return true; }
+    grp.visible = true;
+    const q = clamp(this.t / fallT, 0, 1), e = Math.pow(q, 1.7);
+    grp.position.lerpVectors(start, end, e);
+    grp.rotation.x = Math.sin(q * 9) * 0.3; grp.rotation.z += dt * 3.2;
+    if (q >= 1) { scene.remove(grp); bodyMat.dispose(); tipMat.dispose(); gm.dispose(); if (opt.onImpact) opt.onImpact(tx, tz, gy); return false; }
+    return true;
+  } });
+}
+
+/* ---------- 중화기 폭격병 궁극기: 전술 핵 미사일 (수직 낙하 → 화면 진동 + 주황·백색 버섯구름 대폭발) ---------- */
+function ncTacticalNuke(c) {
+  const { s, t, h, def, st, R, fwd } = c;
+  const dur = 1.9;
+  if (!s.f1 && t >= 0.02) {
+    s.f1 = true;
+    const cx = s.ultX !== undefined ? s.ultX : (h.pos.x + fwd.x * 5.8);
+    const cz = s.ultZ !== undefined ? s.ultZ : (h.pos.z + fwd.z * 5.8);
+    const gy = c.gY(cx, cz), cc = new THREE.Vector3(cx, gy, cz);
+    popup(new THREE.Vector3(cx, gy + 3.0, cz), '전술 핵 미사일 발사!!', 'gold');
+    SFX.nukeAlarm();
+    spawnDecal({ tex: TEX.runeCircleRed || TEX.crackCyan, pos: new THREE.Vector3(cx, gy + 0.07, cz), size: 12 * R, life: 0.5, opacity: 0.95, hold: 0.6, scaleFrom: 0.3, growFrac: 0.6, spin: 3.0, color: 0xff3020 });
+    spawnDecal({ tex: TEX.crackOrange, pos: new THREE.Vector3(cx, gy + 0.05, cz), size: 10 * R, life: 0.55, opacity: 0.8, hold: 0.4, scaleFrom: 0.2, color: 0xff5a20 });
+    spawnRing({ pos: cc, r0: 8.5 * R, r1: 1.2 * R, color: 0xff3020, life: 0.45, thin: true, y: gy + 0.07, coreColor: 0xffd0c0 });
+    // 거대 핵 미사일: 하늘 높이에서 수직 낙하
+    const bodyMat = new THREE.MeshStandardMaterial({ color: 0x3a4238, metalness: 0.7, roughness: 0.4, emissive: 0x1a0a02, emissiveIntensity: 0.35 });
+    const bandMat = new THREE.MeshStandardMaterial({ color: 0xffb040, metalness: 0.5, roughness: 0.3, emissive: 0xff7a20, emissiveIntensity: 1.8 });
+    const grp = new THREE.Group();
+    const nb = new THREE.Mesh(ncGeo('nukeBody', () => new THREE.CylinderGeometry(0.42, 0.5, 2.1, 12)), bodyMat); grp.add(nb);
+    const nh = new THREE.Mesh(ncGeo('nukeNose', () => new THREE.ConeGeometry(0.5, 1.1, 12)), bandMat); nh.position.y = 1.6; grp.add(nh);
+    for (let i = 0; i < 3; i++) { const b2 = new THREE.Mesh(ncGeo('nukeBand', () => new THREE.CylinderGeometry(0.455, 0.465, 0.16, 12)), bandMat); b2.position.y = -0.7 + i * 0.62; grp.add(b2); }
+    for (let i = 0; i < 4; i++) { const a = i / 4 * TAU; const f = new THREE.Mesh(ncGeo('nukeFin', () => new THREE.BoxGeometry(0.06, 0.7, 0.55)), bodyMat); f.position.set(Math.cos(a) * 0.55, -0.95, Math.sin(a) * 0.55); f.rotation.y = -a; grp.add(f); }
+    const fm = new THREE.SpriteMaterial({ map: TEX.glow, color: 0xff8a2a, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.95, toneMapped: false, fog: false });
+    const fs = new THREE.Sprite(fm); fs.scale.set(3.6, 3.6, 1); fs.position.y = -1.5; grp.add(fs);
+    const flm = TEX.flame ? new THREE.SpriteMaterial({ map: TEX.flame, color: 0xffb050, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.9, toneMapped: false, fog: false }) : null;
+    const fls = flm ? new THREE.Sprite(flm) : null; if (fls) { fls.scale.set(2.6, 5.0, 1); fls.position.y = -2.0; grp.add(fls); }
+    const start = new THREE.Vector3(cx, gy + 36, cz);
+    const end = new THREE.Vector3(cx, gy + 0.8, cz);
+    grp.position.copy(start); scene.add(grp);
+    const fallT = 0.52;
+    addVfx({ t: 0, life: fallT + 0.02, update(dt) {
+      this.t += dt; const q = clamp(this.t / fallT, 0, 1), e = Math.pow(q, 1.75);
+      grp.position.lerpVectors(start, end, e);
+      grp.rotation.y += dt * 4.0;
+      for (let k = 0; k < 2; k++) spawnSprite({ pos: grp.position.clone().add(new THREE.Vector3(rand(-0.5, 0.5), rand(0.6, 2.4), rand(-0.5, 0.5))), vel: new THREE.Vector3(rand(-0.6, 0.6), rand(1, 3), rand(-0.6, 0.6)), color: pick([0xff8a2a, 0xffd070, 0xffffff]), scale: rand(0.7, 1.4), endScale: 0.1, life: rand(0.24, 0.46), drag: 1.0, fog: false });
+      if (q >= 1) {
+        scene.remove(grp); bodyMat.dispose(); bandMat.dispose(); fm.dispose(); if (flm) flm.dispose();
+        const rad = 10 * R, ip = new THREE.Vector3(cx, gy, cz);
+        SFX.nukeBoom(); shake(1.45, 0.4); hitstop(0.09);
+        // 1) 지면: 순백 섬광 + 거대 충격파 이중 링 + 균열
+        spawnSprite({ pos: new THREE.Vector3(cx, gy + 2.4, cz), color: 0xffffff, scale: 4.0, endScale: 24.0, life: 0.34, fadePow: 2.1, opacity: 0.98, fog: false });
+        spawnSprite({ pos: new THREE.Vector3(cx, gy + 4.0, cz), color: 0xffe0a0, scale: 5.0, endScale: 20.0, stretchY: 1.7, life: 0.46, fadePow: 1.8, opacity: 0.85, fog: false });
+        vfxBillboard(new THREE.Vector3(cx, gy + 1.4, cz), 'fire', { size: 16 * R, life: 0.5, rot: rand(0, TAU), color: 0xff8a30, opacity: 0.98, grow: 1.2 });
+        spawnExplosion(ip, rad * 0.82, { pal: [0xff4a10, 0xff8a20, 0xffc050, 0xfff0c0], core: 0xfff6d8, decalColor: 0xffb070, crack: TEX.crackOrange, sfx: 'none', noShake: true, noHitstop: true, countScale: 1.0, coreMul: 0.8, crackLife: 4.0 });
+        spawnRing({ pos: ip, r0: 1.4, r1: rad * 1.25, color: 0xffb040, life: 0.55, thin: true, y: gy + 0.07, coreColor: 0xffffff });
+        spawnRing({ pos: ip, r0: 0.8, r1: rad * 0.75, color: 0xffffff, life: 0.36, thin: true, y: gy + 0.07, coreColor: 0xffb040 });
+        scheduleVfx(0.14, () => { spawnRing({ pos: ip, r0: 1.0, r1: rad * 1.45, color: 0xffe0a0, life: 0.5, thin: true, y: gy + 0.07, coreColor: 0xff8a2a }); });
+        scheduleVfx(0.28, () => { spawnRing({ pos: ip, r0: 0.8, r1: rad * 1.2, color: 0xffffff, life: 0.4, thin: true, y: gy + 0.07, coreColor: 0xffc050 }); });
+        spawnDecal({ tex: TEX.crackOrange, pos: new THREE.Vector3(cx, gy + 0.05, cz), size: 27 * R, life: 4.2, opacity: 0.9, hold: 0.65, scaleFrom: 0.2, color: 0xff8a3a });
+        spawnDecal({ tex: TEX.glow, pos: new THREE.Vector3(cx, gy + 0.045, cz), size: 22 * R, life: 4.0, opacity: 0.55, hold: 0.6, scaleFrom: 0.2, color: 0x2a1208, normal: true });
+        // 2) 버섯구름: 불기둥 줄기 + 고리 + 상승하는 주황·백색 구름 돔 + 잔불
+        spawnLightPillar(cc, 0xffb040, { radius: 3.4 * Math.min(1.15, R), height: 36, life: 1.4, ringR: 3.6 * R, noFlare: true });
+        const stem = [[3.0, 5.4, 0.9], [5.4, 6.6, 0.86], [7.8, 8.2, 0.84], [10.2, 10.6, 0.8]];
+        for (const [hy2, sz, op] of stem) {
+          vfxBillboard(new THREE.Vector3(cx, gy + hy2, cz), 'fire', { size: sz * Math.min(1.2, R), life: 1.15, rot: rand(0, TAU), color: hy2 > 8 ? 0xffe0a0 : 0xff7a28, opacity: op, grow: 1.35, fadePow: 0.9 });
+          spawnSprite({ pos: new THREE.Vector3(cx, gy + hy2, cz), color: hy2 > 8 ? 0xfff0c0 : 0xff9a3a, scale: sz * 0.5, endScale: sz * 1.5, life: 1.05, fadePow: 1.1, opacity: 0.55, stretchY: 1.35, fog: false });
+        }
+        // 구름 돔 캡 (위로 부풀며 퍼짐)
+        for (let k = 0; k < 9; k++) {
+          const a = (k / 9) * TAU + rand(-0.2, 0.2), rr = rand(2.2, 6.5) * R;
+          const dome = new THREE.Sprite(new THREE.SpriteMaterial({ map: TEX.flame || TEX.glow, color: k % 2 ? 0xffb050 : 0xff7a28, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.85, toneMapped: false, fog: false }));
+          dome.position.set(cx + Math.cos(a) * rr * 0.4, gy + 8.5 + rand(0, 2.5), cz + Math.sin(a) * rr * 0.4);
+          dome.scale.set(3, 3, 1); scene.add(dome);
+          const p0 = dome.position.clone(), p1 = new THREE.Vector3(cx + Math.cos(a) * rr * 1.9, gy + 10.5 + rand(0, 3), cz + Math.sin(a) * rr * 1.9);
+          const dm = dome.material, sz2 = rand(6.0, 10.0) * Math.min(1.2, R);
+          addVfx({ t: 0, life: 1.5, update(dt2) {
+            this.t += dt2; const p = this.t / 1.5;
+            dome.position.lerpVectors(p0, p1, easeOut(p));
+            dome.scale.setScalar(3 + (sz2 - 3) * easeOut(p));
+            dm.opacity = 0.85 * Math.min(1, p * 8) * Math.pow(1 - p, 1.2);
+            dm.rotation = p * 1.6;
+            if (p >= 1) { scene.remove(dome); dm.dispose(); return false; }
+            return true;
+          } });
+        }
+        ncSparks(cx, gy + 0.8, cz, [0xff6a20, 0xffb050, 0xffe27a, 0xfff0c0, 0x6a5a4a], 46, 8, 20, 0.22, 0.55, 0.26, 0.75, 10);
+        // 3) 피해: 반경 10m 광역 (궁극기 def.mult 3.2) + 6초 화상
+        const r = skillAreaHit(cx, cz, rad, def, st, { mult: 1, kbPow: 10.0, kbTime: 0.4, type: 'fire' });
+        applyBurnAround(cx, cz, rad * 0.9, Math.max(5, Math.round(h.stats.atk * 0.34 * def.mult)), 6, 'fire');
+        if (r.hits) SFX.hit(true);
+        // 잔불 (1.6초 지속, 추가 틱)
+        let rt = 0.3;
+        addVfx({ t: 0, life: 1.7, update(dt2) {
+          this.t += dt2; rt -= dt2;
+          if (rt <= 0) { rt = 0.5; skillAreaHit(cx, cz, rad * 0.86, { mult: def.mult * 0.16 }, st, { mult: 1, kbPow: 0.3, kbTime: 0.05, type: 'fire' }); }
+          const a = rand(0, TAU), rr = Math.sqrt(Math.random()) * rad * 0.8;
+          const ex = cx + Math.cos(a) * rr, ez = cz + Math.sin(a) * rr, ey = c.gY(ex, ez);
+          spawnSprite({ pos: new THREE.Vector3(ex, ey + 0.25, ez), vel: new THREE.Vector3(rand(-0.6, 0.6), rand(1.6, 4.0), rand(-0.6, 0.6)), color: pick([0xff8a2a, 0xff5a1a, 0xffd05a, 0x4a3a2c]), scale: rand(0.4, 0.9), endScale: 1.4, life: rand(0.45, 0.95), normal: Math.random() < 0.3, opacity: 0.6, drag: 0.8 });
+          return this.t < 1.7;
+        } });
+        return false;
+      }
+      return true;
+    } });
+  }
+  return dur;
+}
+
+/* 궁극기 기 모으기 전용 연출 (2.0초 charge 동안) */
+function newClassUltCharge(fx, gx, gz, gy, R, vis) {
+  if (fx === 'orbital_strike') {
+    // 하늘에서 청백 위성 조준광이 내려와 가슴 코어에 동기화 — 수축하는 조준 링 2회
+    scheduleVfx(0.35, () => { spawnRing({ pos: new THREE.Vector3(gx, gy + 0.07, gz), r0: 7.5 * R, r1: 1.2 * R, color: 0x66ecff, life: 0.55, thin: true, y: gy + 0.07, coreColor: 0xffffff }); });
+    scheduleVfx(0.95, () => { spawnRing({ pos: new THREE.Vector3(gx, gy + 0.07, gz), r0: 8.5 * R, r1: 0.9 * R, color: 0x9ff4ff, life: 0.55, thin: true, y: gy + 0.07, coreColor: 0x66ecff }); });
+    scheduleVfx(1.45, () => { spawnDecal({ tex: TEX.runeCircleRed || TEX.crackCyan, pos: new THREE.Vector3(gx, gy + 0.06, gz), size: 6.8 * R, life: 0.56, opacity: 0.85, hold: 0.5, scaleFrom: 0.3, spin: 6, color: 0xff4030 }); });
+    for (let t0 = 0.3; t0 < 1.9; t0 += 0.28) scheduleVfx(t0, () => { const top = new THREE.Vector3(gx + rand(-1.2, 1.2), gy + 16, gz + rand(-1.2, 1.2)); ncBeam(top, new THREE.Vector3(gx, gy + 1.5, gz), 0x8fefff, { width: 0.22, life: 0.2, growT: 0.03, opacity: 0.7, coreWidth: 0.08 }); });
+  } else if (fx === 'tactical_nuke') {
+    scheduleVfx(0.4, () => { spawnDecal({ tex: TEX.crackOrange, pos: new THREE.Vector3(gx, gy + 0.05, gz), size: 7.6 * R, life: 1.5, opacity: 0.7, hold: 0.5, scaleFrom: 0.2, spin: 1.6, color: 0xff5a20 }); });
+    scheduleVfx(0.8, () => { spawnRing({ pos: new THREE.Vector3(gx, gy + 0.07, gz), r0: 6.5 * R, r1: 1.4 * R, color: 0xff4020, life: 0.5, thin: true, y: gy + 0.07, coreColor: 0xffd0c0 }); });
+    scheduleVfx(1.3, () => { spawnRing({ pos: new THREE.Vector3(gx, gy + 0.07, gz), r0: 7.5 * R, r1: 1.0 * R, color: 0xffb040, life: 0.5, thin: true, y: gy + 0.07, coreColor: 0xffffff }); });
+    for (let t0 = 0.25; t0 < 1.9; t0 += 0.24) scheduleVfx(t0, () => { const a = rand(0, TAU), rr = rand(4.5, 7.5); spawnSprite({ pos: new THREE.Vector3(gx + Math.cos(a) * rr, gy + rand(0.2, 0.5), gz + Math.sin(a) * rr), vel: new THREE.Vector3(-Math.cos(a) * rr / 0.36, rand(0.8, 2.0), -Math.sin(a) * rr / 0.36), color: pick([0xff8a2a, 0xffc050, 0xff5a1a]), scale: rand(0.24, 0.5), endScale: 0.04, life: 0.36, drag: 0, fog: false }); });
+  }
+}
+
+const NEWCLASS_FX = {
+  repulsor_cannon: ncRepulsorCannon,
+  homing_missile_pod: ncHomingMissilePod,
+  hero_landing: ncHeroLanding,
+  core_unibeam: ncCoreUnibeam,
+  orbital_strike: ncOrbitalStrike,
+  bazooka_barrage: ncBazookaBarrage,
+  gatling_spray: ncGatlingSpray,
+  turret_minefield: ncTurretMinefield,
+  carpet_bombing: ncCarpetBombing,
+  tactical_nuke: ncTacticalNuke,
+};
 
 /* ==========================================================================
    06_enemies.js — 1지역 7종 몬스터 (오크 GLB + 절차적 고블린·궁수·해골·늑대·골렘)
@@ -32349,6 +33564,8 @@ const CLASS_GEAR_POOL = {
   assassin: ['dagger', 'dagger', 'leather', 'helmet', 'boots', 'ring', 'amulet'],
   ranger: ['bow', 'bow', 'leather', 'helmet', 'boots', 'ring', 'amulet'],
   necromancer: ['scythe', 'scythe', 'robe', 'bone', 'helmet', 'boots', 'ring', 'amulet'],
+  arcane_armor: ['repulsor', 'repulsor', 'arkplate', 'helmet', 'boots', 'ring', 'amulet'],
+  heavy_gunner: ['gatling', 'gatling', 'tacplate', 'helmet', 'boots', 'ring', 'amulet'],
 };
 const OTHER_CLASS_GEAR = {
   paladin: ['sword', 'greatsword', 'shield', 'armor'],
@@ -32357,6 +33574,8 @@ const OTHER_CLASS_GEAR = {
   assassin: ['dagger', 'leather'],
   ranger: ['bow', 'leather'],
   necromancer: ['scythe', 'robe', 'bone'],
+  arcane_armor: ['repulsor', 'arkplate'],
+  heavy_gunner: ['gatling', 'tacplate'],
 };
 function rollGearItem(opt) {
   opt = opt || {};
@@ -32391,7 +33610,7 @@ function rollGearItem(opt) {
     if (bad.length) type = pick(bad);
     else { const oc = pick(others); type = pick(OTHER_CLASS_GEAR[oc]); }
   } else {
-    type = pick(['greatsword', 'sword', 'axe', 'staff', 'bow', 'dagger', 'scythe', 'helmet', 'armor', 'shield', 'boots', 'ring', 'amulet']);
+    type = pick(['greatsword', 'sword', 'axe', 'staff', 'bow', 'dagger', 'scythe', 'repulsor', 'gatling', 'helmet', 'armor', 'arkplate', 'tacplate', 'shield', 'boots', 'ring', 'amulet']);
   }
   const ilvl = Math.max(1, Math.round(opt.ilvl !== undefined ? opt.ilvl : (S.hero.level + rint(-1, 2))));
   const plus = opt.plusMax !== undefined ? rint(0, opt.plusMax) : rint(0, Math.min(6, grade * 2));
@@ -33356,6 +34575,28 @@ const SKILL_ICONS = {
     // 망자의 심연 — 청록 저주 장판 3.5초 + 영혼 대폭발 흡수
     `<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#0e3a36" stroke="#50e0c0" stroke-width="2.4"/><path d="M24 6 A18 18 0 0 1 42 24 A12 12 0 0 0 33 13 Z" fill="#50e0c0" opacity=".75"/><path d="M24 42 A18 18 0 0 1 6 24 A12 12 0 0 0 15 35 Z" fill="#2aa898" opacity=".8"/><path d="M24 11 A13 13 0 0 1 37 24" stroke="#b0fff0" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M24 37 A13 13 0 0 1 11 24" stroke="#8ff0e0" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="24" cy="24" r="7.6" fill="#06201d" stroke="#50e0c0" stroke-width="2"/><path d="M24 19 Q28 23 26 28 Q24 30 22 28 Q20 23 24 19 Z" fill="#9ff4e4"/><path d="M40 6 l1.4 3 3 1.4 -3 1.4 -1.4 3 -1.4-3 -3-1.4 3-1.4z" fill="#d0fff8"/><path d="M6 38 l1.2 2.6 2.6 1.2 -2.6 1.2 -1.2 2.6 -1.2-2.6 -2.6-1.2 2.6-1.2z" fill="#9ff4e4"/></svg>`,
   ],
+  /* ---------------- 아케인 기갑병 (arcane_armor) ---------------- */
+  arcane_armor: [
+    // 리펄서 캐논 — 빨강·황금 건틀릿 손바닥 청백 빔 + 착탄 폭발
+    `<svg viewBox="0 0 48 48"><ellipse cx="24" cy="24" rx="21" ry="21" fill="#66ecff" opacity=".16"/><path d="M4 34 L16 26 L26 22 L30 30 L20 40 L8 44 Z" fill="#a81c1c" stroke="#ffd45a" stroke-width="1.6"/><path d="M16 26 L26 22 L30 30 L20 34 Z" fill="#d8a62a"/><circle cx="27" cy="27" r="5" fill="#062a3a" stroke="#66ecff" stroke-width="2"/><circle cx="27" cy="27" r="2.2" fill="#fff"/><path d="M32 26 L46 16" stroke="#66ecff" stroke-width="5" stroke-linecap="round"/><path d="M32 26 L46 16" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><path d="M42 12 l1.6 3.2 3.2 1.6 -3.2 1.6 -1.6 3.2 -1.6-3.2 -3.2-1.6 3.2-1.6z" fill="#fff"/><path d="M36 34 l1.2 2.4 2.4 1.2 -2.4 1.2 -1.2 2.4 -1.2-2.4 -2.4-1.2 2.4-1.2z" fill="#9ff4ff"/></svg>`,
+    // 호밍 미사일 포드 — 어깨 포드에서 궜어 날아가는 미사일 8발
+    `<svg viewBox="0 0 48 48"><ellipse cx="24" cy="24" rx="21" ry="21" fill="#ffb040" opacity=".16"/><rect x="4" y="28" width="13" height="12" rx="2" fill="#a81c1c" stroke="#ffd45a" stroke-width="1.4"/><circle cx="8" cy="32" r="1.4" fill="#ffb040"/><circle cx="12" cy="32" r="1.4" fill="#ffb040"/><circle cx="8" cy="36" r="1.4" fill="#ffb040"/><circle cx="12" cy="36" r="1.4" fill="#ffb040"/><path d="M14 30 Q22 18 32 14" stroke="#ffb040" stroke-width="2.4" fill="none" stroke-dasharray="3 3" stroke-linecap="round"/><path d="M30 14 L37 10 L36 18 Z" fill="#ffe6a0" stroke="#ff7a20" stroke-width="1.2"/><path d="M22 34 Q32 30 40 24" stroke="#ff9a3a" stroke-width="2.4" fill="none" stroke-dasharray="3 3" stroke-linecap="round"/><path d="M38 24 L45 20 L44 28 Z" fill="#ffe6a0" stroke="#ff7a20" stroke-width="1.2"/><path d="M24 44 Q34 42 42 36" stroke="#66ecff" stroke-width="2.2" fill="none" stroke-dasharray="3 3" stroke-linecap="round"/><path d="M40 36 L47 32 L46 40 Z" fill="#9ff4ff"/><circle cx="34" cy="12" r="2" fill="#fff"/><circle cx="41" cy="22" r="1.8" fill="#fff"/></svg>`,
+    // 히어로 랜딩 — 솟구쳤다 쾅! 내리찍기 + 청백 지진 충격파
+    `<svg viewBox="0 0 48 48"><ellipse cx="24" cy="39" rx="20" ry="6" fill="#66ecff" opacity=".28" stroke="#9ff4ff" stroke-width="2"/><path d="M24 4 L31 16 L28 28 L20 28 L17 16 Z" fill="#a81c1c" stroke="#ffd45a" stroke-width="1.5"/><circle cx="24" cy="19" r="2.6" fill="#66ecff"/><path d="M19 28 L16 37 M29 28 L32 37" stroke="#66ecff" stroke-width="3" stroke-linecap="round"/><path d="M6 42 L13 37 L17 42 M20 44 L24 39 L28 44 M32 42 L37 38 L43 42" stroke="#9ff4ff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 14 L15 9 M38 14 L33 9" stroke="#ffd45a" stroke-width="2.6" stroke-linecap="round"/><path d="M24 44 l2 2 -2 2 -2 -2z" fill="#fff"/><path d="M40 5 l1.4 3 3 1.4 -3 1.4 -1.4 3 -1.4-3 -3-1.4 3-1.4z" fill="#fff"/></svg>`,
+    // 코어 유니빔 — 가슴 아크 원자로 + 전방 14m 극태 청백 레이저 + 지면 그을림
+    `<svg viewBox="0 0 48 48"><ellipse cx="24" cy="24" rx="21" ry="21" fill="#66ecff" opacity=".14"/><path d="M6 28.5 L46 18 L46 34 L6 31 Z" fill="#66ecff" opacity=".85"/><path d="M6 29.5 L46 24 L46 30 L6 30.5 Z" fill="#ffffff"/><circle cx="11" cy="29" r="8.4" fill="#a81c1c" stroke="#ffd45a" stroke-width="2.2"/><circle cx="11" cy="29" r="5" fill="#66ecff"/><circle cx="11" cy="29" r="2.2" fill="#fff"/><path d="M14 38 L20 44 M20 36 L26 44 M28 36 L34 43" stroke="#ff9a3a" stroke-width="2.6" stroke-linecap="round"/><path d="M40 8 l1.4 3 3 1.4 -3 1.4 -1.4 3 -1.4-3 -3-1.4 3-1.4z" fill="#fff"/></svg>`,
+  ],
+  /* ---------------- 중화기 폭격병 (heavy_gunner) ---------------- */
+  heavy_gunner: [
+    // 바주카 포격 — 로켓탄 + 4.5m 광역 화염 폭발 + 파편
+    `<svg viewBox="0 0 48 48"><ellipse cx="24" cy="24" rx="21" ry="21" fill="#ff9a3a" opacity=".16"/><path d="M4 38 L28 14" stroke="#9aa88c" stroke-width="7" stroke-linecap="round"/><path d="M4 38 L28 14" stroke="#3a463d" stroke-width="4" stroke-linecap="round"/><path d="M26 16 L37 5 L38 17 Z" fill="#ffb040" stroke="#ffe6a0" stroke-width="1.4"/><circle cx="31" cy="14" r="8" fill="#ff6a1a" opacity=".5"/><path d="M36 32 L44 24 M38 28 L42 28 M40 26 L40 30 M14 38 L22 44 M20 38 L28 43" stroke="#ffb050" stroke-width="2.4" stroke-linecap="round"/><circle cx="37" cy="31" r="5.6" fill="#ff8a2a" stroke="#ffd070" stroke-width="1.5"/><path d="M42 40 L47 36 L46 44 Z" fill="#3a463d"/><path d="M10 12 l1.4 3 3 1.4 -3 1.4 -1.4 3 -1.4-3 -3-1.4 3-1.4z" fill="#ffe6a0"/></svg>`,
+    // 개틀링 난사 — 회전 총신 + 3.5초 황금 예광탄・황동 탄피 난사
+    `<svg viewBox="0 0 48 48"><ellipse cx="24" cy="24" rx="21" ry="21" fill="#ffc050" opacity=".16"/><rect x="3" y="18" width="18" height="13" rx="3" fill="#3a463d" stroke="#9aa88c" stroke-width="1.4"/><circle cx="10" cy="30" r="5.4" fill="#282d32" stroke="#ffb040" stroke-width="1.6"/><circle cx="10" cy="30" r="1.6" fill="#ffb040"/><path d="M20 21 L36 21 M20 25 L38 25 M20 29 L36 29" stroke="#ffc050" stroke-width="3.2" stroke-linecap="round"/><path d="M38 20 L47 16 M38 25 L48 25 M38 30 L47 34" stroke="#fff0c0" stroke-width="2.6" stroke-linecap="round"/><path d="M40 38 l1.2 2 2 1.2 -2 1.2 -1.2 2 -1.2-2 -2-1.2 2-1.2z" fill="#ffc050"/><path d="M28 40 l1 1.6 1.6 1 -1.6 1 -1 1.6 -1-1.6 -1.6-1 1.6-1z" fill="#ffe6a0"/><path d="M22 8 L28 8 L26 13 L24 13 Z" fill="#d8b04a"/><rect x="6" y="39" width="4.6" height="2.2" rx="1" fill="#d8b04a" transform="rotate(-20 8 40)"/></svg>`,
+    // 터렛 & 지뢰밭 — 자동 포탑 + 지뢰 3개(적 접근 시 폭파)
+    `<svg viewBox="0 0 48 48"><ellipse cx="24" cy="24" rx="21" ry="21" fill="#ffa040" opacity=".14"/><path d="M14 24 L20 35 M32 24 L26 35 M23 23 L23 36" stroke="#282d32" stroke-width="3.4" stroke-linecap="round"/><rect x="13" y="10" width="20" height="13" rx="3" fill="#3a463d" stroke="#9aa88c" stroke-width="1.5"/><rect x="17" y="13" width="10" height="3.4" rx="1.5" fill="#ff8a20"/><path d="M31 14 L40 12 M31 19 L40 20" stroke="#282d32" stroke-width="2.8" stroke-linecap="round"/><circle cx="41" cy="12" r="2.6" fill="#ffe0a0"/><circle cx="41" cy="20" r="2.6" fill="#ffe0a0"/><ellipse cx="10" cy="42" rx="8" ry="3.4" fill="#2a3028" stroke="#6a7068" stroke-width="1.5"/><circle cx="10" cy="40" r="2.2" fill="#ff5a20"/><path d="M3 36 L1 33 M17 36 L19 33 M10 35 L10 32" stroke="#9aa88c" stroke-width="2" stroke-linecap="round"/><ellipse cx="36" cy="42" rx="7" ry="3" fill="#2a3028" stroke="#6a7068" stroke-width="1.5"/><circle cx="36" cy="40" r="2" fill="#ff5a20"/></svg>`,
+    // 융단 폭격 — 일직선 폭탄 6발 시간차 낙하 + 3초 화염 장판
+    `<svg viewBox="0 0 48 48"><ellipse cx="24" cy="40" rx="20" ry="5.4" fill="#ff7a2a" opacity=".35" stroke="#ffb050" stroke-width="1.8"/><path d="M8 4 L12 18 M20 2 L21 16 M33 3 L31 17 M42 8 L38 20" stroke="#ffb040" stroke-width="3" stroke-linecap="round"/><path d="M6 16 C9 18 12 18 14 16 L12 24 L8 24 Z" fill="#3a463d" stroke="#9aa88c" stroke-width="1.3"/><path d="M17 14 C20 16 23 16 25 14 L23 22 L19 22 Z" fill="#3a463d" stroke="#9aa88c" stroke-width="1.3"/><path d="M29 15 C32 17 35 17 37 15 L35 23 L31 23 Z" fill="#3a463d" stroke="#9aa88c" stroke-width="1.3"/><circle cx="11" cy="25" r="4.6" fill="#ff7a20" opacity=".85"/><circle cx="22" cy="27" r="5.4" fill="#ff8a2a" opacity=".9"/><circle cx="34" cy="26" r="4.6" fill="#ff7a20" opacity=".85"/><path d="M6 36 Q12 32 18 36 Q24 40 30 36 Q36 33 43 36" stroke="#ffd070" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="22" cy="28" r="1.8" fill="#fff"/></svg>`,
+  ],
 };
 
 /* ==========================================================================
@@ -34176,11 +35417,15 @@ const TYPE_INFO = {
   bow: { slot: 'weapon', label: '장궁', req: 'ranger', twoHanded: true, names: ['파멸의 장궁', '서리 사냥꾼의 활', '폭풍의 장궁'], atk: [230, 390], wscale: 1.02 },
   dagger: { slot: 'weapon', label: '쌍단검', req: 'assassin', names: ['그림자 단검', '독니 단검', '암영의 비수'], atk: [150, 250], wscale: 0.80 },
   scythe: { slot: 'weapon', label: '낫', req: 'necromancer', twoHanded: true, names: ['사신의 낫', '혼령 수확자', '심연의 낫'], atk: [260, 430], wscale: 1.16 },
+  repulsor: { slot: 'weapon', label: '리펄서 건틀릿', req: 'arcane_armor', twoHanded: true, names: ['아크 리펄서 건틀릿', '하늘강철 리펄서', '적금 기갑 건틀릿'], atk: [240, 420], wscale: 1.05 },
+  gatling: { slot: 'weapon', label: '중화기', req: 'heavy_gunner', twoHanded: true, names: ['헬파이어 개틀링', '강철 폭풍 기관포', '전술 중화기'], atk: [270, 450], wscale: 1.15 },
   helmet: { slot: 'helmet', label: '투구', req: null, names: ['수호자의 투구', '황혼의 투구', '강철 투구', '용기사의 투구'], def: [40, 110] },
   armor: { slot: 'armor', label: '판금 갑옷', req: ['paladin', 'berserker'], names: ['수호자의 판금', '황혼의 판금', '강철 흉갑', '고대 성기사 갑옷'], def: [70, 180] },
   robe: { slot: 'armor', label: '로브', req: ['archmage', 'necromancer'], names: ['별빛 로브', '심연의 로브', '비전 술사의 로브'], def: [64, 168] },
   leather: { slot: 'armor', label: '경갑', req: ['assassin', 'ranger'], names: ['그림자 경갑', '바람의 가죽 갑옷', '사냥꾼의 경갑'], def: [62, 160] },
   bone: { slot: 'armor', label: '뼈갑옷', req: ['necromancer'], names: ['망자의 뼈갑옷', '해골 군주의 갑주', '저주받은 흉갑'], def: [72, 186] },
+  arkplate: { slot: 'armor', label: '아크 합금 갑주', req: ['arcane_armor'], names: ['아크 합금 갑주', '적금 마도 흉갑', '황금 테두리 기갑'], def: [68, 178] },
+  tacplate: { slot: 'armor', label: '전술 중장갑', req: ['heavy_gunner'], names: ['전술 중장갑', '올리브 강철 갑주', '건메탈 방탄 흉갑'], def: [74, 186] },
   shield: { slot: 'shield', label: '방패', req: 'paladin', names: ['성기사의 문장 방패', '수호의 방패', '강철 방패', '용의 비늘 방패'], def: [55, 140] },
   boots: { slot: 'boots', label: '장화', req: null, names: ['강철 발덮개', '질풍의 장화', '수호자의 장화'], def: [25, 70] },
   ring: { slot: 'ring', label: '반지', req: null, names: ['불꽃의 인장', '심연의 반지', '행운의 반지', '폭풍의 인장'], def: [18, 55] },
@@ -34460,6 +35705,55 @@ function iconSvg(type, grade, plus) {
         `<circle cx="27.6" cy="33" r="1.7" fill="#fff"/>` +
         `<path d="M34 52 L34 59 L36.4 57 L38.8 59 L38.8 51 Z" fill="#c8463a" ${k}/>`;
       break; }
+    case 'repulsor':
+      body =
+        `<ellipse cx="32" cy="30" rx="26" ry="26" fill="${gl}" opacity=".6"/>` +
+        `<path d="M14 50 L22 30 L34 22 L46 26 L48 40 L38 54 L22 56 Z" fill="${st}" ${k}/>` +
+        `<path d="M22 30 L34 22 L46 26 L42 36 L28 42 Z" fill="${gd}" ${k}/>` +
+        `<path d="M30 42 L44 38 L46 50 L36 56 Z" fill="${st2}" ${k}/>` +
+        `<circle cx="26" cy="42" r="8.6" fill="#062a3a" stroke="${ac}" stroke-width="2.4"/>` +
+        `<circle cx="26" cy="42" r="5.4" fill="${ac}"/>` +
+        `<circle cx="26" cy="42" r="2.6" fill="#fff"/>` +
+        `<path d="M10 44 L4 38 M14 56 L8 62 M48 34 L56 30 M44 22 L50 14" stroke="${g.light}" stroke-width="2.4" stroke-linecap="round"/>` +
+        `<path d="M4 24 l1.6 3.2 3.2 1.6 -3.2 1.6 -1.6 3.2 -1.6-3.2 -3.2-1.6 3.2-1.6z" fill="${g.light}"/>`;
+      break;
+    case 'gatling':
+      body =
+        `<ellipse cx="32" cy="32" rx="27" ry="27" fill="${gl}" opacity=".5"/>` +
+        `<path d="M4 30 L30 30 L30 39 L4 39 Z" fill="${st2}" ${k}/>` +
+        `<path d="M4 31.5 L28 31.5 M4 34.5 L28 34.5 M4 37.5 L28 37.5" stroke="${ac}" stroke-width="1.3" opacity=".85"/>` +
+        `<path d="M28 20 L46 24 L50 34 L48 46 L28 50 Z" fill="${st}" ${k}/>` +
+        `<path d="M28 26 L44 28 L45 34 L28 36 Z" fill="${ac}" opacity=".8"/>` +
+        `<circle cx="38" cy="40" r="8" fill="${wd}" stroke="${gd}" stroke-width="2.2"/>` +
+        `<circle cx="38" cy="40" r="3" fill="${gd}"/>` +
+        `<path d="M46 30 L58 32 L58 38 L46 40 Z" fill="${st2}" ${k}/>` +
+        `<circle cx="59" cy="35" r="6" fill="${gd}" opacity=".35"/><circle cx="59" cy="35" r="2.8" fill="#fff3c8"/>` +
+        `<path d="M49 22 L47 12 L53 12 L51 22 Z" fill="${st}" ${k}/>` +
+        `<path d="M30 50 L30 60 M38 48 L40 59" stroke="${gd}" stroke-width="2.6" stroke-linecap="round"/>`;
+      break;
+    case 'arkplate':
+      body =
+        `<ellipse cx="32" cy="34" rx="27" ry="26" fill="${gl}" opacity=".55"/>` +
+        `<path d="M17 15 L26 11 L32 15 L38 11 L47 15 L53 26 L45 31 L44 55 L20 55 L19 31 L11 26 Z" fill="${st}" ${k}/>` +
+        `<path d="M17 15 L26 11 L32 15 L38 11 L47 15 L47 22 L38 19 L32 23 L26 19 L17 22 Z" fill="${gd}" ${k}/>` +
+        `<path d="M32 24 L32 53 M23 44 L41 44" stroke="rgba(15,20,28,.5)" stroke-width="1.4"/>` +
+        `<circle cx="32" cy="33" r="8.6" fill="#062a3a" stroke="${gd}" stroke-width="2.6"/>` +
+        `<circle cx="32" cy="33" r="5.6" fill="${ac}"/>` +
+        `<circle cx="32" cy="33" r="2.6" fill="#fff"/>` +
+        `<path d="M11 26 L19 31 L20 37 L12 32 Z M53 26 L45 31 L44 37 L52 32 Z" fill="${gd}"/>` +
+        `<path d="M20 54 L44 54" stroke="${gd}" stroke-width="2.2"/>`;
+      break;
+    case 'tacplate':
+      body =
+        `<ellipse cx="32" cy="34" rx="27" ry="26" fill="${gl}" opacity=".5"/>` +
+        `<path d="M18 15 L26 12 L32 16 L38 12 L46 15 L53 26 L46 31 L45 55 L19 55 L18 31 L11 26 Z" fill="#3a463d" ${k}/>` +
+        `<path d="M18 15 L26 12 L32 16 L38 12 L46 15 L46 22 L38 20 L32 24 L26 20 L18 22 Z" fill="#282d32" ${k}/>` +
+        `<path d="M22 34 L42 34 M22 43 L42 43" stroke="#161a17" stroke-width="2.6"/>` +
+        `<rect x="21" y="36" width="8" height="6" rx="1.2" fill="#282d32" ${k}/><rect x="31" y="36" width="8" height="6" rx="1.2" fill="#282d32" ${k}/><rect x="41" y="36" width="5" height="6" rx="1.2" fill="#282d32" ${k}/>` +
+        `<path d="M26 26 L38 26 L36 31 L28 31 Z" fill="${gd}" ${k}/>` +
+        `<path d="M24 49 L40 49" stroke="${ac}" stroke-width="2.2" opacity=".9"/>` +
+        `<path d="M11 26 L18 31 L19 36 L12 32 Z M53 26 L46 31 L45 36 L52 32 Z" fill="${gd}" opacity=".85"/>`;
+      break;
     case 'orb': {
       body =
         `<ellipse cx="32" cy="32" rx="27" ry="27" fill="${gl}" opacity=".7"/>` +
@@ -37370,6 +38664,8 @@ const CLASS_FILTERS = {
   assassin: 'hue-rotate(255deg) saturate(1.15) brightness(.9)',
   ranger: 'hue-rotate(95deg) saturate(1.2)',
   necromancer: 'hue-rotate(150deg) saturate(1.2) brightness(1.05)',
+  arcane_armor: 'none',
+  heavy_gunner: 'none',
 };
 CLASSES.forEach(c => { c.pdFilter = CLASS_FILTERS[c.id] || 'none'; });
 
@@ -37381,6 +38677,8 @@ const CS_ART = {
   assassin: './thumbs/class_assassin.webp',
   ranger: './thumbs/class_ranger.webp',
   necromancer: './thumbs/class_necromancer.webp',
+  arcane_armor: './thumbs/class_arcane_armor.webp',
+  heavy_gunner: './thumbs/class_heavy_gunner.webp',
 };
 const CS_FX = {
   paladin:     { fx: '#ffd45a', fx2: '#fff3c4', rune: 'holy',   pkind: 'spark',   n: 9 },
@@ -37389,6 +38687,8 @@ const CS_FX = {
   assassin:    { fx: '#b072ff', fx2: '#8fe0ff', rune: 'blade',  pkind: 'wisp',    n: 8 },
   ranger:      { fx: '#6ff08a', fx2: '#d8ff9a', rune: 'wind',   pkind: 'firefly', n: 9 },
   necromancer: { fx: '#3fe0c0', fx2: '#a8fff2', rune: 'curse',  pkind: 'soul',    n: 10 },
+  arcane_armor: { fx: '#66ecff', fx2: '#ffd45a', rune: 'reactor', pkind: 'spark',  n: 10 },
+  heavy_gunner: { fx: '#ffa040', fx2: '#ffe6a0', rune: 'target',  pkind: 'ember',  n: 11 },
 };
 
 /* 회전 마법진 (SVG) — 직업별 문양 */
@@ -37400,11 +38700,13 @@ function csRuneSvg(kind) {
   const dot = kind === 'curse' ? '<circle class="rn d" cx="100" cy="100" r="64" stroke-dasharray="1.5 9"/>' : '';
   const blade = kind === 'blade' ? '<polygon class="rn p" points="100,8 114,100 100,192 86,100"/><circle class="rn d" cx="100" cy="100" r="62" stroke-dasharray="3 10"/>' : '';
   const wind = kind === 'wind' ? '<path class="rn p" d="M100 14 A86 86 0 0 1 186 100 M100 186 A86 86 0 0 1 14 100"/><circle class="rn d" cx="100" cy="100" r="58" stroke-dasharray="2 11"/>' : '';
+  const reactor = kind === 'reactor' ? '<polygon class="rn p" points="100,38 165,72 165,138 100,172 35,138 35,72"/><circle class="rn o" cx="100" cy="100" r="30"/><circle class="rn d" cx="100" cy="100" r="12"/><path class="rn p" d="M100 8 V38 M100 162 V192 M8 100 H35 M165 100 H192"/>' : '';
+  const target = kind === 'target' ? '<circle class="rn o" cx="100" cy="100" r="46"/><circle class="rn d" cx="100" cy="100" r="22" stroke-dasharray="5 5"/><path class="rn p" d="M100 4 V56 M100 144 V196 M4 100 H56 M144 100 H196"/><rect class="rn p" x="70" y="70" width="60" height="60"/>' : '';
   return `<svg class="cs-rune rn-${kind}" viewBox="0 0 200 200" aria-hidden="true">
     <circle class="rn o" cx="100" cy="100" r="94"/>
     <circle class="rn t" cx="100" cy="100" r="84" stroke-dasharray="4 8"/>
     <circle class="rn o" cx="100" cy="100" r="72"/>
-    ${star}${sq}${blade}${wind}${dot}
+    ${star}${sq}${blade}${wind}${dot}${reactor}${target}
     <circle class="rn i" cx="100" cy="100" r="40"/>
   </svg>`;
 }
@@ -37445,6 +38747,12 @@ function csSkillHtml(cid) {
   }
   if (cid === 'ranger') {
     return `<div class="cs-skill sk-ranger"><i class="ar a1"></i><i class="ar a2"></i><i class="ar a3"></i>${ring}</div>`;
+  }
+  if (cid === 'arcane_armor') {
+    return `<div class="cs-skill sk-arcane_armor"><i class="aaCore"></i><i class="aaBeam"></i><i class="aaBeam b"></i>${ring}</div>`;
+  }
+  if (cid === 'heavy_gunner') {
+    return `<div class="cs-skill sk-heavy_gunner"><i class="mg m1"></i><i class="mg m2"></i><i class="mg m3"></i><i class="mg m4"></i><i class="mg m5"></i>${ring}</div>`;
   }
   // necromancer
   return `<div class="cs-skill sk-necromancer"><i class="spear"></i><svg viewBox="0 0 200 200" aria-hidden="true"><path class="sl a" pathLength="1" d="M100 198 L100 12"/><path class="sl b" pathLength="1" d="M100 42 L74 96 M100 42 L126 96"/></svg>${ring}</div>`;
@@ -37557,7 +38865,7 @@ function openCharSelect() {
   ov.classList.add('on');
   G.charOpen = true;
   $('#charClose').style.display = G.charChosen ? '' : 'none';
-  $('#charSub').textContent = G.charChosen ? '직업 전환 — 현재 슬롯은 먼저 자동 저장되고, 공용 창고(300칸)는 모든 직업이 함께 씁니다.' : '다크판타지 6직업 중 모험을 시작할 직업을 고르세요 — 직업마다 독립 세이브, 공용 창고 300칸은 계정 공유!';
+  $('#charSub').textContent = G.charChosen ? '직업 전환 — 현재 슬롯은 먼저 자동 저장되고, 공용 창고(300칸)는 모든 직업이 함께 씁니다.' : '다크판타지 8직업 중 모험을 시작할 직업을 고르세요 — 직업마다 독립 세이브, 공용 창고 300칸은 계정 공유!';
   renderCharCards();
   selectCharClass(G.csSelected);
   csStartFxLoop();
