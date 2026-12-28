@@ -1149,6 +1149,47 @@ html,body{touch-action:none;overscroll-behavior:none}
   background:linear-gradient(180deg,#3a2f1d,#19140c);font-size:11px;font-weight:900;z-index:3}
 .inv-detail .d-close:hover{filter:brightness(1.3)}
 @media (max-width: 760px){ .inv-detail.floating{width:min(380px,calc(100vw - 16px));padding:5px 7px} }
+
+/* ==========================================================================
+   2026-12-28 라이벌 AI 헌터 UI — [라이벌]/[강적] 배지 · 직업/레벨 · 머리 위 말풍선
+   ========================================================================== */
+.etag.rival{z-index:3}
+.etag.rival .nm{color:#ffe3bd!important;font-weight:900;font-size:10.5px;text-shadow:0 1px 2px #000,0 0 7px rgba(255,140,60,.55)}
+.etag.rival .dia{width:12px;height:12px;border-color:#ffb46a;background:rgba(255,150,60,.34);box-shadow:0 0 10px #ff8a3a}
+.etag.rival .ebar{width:116px;height:9px;border-color:#4a2230}
+.etag.rival .ebar i{background:linear-gradient(180deg,#ffb45a,#d2402a 55%,#6a1020)}
+.etag.rival.rival-purple .dia{border-color:#c88cff;background:rgba(170,90,255,.34);box-shadow:0 0 10px #a44cff}
+.etag.rival.rival-purple .ebar{border-color:#3a1e52}
+.etag.rival.rival-purple .ebar i{background:linear-gradient(180deg,#d79bff,#8a2be2 55%,#3a0d6a)}
+.etag.rival.rival-purple .nm{text-shadow:0 1px 2px #000,0 0 7px rgba(170,80,255,.6)}
+.etag.rival .rbadge{display:inline-block;margin-right:4px;padding:0 4px;border-radius:3px;font-size:9.5px;font-weight:900;letter-spacing:0;vertical-align:1px}
+.etag.rival.rival-gold .rbadge{color:#2a0c06;background:linear-gradient(180deg,#ffe08a,#ff7a2a);box-shadow:0 0 6px rgba(255,140,60,.8)}
+.etag.rival.rival-purple .rbadge{color:#fff;background:linear-gradient(180deg,#d08cff,#7a22d6);box-shadow:0 0 6px rgba(170,80,255,.85)}
+.etag.rival .rjob{font-size:9px;font-weight:700;color:#cfe0ff;opacity:.92;margin-left:2px}
+/* [강적] — 황금/진홍 배지 + 금테 강조 */
+.etag.rival.rival-ace .rbadge.ace{color:#2a0806;background:linear-gradient(180deg,#fff2b0,#ffcf4a 45%,#e0301a);box-shadow:0 0 10px rgba(255,190,60,.95),0 0 3px #ff5a2a;text-shadow:0 1px 0 rgba(255,255,255,.35)}
+.etag.rival.rival-ace .nm{color:#fff0c8!important;text-shadow:0 1px 2px #000,0 0 9px rgba(255,170,40,.85)!important}
+.etag.rival.rival-ace .dia{border-color:#ffe08a;background:rgba(255,190,60,.48);box-shadow:0 0 12px #ffc84a}
+.etag.rival.rival-ace .ebar{width:132px;height:10px;border-color:#6a3a10}
+.etag.rival.rival-ace .ebar i{background:linear-gradient(180deg,#ffe08a,#ff8a2a 45%,#c21a12)}
+.etag.rival.rival-ace .ebar em{background:rgba(255,220,150,.55)}
+/* 머리 위 말풍선 — 이름표 바로 위 · 반투명 다크 · ~3.2초 후 페이드아웃 (라벨 표시/숨김을 그대로 따라감) */
+.etag.rival .rival-chat{position:absolute;bottom:118%;left:50%;transform:translate(-50%,4px);max-width:196px;width:max-content;white-space:normal;text-align:center;padding:4px 8px;border-radius:9px;
+  background:rgba(12,10,18,.86);border:1px solid rgba(255,214,150,.55);color:#fff4de;font-size:10.5px;font-weight:700;line-height:1.28;letter-spacing:-.1px;text-shadow:0 1px 1px #000;
+  box-shadow:0 3px 10px rgba(0,0,0,.7);opacity:0;transition:opacity .28s ease;pointer-events:none}
+.etag.rival .rival-chat::after{content:'';position:absolute;left:50%;top:100%;transform:translateX(-50%);border:5px solid transparent;border-top-color:rgba(255,214,150,.55)}
+.etag.rival.rival-purple .rival-chat{border-color:rgba(206,150,255,.6)}
+.etag.rival.rival-purple .rival-chat::after{border-top-color:rgba(206,150,255,.6)}
+.etag.rival.rival-ace .rival-chat{border-color:rgba(255,208,90,.9);color:#fff6d8;box-shadow:0 3px 12px rgba(0,0,0,.75),0 0 8px rgba(255,180,60,.35)}
+.etag.rival.rival-ace .rival-chat::after{border-top-color:rgba(255,208,90,.9)}
+.etag.rival .rival-chat.show{opacity:1}
+/* 사망 유언 표시 중에는 이름표를 숨기고 말풍선만 */
+.etag.rival.rival-dead .dia,.etag.rival.rival-dead .nm,.etag.rival.rival-dead .ebar,.etag.rival.rival-dead .st{display:none}
+.etag.rival.rival-dead .rival-chat{bottom:8px}
+.map-legend .lg.rival{background:#ff8a3a;border-radius:2px;transform:rotate(45deg);box-shadow:0 0 0 1.5px #ffe08a}
+
+/* 설정 행 체크박스 라벨이 좁은 폭에서 세로로 찢기지 않게 */
+.set-row .p-chk{white-space:nowrap;flex:none}
 </style>
 </head>
 <body>
@@ -10132,7 +10173,7 @@ const S = {
   classId: 'paladin',
   hero: null, stats: null, traits: null,
   quest: null, ach: {}, bossKills: {}, lair: {},
-  settings: { sound: true, autoMount: true, autoPot: false, autoPotHp: 70, autoPotMp: 35, autoSalvage: false, autoSalvageGrade: 1, bulkSalvageGrades: [true, true, false, false], autoSalvageGrades: [true, true, false, false], targetCam: true, camSens: 'normal', camLock: false, gfxMode: 'sharp', fpsCap: 30, heroAura: true, atkBtnScale: 1.0 }
+  settings: { sound: true, autoMount: true, autoPot: false, autoPotHp: 70, autoPotMp: 35, autoSalvage: false, autoSalvageGrade: 1, bulkSalvageGrades: [true, true, false, false], autoSalvageGrades: [true, true, false, false], targetCam: true, camSens: 'normal', camLock: false, gfxMode: 'sharp', fpsCap: 30, heroAura: true, atkBtnScale: 1.0, rivalsEnabled: true }
   // 2026-12-24 gfxMode 기본 'sharp'(선명+저발열 · DPR 1.25 · 그림자 OFF · 30fps). 기존 'mid' 세이브는 loadSettings 에서 1회 자동 전환(sharpDefaultV1)
   // 2026-12-26 atkBtnScale: 기본 공격 버튼(#btnAttack) 크기 배율 — 설정 패널 전용 슬라이더(0.70~1.50 · 5% 스텝 · 기본 1.0)
 };
@@ -20344,6 +20385,7 @@ function updateRift(dt) {
 /* 현재 지역/소굴에서 활성인 적인가 (다른 지역 적은 같은 좌표계를 쓰므로 반드시 필터) */
 function enemyInActiveRegion(e) {
   if (e.isLair) return !!e.active;
+  if (e.isRival && typeof rivalEnabledNow === 'function' && !rivalEnabledNow()) return false;   // 라이벌 토글 OFF → 타겟·피격 판정 제외
   return (e.region || 1) === (G.region || 1);
 }
 
@@ -26113,8 +26155,13 @@ function aimDirTo(tx, tz, fallbackHeading) {
 function skillFindTarget(maxDist, prev) {
   const h = G.hero; if (!h) return null;
   const ok = e => e && !e.dead && enemyInActiveRegion(e) && Math.hypot(e.pos.x - h.pos.x, e.pos.z - h.pos.z) <= maxDist;
-  if (prev && ok(prev)) return prev;
-  return nearestEnemy(h.pos, maxDist);
+  const best = nearestEnemy(h.pos, maxDist);
+  // 2026-12-28 라이벌 우선 타겟: 기존 타겟(prev)이 사거리 안이어도 더 높은 우선순위(보스·라이벌 > 정예 > 일반)가 사거리 안에 들어오면 교체
+  if (prev && ok(prev)) {
+    if (best && enemyTargetRank(best) < enemyTargetRank(prev)) return best;
+    return prev;
+  }
+  return best;
 }
 /* 광역 낙하형(운석·화살비) 목표 중심 — 최우선 타겟(발밑 겹침 포함)을 중심으로 그 주변 무리만 평균한다.
    (기존엔 17m 내 2~3마리를 그대로 평균해 겹친 몹과 먼 몹의 중간 지점으로 떨어져 둘 다 빗나가는 경우가 있었음) */
@@ -27466,6 +27513,7 @@ function updateSkill(dt) {
   {
     let tg = s.tgtEnemy;
     if (!tg || tg.dead || !enemyInActiveRegion(tg)) tg = nearestEnemy(h.pos, 18);
+    else { const cand = nearestEnemy(h.pos, 18); if (cand && enemyTargetRank(cand) < enemyTargetRank(tg)) tg = cand; }   // 2026-12-28 사거리 안에 라이벌(또는 보스)이 있으면 스킬 타겟도 라이벌 우선
     if (tg) {
       s.tgtEnemy = tg;
       const ad = aimDirTo(tg.pos.x, tg.pos.z, s.aimHeading === undefined ? h.heading : s.aimHeading);
@@ -31473,7 +31521,7 @@ function updateMobProxy(reg, hero, gfx) {
     if (e.dead || e.built) continue;
     if (inLair) { if (!e.isLair || !e.active || (e.lairId && e.lairId !== (G.lairId || 'lair_grom'))) continue; }
     else { if (e.isLair || (e.region || 1) !== reg) continue; }
-    if (e.isBoss || e.isChampion) continue;   // 2026-12-24 보스·정예는 항상 리깅 .glb 우선 배정(상한 밖이어도 프록시 고깔을 보여주지 않는다)
+    if (e.isBoss || e.isChampion || e.isRival) continue;   // 2026-12-24 보스·정예는 항상 리깅 .glb 우선 배정(상한 밖이어도 프록시 고깔을 보여주지 않는다) · 2026-12-28 라이벌도 항상 리깅
     const dx = e.pos.x - hx, dz = e.pos.z - hz; const d2 = dx * dx + dz * dz;
     if (d2 > maxD2) continue;
     list.push({ e: e, d2: d2 });
@@ -33851,6 +33899,8 @@ async function initEnemies() {
     }
     if (L.boss) createEnemy({ kind: L.boss.kind, x: ARENA.x + L.boss.x, z: ARENA.z + L.boss.z, lair: true, lairId: L.id, bossId: L.bossKind, region: L.region });
   }
+  // ---- 2026-12-28 라이벌 AI 헌터 10명 × 6지역 (슬롯은 맨 뒤에 붙는다 → 기존 세이브 처치 슬롯과 호환) ----
+  if (typeof initRivals === 'function') initRivals();
   applySavedDeads();   // 저장된 처치 기록(S.deadEnemies) 복원 — 죽인 필드 몹은 재접속해도 부활하지 않음
 }
 
@@ -33883,13 +33933,25 @@ function applyEnemyDot(e, dmgPerTick, ticks, type) {
   e.dotType = type || 'fire';
 }
 
+/* 2026-12-28 라이벌 AI 헌터 타겟 우선순위 — 같은 사거리/겹침이면 라이벌 먼저 타격 (사용자: "몹들하고 겹쳐있으면 ai먼저 때리기")
+   보스(0) >= 라이벌(1) > 정예(2) > 일반(3) · 같은 순위면 가까운 적. 사거리 밖이면 고려하지 않는다. */
+function enemyTargetRank(e) {
+  if (!e) return 9;
+  if (e.isBoss) return 0;
+  if (e.isRival) return 1;
+  if (e.isChampion) return 2;
+  return 3;
+}
 function nearestEnemy(pos, maxDist) {
-  let best = null, bd = maxDist || 999; const reg = G.region || 1;
+  let best = null, bd = Infinity, bRank = 99; const lim = maxDist || 999; const reg = G.region || 1;
   for (const e of G.enemies) {
     if (e.dead || (e.isLair && !e.active)) continue;
     if (!e.isLair && (e.region || 1) !== reg) continue;
+    if (e.isRival && typeof rivalEnabledNow === 'function' && !rivalEnabledNow()) continue;
     const d = Math.hypot(e.pos.x - pos.x, e.pos.z - pos.z);
-    if (d < bd) { bd = d; best = e; }
+    if (d > lim) continue;
+    const rank = enemyTargetRank(e);
+    if (!best || rank < bRank || (rank === bRank && d < bd)) { best = e; bd = d; bRank = rank; }
   }
   return best;
 }
@@ -33904,6 +33966,7 @@ const PACK_LINK_R = 16, PACK_ASSIST_R = 16, PACK_ASSIST_MAX = 3;
 const AGGRO_R_MUL_FIELD = 1.65, AGGRO_R_MUL_LAIR = 1.2;
 function aggroEnemy(e, silent) {
   if (!e || e.dead || e.aggro || (e.isLair && !e.active)) return;
+  if (e.isRival) { if (typeof rivalOnAttacked === 'function') rivalOnAttacked(e); return; }   // 라이벌은 packLink 연쇄 어그로 완전 제외 · 전역 동시 교전 1명 규칙
   e.aggro = true; if (e.state === 'idle' || e.state === 'return') e.state = 'chase';
   if (!silent) { SFX.growl(); if (e.isBoss && typeof SND !== 'undefined') SND.play('boss_roar', 0.55, 1.0); }
   if (e.pack && e.pack !== 'lair') {
@@ -33949,7 +34012,7 @@ function applyDamage(e, o) {
   e.hp = Math.max(0, e.hp - amount);
   e.flash = 0.085;   // 2026-12-27 적중 히트플래시 0.085s (하얗게 번쩍)
   if (!o.dot) e.punchT = 0.14;   // 몸통 스케일 펀치 1.0 → 1.14 → 1.0
-  if (!o.dot) e.stagger = Math.max(e.stagger, (crit ? 0.24 : 0.15) * (e.isChampion ? 0.35 : (e.isBoss ? 0.22 : 1)));   // DoT 틱은 경직 없음(때리며 몰살해도 몹이 계속 움직이게)
+  if (!o.dot) e.stagger = Math.max(e.stagger, (crit ? 0.24 : 0.15) * (e.isRival ? 0.26 : (e.isChampion ? 0.35 : (e.isBoss ? 0.22 : 1))));   // DoT 틱은 경직 없음(때리며 몰살해도 몹이 계속 움직이게)
   /* ---------- 넉백 (2026-12-23 "애들이 팅겨나가" — 대폭 축소 + 구맵 경계 버그 수정) ----------
      · kbPow <= 0 (DoT 틱 등)이면 kb 상태를 아예 건드리지 않음(진행 중 넉백 유지)
      · 1.8 초과 스킬 kbPow(2~9.5)는 ×0.30 → 최대 1.8 로 완화 (일반 몹 실효 0.9~1.8)
@@ -33958,8 +34021,8 @@ function applyDamage(e, o) {
      · kbTime × 0.5 (빠른 감쇠) + 프레임당 넉백 이동 0.10m 상한(최대 속도 축소)
      · kbTo 경계는 300×300 확장 맵 실제 경계(1지역 FIELD_HALF / 2~6지역 REGION_FIELD / 소굴 ARENA)로 클램프 */
   if (o.kbPow > 0) {
-    const kbElite = !!(e.def && e.def.boss) || e.isChampion;
-    const kbPow = Math.min(1.8, o.kbPow > 1.8 ? o.kbPow * 0.30 : o.kbPow) * ((e.def && e.def.boss) ? 0.12 : (e.isChampion ? 0.22 : 1));
+    const kbElite = !!(e.def && e.def.boss) || e.isChampion || e.isRival;
+    const kbPow = Math.min(1.8, o.kbPow > 1.8 ? o.kbPow * 0.30 : o.kbPow) * ((e.def && e.def.boss) ? 0.12 : (e.isRival ? 0.30 : (e.isChampion ? 0.22 : 1)));
     let kbDist = kbPow * (crit ? 1.25 : 1) * 0.21;
     const kbCap = kbElite ? 0.10 : 0.40;
     if (kbDist > kbCap) kbDist = kbCap;
@@ -34073,6 +34136,17 @@ function dropLootFromEnemy(e) {
   const spread = (r) => { const a = rand(0, TAU), d = rand(0.4, r); return { x: px + Math.cos(a) * d, z: pz + Math.sin(a) * d }; };
   const add = (o) => { const p = spread(o.r || 1.6); spawnLoot(Object.assign({ x: p.x, z: p.z }, o)); };
   const ilvl = (S.hero.level || 1) + (e.isBoss ? 2 : (e.isChampion ? 1 : 0)) + rint(0, 2);
+  if (e.isRival) {
+    // 라이벌 AI 헌터: 확정 상위 장비(일반 희귀 이상 / [강적] 영웅 이상) + 추가 상위 장비 확률 + 전설 가중치 상향
+    const ace = !!e.isAceRival;
+    add({ kind: 'gear', item: rollGearItem({ gradeMin: ace ? 3 : 2, ilvl: ilvl + 2, plusMax: ace ? 5 : 4, tier: ace ? 3.0 : 2.3 }), big: true, r: 2.0 });
+    if (ace || Math.random() < 0.55) add({ kind: 'gear', item: rollGearItem({ gradeMin: 2, ilvl: ilvl + 1, plusMax: 4, tier: ace ? 3.2 : 2.6 }), big: true, r: 1.8 });
+    add({ kind: 'stone', amount: rint(ace ? 6 : 4, ace ? 9 : 7), big: true, r: 1.6 });
+    if (Math.random() < (ace ? 0.80 : 0.45)) add({ kind: 'protect', amount: 1, r: 1.5 });
+    if (Math.random() < (ace ? 0.80 : 0.35)) add({ kind: 'gem', amount: ace ? rint(1, 2) : 1, r: 1.5 });
+    add({ kind: 'potion', amount: ace ? 3 : 2, r: 1.4 });
+    return;
+  }
   if (e.isBoss) {
     // 보스: 확정 빛기둥 3개 (+소량)
     const g = rollGearItem({ gradeMin: e.kind === 'lair_grom' ? 3 : 2, ilvl: ilvl + 2, plusMax: 4, tier: e.tier });
@@ -34109,7 +34183,8 @@ function dropLootFromEnemy(e) {
 function killEnemy(e) {
   if (e.dead) return;
   e.dead = true; e.state = 'dead'; e.deadT = 0; e.respawnT = e.respawnBase; e.aggro = false; e.hp = 0; e.chargeT = 0; e.slowT = 0; e.punchT = 0; if (e.root) e.root.scale.setScalar(1);
-  e.label.style.display = 'none';
+  if (e.isRival) { if (typeof rivalOnKill === 'function') rivalOnKill(e); }   // 라이벌: 사망 유언 말풍선을 잠시 보여주려고 라벨은 rivalOnKill/라벨 갱신에 맡긴다
+  else e.label.style.display = 'none';
   if (e.aura) e.aura.visible = false;
   SFX.kill();
   const st = (G.hero && G.hero.stats) || null;
@@ -34168,6 +34243,7 @@ function respawnEnemy(e) {
   e.label.style.display = '';
   updateEnemyBar(e);
   if (e.built) setEnemyAct(e, 'idle', eAct(e, 'idle'), 1);
+  if (e.isRival && typeof rivalResetState === 'function') rivalResetState(e);
 }
 
 /* ---------- 2026-12-23 필드 몹 영구 처치(S.deadEnemies) · [🔄 지역 다시 도전] ----------
@@ -34205,7 +34281,9 @@ function applySavedDeads() {
     if (d.v !== tot) {
       // 구세이브 안전 이관: 몹 증원 직전 표(LEGACY_TOTALS)에서 v가 줄고 슬롯이 모두 옛 범위 안이면 처치 기록 유지(새 몹은 살아있는 상태)
       const migratable = tot > d.v && d.v === (LEGACY_TOTALS[r] || -1) && d.s.every(x => Number.isInteger(x) && x >= 0 && x < d.v);
-      if (!migratable) { S.deadEnemies[r] = { v: tot, s: [] }; continue; }
+      // 2026-12-28 라이벌 10명 추가 이관: 새 슬롯은 맨 뒤에 붙으므로 기존 처치 슬롯은 그대로 유효(라이벌은 살아있는 상태로 시작)
+      const rivalMig = (tot - d.v === (typeof RIVAL_PER_REGION === 'number' ? RIVAL_PER_REGION : 10)) && d.s.every(x => Number.isInteger(x) && x >= 0 && x < d.v);
+      if (!migratable && !rivalMig) { S.deadEnemies[r] = { v: tot, s: [] }; continue; }
       d.v = tot;
     }
     d.s = d.s.filter(x => Number.isInteger(x) && x >= 0 && x < tot);
@@ -34240,6 +34318,7 @@ function reviveFieldEnemies(region) {
     e.label.style.display = cur ? '' : 'none';
     if (e.built) setEnemyAct(e, 'idle', eAct(e, 'idle'), 1);
     updateEnemyBar(e);
+    if (e.isRival && typeof rivalResetState === 'function') rivalResetState(e);
     n++;
   }
   return n;
@@ -34277,10 +34356,11 @@ function resetAllEnemies(reason) {
     if (e.aura) e.aura.visible = true; if (e.auraDark) e.auraDark.visible = true; if (e.bossGlow) e.bossGlow.visible = true;
     if (e.curActAction) e.curActAction.stop();
     e.curActAction = null; e.curAct = null;
+    if (e.isRival && typeof rivalResetState === 'function') rivalResetState(e);
     if (e.built) setEnemyAct(e, 'idle', eAct(e, 'idle'), 1);
     updateEnemyBar(e);
     if (e.isLair) { e.active = (G.zone === 'lair' && (!e.lairId || e.lairId === G.lairId)); e.root.visible = e.active; e.label.style.display = e.active ? '' : 'none'; }
-    else { const inReg = (e.region || 1) === (G.region || 1); e.root.visible = inReg; e.label.style.display = inReg ? '' : 'none'; }
+    else { const inReg = (e.region || 1) === (G.region || 1); e.root.visible = inReg && !(e.isRival && !rivalEnabledNow()); e.label.style.display = (inReg && !(e.isRival && !rivalEnabledNow())) ? '' : 'none'; }
   }
   // 필드 몹 영구 처치 복원 — 직업 전환·사망 후에도 죽인 필드 몹은 부활하지 않음 (디버그 리셋 제외)
   if (reason !== 'debug') applySavedDeadsToAlive();
@@ -34558,34 +34638,39 @@ function updateEnemies(dt) {
     const riggedCap = gfx === 'low' ? MOB_MAX_RIGGED_LOW : MOB_MAX_RIGGED;
     let riggedActive = 0; const cands = []; const rigNormals = [];
     const sepPool = [];
+    const rivalOn = (typeof rivalEnabledNow === 'function') ? rivalEnabledNow() : true;
     for (const e of G.enemies) {
       if (e.isLair) { if (!e.active || (e.lairId && e.lairId !== (G.lairId || 'lair_grom'))) { if (e.built) releaseEnemyModel(e); continue; } }
       else if ((e.region || 1) !== regNow) { if (e.built) releaseEnemyModel(e); continue; }
+      // 라이벌 토글 OFF — 리깅 모델 반납 + 후보 제외
+      if (e.isRival && !rivalOn) { if (e.built) releaseEnemyModel(e); continue; }
       // 시체 리깅 모델 반납 — 쓰러진 지 3초 뒤 지면에 묻혀 안 보이는 시체가 리깅 슬롯(12/8)을 차지해 산 몹이 프록시로 밀리지 않게
       if (e.dead && e.built && (e.deadT || 0) > 3.0) { releaseEnemyModel(e); continue; }
       if (!e.dead) sepPool.push(e);
       const d = Math.hypot(e.pos.x - h.pos.x, e.pos.z - h.pos.z);
+      const relD = e.isRival ? Math.max(releaseD, 62) : releaseD;   // 라이벌은 교전 이탈(46m) 전까지 모델 유지
       if (e.built && (e.rigged || e.isDpGob)) {
         riggedActive++;
-        if (d > releaseD) { releaseEnemyModel(e); riggedActive--; }
-        else if (!(e.isBoss || e.isChampion)) rigNormals.push({ e, d });   // 반납 후보: 일반 몹만 (먼 순)
+        if (d > relD) { releaseEnemyModel(e); riggedActive--; }
+        else if (!e.isBoss) rigNormals.push({ e, d, pri: e.isRival ? 1 : (e.isChampion ? 2 : 3) });   // 반납 후보: 보스 제외 전부 (일반→정예→라이벌 순으로 반납)
       }
       if (e.dead) continue;
-      if (!e.built && d < buildD) cands.push({ e, d, pri: e.isBoss ? 0 : (e.isChampion ? 1 : 2) });
+      // 2026-12-28 MOB_MAX_RIGGED 우선순위: 보스(0) > 라이벌(1) > 정예(2) > 일반(3)
+      if (!e.built && d < (e.isRival ? Math.max(buildD, 46) : buildD)) cands.push({ e, d, pri: e.isBoss ? 0 : (e.isRival ? 1 : (e.isChampion ? 2 : 3)) });
     }
     if (cands.length) {
-      cands.sort((a, b) => (a.pri - b.pri) || (a.d - b.d));   // 보스 → 정예 → 가까운 일반
+      cands.sort((a, b) => (a.pri - b.pri) || (a.d - b.d));   // 보스 → 라이벌 → 정예 → 가까운 일반
       let budget = MOB_RIGGED_ATTACH_PER_FRAME;
-      // 정예·보스가 상한 밖에 있으면 자리를 만든다: 상한을 채운 일반 몹 중 가장 먼 놈부터 반납(프록시로 전환, 이번 프레임에 부착할 수만큼만)
-      let needPrio = 0; for (const c of cands) { if (c.pri <= 1) needPrio++; else break; }
-      rigNormals.sort((a, b) => b.d - a.d);
-      let guard = Math.min(budget, needPrio);
-      while (guard > 0 && riggedActive >= riggedCap && rigNormals.length) {
-        const v = rigNormals.shift(); releaseEnemyModel(v.e); riggedActive--; guard--;
-      }
+      rigNormals.sort((a, b) => (b.pri - a.pri) || (b.d - a.d));   // 반납 순서: 일반(3) 먼 순 → 정예(2) → 라이벌(1)
       for (const c of cands) {
         if (budget <= 0) break;
-        if (riggedActive >= riggedCap) { if (c.pri <= 1) continue; break; }
+        if (riggedActive >= riggedCap) {
+          if (c.pri >= 3) break;   // 일반은 자리 없으면 중단
+          // 이 후보보다 뒤 순위(pri 큼)의 리깅 몹 중 가장 먼 놈을 반납해 자리 확보 (라이벌은 정예·일반을 밀어낸다 · 보스는 절대 안 밀림)
+          let vi = -1; for (let i = 0; i < rigNormals.length; i++) { if (rigNormals[i].pri > c.pri) { vi = i; break; } }
+          if (vi < 0) continue;
+          const v = rigNormals.splice(vi, 1)[0]; releaseEnemyModel(v.e); riggedActive--;
+        }
         const e = c.e; if (e.built) continue;
         ensureEnemyModel(e);
         if (e.built) { budget--; if (e.rigged || e.isDpGob) riggedActive++; }
@@ -34604,6 +34689,14 @@ function updateEnemies(dt) {
     }
     const dHero = Math.hypot(e.pos.x - h.pos.x, e.pos.z - h.pos.z);
     if (!e.isLair && (e.region || 1) !== (G.region || 1)) { if (e.built) releaseEnemyModel(e); if (e.root.visible) e.root.visible = false; if (e.label.style.display !== 'none') e.label.style.display = 'none'; continue; }
+    // 라이벌 토글 OFF — 즉시 숨김/비활성 (AI·표시·타겟 전부 제외)
+    if (e.isRival && typeof rivalEnabledNow === 'function' && !rivalEnabledNow()) {
+      if (e.built) releaseEnemyModel(e);
+      if (e.root.visible) e.root.visible = false;
+      if (e.label.style.display !== 'none') e.label.style.display = 'none';
+      if (e.chatEl) e.chatEl.classList.remove('show');
+      continue;
+    }
 
     // ----- dead -----
     if (e.dead) {
@@ -34709,7 +34802,10 @@ function updateEnemies(dt) {
       }
     }
 
-    if (e.state === 'idle') {
+    if (e.isRival) {
+      // 2026-12-28 라이벌 AI 헌터 전용 상태 머신 (예고선 시그니처 · 물약 1회 · 반응 지연/45% 회피 · 관전 대기 · 전역 동시 교전 1명)
+      if (typeof rivalUpdate === 'function') rivalUpdate(e, dt, dist, ddx, ddz, heroDead, inSafe, distHome, homeDx, homeDz);
+    } else if (e.state === 'idle') {
       setEnemyAct(e, 'idle', eAct(e, 'idle'), 1);
       if (dist < 18 && !heroDead) e.heading = angleLerp(e.heading, Math.atan2(ddx, ddz), 1 - Math.exp(-2.5 * dt));
       if (!heroDead && !inSafe && dist < e.aggroR && e.stagger <= 0) {
@@ -34899,18 +34995,34 @@ function updateEnemyLabels() {
     e._dl = undefined;
     if (e.dead || (e.isLair && !e.active)) continue;
     if (!e.isLair && (e.region || 1) !== (G.region || 1)) continue;
+    if (e.isRival && typeof rivalEnabledNow === 'function' && !rivalEnabledNow()) continue;
     const dl = Math.hypot(e.pos.x - h.pos.x, e.pos.z - h.pos.z);
     e._dl = dl;
-    if (e.isBoss || e.isChampion || dl > 30) continue;
+    if (e.isBoss || e.isChampion || e.isRival || dl > 30) continue;
     normNear.push(e);
   }
   normNear.sort((a, b) => a._dl - b._dl);
   const nearSet = new Set(normNear.slice(0, NORMAL_SHOW_MAX));
   for (const e of G.enemies) {
-    if (e.dead || (e.isLair && !e.active)) continue;
+    // 라이벌 말풍선 타이머(생존·사망 모두)
+    if (e.isRival && typeof rivalChatTick === 'function') rivalChatTick(e);
+    if (e.dead) {
+      // 라이벌 사망 유언 말풍선 — 쓰러진 뒤 잠시(2.9초) 머리 위에 표시
+      if (e.isRival && e.rivalState === 'dead' && e.chat && e.chat.cat === 'death' && e.chat.t < e.chat.dur + 0.02 && (e.region || 1) === (G.region || 1) && (typeof rivalEnabledNow !== 'function' || rivalEnabledNow())) {
+        v.set(e.pos.x, e.pos.y + e.bodyH + 0.95, e.pos.z).project(camera);
+        if (v.z <= 1 && v.z >= -1) {
+          e.label.style.display = '';
+          e.label.style.left = ((v.x * 0.5 + 0.5) * W) + 'px';
+          e.label.style.top = ((-v.y * 0.5 + 0.5) * H) + 'px';
+        } else if (e.label.style.display !== 'none') e.label.style.display = 'none';
+      } else if (e.label.style.display !== 'none') e.label.style.display = 'none';
+      continue;
+    }
+    if (e.isLair && !e.active) continue;
     if (!e.isLair && (e.region || 1) !== (G.region || 1)) { if (e.label.style.display !== 'none') e.label.style.display = 'none'; continue; }
+    if (e.isRival && typeof rivalEnabledNow === 'function' && !rivalEnabledNow()) { if (e.label.style.display !== 'none') e.label.style.display = 'none'; continue; }
     const dl = e._dl !== undefined ? e._dl : Math.hypot(e.pos.x - h.pos.x, e.pos.z - h.pos.z);
-    const elite = !!(e.isBoss || e.isChampion);
+    const elite = !!(e.isBoss || e.isChampion || e.isRival);
     let show;
     if (elite) show = dl <= 34;
     else {
@@ -34926,7 +35038,14 @@ function updateEnemyLabels() {
     e.label.style.left = ((v.x * 0.5 + 0.5) * W) + 'px';
     e.label.style.top = ((-v.y * 0.5 + 0.5) * H) + 'px';
     const st = e.stateChip;
-    if (elite) {
+    if (e.isRival) {
+      if (e.tele) { st.textContent = '예고선! ' + (e.tele.name || ''); st.style.color = '#ff9a6a'; }
+      else if (e.rivalState === 'observe') { st.textContent = '관전 · 차례 대기'; st.style.color = '#c8b0ff'; }
+      else if (e.state === 'attack') { st.textContent = '공격!'; st.style.color = '#ff9a6a'; }
+      else if (e.rivalState === 'engage') { st.textContent = e.isAceRival ? '강적 · 교전' : '추격'; st.style.color = e.isAceRival ? '#ffcf6a' : '#ffd9a0'; }
+      else if (e.rivalState === 'return') { st.textContent = '귀환'; st.style.color = '#9fd0ff'; }
+      else st.textContent = '';
+    } else if (elite) {
       if (e.state === 'attack') { st.textContent = '공격!'; st.style.color = '#ff9a6a'; }
       else if (e.state === 'chase') { st.textContent = '추격'; st.style.color = e.slowT > 0 ? '#8fe0ff' : '#ffd9a0'; }
       else if (e.state === 'return') { st.textContent = '어그로 해제 · 체력 유지'; st.style.color = '#9fd0ff'; }
@@ -35047,6 +35166,991 @@ const SKILL_ICONS = {
     `<svg viewBox="0 0 48 48"><ellipse cx="24" cy="40" rx="20" ry="5.4" fill="#ff7a2a" opacity=".35" stroke="#ffb050" stroke-width="1.8"/><path d="M8 4 L12 18 M20 2 L21 16 M33 3 L31 17 M42 8 L38 20" stroke="#ffb040" stroke-width="3" stroke-linecap="round"/><path d="M6 16 C9 18 12 18 14 16 L12 24 L8 24 Z" fill="#3a463d" stroke="#9aa88c" stroke-width="1.3"/><path d="M17 14 C20 16 23 16 25 14 L23 22 L19 22 Z" fill="#3a463d" stroke="#9aa88c" stroke-width="1.3"/><path d="M29 15 C32 17 35 17 37 15 L35 23 L31 23 Z" fill="#3a463d" stroke="#9aa88c" stroke-width="1.3"/><circle cx="11" cy="25" r="4.6" fill="#ff7a20" opacity=".85"/><circle cx="22" cy="27" r="5.4" fill="#ff8a2a" opacity=".9"/><circle cx="34" cy="26" r="4.6" fill="#ff7a20" opacity=".85"/><path d="M6 36 Q12 32 18 36 Q24 40 30 36 Q36 33 43 36" stroke="#ffd070" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="22" cy="28" r="1.8" fill="#fff"/></svg>`,
   ],
 };
+
+/* ==========================================================================
+   06c_rivals.js — 라이벌 AI 헌터 10명 (지역별 1~6지역 · 420×420 필드)
+   · 순한맛 인간형 AI 헌터: 예고선 있는 시그니처 스킬 · 전투당 물약 1회 · 0.5~0.8초 늦은 반응/45% 회피
+   · 절대 다굴 금지: RIVAL_MAX_ENGAGED = 1 (동시에 공격하는 라이벌 최대 1명, 나머지는 12~16m 밖 관전)
+   · packLink(16m) 연쇄 어그로 완전 제외 (pack = null)
+   · 지역당 10명 중 딱 1명 [강적](isAceRival): HP ×1.45 · DMG ×1.32 · 예고선 2패턴 교대 · 반응 0.35~0.50초 · 회피 62%
+   · 197줄 고유 한국어 말풍선(상황별·아키타입별) + 셔플 백(전역/상황별) — 풀을 다 쓰기 전 반복 없음
+   · 리깅 .glb 재사용 (dp_knight.glb · dp_witch.glb) · 신규 셰이더/PointLight 0
+   ========================================================================== */
+const RIVAL_PER_REGION = 10;
+const RIVAL_MAX_ENGAGED = 1;
+const RIVAL_MIN_DIST = 75;          // 스폰 상호 최소 거리(m)
+const RIVAL_AGGRO_R = 15;           // 플레이어가 이 반경 안에 오면 1:1 교전 시작
+const RIVAL_LEASH_R = 46;           // 플레이어가 이 거리 밖으로 이탈하면 교전 해제
+const RIVAL_OBSERVE_MIN = 12.8;     // 관전(차례 대기) 유지 거리 밴드 12~16m
+const RIVAL_OBSERVE_MAX = 15.2;
+const RIVAL_POTION_THRESHOLD = 0.35;
+const RIVAL_POTION_HEAL = 0.25;
+const RIVAL_ACE_POTION_HEAL = 0.30;
+const RIVAL_DODGE_CHANCE = 0.45;
+const RIVAL_ACE_DODGE_CHANCE = 0.62;
+const RIVAL_REACT_MIN = 0.50, RIVAL_REACT_MAX = 0.80;      // 인간형 반응 지연(초)
+const RIVAL_ACE_REACT_MIN = 0.35, RIVAL_ACE_REACT_MAX = 0.50;
+const RIVAL_TELE_NORMAL = 0.92;    // 예고선 유지(0.85~1.0초)
+const RIVAL_TELE_ACE = 0.82;       // 강적 예고선(0.75~0.90초)
+const RIVAL_CHAT_CD = 5.5;         // 동일 라이벌 말풍선 쿨타임(>= 5.5초)
+const RIVAL_CHAT_DUR = 3.2;
+const RIVAL_HP_MUL = 0.67;         // 지역 필드 보스 실효 HP 대비 (정예보다 살짝 ↑ · 보스보다 ↓)
+const RIVAL_ACE_HP_MUL = 1.45;     // 강적 HP = 일반 라이벌 ×1.45 (0.67×1.45 = 0.9715 × 보스 < 보스)
+const RIVAL_DMG_SHARE = 0.40;      // 일반 라이벌 DPS = 동레벨 영웅 평타 DPS의 40% (35~45% 구간)
+const RIVAL_ACE_DMG_MUL = 1.32;    // 강적 데미지 = 일반 라이벌 ×1.32
+const RIVAL_SIG_MULT = 2.1;        // 시그니처 스킬 1회 피해 = 평타의 2.1배
+const RIVAL_ATK_INTERVAL = 1.775;  // 평타 간격 평균(1.55~2.0)
+const RIVAL_SIG_CD_AVG = 10.5;     // 시그니처 쿨 평균(9~12초)
+const RIVAL_ATK_CD_MIN = 1.55, RIVAL_ATK_CD_MAX = 2.0;
+const RIVAL_SIG_CD_MIN = 9.0, RIVAL_SIG_CD_MAX = 12.0;
+const RIVAL_DPS_DIV = (1 / RIVAL_ATK_INTERVAL + RIVAL_SIG_MULT / RIVAL_SIG_CD_AVG);   // 0.7633 → hit×DIV = 총 DPS
+const RIVAL_EXP_MUL = 0.50, RIVAL_GOLD_MUL = 0.65;
+const RIVAL_ACE_EXP_MUL = 0.75, RIVAL_ACE_GOLD_MUL = 1.0;
+const RIVAL_VIS_SCALE = 2.15;
+
+/* ---------- 10종 아키타입 (8직업 + 변형 2: 암흑 성기사 · 화염 마궁수) ---------- */
+const RIVAL_ARCHETYPES = [
+  { id: 'holy', name: '빛의 심판관 가론', job: '성기사', classId: 'paladin', model: 'knight', tint: 0xffe6a0, aura: 0xffc84a, variant: false, melee: true,
+    sig: { name: '심판의 성광', shape: 'circle', r: 3.4, mult: 2.1 }, sigB: { name: '심판의 일격', shape: 'line', len: 9.0, width: 2.2, mult: 2.05 } },
+  { id: 'dark', name: '타락한 성기사 말락', job: '암흑 성기사', classId: 'paladin', model: 'knight', tint: 0xa070ff, aura: 0x9a4cff, variant: true, melee: true,
+    sig: { name: '타락의 파동', shape: 'circle', r: 3.6, mult: 2.1 }, sigB: { name: '암흑 돌진참', shape: 'line', len: 9.0, width: 2.3, mult: 2.05 } },
+  { id: 'rage', name: '핏빛 도끼광 크라그', job: '버서커', classId: 'berserker', model: 'knight', tint: 0xff6c58, aura: 0xff3a2a, variant: false, melee: true,
+    sig: { name: '광란의 내려찍기', shape: 'line', len: 8.5, width: 2.5, mult: 2.1 }, sigB: { name: '분노의 회전베기', shape: 'circle', r: 3.5, mult: 2.05 } },
+  { id: 'frost', name: '서리별 현자 아르켄', job: '대마법사', classId: 'archmage', model: 'witch', tint: 0x9fc4ff, aura: 0x7aa8ff, variant: false, melee: false,
+    sig: { name: '서리 운석', shape: 'circle', r: 3.6, mult: 2.1 }, sigB: { name: '빙결 광선', shape: 'line', len: 11.0, width: 2.2, mult: 2.0 } },
+  { id: 'shade', name: '그림자 칼날 베스', job: '암살자', classId: 'assassin', model: 'knight', tint: 0x7a6aa8, aura: 0x9a5cff, variant: false, melee: true,
+    sig: { name: '그림자 연참', shape: 'line', len: 8.0, width: 2.1, mult: 2.1 }, sigB: { name: '암영 폭발', shape: 'circle', r: 3.4, mult: 2.05 } },
+  { id: 'gale', name: '바람화살 린', job: '레인저', classId: 'ranger', model: 'witch', tint: 0x8ee8a8, aura: 0x44d174, variant: false, melee: false,
+    sig: { name: '바람 화살비', shape: 'circle', r: 3.4, mult: 2.1 }, sigB: { name: '관통 화살', shape: 'line', len: 11.0, width: 2.0, mult: 2.0 } },
+  { id: 'ember', name: '화염 마궁수 이그니', job: '화염 마궁수', classId: 'ranger', model: 'witch', tint: 0xffa050, aura: 0xff7a20, variant: true, melee: false,
+    sig: { name: '불꽃 관통탄', shape: 'line', len: 12.0, width: 2.4, mult: 2.1 }, sigB: { name: '화염 폭발', shape: 'circle', r: 3.6, mult: 2.05 } },
+  { id: 'bone', name: '해골군주 모르간', job: '사령술사', classId: 'necromancer', model: 'witch', tint: 0x72d8c4, aura: 0x3ad0b8, variant: false, melee: false,
+    sig: { name: '망자의 소용돌이', shape: 'circle', r: 3.8, mult: 2.1 }, sigB: { name: '사령 돌파', shape: 'line', len: 10.0, width: 2.3, mult: 2.0 } },
+  { id: 'arc', name: '아케인 기갑병 VX-9', job: '아케인 기갑병', classId: 'arcane_armor', model: 'knight', tint: 0xff6a5a, aura: 0x66ecff, variant: false, melee: false,
+    sig: { name: '아크 유니빔', shape: 'line', len: 12.0, width: 2.2, mult: 2.1 }, sigB: { name: '리펄서 폭발', shape: 'circle', r: 3.5, mult: 2.05 } },
+  { id: 'raider', name: '중화기 폭격병 대거', job: '중화기 폭격병', classId: 'heavy_gunner', model: 'knight', tint: 0x98b07a, aura: 0xff8c24, variant: false, melee: false,
+    sig: { name: '융단 폭격', shape: 'circle', r: 3.9, mult: 2.1 }, sigB: { name: '철갑 관통탄', shape: 'line', len: 12.0, width: 2.4, mult: 2.0 } },
+];
+const RIVAL_ACE_INDEX_BY_REGION = [0, 7, 4, 1, 8, 5];   // 지역별 대표 강적 (다양한 아키타입이 돌아가며 등장 · 10명 중 정확히 1명)
+
+/* ==========================================================================
+   라이벌 말풍선 대사 풀 — 전부 고유 문장(중복 0) · 8개 상황 × 아키타입별 성격 톤
+   ========================================================================== */
+const RIVAL_CHAT_LINES = (function () {
+  const out = [];
+  const add = (arch, cat, arr) => { for (const text of arr) out.push({ id: out.length, arch: arch, cat: cat, text: text, ace: false }); };
+  const GENERIC = {
+    encounter: [
+      '야, 뭐야. 지나가던 줄 알았는데 눈이 마주쳤네?',
+      '잠깐, 거기 서 봐. 내가 먼저 말 걸었으니 내가 시작한다.',
+      '운 좋은 날이네. 살아 있는 상대는 오랜만이라.',
+      '지도에도 없는 놈이 나타났군. 이름이나 통하면 되겠지.',
+    ],
+    observe: [
+      '야, 차례 아직 멀었나? 나도 좀 싸워 보자.',
+      '구경만 하기엔 발이 근질거리는데, 룰이 룰이니 참는다.',
+      '둘 다 지치면 내가 꿀 빨아 먹지. 좋은 자리지.',
+      '아직 내 차례 아니야? 세고 있으니까 빨리 끝내라.',
+      '먼저 싸우는 쪽이 손해지. 체력 아껴 두는 거야.',
+      '이거 이긴 사람이 다음에 나랑 붙는 거야? 그럼 내가 이득이네.',
+      '뭐 해, 빨리 때려! 구경하다 목 나간다.',
+      '관전석 여기 좋네. 바람도 부르고.',
+      '싸움 구경도 이 정도면 영화 한 편 뺨치는데.',
+      '자, 다음 타자! 승자든 패자든 내 차례는 온다.',
+    ],
+    sig: ['받아라, 내 한 방!', '이게 내 진심이다 — 피하든 맞든!'],
+    potion: [
+      '잠깐, 물약 좀 먹고! 정정당당히 싸우자고.',
+      '초록 물약 입에서 탄 맛나네. 아무튼 회복!',
+      '한 모금만… 이거 완전 사기 약이야.',
+      '야, 냄새도 안 좋은데 효과는 확실하네.',
+    ],
+    lowhp: [
+      '위험한데? 나 아직 안 졌거든!',
+      '피가 이렇게 빠지면 좀 아프다고!',
+      '좋아, 이제 정신 차릴 시간이군.',
+      '한 대만 더 맞으면 진짜 위험한데… 집중하자.',
+    ],
+    banter: [
+      '야, 손은 빠른데 발은 느리네!',
+      '이 정도면 왠지 나이스한 승부 아니야?',
+      '잠깐, 그 스킬 좀 멋있던데 뭐야?',
+      '안 그래도 심심했는데 잘 됐다!',
+      '지금 그거 진심으로 친 거야? 힘이 없는데?',
+      '아직 한참 남았어. 숨 고르고 오라고.',
+      '우리 둘 다 고집 세서 오래 갈 것 같아.',
+      '표정 관리 좀 해라, 너무 티 나.',
+    ],
+    death: [
+      '크윽… 오늘은 운이 없었던 걸로 하지.',
+      '잘 싸웠다… 다음에 만나면 더 세게 오마.',
+      '이야… 진짜 실력자구나. 인정…',
+      '내 이름… 기억해 두라… 아니, 잊어도 된다.',
+    ],
+    flee: [
+      '어? 어디 가! 아직 끝난 거 아니잖아!',
+      '도망치는 게 이기는 거라고 생각하면 오산이야!',
+      '또 만나자! 안 도망치면 그땐 진짜로 끝내 주지.',
+      '안 맞은 것 같으면 한 번 더. 옆으로 비켜 봐도 소용없어!',
+      '잘 피하네? 그 동작, 나도 배워 두면 쓸모 있겠는걸.',
+      '빙그르르 잘 피하네. 하지만 다음엔 각도를 둘 다 조준해.',
+      '마을까지 쫓아가진 않는다. 룰이 있으니.',
+      '한 번 비켰다고 그 스킬이 사라지는 건 아니야.',
+    ],
+  };
+  for (const cat in GENERIC) add(null, cat, GENERIC[cat]);
+  const ARCH = {
+    holy: {
+      encounter: ['멈춰라, 무법자여! 이 길은 정의가 지킨다.', '심판의 시간이다. 무기를 내려놓아도 늦지 않았다.', '빛이 내려오기 전에… 아니, 내려온 뒤에도 넌 못 도망친다.'],
+      sig: ['심판의 성광이여, 이 자를 비추어라!', '황금의 낙인이 찍혔다! 피할 수 있다면 피해 봐라!'],
+      potion: ['쐐기풀 차 한 모금! …물약이다, 웃지 마라.'],
+      lowhp: ['빛이여… 아직 내가 쓰러질 때가 아니다!', '이 정도로 무너지지 않아! 신념을 봐라!'],
+      banter: ['정의는 이긴다… 이 말 꼭 해 보고 싶었어.', '네 검결도 나쁘지 않군. 하지만 빛 앞엔 부족하다.'],
+      death: ['빛이여… 부끄럽구나. 이 정도 실력이었단 말인가.', '훗… 네 심판은 내가 아니어도 언젠가 올 것이다.'],
+      flee: ['도망치는 걸 택했군. 오늘은 자비가 아닌 전략으로 받아 주지.'],
+      observe: ['잠깐 대기다. 먼저 저 녀석의 명을 거둬 온 뒤 네 차례를 받지.'],
+    },
+    dark: {
+      encounter: ['빛은 이미 나를 버렸다. 넌 그저 다음 제물일 뿐.', '타락이라 불러라. 어차피 승자는 내가 될 테니.', '성스러운 척하는 놈들 냄새가 여기까지 나는군.'],
+      sig: ['타락한 빛이여, 저 땅을 삼켜라!', '파동이 널 향한다. 도망쳐도 이 길이야.'],
+      potion: ['치료라니… 아직 나는 끝나지 않았다는 뜻이지.'],
+      lowhp: ['어둠이… 더 깊어지는 게 느껴져. 좋아, 진심으로 가자.', '어둠 속에 있으면 아픔도 잘 안 보이는 법이지… 아프긴 하군.'],
+      banter: ['성기사 놈들도 이렇게 전투가 안 되는 건가? 실망이군.', '빛이 없어도 나는 빛보다 강하다.'],
+      death: ['어둠 속으로 돌아갈 뿐… 다음엔 내가 이긴다.', '빛 없이도… 여기까지 왔다는 게 다행이군.'],
+      flee: ['등을 보이는군. 좋다, 오늘은 그 꼴을 웃으며 기억해 두마.'],
+      observe: ['순서를 기다리는 것도 어쩌면 자비다. 곧 그 빛이 꺼질 테니.'],
+    },
+    rage: {
+      encounter: ['크하하! 드디어 벨 만한 놈이 걸려들었군!', '도끼가 심심해한다. 네 피로 윤활 좀 해 주지!', '한 대만 맞아 봐, 진짜 안 아프면 내가 사과하지!'],
+      sig: ['먼저, 내 도끼 맛을 봐라! 내려찍는다!', '도끼 선을 조심해! 넘어가면 뼈도 안 남는다!'],
+      potion: ['잠깐 물 마시고 간다! 남은 건 거의 다 네 거야!'],
+      lowhp: ['크윽, 제법이잖아? 이 맛이야, 이 맛!', '아프다 아파! 그래서 더 신난다고!'],
+      banter: ['도끼 한 자루에 이 정도? 손맛 미쳤다, 진짜!', '아니, 방금 그건 내가 실수한 거야. 다시 간다!'],
+      death: ['크하… 좋은 싸움이었…다… 도끼는 네가 가져라.', '아까워…! 한 방만 더 들어갔으면…!'],
+      flee: ['야! 어디 가! 도끼 놓고 도망치냐고!'],
+      observe: ['야! 나도! 나도 데려가라고! …아직 차례 아니라고? 칫.'],
+    },
+    frost: {
+      encounter: ['흠, 무모한 방랑자군. 마나 흐름부터 한번 보여 주지.', '정면에서 맞아 줄 테니, 내가 네 실력을 측정하게나.', '지팡이 끝이 차가워지는 걸 느껴라. 그게 네 마지막 감각이다.'],
+      sig: ['서리 운석이 저 점을 겨냥한다. 계산은 끝났다.', '얼음이 내려앉기 전에 옆으로 비켜라… 가능하면.'],
+      potion: ['혈당 보충은 연산의 기초다. 잠깐만 기다려라.'],
+      lowhp: ['흠… 연산 오류다. 내 마법이 이 정도로 통하다니.', '마나가 이렇게 빨리 빠질 줄은… 이건 변수지.'],
+      banter: ['마나 효율이 꽤 좋은데? 나쁘지 않은 마법사군.', '지팡이 각도가 3도쯤 틀어졌네. 정정하겠다.'],
+      death: ['계산 착오다… 상대의 견적이 틀렸군. 좋은 경험이었다.', '마나가… 바닥났나. 다음엔 서리 원을 바꾸지.'],
+      flee: ['후퇴 판단은 옳다. 생존율이 확실히 올랐군.'],
+      observe: ['구경하는 것도 학문이다. 저자의 수법을 관찰하겠다.'],
+    },
+    shade: {
+      encounter: ['…표적 확인. 말 줄 테니 조용히 해 줘.', '그림자는 네 뒤에 있어. 부딪히기 싫으면 지나가.', '칼을 빼는 순간, 이미 늦은 거다.'],
+      sig: ['칼날 길을 그었다. 그 선 위에 서 있으면 늦다.', '그림자 연참 — 세 번, 네가 피할 수 있는 건 두 번뿐이야.'],
+      potion: ['…약 한 모금. 딴 생각 말고 제자리 봐.'],
+      lowhp: ['…상처가 깊군. 인정하지. 실력은 진짜다.', '피가 흐르면 움직임이 느려진다… 지금이 변수군.'],
+      banter: ['…발소리가 크다. 그거 고치면 좀 더 버틸 텐데.', '한 번 더 빗나가면 내가 웃을 줄 알지?'],
+      death: ['…한 박자 빨랐다. 그걸 놓친 건 나다.', '좋은 칼… 바닥에 떨어뜨리지 마라…'],
+      flee: ['…도망치는 걸 잡는 건 내 전공 밖이다. 살아라.'],
+      observe: ['…암살자는 조급해하지 않는다. 차례는 곧 온다.'],
+    },
+    gale: {
+      encounter: ['안녕~! 바람 좋은 날이네, 한 합 좀 겨뤄 볼까?', '활 시위 당기는 소리, 들어 본 적 있어? 그게 네 마지막 소리야!', '도망쳐도 좋아~ 내 화살은 바람을 타니까!'],
+      sig: ['화살비 간다~ 하늘 좀 봐!', '바람이 내 화살을 등에 업었어. 저 원을 벗어나 봐!'],
+      potion: ['잠깐! 물약 타임~ 이거 반칙 아니지?'],
+      lowhp: ['아야! 진짜 맞으면 아프니까! 바람 실수했네.', '으앙, 위험해! 지금 내 활 각도가 이상해진 것 같아!'],
+      banter: ['활 쏘는 거 생각보다 손목 피로 돼! 모르지?', '너무 잘 맞는데? 진짜 실력자네, 나랑 친구 할래?'],
+      death: ['아하하… 졌네! 너 꽤 멋졌어! 다음에 또 봐!', '화살 다 떨어졌나… 바람도 오늘은 너다.'],
+      flee: ['어? 진짜 도망가네? 바람보다 빠르잖아.'],
+      observe: ['응원할게~ 화이팅! …아, 내 차례 빨리 왔으면 좋겠다.'],
+    },
+    ember: {
+      encounter: ['타올라라! 네가 내 불꽃의 먹잇감이구나!', '불붙은 화살 한 대면 충분해. 아주 오래 아플 거야.', '땀 흘리는 꼴이 꼭 타다 만 숯 같군. 마음에 들어!'],
+      sig: ['불꽃 관통탄! 직선만 조심하면 돼… 하지만 못 비켜!', '타올라라! 한 줄기 불길로 꿰뚫어 주마!'],
+      potion: ['물약도 불맛이나 나면 좋겠는데 말이야. 술술 마시자.'],
+      lowhp: ['뜨거워…! 불꽃한테 불을 지르다니 제법이네!', '온도가 너무 높잖아! 내 화살이 타 버리겠어!'],
+      banter: ['타는 냄새 솔솔~ 이게 전투의 참맛이지.', '꺼지지 마라, 내 불꽃이 널 좋아하잖아.'],
+      death: ['불꽃이… 꺼지는구나… 참… 뜨거운 상대였어.', '아쉬워… 다음엔 네가 불 속에 서 있길.'],
+      flee: ['타는 중에 도망이라니, 반칙 같은데? 달려라 달려!'],
+      observe: ['불꽃은 기다리는 동안 더 뜨거워지는 법이지. 천천히 해라.'],
+    },
+    bone: {
+      encounter: ['크크크… 살아 있는 기운이 맛있군. 오늘 묘지가 하나 늘겠어.', '해골들이 네 뼈를 탐내는구나. 하나씩 가져가게 두지.', '죽음이 그리운가? 내가 지름길을 열어 주마.'],
+      sig: ['망자의 소용돌이가 열린다. 발을 들이지 마라.', '뼈가 먼저 네 발목을 노린다, 크크크.'],
+      potion: ['뼈에 약이 차오르는군… 산 자의 물약은 참 별미다.'],
+      lowhp: ['크크… 뼈가 시리는구나. 오랜만에 느껴 보는 감각이야.', '살아 있다는 게 이렇게 아픈 거였던가… 오랜만이군.'],
+      banter: ['뼈 소리가 딱딱하니 리듬이 좋구나.', '살아 있는 놈은 답이 없는 게 매력이지.'],
+      death: ['크크… 뼈는 남는구나. 그래도 싸움은… 재밌었다.', '죽음은… 이걸 기다리는 거구나. 쓸쓸하네.'],
+      flee: ['살아 있는 자는 도망치는 게 본능이지. 묘지를 비워 주마.'],
+      observe: ['크크, 먼저 맞는 자가 먼저 썩는 법이지. 기다려 주마.'],
+    },
+    arc: {
+      encounter: ['생체 신호 감지. 교전 프로토콜 가동.', '차단 대상 식별 완료. 리펄서 충전 시작.', '항복을 권고한다. 연산 결과, 네 생존 확률은 낮다.'],
+      sig: ['유니빔 충전. 직선 경로 상의 생체는 이탈하라.', '아크 방출. 화염선에서 벗어날 것을 권장한다.'],
+      potion: ['에너지 보충 모듈 활성. 충전 중.'],
+      lowhp: ['장갑 손상률 임계치 접근. 교전 효율 재계산.', '코어 출력 불안정. 비상 전력으로 전환한다.'],
+      banter: ['적 신호 패턴 안정적. 학습 완료.', '회피 확률 재측정 중… 흥미로운 변수다.'],
+      death: ['코어 출력 상실… 기록 종료. 다음 버전에서… 만나자.', '오류… 난… 진짜… 잘… 싸웠…다…'],
+      flee: ['표적 이탈. 추격 거리 초과. 교전 종료.'],
+      observe: ['대기 모드. 상대 프로세스 종료 신호 대기 중.'],
+    },
+    raider: {
+      encounter: ['표적 발견! 화력 준비 완료, 탄약 아껴 가며 가자고.', '폭격은 사랑이다. 네 위치 좌표 잘 찍어 둬라.', '격발! …농담이고, 아직 안 쐈지. 겁먹었나?'],
+      sig: ['좌표 고정! 융단 폭격 간다!', '폭탄 배달 완료! 원 안에 있으면 연기로 변하지.'],
+      potion: ['재장전! …아, 물약 재장전이지. 잠깐만.'],
+      lowhp: ['흠칫! 장갑이 뚫렸잖아! 이건 아프다고, 진짜!', '탄약도 없겠다, 피도 없겠다… 이건 위기 상황이다.'],
+      banter: ['탄피 아끼고 쏘는 중! 이게 프로지.', '거기 앉아 있는 게 사거리 안인 줄 알지?'],
+      death: ['탄약… 떨어졌네… 좋은 표적이었어.', '이런…… 폭격도 못하고 끝이라니. 다음엔… 먼저 쏠게.'],
+      flee: ['표적 이탈! 아깝다, 사거리 들어왔는데.'],
+      observe: ['한 명씩 싸우는 규칙이라며? 규칙은 지켜 주지. 탄약도 아끼고.'],
+    },
+  };
+  for (const aid in ARCH) for (const cat in ARCH[aid]) add(aid, cat, ARCH[aid][cat]);
+  return out;
+})();
+
+/* [강적] 전용 대사 (셔플 백에 합류 · 전부 고유 문장) */
+const RIVAL_ACE_LINES = (function () {
+  const raw = {
+    encounter: ['오 좀 치네? 여기서부턴 제대로 상대해 줄게.', '재밌어. 아직 아까운 사람은 안 흥분하는 법이지.', '내가 이 구역 강적이라 불리는 이유가 있지. 경험해 보실래?'],
+    banter: ['방금 한 방은 어디서 배웠어? 꽤 아픈데?', '좋아, 이 정도면 마무리 각이 보인다. 집중해.', '아직 안 썼어. 내 진짜 한 수는.'],
+    lowhp: ['이거나 먹고 다시 하자고? 아니, 내가 아직 한 방 남았다.', '위험한데… 이게 얼마 만에 느껴 보는 긴장감인지. 좋아, 각을 바꾸자.'],
+    sig: ['간다! 이번엔 각도가 달라.', '한 수 예고했으니 피해 봐. 못 피하면 그땐 컨트롤 문제지.'],
+    death: ['강적이… 지는 것도 이렇게 깔끔해야… 기분이 좋군.', '좋은 승부였다… 이 상대는 잊지 않겠다.'],
+    potion: ['잠깐만, 진짜 승부는 아직이다. 한 모금.'],
+  };
+  const out = [];
+  for (const cat in raw) for (const text of raw[cat]) out.push({ id: RIVAL_CHAT_LINES.length + out.length, arch: 'ACE', cat: cat, text: text, ace: true });
+  return out;
+})();
+const RIVAL_ALL_LINES = RIVAL_CHAT_LINES.concat(RIVAL_ACE_LINES);
+const RIVAL_LINE_BY_ID = {}; for (const l of RIVAL_ALL_LINES) RIVAL_LINE_BY_ID[l.id] = l;
+
+/* ---------- 셔플 백(덱) 엔진 — 전역 + 상황별 · recent 이력으로 반복 방지 ---------- */
+const RIVAL_CHAT = {
+  decks: {},          // key(arch|ace|cat) → [{ids}] 남은 덱
+  globalDeck: [],     // 전체 대사 전역 덱 (디버그/드로우 테스트 — 풀을 다 쓸 때까지 중복 0)
+  recent: [],         // 최근 출력된 라인 id (최대 36개)
+  log: [],            // 최근 출력 기록(검증용)
+  lastId: -1,
+};
+function rivalShuffle(arr, rng) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor((rng ? rng() : Math.random()) * (i + 1));
+    const t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function rivalDeckCandidates(archId, isAce, cat) {
+  const ids = [];
+  for (const l of RIVAL_CHAT_LINES) {
+    if (l.cat !== cat) continue;
+    if (l.arch === null || l.arch === archId) ids.push(l.id);
+  }
+  if (isAce) for (const l of RIVAL_ACE_LINES) if (l.cat === cat) ids.push(l.id);
+  return ids;
+}
+function rivalRecentHas(id) { return RIVAL_CHAT.recent.indexOf(id) >= 0; }
+function rivalPushRecent(id) { RIVAL_CHAT.recent.push(id); if (RIVAL_CHAT.recent.length > 36) RIVAL_CHAT.recent.shift(); RIVAL_CHAT.lastId = id; }
+/* (아키타입, 강적 여부, 상황) 에 맞는 다음 대사 1개 — 덱을 다 쓰기 전엔 같은 대사가 다시 나오지 않는다 */
+function rivalNextLine(archId, isAce, cat) {
+  const key = archId + '|' + (isAce ? '1' : '0') + '|' + cat;
+  let deck = RIVAL_CHAT.decks[key];
+  if (!deck || !deck.length) {
+    const cand = rivalDeckCandidates(archId, isAce, cat);
+    if (!cand.length) return null;
+    let pool = cand.filter(id => !rivalRecentHas(id) && id !== RIVAL_CHAT.lastId);
+    if (!pool.length) pool = cand.filter(id => id !== RIVAL_CHAT.lastId);
+    if (!pool.length) pool = cand.slice();
+    deck = RIVAL_CHAT.decks[key] = rivalShuffle(pool);
+  }
+  const id = deck.pop();
+  rivalPushRecent(id);
+  return RIVAL_LINE_BY_ID[id] || null;
+}
+/* 전역 셔플 백에서 1개 뽑기 — 풀 전체(197줄)를 한 바퀴 돌기 전에는 절대 같은 대사가 나오지 않는다 */
+function rivalNextGlobalLine() {
+  if (!RIVAL_CHAT.globalDeck.length) {
+    let pool = RIVAL_ALL_LINES.map(l => l.id).filter(id => id !== RIVAL_CHAT.lastId && !rivalRecentHas(id));
+    if (pool.length < 10) pool = RIVAL_ALL_LINES.map(l => l.id).filter(id => id !== RIVAL_CHAT.lastId);
+    RIVAL_CHAT.globalDeck = rivalShuffle(pool);
+  }
+  const id = RIVAL_CHAT.globalDeck.pop();
+  rivalPushRecent(id);
+  return RIVAL_LINE_BY_ID[id] || null;
+}
+function rivalChatReset() {
+  RIVAL_CHAT.decks = {}; RIVAL_CHAT.globalDeck = []; RIVAL_CHAT.recent = []; RIVAL_CHAT.log = []; RIVAL_CHAT.lastId = -1;
+  for (const e of G.enemies) if (e.isRival) { e.chatCdUntil = 0; if (e.chatEl) { e.chatEl.classList.remove('show'); e.chatEl.textContent = ''; } e.chat = null; }
+  return rivalChatInfo();
+}
+function rivalChatInfo() {
+  const cats = {}, archs = {};
+  let dupText = 0; const seen = {};
+  for (const l of RIVAL_ALL_LINES) { cats[l.cat] = (cats[l.cat] || 0) + 1; archs[l.arch || 'generic'] = (archs[l.arch || 'generic'] || 0) + 1; if (seen[l.text]) dupText++; seen[l.text] = 1; }
+  return { total: RIVAL_ALL_LINES.length, base: RIVAL_CHAT_LINES.length, ace: RIVAL_ACE_LINES.length, uniqueText: Object.keys(seen).length, dupText: dupText, byCategory: cats, byArch: archs,
+    recentN: RIVAL_CHAT.recent.length, globalDeckLeft: RIVAL_CHAT.globalDeck.length, logN: RIVAL_CHAT.log.length };
+}
+
+/* ---------- 라이벌 말풍선 ---------- */
+function rivalEnabledNow() { return !(typeof S !== 'undefined' && S.settings && S.settings.rivalsEnabled === false); }
+function rivalSay(e, cat, opts) {
+  opts = opts || {};
+  if (!e || !e.isRival || !rivalEnabledNow()) return null;
+  const force = !!opts.force;
+  if (e.dead && cat !== 'death') return null;
+  const now = G.time || 0;
+  if (!force && now < (e.chatCdUntil || 0)) return null;
+  const line = rivalNextLine(e.rivalArch.id, !!e.isAceRival, cat);
+  if (!line) return null;
+  const dur = opts.dur !== undefined ? opts.dur : RIVAL_CHAT_DUR;
+  e.chatCdUntil = now + RIVAL_CHAT_CD + rand(0, 0.8);
+  e.chat = { id: line.id, cat: line.cat, text: line.text, t: 0, dur: dur, arch: e.rivalArch.id, ace: !!e.isAceRival };
+  if (e.chatEl) { e.chatEl.textContent = line.text; e.chatEl.classList.add('show'); }
+  RIVAL_CHAT.log.push({ t: +now.toFixed(2), id: line.id, cat: line.cat, arch: e.rivalArch.id, ace: !!e.isAceRival, text: line.text, rival: e.rivalChatName || e.name, force: force, cdUntil: +e.chatCdUntil.toFixed(2) });
+  if (RIVAL_CHAT.log.length > 120) RIVAL_CHAT.log.shift();
+  return line;
+}
+function rivalChatTick(e) {
+  if (!e.chat) return;
+  if (e.chat.t < e.chat.dur + 0.5) {
+    e.chat.t += (G.dt || 0.016);
+    if (e.chat.t >= e.chat.dur && e.chatEl && e.chatEl.classList.contains('show')) e.chatEl.classList.remove('show');
+  }
+}
+
+/* ==========================================================================
+   스폰 테이블 — 지역별 420×420 필드에 10명을 최소 75m 이상 이격 · 최대 분산 배치
+   ========================================================================== */
+let RIVAL_SPAWN_TABLE = null;
+function rivalRegionBounds(region) {
+  if ((region | 0) === 1) return { xMin: -ENEMY_BOUND_R1.half + 12, xMax: ENEMY_BOUND_R1.half - 12, zMin: ENEMY_BOUND_R1.north + 14, zMax: ENEMY_BOUND_R1.south - 14 };
+  return { xMin: -ENEMY_BOUND_R.half + 12, xMax: ENEMY_BOUND_R.half - 12, zMin: ENEMY_BOUND_R.north + 14, zMax: ENEMY_BOUND_R.south - 16 };
+}
+function rivalSpawnExcluded(region, x, z) {
+  const safe = regionSafeOf(region);
+  if (Math.hypot(x - safe.x, z - safe.z) < (safe.r || 8) + 22) return true;            // 안전구역(마을) 바깥
+  const boss = (region | 0) === 1 ? BOSS_POS : (REGION_BOSS[region] || REGION_BOSS_ARENA);
+  if (Math.hypot(x - boss.x, z - boss.z) < 28) return true;                           // 보스 아레나 회피
+  const ports = [];
+  if ((region | 0) === 1) ports.push(LAIR_PORTAL);
+  else { const R = REGIONS[region] || {}; if (R.lairPortal) ports.push(R.lairPortal); if (R.riftPortal) ports.push(R.riftPortal); }
+  for (const p of ports) if (Math.hypot(x - p.x, z - p.z) < 16) return true;           // 소굴/균열 포탈 회피
+  // 지역 이동 게이트(남/북 통로) 회피
+  if (Math.abs(x) < 12 && (z > 12 || z < -288)) return true;
+  return false;
+}
+function rivalBuildSpawnTable(region) {
+  const b = rivalRegionBounds(region);
+  const rng = makeRng(9100 + region * 137);
+  const cands = [];
+  for (let i = 0; i < 2600; i++) {
+    const x = b.xMin + rng() * (b.xMax - b.xMin), z = b.zMin + rng() * (b.zMax - b.zMin);
+    if (rivalSpawnExcluded(region, x, z)) continue;
+    cands.push({ x: x, z: z });
+  }
+  if (!cands.length) cands.push({ x: 0, z: -120 });
+  // 최원점 파종(Farthest-Point Sampling): 이미 뽑힌 점들과의 최소 거리가 가장 먼 후보를 고른다 → 420×420 전역 최대 분산
+  const pts = [];
+  let best0 = cands[0], best0d = -1;
+  const safe = regionSafeOf(region);
+  for (const c of cands) { const d = Math.hypot(c.x - safe.x, c.z - safe.z); if (d > best0d) { best0d = d; best0 = c; } }
+  pts.push({ x: best0.x, z: best0.z });
+  while (pts.length < RIVAL_PER_REGION) {
+    let bx = null, bd = -1;
+    for (const c of cands) {
+      let md = 1e9;
+      for (const p of pts) { const d = Math.hypot(c.x - p.x, c.z - p.z); if (d < md) md = d; }
+      if (md > bd) { bd = md; bx = c; }
+    }
+    if (!bx) break;
+    pts.push({ x: bx.x, z: bx.z });
+  }
+  for (const p of pts) { p.x = Math.round(clamp(p.x, b.xMin, b.xMax) * 10) / 10; p.z = Math.round(clamp(p.z, b.zMin, b.zMax) * 10) / 10; }
+  return pts;
+}
+function rivalAceIndex(region) { return RIVAL_ACE_INDEX_BY_REGION[clamp((region | 0) - 1, 0, 5)]; }
+
+/* ==========================================================================
+   라이벌 생성 (G.enemies 에 편입 → 기존 applyDamage/killEnemy/라벨/미니맵/세이브 슬롯 그대로 통합)
+   ========================================================================== */
+function createRival(archIdx, region, x, z) {
+  const arch = RIVAL_ARCHETYPES[archIdx]; if (!arch) return null;
+  const b = rivalRegionBounds(region);
+  x = clamp(x, b.xMin, b.xMax); z = clamp(z, b.zMin, b.zMax);
+  const isAce = archIdx === rivalAceIndex(region);
+  const bossKind = region === 1 ? R1_BOSS.kind : REGION_BOSS[region].kind;
+  const bossDef = MOB_DEFS[bossKind];
+  const hell = hellScaleOf(region, null);
+  const bossEffHp = bossDef.hp * DIFF_UP.boss.hp * (hell ? hell.hp : 1) * enemyHpRelief(bossDef, region, false, false) * 1.35;
+  const hp = Math.max(50, Math.round(bossEffHp * RIVAL_HP_MUL * (isAce ? RIVAL_ACE_HP_MUL : 1)));
+  const exp = Math.max(10, Math.round(bossDef.exp * (isAce ? RIVAL_ACE_EXP_MUL : RIVAL_EXP_MUL)));
+  const gmul = isAce ? RIVAL_ACE_GOLD_MUL : RIVAL_GOLD_MUL;
+  const gold = [Math.round(bossDef.gold[0] * gmul), Math.round(bossDef.gold[1] * gmul)];
+  const lv = Math.max(1, regionLvRange(region)[1] - 1);
+  const scale = RIVAL_VIS_SCALE;
+  const gy = regionGroundY(region, x, z);
+  const visTint = new THREE.Color(arch.tint);
+  const vis = { model: arch.model, scaleMul: 1.0, tint: visTint.clone(), emissive: arch.aura, emissiveColor: new THREE.Color(arch.aura), emissiveI: 0.20, opacity: 1, glow: arch.aura, ghost: false, spec: {}, rival: true };
+  const def = {
+    name: arch.name, model: 'knight', scale: scale, hp: hp, dmg: 50, spd: arch.melee ? 4.55 : 4.35, exp: exp, gold: gold, tier: 1.9,
+    tint: 0xffffff, aggroR: RIVAL_AGGRO_R, atkRange: arch.melee ? 2.9 : 12.0, atkCd: [RIVAL_ATK_CD_MIN, RIVAL_ATK_CD_MAX], radius: 0.72, respawn: 0,
+    boltSpeed: 11.5, ranged: !arch.melee, tags: ['rival'],
+  };
+  const root = new THREE.Group(); root.name = 'rival_' + arch.id; scene.add(root);
+  const e = {
+    id: G.enemies.length, kind: 'rival_' + arch.id, def: def, name: arch.name, lv: lv,
+    pack: null, isChampion: false, isBoss: false, isLair: false, isRival: true, isAceRival: isAce, rivalArchIdx: archIdx, rivalArch: arch,
+    affixes: [], bossId: null,
+    root, model: null, mixer: null, acts: null, mats: [], procAnim: null, isProc: false, isDpGob: false, ownGeo: false, rigged: false, built: false,
+    vis, visTint,
+    region: region, lairId: null,
+    pos: new THREE.Vector3(x, gy, z), home: new THREE.Vector3(x, gy, z),
+    heading: Math.atan2(G.spawn.x - x, G.spawn.z - z), scale: scale,
+    hp: hp, maxHp: hp, dmg: 50, exp: exp, gold: gold, tier: 1.9,
+    speed: def.spd, baseSpeed: def.spd, speedMul: 1, radius: 0.72,
+    aggroR: RIVAL_AGGRO_R, atkRange: def.atkRange, atkCdMin: RIVAL_ATK_CD_MIN, atkCdMax: RIVAL_ATK_CD_MAX,
+    atkHitT: arch.melee ? 0.42 : 0.46, atkDur: arch.melee ? 0.74 : 0.70,
+    respawnBase: 0, aggro: false, state: 'idle', rivalState: 'idle', curAct: null, curActAction: null, curActTs: 1,
+    atkT: 0, atkHit: false, cooldown: rand(0.6, 1.4), stagger: 0, flash: 0,
+    kbT: 99, kbDur: 0.16, kbFrom: new THREE.Vector3(), kbTo: new THREE.Vector3(),
+    dead: false, deadT: 0, respawnT: 0, bodyH: 0.95 * scale, active: true, fieldSlot: null,
+    aura: null, slowT: 0, chargeT: 0, chargeHit: false, dotT: 0, dotTickT: 0, dotDmg: 0, dotType: 'fire',
+    // 라이벌 AI 상태
+    tele: null, sigCd: rand(4.5, 8.0), sigAlt: false, sigForced: -1, potionUsed: false, potionCount: 0, lowSaid: false,
+    dodgeAt: 0, dodgeRoll: false, dodgeDir: 1, dodgeT: 0, dodgeDone: false, _seenSkill: null, _banterT: rand(3.5, 7),
+    _obsSayT: 0, _dmgRef: 0, _heroDpsRef: 0, _dpsRatio: 0, chat: null, chatCdUntil: 0, chatEl: null, rivalChatName: arch.name,
+  };
+  root.position.copy(e.pos); root.rotation.y = e.heading;
+  // 발밑 룬 오라 (기존 runeCircle 텍스처 + MeshBasicMaterial 재사용 → 새 셰이더 0)
+  {
+    const sz = isAce ? 3.8 : 2.9;
+    const amat = new THREE.MeshBasicMaterial({ map: TEX.runeCircleCyan, color: arch.aura, transparent: true, opacity: 0.66, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+    const aura = new THREE.Mesh(new THREE.PlaneGeometry(sz, sz), amat);
+    aura.rotation.x = -Math.PI / 2; aura.position.y = 0.07; root.add(aura);
+    e.aura = aura;
+  }
+  // DOM 이름표 — [라이벌]/[강적] 배지 · 직업 · 레벨 · 말풍선
+  const el = document.createElement('div');
+  el.className = 'etag rival ' + (arch.variant ? 'rival-purple' : 'rival-gold') + (isAce ? ' rival-ace' : '');
+  const badge = isAce ? '<span class="rbadge ace">[강적]</span>' : '<span class="rbadge">[라이벌]</span>';
+  el.innerHTML = `<div class="rival-chat"></div><div class="dia"></div><div class="nm">${badge}<span class="mlv">Lv.${lv}</span> ${arch.name} <span class="rjob">${arch.job}</span></div><div class="ebar"><em></em><i></i></div><div class="st"></div>`;
+  $('#enemyOverlay').appendChild(el);
+  e.label = el; e.barFill = el.querySelector('.ebar i'); e.barGhost = el.querySelector('.ebar em'); e.stateChip = el.querySelector('.st'); e.chatEl = el.querySelector('.rival-chat');
+  syncEnemyLvClass(e, true);
+  e.id = G.enemies.length;
+  G.enemies.push(e);
+  updateEnemyBar(e);
+  return e;
+}
+
+/* initEnemies 끝(applySavedDeads 직전)에서 호출 — 6지역 × 10명 */
+function initRivals() {
+  RIVAL_SPAWN_TABLE = {};
+  for (let reg = 1; reg <= 6; reg++) {
+    const pts = rivalBuildSpawnTable(reg);
+    RIVAL_SPAWN_TABLE[reg] = pts;
+    for (let i = 0; i < RIVAL_ARCHETYPES.length; i++) {
+      const p = pts[i] || { x: 0, z: -100 - i * 10 };
+      createRival(i, reg, p.x, p.z);
+    }
+  }
+  if (!rivalEnabledNow()) rivalApplyEnabled(false);
+}
+
+/* ==========================================================================
+   교전 상태 머신 — 전역 동시 교전 상한 1명
+   ========================================================================== */
+function rivalEngagedEntity() {
+  const id = G._rivalEngagedId;
+  if (id === null || id === undefined) return null;
+  const e = G.enemies[id];
+  if (!e || !e.isRival || e.dead || (e.region || 1) !== (G.region || 1) || !rivalEnabledNow() || G.zone !== 'field') return null;
+  return e;
+}
+function rivalRelease(e) { if (G._rivalEngagedId === e.id) G._rivalEngagedId = null; }
+function rivalCalibrateDmg(e) {
+  const h = G.hero; if (!h || !h.stats) return;
+  const st = h.stats;
+  const critF = 1 + clamp(st.crit, 0, 100) / 100 * ((st.critMul || 1.75) - 1);
+  const heroDps = ((st.atk * 0.95 + 6) * critF) / Math.max(0.15, st.swing || 0.4);
+  const aceMul = e.isAceRival ? RIVAL_ACE_DMG_MUL : 1;
+  let hit = heroDps * RIVAL_DMG_SHARE * aceMul / RIVAL_DPS_DIV;
+  // 절대 원콤/억까 없음 — 평타 1방 ≤ 최대 HP의 16%(강적 18%), 시그니처(×2.1)도 ≤ 최대 HP의 34~38% (방어 감소 전 원시 피해 기준)
+  const cap = (h.maxHp || 1000) * (e.isAceRival ? 0.18 : 0.16);
+  hit = Math.min(hit, cap);
+  e.dmg = Math.max(1, Math.round(hit));
+  e._heroDpsRef = +heroDps.toFixed(1); e._dmgCap = Math.round(cap);
+  e._dpsRatio = +(e.dmg * RIVAL_DPS_DIV / heroDps).toFixed(3);
+}
+function rivalEngage(e, reason) {
+  if (!e || e.dead || !rivalEnabledNow() || G.zone !== 'field') return false;
+  const cur = rivalEngagedEntity();
+  if (cur && cur !== e && RIVAL_MAX_ENGAGED <= 1) { rivalToObserve(e); return false; }
+  G._rivalEngagedId = e.id;
+  e.aggro = true; e.rivalState = 'engage'; e.state = 'chase';
+  e.cooldown = rand(0.6, 1.2);
+  e.sigCd = rand(4.8, 7.5); e.sigAlt = false; e.sigForced = -1;
+  e.potionUsed = false; e.potionCount = 0; e.lowSaid = false;
+  e.dodgeAt = 0; e.dodgeRoll = false; e.dodgeDone = false; e.dodgeT = 0; e._seenSkill = (G.hero && G.hero.skill) || null;
+  e._banterT = rand(3.5, 7);
+  rivalCalibrateDmg(e);
+  rivalSay(e, 'encounter');
+  return true;
+}
+function rivalToObserve(e) {
+  if (!e || e.dead) return;
+  if (e.tele) rivalCleanupTele(e);
+  if (e.rivalState !== 'observe') {
+    e.rivalState = 'observe'; e.state = 'observe'; e.aggro = false;
+    e._obsSayT = rand(0.1, 0.3);
+    rivalSay(e, 'observe');
+  }
+}
+function rivalForceAggro(e) { return rivalEngage(e, 'force'); }
+function rivalResetState(e) {
+  if (e.tele) rivalCleanupTele(e);
+  rivalRelease(e);
+  e.rivalState = 'idle'; e.state = 'idle'; e.aggro = false; e.atkT = 0; e.atkHit = false; e.cooldown = rand(0.5, 1.3);
+  e.sigCd = rand(4.5, 8.0); e.sigAlt = false; e.sigForced = -1; e.potionUsed = false; e.potionCount = 0; e.lowSaid = false;
+  e.dodgeAt = 0; e.dodgeRoll = false; e.dodgeT = 0; e.dodgeDone = false; e._seenSkill = null; e.stagger = 0;
+  e.label.classList.remove('rival-dead');
+  if (e.chatEl) e.chatEl.classList.remove('show');
+  e.chat = null;
+}
+function rivalOnAttacked(e) {
+  if (!e || e.dead || !rivalEnabledNow() || G.zone !== 'field') return;
+  if (e.rivalState === 'engage') return;
+  const cur = rivalEngagedEntity();
+  if (!cur || cur === e) rivalEngage(e, 'attacked');
+  else if (e.rivalState !== 'observe') rivalToObserve(e);
+}
+function rivalOnKill(e) {
+  if (e.tele) rivalCleanupTele(e);
+  rivalRelease(e);
+  e.rivalState = 'dead'; e.state = 'dead';
+  e.label.classList.add('rival-dead');
+  rivalSay(e, 'death', { force: true, dur: 2.9 });
+  if (e.isAceRival && typeof showBanner === 'function') showBanner('[강적] ' + e.name + ' 처치!', 2400);
+  if (typeof saveSoon === 'function') saveSoon();
+}
+
+/* ---------- 예고선(텔레그래프) ---------- */
+function rivalSpawnTeleCircle(T) {
+  const gy = vfxGroundY(T.x, T.z) + 0.02;
+  const q = vfxGroundTilt(T.x, T.z).multiply(_VFX_QFLAT);
+  const ringGeo = new THREE.RingGeometry(T.r * 0.92, T.r, 64);
+  const fillGeo = new THREE.CircleGeometry(T.r, 48);
+  const ringMat = new THREE.MeshBasicMaterial({ color: T.col, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, side: THREE.DoubleSide, toneMapped: false });
+  const fillMat = new THREE.MeshBasicMaterial({ color: T.col, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, side: THREE.DoubleSide, toneMapped: false });
+  const ring = new THREE.Mesh(ringGeo, ringMat); ring.quaternion.copy(q); ring.position.set(T.x, gy, T.z); ring.renderOrder = 9;
+  const fill = new THREE.Mesh(fillGeo, fillMat); fill.quaternion.copy(q); fill.position.set(T.x, gy - 0.012, T.z); fill.renderOrder = 8;
+  scene.add(ring); scene.add(fill);
+  T.objs = [ring, fill]; T.ring = ring; T.fill = fill; T.ringMat = ringMat; T.fillMat = fillMat; T.geos = [ringGeo, fillGeo];
+}
+function rivalSpawnTeleLine(T) {
+  const gy = vfxGroundY(T.x, T.z) + 0.02;
+  const qYaw = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, T.heading + Math.PI, 0));
+  const q = vfxGroundTilt(T.x, T.z).multiply(qYaw).multiply(_VFX_QFLAT);
+  const grp = new THREE.Group(); grp.position.set(T.x, gy, T.z); grp.quaternion.copy(q);
+  const unit = new THREE.PlaneGeometry(1, 1);
+  const edgeMat = new THREE.MeshBasicMaterial({ color: T.col, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, side: THREE.DoubleSide, toneMapped: false });
+  const fillMat = new THREE.MeshBasicMaterial({ color: T.col, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, side: THREE.DoubleSide, toneMapped: false });
+  const mk = (mat, sx, sy, px, py) => { const m = new THREE.Mesh(unit, mat); m.scale.set(sx, sy, 1); m.position.set(px, py, 0); m.renderOrder = 9; grp.add(m); return m; };
+  mk(edgeMat, 0.16, T.len, -T.width * 0.5, T.len * 0.5);
+  mk(edgeMat, 0.16, T.len, T.width * 0.5, T.len * 0.5);
+  mk(edgeMat, T.width, 0.16, 0, 0.08);
+  mk(edgeMat, T.width, 0.16, 0, T.len - 0.08);
+  const fill = mk(fillMat, T.width - 0.28, 0.01, 0, 0.02);
+  scene.add(grp);
+  T.objs = [grp]; T.grp = grp; T.fill = fill; T.edgeMat = edgeMat; T.fillMat = fillMat; T.geos = [unit];
+}
+function rivalCleanupTele(e) {
+  const T = e.tele; if (!T) return;
+  for (const o of (T.objs || [])) if (o.parent) o.parent.remove(o);
+  for (const g of (T.geos || [])) { try { g.dispose(); } catch (err) {} }
+  try { if (T.ringMat) T.ringMat.dispose(); if (T.fillMat) T.fillMat.dispose(); if (T.edgeMat) T.edgeMat.dispose(); } catch (err) {}
+  e.tele = null;
+}
+function rivalStartTele(e, dist, ddx, ddz) {
+  if (e.tele) return null;
+  const A = e.rivalArch;
+  const ace = !!e.isAceRival;
+  let pat = A.sig, forced = e.sigForced;
+  if (ace) {
+    // 강적: 2패턴 교대 (원형 ↔ 직선)
+    const useB = forced === 1 ? true : (forced === 0 ? false : !!e.sigAlt);
+    pat = useB ? A.sigB : A.sig;
+    if (forced < 0) e.sigAlt = !e.sigAlt;
+    e.sigForced = -1;
+  } else if (forced === 1) { pat = A.sigB; e.sigForced = -1; } else if (forced === 0) { pat = A.sig; e.sigForced = -1; }
+  const dur = ace ? RIVAL_TELE_ACE : RIVAL_TELE_NORMAL;
+  const h = G.hero;
+  const dd = Math.max(0.001, dist);
+  const col = ace ? 0xff3a2a : (pat.shape === 'circle' ? 0xff5a3a : 0xffb040);
+  e.state = 'cast';
+  if (pat.shape === 'circle') {
+    let tx = h.pos.x, tz = h.pos.z;
+    if (dd > 11.5) { tx = e.pos.x + ddx / dd * 11.5; tz = e.pos.z + ddz / dd * 11.5; }
+    e.tele = { shape: 'circle', x: tx, z: tz, r: pat.r, dur: dur, t: 0, mult: pat.mult, name: pat.name, col: col };
+    rivalSpawnTeleCircle(e.tele);
+    e.heading = Math.atan2(ddx, ddz);
+  } else {
+    const heading = Math.atan2(ddx, ddz);
+    e.tele = { shape: 'line', x: e.pos.x, z: e.pos.z, heading: heading, len: pat.len, width: pat.width, dur: dur, t: 0, mult: pat.mult, name: pat.name, col: col };
+    rivalSpawnTeleLine(e.tele);
+    e.heading = heading;
+  }
+  setEnemyAct(e, 'attack', eAct(e, 'attack'), 0.72);
+  rivalSay(e, 'sig');
+  if (typeof SFX !== 'undefined' && SFX.orcSwing) SFX.orcSwing();
+  return e.tele;
+}
+function rivalUpdateTele(e, dt) {
+  const T = e.tele; if (!T) return;
+  T.t += dt;
+  const p = clamp(T.t / T.dur, 0, 1);
+  if (T.shape === 'circle') {
+    if (T.ringMat) T.ringMat.opacity = 0.74 + 0.26 * Math.sin(T.t * 28);
+    if (T.fillMat) T.fillMat.opacity = 0.10 + 0.34 * p;
+    if (T.ring) T.ring.scale.set(0.96 + 0.04 * p, 0.96 + 0.04 * p, 1);
+  } else {
+    if (T.edgeMat) T.edgeMat.opacity = 0.74 + 0.26 * Math.sin(T.t * 28);
+    if (T.fillMat) T.fillMat.opacity = 0.10 + 0.30 * p;
+    if (T.fill) { const fy = Math.max(0.02, T.len * p); T.fill.scale.y = fy; T.fill.position.y = fy * 0.5; }
+  }
+  if (T.t >= T.dur) {
+    const h = G.hero;
+    let hit = false;
+    if (h && h.state !== 'dead') {
+      if (T.shape === 'circle') hit = Math.hypot(h.pos.x - T.x, h.pos.z - T.z) <= T.r + 0.35;
+      else {
+        const dx = h.pos.x - T.x, dz = h.pos.z - T.z;
+        const fx = Math.sin(T.heading), fz = Math.cos(T.heading);
+        const along = dx * fx + dz * fz, perp = Math.abs(dx * fz - dz * fx);
+        hit = along >= -0.35 && along <= T.len + 0.45 && perp <= T.width * 0.5 + 0.35;
+      }
+    }
+    rivalTeleImpact(e, T, hit);
+    const dmg = e.dmg * T.mult;
+    rivalCleanupTele(e);
+    e.state = 'chase'; e.cooldown = Math.max(e.cooldown, 0.5);
+    e.sigCd = rand(RIVAL_SIG_CD_MIN, RIVAL_SIG_CD_MAX) * (e.isAceRival ? 0.92 : 1);
+    if (hit && h && h.state !== 'dead') damageHero(dmg, e.pos);
+    else if (!hit && Math.random() < 0.85) rivalSay(e, 'flee');
+  }
+}
+function rivalTeleImpact(e, T, hit) {
+  const col = T.col;
+  if (T.shape === 'circle') {
+    const pos = new THREE.Vector3(T.x, groundY(T.x, T.z), T.z);
+    spawnRing({ pos: pos, r0: 0.6, r1: T.r * 1.12, color: col, life: 0.45 });
+    spawnDecal({ tex: TEX.runeCircleRed, pos: new THREE.Vector3(T.x, pos.y + 0.07, T.z), size: T.r * 2.05, life: 0.7, opacity: 0.85, hold: 0.35, scaleFrom: 0.5, spin: 1.6 });
+    for (let k = 0; k < 14; k++) {
+      const a = rand(0, TAU), rr = rand(0.4, T.r);
+      spawnSprite({ pos: new THREE.Vector3(T.x + Math.cos(a) * rr, pos.y + rand(0.3, 1.6), T.z + Math.sin(a) * rr), vel: new THREE.Vector3(Math.cos(a) * rand(1, 3.5), rand(1, 4), Math.sin(a) * rand(1, 3.5)), color: pick([col, 0xffd9a0, 0xffffff]), scale: rand(0.22, 0.5), endScale: 0.03, life: rand(0.25, 0.5), drag: 1.6, fog: false });
+    }
+  } else {
+    const fx = Math.sin(T.heading), fz = Math.cos(T.heading);
+    for (let k = 0; k < 4; k++) {
+      const d = T.len * (0.2 + k * 0.24);
+      const px = T.x + fx * d, pz = T.z + fz * d;
+      spawnRing({ pos: new THREE.Vector3(px, groundY(px, pz), pz), r0: 0.4, r1: T.width * 0.95, color: col, life: 0.32 });
+      for (let q = 0; q < 4; q++) {
+        const rp = (q - 1.5) * T.width * 0.28;
+        spawnSprite({ pos: new THREE.Vector3(px - fz * rp, groundY(px, pz) + rand(0.3, 1.5), pz + fx * rp), vel: new THREE.Vector3(rand(-1.4, 1.4), rand(1, 3.3), rand(-1.4, 1.4)), color: pick([col, 0xffe0b0, 0xffffff]), scale: rand(0.22, 0.46), endScale: 0.03, life: rand(0.22, 0.45), drag: 1.6, fog: false });
+      }
+    }
+    const ex = T.x + fx * T.len, ez = T.z + fz * T.len;
+    spawnDecal({ tex: TEX.crackOrange, pos: new THREE.Vector3(ex, groundY(ex, ez) + 0.06, ez), size: T.width * 2.6, life: 0.8, opacity: 0.8, hold: 0.3, scaleFrom: 0.3 });
+  }
+  shake(hit ? 0.42 : 0.28);
+  if (typeof SFX !== 'undefined' && SFX.quake) SFX.quake();
+  else if (typeof SFX !== 'undefined' && SFX.hit) SFX.hit(false);
+}
+
+/* ---------- 물약 · 평타 · 무빙 ---------- */
+function rivalDrinkPotion(e) {
+  if (e.potionUsed) return;
+  e.potionUsed = true; e.potionCount = (e.potionCount || 0) + 1;
+  const heal = Math.round(e.maxHp * (e.isAceRival ? RIVAL_ACE_POTION_HEAL : RIVAL_POTION_HEAL));
+  const before = e.hp;
+  e.hp = Math.min(e.maxHp, e.hp + heal);
+  updateEnemyBar(e);
+  const gy = groundY(e.pos.x, e.pos.z);
+  spawnRing({ pos: new THREE.Vector3(e.pos.x, gy + 0.07, e.pos.z), r0: 0.5, r1: 2.2, color: 0x58ff8a, life: 0.45, coreColor: 0xd8ffe0 });
+  spawnSprite({ pos: new THREE.Vector3(e.pos.x, e.pos.y + e.bodyH * 0.6, e.pos.z), color: 0x7dff9a, scale: 1.0, endScale: 2.6, life: 0.45, fadePow: 1.6, opacity: 0.8, fog: false });
+  for (let k = 0; k < 10; k++) spawnSprite({ pos: new THREE.Vector3(e.pos.x + rand(-0.6, 0.6), e.pos.y + rand(0.3, e.bodyH), e.pos.z + rand(-0.6, 0.6)), vel: new THREE.Vector3(rand(-0.8, 0.8), rand(1.2, 3.0), rand(-0.8, 0.8)), color: pick([0x58ff8a, 0xc8ffd0, 0x9dffb0]), scale: rand(0.2, 0.42), endScale: 0.03, life: rand(0.35, 0.65), drag: 1.4, fog: false });
+  if (typeof SFX !== 'undefined' && SFX.heal) SFX.heal();
+  popup(new THREE.Vector3(e.pos.x, e.pos.y + e.bodyH + 0.55, e.pos.z), '물약!', 'heal');
+  rivalSay(e, 'potion', { force: true });
+  e.cooldown = Math.max(e.cooldown, 0.45);
+  e._potionHeal = e.hp - before; e._potionHealAt = +G.time.toFixed(2);
+}
+function rivalStartBasicAttack(e) {
+  e.state = 'attack'; e.atkT = 0; e.atkHit = false;
+  e.atkHitT = e.rivalArch.melee ? 0.42 : 0.46;
+  e.atkDur = e.rivalArch.melee ? 0.74 : 0.70;
+  setEnemyAct(e, 'attack', eAct(e, 'attack'), e.rivalArch.melee ? 1.0 : 0.95);
+  if (e.rivalArch.melee && typeof SFX !== 'undefined' && SFX.orcSwing) SFX.orcSwing();
+}
+function rivalShoot(e) {
+  const from = new THREE.Vector3(e.pos.x, e.pos.y + e.bodyH * 0.72, e.pos.z);
+  const h = G.hero; if (!h) return;
+  const to = new THREE.Vector3(h.pos.x, h.pos.y + 1.15, h.pos.z);
+  const col = e.rivalArch.aura;
+  spawnArrowProj(from, to, col, {
+    shaft: 0xffe2a8, speed: 11.5, maxDur: 1.5, minDur: 0.08, tipScale: 1.3, glowScale: 1.5, thick: 1.15, tail: true, tailColor: col, trailScale: 1.2,
+    onArrive: (tp) => {
+      const hh = G.hero; if (!hh || hh.state === 'dead') return;
+      if (Math.hypot(hh.pos.x - tp.x, hh.pos.z - tp.z) < 0.95) damageHero(e.dmg * rand(0.9, 1.1), e.pos);
+      else popup(new THREE.Vector3(tp.x, tp.y + 0.9, tp.z), '회피!', 'skill');
+    }
+  });
+}
+function rivalAttackTick(e, dt, dist) {
+  e.atkT += dt;
+  if (!e.atkHit && e.atkT >= e.atkHitT) {
+    e.atkHit = true;
+    const h = G.hero;
+    if (e.rivalArch.melee) {
+      if (h && h.state !== 'dead' && dist < e.atkRange + 0.95) damageHero(e.dmg * rand(0.9, 1.1), e.pos);
+      spawnSlashArc({ _geo: ARC_GEO.c1, tex: TEX.arc3, color: e.rivalArch.aura, pos: [e.pos.x, e.pos.y + 1.0, e.pos.z], rotX: 0.1, rotY: e.heading, startAngle: 1.2, sweep: -0.9, scaleFrom: 0.3, scaleTo: 0.72, life: 0.22, bulge: 0.5, opacity: 0.65 });
+    } else rivalShoot(e);
+  }
+  if (e.atkT >= e.atkDur) { e.state = 'chase'; e.cooldown = rand(RIVAL_ATK_CD_MIN, RIVAL_ATK_CD_MAX); }
+}
+function rivalCombatMove(e, dt, dist, ddx, ddz) {
+  const A = e.rivalArch, spd = e.speed;
+  const nx = ddx / (dist || 1), nz = ddz / (dist || 1);
+  e.heading = angleLerp(e.heading, Math.atan2(ddx, ddz), 1 - Math.exp(-8 * dt));
+  if (A.melee) {
+    if (dist > e.atkRange * 0.85) {
+      setEnemyAct(e, 'run', eAct(e, 'run'), 1.2);
+      const k = spd * dt; e.pos.x += nx * k; e.pos.z += nz * k;
+    } else if (e.cooldown <= 0) rivalStartBasicAttack(e);
+    else setEnemyAct(e, 'idle', eAct(e, 'idle'), 1);
+    return;
+  }
+  // 원거리: 7~11m 적정 거리 유지 + 살짝 좌우 무빙 · 후퇴는 절제(0.9초 후퇴 → 2.6초 쿨)
+  if (e.retreatCd > 0) e.retreatCd -= dt;
+  if (e.retreatT > 0) e.retreatT -= dt;
+  if (dist < 6.4 && e.retreatT <= 0 && e.retreatCd <= 0) { e.retreatT = 0.9; e.retreatCd = 2.8; }
+  if (e.retreatT > 0 && dist < 11) {
+    setEnemyAct(e, 'walk', eAct(e, 'walk'), 1.1);
+    const k = spd * 0.55 * dt; e.pos.x -= nx * k; e.pos.z -= nz * k;
+  } else if (dist > 10.5) {
+    setEnemyAct(e, 'run', eAct(e, 'run'), 1.15);
+    const k = spd * 0.9 * dt; e.pos.x += nx * k; e.pos.z += nz * k;
+  } else if (dist < 6.0) {
+    setEnemyAct(e, 'walk', eAct(e, 'walk'), 0.9);
+    const k = spd * 0.32 * dt; e.pos.x -= nx * k; e.pos.z -= nz * k;
+  } else {
+    e.strafeT = (e.strafeT || 0) - dt;
+    if (e.strafeT <= 0) { e.strafeT = rand(1.6, 2.8); e.strafeDir = Math.random() < 0.35 ? 0 : (Math.random() < 0.5 ? -1 : 1); }
+    if (e.strafeDir) {
+      const px = -nz, pz = nx;
+      const k = spd * 0.30 * dt * e.strafeDir; e.pos.x += px * k; e.pos.z += pz * k;
+      setEnemyAct(e, 'walk', eAct(e, 'walk'), 0.9);
+    } else setEnemyAct(e, 'idle', eAct(e, 'idle'), 1);
+  }
+  if (dist <= e.atkRange && e.cooldown <= 0 && e.retreatT <= 0) rivalStartBasicAttack(e);
+}
+function rivalObserveMove(e, dt, dist, ddx, ddz) {
+  const spd = e.speed;
+  const nx = ddx / (dist || 1), nz = ddz / (dist || 1);
+  const px = -nz, pz = nx;
+  e.strafeT = (e.strafeT || 0) - dt;
+  if (e.strafeT <= 0) { e.strafeT = rand(2.0, 3.6); e.strafeDir = Math.random() < 0.25 ? 0 : (Math.random() < 0.5 ? -1 : 1); }
+  let mx = 0, mz = 0;
+  if (dist < RIVAL_OBSERVE_MIN) { mx -= nx; mz -= nz; }
+  else if (dist > RIVAL_OBSERVE_MAX) { mx += nx; mz += nz; }
+  if (e.strafeDir) { mx += px * 0.6 * e.strafeDir; mz += pz * 0.6 * e.strafeDir; }
+  const ml = Math.hypot(mx, mz);
+  if (ml > 0.01) {
+    const k = spd * 0.62 * dt / ml;
+    e.pos.x += mx * k; e.pos.z += mz * k;
+    setEnemyAct(e, 'walk', eAct(e, 'walk'), 1.0);
+  } else setEnemyAct(e, 'idle', eAct(e, 'idle'), 1);
+  e.heading = angleLerp(e.heading, Math.atan2(ddx, ddz), 1 - Math.exp(-4 * dt));
+}
+function rivalMoveHome(e, dt, distHome, homeDx, homeDz) {
+  if (distHome > 0.4) {
+    setEnemyAct(e, 'walk', eAct(e, 'walk'), 1.0);
+    const k = 3.6 * dt / distHome;
+    e.pos.x += homeDx * k; e.pos.z += homeDz * k;
+    e.heading = angleLerp(e.heading, Math.atan2(homeDx, homeDz), 1 - Math.exp(-8 * dt));
+  } else {
+    setEnemyAct(e, 'idle', eAct(e, 'idle'), 1);
+    if (e.hp < e.maxHp) { e.hp = e.maxHp; updateEnemyBar(e); }
+    e.rivalState = 'idle'; e.state = 'idle'; e.aggro = false;
+  }
+}
+
+/* ==========================================================================
+   라이벌 AI 메인 — updateEnemies 의 상태 머신 자리에서 호출된다
+   ========================================================================== */
+function rivalUpdate(e, dt, dist, ddx, ddz, heroDead, inSafe, distHome, homeDx, homeDz) {
+  if (!rivalEnabledNow() || G.zone !== 'field' || (e.region || 1) !== (G.region || 1)) {
+    if (e.tele) rivalCleanupTele(e); rivalRelease(e);
+    e.aggro = false; e.rivalState = 'idle'; e.state = 'idle';
+    return;
+  }
+  const h = G.hero;
+  if (e.sigCd > 0) e.sigCd -= dt;
+  // ---- 인간화된 반응: 플레이어가 스킬을 쓰면 0.50~0.80초(강적 0.35~0.50초) 늦게 반응, 45%(강적 62%)만 살짝 옆으로 회피 ----
+  const hs = (h && h.state === 'skill' && h.skill) ? h.skill : null;
+  if (hs && hs !== e._seenSkill) {
+    e._seenSkill = hs;
+    const rl = e.isAceRival ? RIVAL_ACE_REACT_MIN : RIVAL_REACT_MIN, rh = e.isAceRival ? RIVAL_ACE_REACT_MAX : RIVAL_REACT_MAX;
+    const delay = rand(rl, rh);
+    e._lastReactDelay = +delay.toFixed(3);
+    e.dodgeAt = (G.time || 0) + delay;
+    e.dodgeRoll = Math.random() < (e.isAceRival ? RIVAL_ACE_DODGE_CHANCE : RIVAL_DODGE_CHANCE);
+    e.dodgeDir = Math.random() < 0.5 ? -1 : 1;
+    e.dodgeT = 0; e.dodgeDone = false;
+  }
+  if (!e.dodgeDone && e.dodgeAt && (G.time || 0) >= e.dodgeAt) {
+    e.dodgeDone = true; e.dodgeAt = 0;
+    if (e.dodgeRoll && e.rivalState === 'engage' && !e.tele && e.state !== 'attack') e.dodgeT = 0.22;
+  }
+  // ---- 예고선 시전 중 ----
+  if (e.tele) { rivalUpdateTele(e, dt); return; }
+  if (e.rivalState !== 'engage' && e.state === 'attack') e.state = e.rivalState === 'observe' ? 'observe' : (e.rivalState === 'return' ? 'return' : 'idle');
+
+  const engaged = rivalEngagedEntity() === e;
+  if (e.rivalState === 'engage' && !engaged) rivalToObserve(e);
+
+  if (e.rivalState === 'idle' || e.rivalState === 'return') {
+    if (!heroDead && !inSafe && dist < RIVAL_AGGRO_R) {
+      if (!rivalEngagedEntity()) rivalEngage(e, 'near');
+      else rivalToObserve(e);
+      return;
+    }
+    if (e.rivalState === 'return') { rivalMoveHome(e, dt, distHome, homeDx, homeDz); if (distHome > 0.4) e.aggro = false; return; }
+    setEnemyAct(e, 'idle', eAct(e, 'idle'), 1);
+    if (dist < 24) e.heading = angleLerp(e.heading, Math.atan2(ddx, ddz), 1 - Math.exp(-2.2 * dt));
+    return;
+  }
+  if (e.rivalState === 'observe') {
+    if (heroDead || inSafe || dist > 30) { e.aggro = false; e.rivalState = 'return'; e.state = 'return'; return; }
+    if (!rivalEngagedEntity()) {
+      if (dist < RIVAL_OBSERVE_MAX + 3.0) { rivalEngage(e, 'observe'); return; }
+      e.rivalState = 'return'; e.state = 'return'; return;
+    }
+    rivalObserveMove(e, dt, dist, ddx, ddz);
+    e._obsSayT = (e._obsSayT || 0) - dt;
+    if (e._obsSayT <= 0) { e._obsSayT = rand(7, 11); rivalSay(e, 'observe'); }
+    return;
+  }
+  // ---- engage (1:1 교전) ----
+  if (e.rivalState === 'engage') {
+    if (heroDead || inSafe || dist > RIVAL_LEASH_R) {
+      if (e.tele) rivalCleanupTele(e);
+      rivalRelease(e);
+      e.aggro = false; e.rivalState = 'return'; e.state = 'return'; e.dodgeT = 0;
+      if (!heroDead) rivalSay(e, 'flee');
+      return;
+    }
+    // 예약된 회피 무빙(옆으로 살짝, 0.22초)
+    if (e.dodgeT > 0) {
+      e.dodgeT -= dt;
+      const px = -ddz / (dist || 1), pz = ddx / (dist || 1);
+      const mv = 6.4 * dt * e.dodgeDir;
+      e.pos.x += px * mv; e.pos.z += pz * mv;
+      setEnemyAct(e, 'run', eAct(e, 'run'), 1.45);
+      e.heading = angleLerp(e.heading, Math.atan2(ddx, ddz), 1 - Math.exp(-10 * dt));
+      return;
+    }
+    if (e.state === 'attack') { rivalAttackTick(e, dt, dist); return; }
+    // 전투당 딱 1번 물약 (HP < 35% → 25%/강적 30% 회복)
+    if (!e.potionUsed && e.hp < e.maxHp * RIVAL_POTION_THRESHOLD) { rivalDrinkPotion(e); return; }
+    if (!e.lowSaid && e.hp <= e.maxHp * 0.40) { e.lowSaid = true; rivalSay(e, 'lowhp'); }
+    // 시그니처 스킬 (예고선) — 쿨 9~12초
+    if (e.sigCd <= 0 && dist < 13.5) { rivalStartTele(e, dist, ddx, ddz); return; }
+    e._banterT = (e._banterT || 0) - dt;
+    if (e._banterT <= 0) { e._banterT = rand(5.5, 9.5); if (Math.random() < 0.8) rivalSay(e, 'banter'); }
+    rivalCombatMove(e, dt, dist, ddx, ddz);
+  }
+}
+
+/* ==========================================================================
+   설정 토글 · 요약/검증 API
+   ========================================================================== */
+function rivalApplyEnabled(on) {
+  on = !!on;
+  if (!on) {
+    for (const e of G.enemies) {
+      if (!e.isRival) continue;
+      if (e.tele) rivalCleanupTele(e);
+      rivalRelease(e);
+      if (e.built) { try { releaseEnemyModel(e); } catch (err) {} }
+      if (e.root) e.root.visible = false;
+      if (e.label) e.label.style.display = 'none';
+      if (e.chatEl) { e.chatEl.classList.remove('show'); e.chatEl.textContent = ''; }
+      e.chat = null; e.chatCdUntil = 0;
+      if (!e.dead) {
+        e.aggro = false; e.state = 'idle'; e.rivalState = 'idle'; e.atkT = 0; e.atkHit = false; e.stagger = 0; e.dotT = 0;
+        e.hp = e.maxHp; e.pos.copy(e.home); e.pos.y = regionGroundY(e.region || 1, e.home.x, e.home.z);
+        e.potionUsed = false; e.potionCount = 0; e.lowSaid = false; e.dodgeAt = 0; e.dodgeRoll = false; e.dodgeT = 0; e.dodgeDone = false; e._seenSkill = null;
+        if (e.root) e.root.position.copy(e.pos);
+        updateEnemyBar(e);
+      }
+    }
+    G._rivalEngagedId = null;
+  } else {
+    for (const e of G.enemies) {
+      if (!e.isRival || e.dead) continue;
+      e.rivalState = 'idle'; e.state = 'idle'; e.aggro = false;
+      if (e.label) { e.label.classList.remove('rival-dead'); e.label.style.display = 'none'; }
+    }
+  }
+  if (typeof saveSoon === 'function') saveSoon();
+  return on;
+}
+function rivalSetEnabled(on) {
+  on = !!on;
+  S.settings.rivalsEnabled = on;
+  return rivalApplyEnabled(on);
+}
+function rivalPairMinDist(region) {
+  const list = G.enemies.filter(e => e.isRival && (e.region || 1) === region);
+  let mn = 1e9, pair = null;
+  for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+    const d = Math.hypot(list[i].home.x - list[j].home.x, list[i].home.z - list[j].home.z);
+    if (d < mn) { mn = d; pair = [list[i].rivalArch.id, list[j].rivalArch.id]; }
+  }
+  return { min: +mn.toFixed(1), pair: pair };
+}
+function rivalListInfo(reg) {
+  reg = reg || G.region || 1;
+  return G.enemies.filter(e => e.isRival && (e.region || 1) === reg).map(e => ({
+    id: e.id, archId: e.rivalArch.id, name: e.name, job: e.rivalArch.job, classId: e.rivalArch.classId, model: e.rivalArch.model,
+    variant: !!e.rivalArch.variant, ace: !!e.isAceRival, lv: e.lv, region: reg,
+    pos: [+e.pos.x.toFixed(1), +e.pos.z.toFixed(1)], home: [+e.home.x.toFixed(1), +e.home.z.toFixed(1)], y: +e.pos.y.toFixed(2),
+    hp: e.hp, maxHp: e.maxHp, dmg: e.dmg, exp: e.exp, gold: e.gold, speed: e.speed, atkRange: e.atkRange,
+    state: e.state, rivalState: e.rivalState, aggro: !!e.aggro, dead: !!e.dead, engaged: G._rivalEngagedId === e.id,
+    built: !!e.built, rigged: !!e.rigged, modelKey: e.vis ? e.vis.model : null, curAct: e.curAct, bodyH: +e.bodyH.toFixed(2),
+    potionUsed: !!e.potionUsed, potionCount: e.potionCount || 0, sigCd: +(+e.sigCd).toFixed(2), sigAlt: !!e.sigAlt,
+    tele: e.tele ? { shape: e.tele.shape, name: e.tele.name, t: +e.tele.t.toFixed(2), dur: e.tele.dur, x: +e.tele.x.toFixed(1), z: +e.tele.z.toFixed(1), r: e.tele.r || 0, len: e.tele.len || 0, width: e.tele.width || 0, col: e.tele.col } : null,
+    chat: e.chat ? { cat: e.chat.cat, text: e.chat.text, id: e.chat.id, t: +e.chat.t.toFixed(2), dur: e.chat.dur } : null,
+    chatCdUntil: +(e.chatCdUntil || 0).toFixed(2),
+    dpsRatio: e._dpsRatio || 0, heroDpsRef: e._heroDpsRef || 0, dodgeRoll: !!e.dodgeRoll, dodgeAt: +(e.dodgeAt || 0).toFixed(2), dodgeT: +(e.dodgeT || 0).toFixed(2), lastReactDelay: e._lastReactDelay || 0,
+    chip: e.stateChip ? e.stateChip.textContent : '', labelCls: e.label ? e.label.className : '', labelDisplay: e.label ? e.label.style.display : null, rootVisible: !!(e.root && e.root.visible),
+    chatShow: !!(e.chatEl && e.chatEl.classList.contains('show')), chatText: e.chatEl ? e.chatEl.textContent : '',
+    hasTeleObj: !!(e.tele && e.tele.objs && e.tele.objs.length), fieldSlot: e.fieldSlot,
+  }));
+}
+function rivalSummary() {
+  const out = { perRegion: {}, chat: rivalChatInfo(), enabled: rivalEnabledNow(), engagedId: G._rivalEngagedId === undefined ? null : G._rivalEngagedId,
+    constants: { maxEngaged: RIVAL_MAX_ENGAGED, perRegion: RIVAL_PER_REGION, minDist: RIVAL_MIN_DIST, dodgeChance: RIVAL_DODGE_CHANCE, aceDodgeChance: RIVAL_ACE_DODGE_CHANCE, potionThreshold: RIVAL_POTION_THRESHOLD, potionHeal: RIVAL_POTION_HEAL, acePotionHeal: RIVAL_ACE_POTION_HEAL, hpMul: RIVAL_HP_MUL, aceHpMul: RIVAL_ACE_HP_MUL, dmgShare: RIVAL_DMG_SHARE, aceDmgMul: RIVAL_ACE_DMG_MUL, tele: RIVAL_TELE_NORMAL, aceTele: RIVAL_TELE_ACE, chatCd: RIVAL_CHAT_CD,
+      react: [RIVAL_REACT_MIN, RIVAL_REACT_MAX], aceReact: [RIVAL_ACE_REACT_MIN, RIVAL_ACE_REACT_MAX] } };
+  for (let r = 1; r <= 6; r++) {
+    const list = G.enemies.filter(e => e.isRival && (e.region || 1) === r);
+    const md = rivalPairMinDist(r);
+    const safe = regionSafeOf(r);
+    out.perRegion[r] = { count: list.length, aceCount: list.filter(e => e.isAceRival).length, ace: list.filter(e => e.isAceRival).map(e => ({ archId: e.rivalArch.id, name: e.name })), minPairDist: md.min, minPair: md.pair,
+      minSafeDist: +Math.min(...list.map(e => Math.hypot(e.home.x - safe.x, e.home.z - safe.z))).toFixed(1), archs: list.map(e => e.rivalArch.id), names: list.map(e => e.name), hp: list[0] ? list[0].maxHp : 0 };
+  }
+  return out;
+}
 
 /* ==========================================================================
    07_ui.js — HUD 갱신 · 1지역 미니맵 · 토스트/배너 · 입력(조이스틱·키보드·드래그 카메라·핀치)
@@ -35298,10 +36402,22 @@ function drawMinimap() {
     if (e.dead || (e.isLair && !e.active)) continue;
     if (G.zone === 'lair' && !e.isLair) continue;
     if (G.zone === 'field' && !e.isLair && (e.region || 1) !== (G.region || 1)) continue;
+    if (e.isRival && typeof rivalEnabledNow === 'function' && !rivalEnabledNow()) continue;
     if (fieldFog && !explored(e.pos.x, e.pos.z)) continue;   // 안개 속 몬스터는 표시하지 않음
     if (G.zone === 'lair' && typeof mazeActive === 'function' && mazeActive() && typeof mazeTileSeen === 'function' && !mazeTileSeen(e.pos.x, e.pos.z)) continue;   // 미궁 안개: 밝혀진 타일의 몹만
     const [ex, ey] = toMap(e.pos.x, e.pos.z);
     if (Math.hypot(ex - c, ey - c) > R - 6) continue;
+    if (e.isRival) {
+      // 2026-12-28 라이벌 AI 헌터 마커 — 자주색/붉은금색 마름모 · [강적]은 금테 + 글이 조금 큼
+      const ace = !!e.isAceRival, rr = ace ? 5.6 : 4.2;
+      ctx.save(); ctx.translate(ex, ey); ctx.rotate(Math.PI / 4);
+      ctx.shadowColor = ace ? '#ffd45a' : (e.rivalArch.variant ? '#c77dff' : '#ff8a3a'); ctx.shadowBlur = ace ? 12 : 7;
+      ctx.fillStyle = e.rivalArch.variant ? '#b56bff' : (ace ? '#ff5a3a' : '#ff8a3a');
+      ctx.strokeStyle = ace ? '#ffe08a' : '#ffe6c0'; ctx.lineWidth = ace ? 2.2 : 1.2;
+      ctx.beginPath(); ctx.rect(-rr, -rr, rr * 2, rr * 2); ctx.fill(); ctx.stroke();
+      ctx.restore(); ctx.shadowBlur = 0;
+      continue;
+    }
     ctx.fillStyle = e.isChampion ? '#ffc24a' : (e.aggro ? '#ff4a3a' : (e.isBoss ? '#ff7040' : '#d86a5a'));
     ctx.shadowColor = e.aggro ? '#ff3a2a' : 'transparent'; ctx.shadowBlur = e.aggro ? 10 : 0;
     ctx.beginPath(); ctx.arc(ex, ey, e.isBoss ? 6 : (e.isChampion ? 5 : 4.2), 0, TAU); ctx.fill(); ctx.shadowBlur = 0;
@@ -37083,6 +38199,7 @@ function loadSettings() {
   G.audioOn = S.settings.sound !== false;
   if (!S.settings.autoMount && S.settings.autoMount !== false) S.settings.autoMount = true;
   if (typeof S.settings.heroAura !== 'boolean') S.settings.heroAura = true;   // 영웅 발밑 오라 토글(기본 ON)
+  if (typeof S.settings.rivalsEnabled !== 'boolean') S.settings.rivalsEnabled = true;   // 2026-12-28 라이벌 AI 헌터 등장 토글(기본 ON · 구세이브 호환)
   // 2026-12-26 기본 공격 버튼 크기(설정 전용) — 구세이브 호환: 없으면 1.0 · 0.70~1.50 · 5% 스텝으로 보정
   S.settings.atkBtnScale = atkBtnScaleNorm(S.settings.atkBtnScale);
 }
@@ -38138,6 +39255,50 @@ window.DFGLB = {
   dotEnemy(i, dmg, ticks) { const e = G.enemies[i]; if (!e || e.dead) return null; applyEnemyDot(e, dmg, ticks || 3); return { dotDmg: e.dotDmg, dotT: e.dotT }; },
   setEnemyRespawnT(i, t) { const e = G.enemies[i]; if (e) e.respawnT = +t || 0; return e ? e.respawnT : null; },
   mapMoveTo(wx, wz) { return worldMapMoveTo(wx, wz); },
+  // ---- 2026-12-28 라이벌 AI 헌터 검증 API ----
+  rivalInfo() { return (typeof rivalSummary === 'function') ? rivalSummary() : null; },
+  rivalList(reg) { return (typeof rivalListInfo === 'function') ? rivalListInfo(reg) : null; },
+  rivalSetEnabled(on) { if (typeof rivalSetEnabled === 'function') { const v = rivalSetEnabled(!!on); S.settings.rivalsEnabled = v; refreshPanelIfOpen(); saveSoon(); return v; } return null; },
+  rivalChatInfo() { return (typeof rivalChatInfo === 'function') ? rivalChatInfo() : null; },
+  rivalChatReset() { return (typeof rivalChatReset === 'function') ? rivalChatReset() : null; },
+  rivalChatLog() { return RIVAL_CHAT.log.map(x => Object.assign({}, x)); },
+  rivalChatDraw(n) {
+    const out = []; n = Math.min(400, Math.max(1, n | 0 || 1));
+    for (let i = 0; i < n; i++) { const l = rivalNextGlobalLine(); if (l) out.push({ id: l.id, cat: l.cat, arch: l.arch || 'generic', ace: !!l.ace, text: l.text }); }
+    return out;
+  },
+  rivalTargetProbe(maxDist) {
+    const h = G.hero; if (!h) return null;
+    const tgt = nearestEnemy(h.pos, maxDist === undefined ? 8 : +maxDist);
+    const desc = e => e ? { id: e.id, name: e.name, kind: e.kind, isRival: !!e.isRival, ace: !!e.isAceRival, isBoss: !!e.isBoss, isChampion: !!e.isChampion, rank: enemyTargetRank(e), dist: +Math.hypot(e.pos.x - h.pos.x, e.pos.z - h.pos.z).toFixed(2) } : null;
+    return { target: desc(tgt), skillTarget: desc(h.skill && h.skill.tgtEnemy), lastTarget: desc(G.lastTarget) };
+  },
+  rivalForceAggro(i) { const e = G.enemies[i]; return (e && e.isRival && typeof rivalForceAggro === 'function') ? rivalForceAggro(e) : false; },
+  rivalChatForce(i, cat, force) { const e = G.enemies[i]; if (!e || !e.isRival) return null; const l = rivalSay(e, cat || 'banter', { force: !!force }); return l ? { id: l.id, cat: l.cat, text: l.text } : null; },
+  rivalForceSig(i, pattern) {
+    const e = G.enemies[i]; if (!e || !e.isRival || e.dead || e.tele) return null;
+    const h = G.hero; const ddx = h.pos.x - e.pos.x, ddz = h.pos.z - e.pos.z, dist = Math.hypot(ddx, ddz) || 0.001;
+    e.sigForced = pattern === undefined ? -1 : (pattern | 0); e.sigCd = 0;
+    const T = rivalStartTele(e, dist, ddx, ddz);
+    return T ? { shape: T.shape, name: T.name, dur: T.dur, x: T.x, z: T.z, r: T.r || 0, len: T.len || 0, width: T.width || 0, col: T.col } : null;
+  },
+  rivalTeleList() { return G.enemies.filter(e => e.isRival && e.tele).map(e => ({ id: e.id, arch: e.rivalArch.id, ace: !!e.isAceRival, shape: e.tele.shape, name: e.tele.name, t: +e.tele.t.toFixed(3), dur: e.tele.dur, tLeft: +(e.tele.dur - e.tele.t).toFixed(3), x: +e.tele.x.toFixed(1), z: +e.tele.z.toFixed(1), r: e.tele.r || 0, len: e.tele.len || 0, width: e.tele.width || 0, col: e.tele.col, hasObj: !!(e.tele.objs && e.tele.objs.length) })); },
+  rivalKill(i) { const e = G.enemies[i]; if (e && e.isRival && !e.dead) { applyDamage(e, { amount: e.hp + 1e9, crit: false, type: 'skill', kbDir: new THREE.Vector3(0, 0, 1), kbPow: 0, kbTime: 0.01 }); return true; } return false; },
+  rivalDebugSet(i, patch) {
+    const e = G.enemies[i]; if (!e || !e.isRival) return null;
+    patch = patch || {};
+    for (const k in patch) {
+      if (k === 'hp') { e.hp = clamp(+patch[k], 1, e.maxHp); updateEnemyBar(e); }
+      else if (k === 'dmg' || k === 'sigCd' || k === 'cooldown' || k === 'stagger' || k === 'atkT' || k === 'atkHitT' || k === 'atkDur') e[k] = +patch[k];
+      else if (k === 'state' || k === 'rivalState' || k === 'potionUsed' || k === 'lowSaid' || k === 'aggro' || k === 'dead') e[k] = patch[k];
+    }
+    return { id: e.id, hp: e.hp, dmg: e.dmg, sigCd: e.sigCd, cooldown: e.cooldown, state: e.state, rivalState: e.rivalState };
+  },
+  rivalDropOdds() {
+    const r = {};
+    for (const t of [1.7, 2.3, 2.6, 3.0, 3.2]) r[t] = window.DFGLB.gearGradeOdds(t, 0, 0).p.map(v => +(v * 100).toFixed(2));
+    return r;
+  },
   // ---- HUD 편집 ----
   startHudEdit() { startHudEdit(); },
   endHudEdit() { endHudEdit(); },
@@ -38491,6 +39652,7 @@ function renderPanel() {
       <div class="set-row"><div><b>이동 시 탈것 자동 탑승</b><small>이동 시작 시 거리와 무관하게 자동 탑승 · 공격·스킬·궁극기 시 자동 하차</small></div><label class="p-chk"><input type="checkbox" data-act="automount" ${S.settings.autoMount ? 'checked' : ''}> 켜기</label></div>
       <div class="set-row"><div><b>타겟 카메라 추적</b><small>전투 중 최근 공격한 적을 영웅 뒤에서 부드럽게 자동으로 바라봅니다 (직접 드래그 직후 2초는 휴식)</small></div><label class="p-chk"><input type="checkbox" data-act="targetcam" ${S.settings.targetCam !== false ? 'checked' : ''}> 켜기</label></div>
       <div class="set-row"><div><b>영웅 오라 (발밑 직업별 오라)</b><small>직업 색(성기사 황금 · 버서커 진홍 · 대마법사 청자 · 암살자 칠흑보라 · 레인저 에메랄드 · 사령술사 녹청) · 레벨과 장비 강화에 따라 1→2→3단계로 진화합니다</small></div><label class="p-chk"><input type="checkbox" data-act="heroaura" ${S.settings.heroAura !== false ? 'checked' : ''}> 켜기</label></div>
+      <div class="set-row"><div><b>라이벌 AI 헌터 등장</b><small>필드에 10명의 라이벌 AI 헌터 — 동시 1명만 교전(나머지는 12~16m 관전) · 예고선 시그니처 스킬 · 물약 1회 · 10명 중 1명은 [강적] · OFF 시 즉시 숨김, ON 시 미처치 라이벌 복귀 (세이브 유지)</small></div><label class="p-chk"><input type="checkbox" data-act="rivals" ${S.settings.rivalsEnabled !== false ? 'checked' : ''}> 켜기</label></div>
       <div class="set-row"><div><b>카메라 감도</b><small>우측 영역 드래그로 카메라를 돌릴 때 회전 속도 (기본 1.8배 상향됨)</small></div><select class="p-sel" data-act="camsens">${sensOpts}</select></div>
       <div class="set-row"><div><b>자동 물약 (Auto-Potion)</b><small>HP/MP가 기준 % 이하로 내려가면 자동으로 물약 복용 · 전투 화면 AUTO 배지로도 토글</small></div><label class="p-chk"><input type="checkbox" data-act="autopot" ${S.settings.autoPot ? 'checked' : ''}> 켜기</label></div>
       <div class="set-row"><div><b>자동 물약 HP 기준</b><small>체력이 이 비율 이하일 때 생명의 물약 사용</small></div><select class="p-sel" data-act="autopothp">${hpOpts}</select></div>
@@ -38530,7 +39692,7 @@ function renderPanel() {
         return `<button class="map-unlock ${u.ok ? 'ok' : 'lock'} ${cur ? 'cur' : ''}" data-act="travel" data-reg="${k}" title="누르면 ${u.name} 로 즉시 이동 · ${u.condText}"><b>${k}지역 ${u.short}</b> ✓ 입장 가능 · 권장 Lv.${u.lvNeed}${!cur ? ' ▸ 이동' : ' (현재)'}</button>`;
       }).join('')}</div>
       <div class="map-wrap"><canvas id="worldMapCanvas" width="620" height="380"></canvas>
-      <div class="map-legend"><span><i class="lg camp"></i>거점(결계)</span><span><i class="lg pack"></i>몬스터 팩</span><span><i class="lg champ"></i>정예 챔피언</span><span><i class="lg boss"></i>필드 보스</span><span><i class="lg lair"></i>비밀 소굴</span><span><i class="lg crate"></i>보급 상자</span><span><i class="lg hero"></i>영웅</span></div></div>`;
+      <div class="map-legend"><span><i class="lg camp"></i>거점(결계)</span><span><i class="lg pack"></i>몬스터 팩</span><span><i class="lg champ"></i>정예 챔피언</span><span><i class="lg boss"></i>필드 보스</span><span><i class="lg rival"></i>라이벌 AI (금테=강적)</span><span><i class="lg lair"></i>비밀 소굴</span><span><i class="lg crate"></i>보급 상자</span><span><i class="lg hero"></i>영웅</span></div></div>`;
   }
   body.innerHTML = html;
   if (name === 'mount') {
@@ -38599,7 +39761,7 @@ function worldMapMoveTo(wx, wz) {
 function drawMapPacks(ctx, reg, tx, tz, vis) {
   const packs = {};
   for (const e of G.enemies) {
-    if (e.isLair || e.dead || e.isChampion || e.isBoss) continue;
+    if (e.isLair || e.dead || e.isChampion || e.isBoss || e.isRival) continue;
     if ((e.region || 1) !== reg) continue;
     const key = e.pack || ('@' + Math.round(e.home.x) + ',' + Math.round(e.home.z));
     let pk = packs[key];
@@ -38629,6 +39791,25 @@ function drawMapChamps(ctx, reg, tx, tz, vis) {
     const r = 6; ctx.beginPath(); ctx.rect(-r, -r, r * 2, r * 2); ctx.fill(); ctx.stroke();
     ctx.restore(); ctx.shadowBlur = 0;
     ctx.fillStyle = '#ffe9b0'; ctx.fillText('정예', X, Y - 10);
+  }
+}
+/* 2026-12-28 라이벌 AI 헌터 마커 — 안개가 걷힌 구간만 · 자주색/붉은금색 마름모 · [강적]은 금테 강조 */
+function drawMapRivals(ctx, reg, tx, tz, vis) {
+  if (typeof rivalEnabledNow === 'function' && !rivalEnabledNow()) return;
+  for (const e of G.enemies) {
+    if (!e.isRival || e.dead || (e.region || 1) !== reg) continue;
+    const x = e.pos.x, z = e.pos.z;
+    if (vis && !vis(x, z)) continue;
+    const X = tx(x), Y = tz(z);
+    const ace = !!e.isAceRival;
+    const r = ace ? 7.5 : 5.5;
+    ctx.save(); ctx.translate(X, Y); ctx.rotate(Math.PI / 4);
+    ctx.shadowColor = ace ? '#ffd45a' : (e.rivalArch.variant ? '#c77dff' : '#ff8a3a'); ctx.shadowBlur = ace ? 14 : 7;
+    ctx.fillStyle = e.rivalArch.variant ? '#b56bff' : (ace ? '#ff5a3a' : '#ff8a3a');
+    ctx.strokeStyle = ace ? '#ffe08a' : '#ffe6c0'; ctx.lineWidth = ace ? 2.6 : 1.4;
+    ctx.beginPath(); ctx.rect(-r, -r, r * 2, r * 2); ctx.fill(); ctx.stroke();
+    ctx.restore(); ctx.shadowBlur = 0;
+    if (ace) { ctx.fillStyle = '#ffe08a'; ctx.font = '900 10px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('강적', X, Y - 12); }
   }
 }
 /* 해당 지역 필드 보스가 아직 살아 있을 때만 반환 (죽은 보스는 지도에서 사라짐) */
@@ -38718,6 +39899,7 @@ function drawWorldMap(cv) {
     // 몬스터 팩 · 정예 (탐험한 곳만 · 지금 살아 있는 몹만)
     drawMapPacks(ctx, 1, tx, tz, explored);
     drawMapChamps(ctx, 1, tx, tz, explored);
+    drawMapRivals(ctx, 1, tx, tz, explored);
     // 석조 폐허 · 묘지 (탐험한 곳만)
     if (explored(RUIN_POS.x, RUIN_POS.z)) {
       ctx.fillStyle = '#b0b4bc'; ctx.fillRect(tx(RUIN_POS.x) - 6, tz(RUIN_POS.z) - 6, 12, 12);
@@ -38744,6 +39926,7 @@ function drawWorldMap(cv) {
     drawMapPacks(ctx, reg, tx, tz, explored);
     drawMapChamps(ctx, reg, tx, tz, explored);
     drawMapCrates(ctx, reg, tx, tz, explored);
+    drawMapRivals(ctx, reg, tx, tz, explored);
     // 균열 포탈 (탐험한 곳만) — 비밀 소굴 포탈은 안개 마스크 위 마커로
     for (const po of regionPortals(reg)) {
       if (po.kind !== 'rift') continue;
@@ -39092,6 +40275,7 @@ function updateMountBtn() { refreshPanelIfOpen(); }
     if (act === 'toggleprotect') { G.useProtect = t.checked; }
     else if (act === 'targetcam') { S.settings.targetCam = t.checked; saveSoon(); toast('타겟 카메라 추적 ' + (t.checked ? 'ON' : 'OFF')); }
     else if (act === 'heroaura') { S.settings.heroAura = t.checked; saveSoon(); toast('영웅 오라 ' + (t.checked ? 'ON' : 'OFF')); }
+    else if (act === 'rivals') { if (typeof rivalSetEnabled === 'function') rivalSetEnabled(t.checked); else { S.settings.rivalsEnabled = t.checked; saveSoon(); } toast('라이벌 AI 헌터 ' + (t.checked ? 'ON — 필드 10명 복귀' : 'OFF — 필드에서 숨김')); }
     else if (act === 'automount') { S.settings.autoMount = t.checked; saveSoon(); }
     else if (act === 'snd') { S.settings.sound = t.checked; G.audioOn = t.checked; $('#sndToggle').classList.toggle('on', t.checked); saveSoon(); }
     else if (act === 'autopot') { S.settings.autoPot = t.checked; updateAutoPotBadge(); saveSoon(); toast('자동 물약 ' + (t.checked ? 'ON' : 'OFF')); }
