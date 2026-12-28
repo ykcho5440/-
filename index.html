@@ -8176,29 +8176,42 @@ const SFX = (() => {
       noise(1.0, 0.7, 'lowpass', 1400, 70, 0.9, 0.6, 0.006);
       tone('sine', 104, 28, 0.7, 0.6, 0.6, 0.006);
     },
-    explosivePierce() { // 레인저 관통 폭발화살 — 날카로운 화살 휘슬 + 명중 폭발
-      noise(0.16, 0.34, 'bandpass', 2200, 620, 2.0, 0, 0.003);
-      tone('triangle', 260, 120, 0.14, 0.24, 0, 0.003);
-      noise(0.3, 0.34, 'highpass', 1400, 4200, 1.0, 0.05, 0.03);
-      for (let i = 0; i < 3; i++) { noise(0.24, 0.3, 'lowpass', 700, 110, 1.1, 0.12 + i * 0.06, 0.004); tone('sine', 120, 42, 0.22, 0.26, 0.12 + i * 0.06, 0.004); }
+    explosivePierce() { // 레인저 1 '관통 풍검 화살' — 3연속 에메랄드 바람 칼날 가르는 휘익-휙 (2026-12-29 바람의 사수)
+      noise(0.16, 0.34, 'bandpass', 900, 2600, 1.6, 0, 0.004);
+      noise(0.1, 0.22, 'highpass', 2600, 1400, 1.2, 0.02, 0.002);
+      tone('triangle', 320, 140, 0.12, 0.2, 0, 0.003);
+      for (let i = 1; i <= 2; i++) {
+        noise(0.13, 0.26, 'bandpass', 1000 + i * 200, 2800, 1.8, i * 0.11, 0.004);
+        tone('triangle', 300 - i * 30, 130, 0.1, 0.16, i * 0.11, 0.003);
+      }
     },
-    tripleBarrage(v) { // 레인저 다중 연사 — 3연속 시위 튕김
-      const f = 210 - (v || 0) * 22;
-      tone('triangle', f, f * 0.45, 0.1, 0.3, 0, 0.002);
-      noise(0.12, 0.3, 'bandpass', 1600, 420, 1.8, 0, 0.002);
-      tone('sine', 720, 460, 0.08, 0.13, 0.005);
-      noise(0.1, 0.2, 'highpass', 2600, 900, 1.2, (v || 0) * 0.19 + 0.02, 0.003);
+    tripleBarrage(v) { // 레인저 2 '360° 폭풍 화살' — 사방으로 흩어지는 돌풍 화살 휙휙 (2웨이브)
+      const k = 1 + (v || 0) * 0.12;
+      noise(0.2, 0.34, 'bandpass', 1400 * k, 3200, 1.5, 0, 0.006);
+      noise(0.16, 0.26, 'highpass', 2200, 3600, 1.2, 0.03, 0.004);
+      tone('sine', 780, 420, 0.09, 0.14, 0.01);
+      noise(0.24, 0.2, 'bandpass', 600, 1800, 1.8, 0.08, 0.05);
     },
-    frostTrap() {      // 레인저 빙결 덫·도약 — 백스텝 바람 + 얼음 덫 장전
-      noise(0.22, 0.3, 'bandpass', 620, 2200, 1.6, 0, 0.02);
-      chord([1046.5, 1318.5, 1568.0], 0.5, 0.12, 'sine', 0.04, 0.05);
-      noise(0.18, 0.3, 'highpass', 4800, 2200, 1.2, 0.1, 0.004);
-      tone('sine', 880, 1320, 0.16, 0.14, 0.1, 0.004, 22);
+    frostTrap() {      // 레인저 3 '회오리 도약' — 뒤로 훅! 바람 가르는 도약음 + 돌풍 웅웅
+      noise(0.26, 0.34, 'bandpass', 1400, 420, 1.7, 0, 0.012);
+      noise(0.5, 0.26, 'lowpass', 900, 220, 1.4, 0.04, 0.06);
+      tone('sine', 520, 300, 0.16, 0.14, 0.02, 0.01, 18);
+      noise(0.3, 0.2, 'highpass', 2600, 900, 1.2, 0.12, 0.03);
     },
-    arrowField() {     // 레인저 화살 폭우 — 하늘에서 쏟아지는 화살비
-      tone('sawtooth', 90, 300, 1.0, 0.14, 0, 0.08);
-      for (let i = 0; i < 8; i++) noise(0.1, 0.22, 'bandpass', 1800 + (i % 3) * 400, 620, 2.0, 0.1 + i * 0.09, 0.003);
-      noise(1.4, 0.3, 'highpass', 2200, 900, 0.9, 0.05, 0.2);
+    arrowField() {     // 레인저 4 '대폭풍 칼날 비' — 하늘에서 쏟아지는 바람 칼날 폭풍
+      noise(0.7, 0.3, 'bandpass', 500, 1800, 1.4, 0, 0.2);
+      for (let i = 0; i < 9; i++) noise(0.1, 0.22, 'bandpass', 1500 + (i % 3) * 500, 2600, 1.8, 0.12 + i * 0.075, 0.004);
+      noise(1.3, 0.22, 'highpass', 1800, 800, 0.9, 0.05, 0.25);
+    },
+    windUlt() {        // 궁극기 '질풍의 폭풍신' — 5연속 바람 칼날 절단 파바박 + 굵은 질풍 폭풍
+      noise(0.5, 0.42, 'bandpass', 600, 2400, 1.5, 0, 0.03);
+      for (let i = 0; i < 5; i++) {
+        const d = 0.05 + i * 0.115;
+        noise(0.18, 0.36, 'highpass', 3600 - i * 160, 1200, 1.2, d, 0.003);
+        noise(0.22, 0.34, 'bandpass', 1200 + i * 120, 2800, 1.8, d, 0.004);
+        tone('sine', 220 - i * 12, 70, 0.22, 0.26, d, 0.004);
+      }
+      noise(0.8, 0.4, 'lowpass', 700, 90, 1.0, 0.56, 0.01);
     },
     soulSiphon() {     // 사령술사 영혼 착취 — 빨아들이는 영혼의 울림
       tone('sine', 140, 520, 0.4, 0.24, 0, 0.05, 9);
@@ -8991,16 +9004,16 @@ const CLASSES = [
   },
   {
     id: 'ranger', name: '레인저', en: 'RANGER', color: '#44d174', tint: 0x9ce0b0, cape: 0x1a4a2a, glow: 0x66e07a, aura: 0x44e07a, auraName: '에메랄드',
-    diff: '보통', role: '원거리 화살비 · 장궁', weaponType: 'bow', offhand: null, armorType: 'leather',
-    desc: '에메랄드 숲 경갑과 장궁. 원거리에서 관통 화살과 유성 화살비로 적을 쓸어버린다.',
+    diff: '보통', role: '원거리 풍검 폭풍 · 장궁', weaponType: 'bow', offhand: null, armorType: 'leather',
+    desc: '에메랄드 숲 경갑과 장궁. 바람의 사수 — 에메랄드 질풍의 관통 풍검 화살·360° 폭풍 화살·회오리 도약·대폭풍 칼날 비로 적 무리를 갈아버린다.',
     mods: { hp: 0.95, mp: 1.05, atk: 1.08, def: 0.90, spd: 1.06, crit: 12, skill: 1.00, leech: 0, range: 13, arc: 0.45, swing: 0.45, ranged: true },
     skills: [
-      { name: '폭염 확산화살', kind: 'smash', fx: 'explosive_pierce', mp: 18, cd: 4.2, mult: 1.8, col: 0xff8a2a, desc: '주황·황금 화염 화살 직선 발사 → 첫 적중·끝점에서 5m 거대 화염 폭발 + 3D 불기둥 + 수류탄 분열탄 5발이 사방으로 팡팡팡!' },
-      { name: '뇌전 연쇄사격', kind: 'whirl', fx: 'triple_barrage', mp: 28, cd: 6.0, mult: 1.8, col: 0x8fd0ff, desc: '푸른·청백 거대 3D 지그재그 번개 줄기가 적 최대 7마리를 지지직! 연쇄 관통 + 감전 스파크·짧은 경직!' },
-      { name: '서리 가시 폭풍', kind: 'guard', fx: 'frost_trap_leap', mp: 42, cd: 11, mult: 1.5, col: 0x9fe8ff, buff: { spd: 0.2, evade: 0.25 }, desc: '내 주변 8m 거대 얼음 회오리 + 3D 얼음 가시밭이 솟구치며 전원 빙결(둔화+짧은 기절) + 산산조각 폭발!' },
-      { name: '유성 화살 폭격', kind: 'meteor', fx: 'arrow_downpour', mp: 55, cd: 13, mult: 1.0, col: 0xff9a3a, desc: '거대 불화살 9발이 연속 사선 폭격(쾅! 쾅! 쾅!) → 3초 불바다 화염 균열 장판' },
+      { name: '관통 풍검 화살', kind: 'smash', fx: 'explosive_pierce', mp: 18, cd: 4.2, mult: 1.85, col: 0x44e07a, desc: '전방 14m로 거대 초승달 에메랄드 바람 칼날 화살 3연사 — 직선 관통 + 짧은 넉백 + 적중 시 에메랄드 스파크/파편' },
+      { name: '360° 폭풍 화살', kind: 'whirl', fx: 'triple_barrage', mp: 28, cd: 5.8, mult: 2.05, col: 0x44e07a, desc: '내 주변 사방으로 에메랄드 바람 화살 16발을 2웨이브로 고속 폭풍 방사 — 경로 최대 4마리 관통 + 착탄 바람 스파크 + 짧은 경직!' },
+      { name: '회오리 도약', kind: 'guard', fx: 'frost_trap_leap', mp: 42, cd: 10.5, mult: 1.15, col: 0x44e07a, buff: { spd: 0.25, evade: 0.30 }, desc: '뒤·측면 안전 방향으로 훅! 도약 회피(이속 +25% · 회피 +30%) + 출발 제자리에 3초간 에메랄드 돌풍 소용돌이(끌어당김·지속 피해·둔화)' },
+      { name: '대폭풍 칼날 비', kind: 'meteor', fx: 'arrow_downpour', mp: 55, cd: 12.5, mult: 1.1, col: 0x44e07a, desc: '15~17m 밀집 무리 중심에 3초간 에메랄드 바람 칼날 11개가 사선으로 빗발 낙하 + 얇은 돌풍 소용돌이 장판(지속 피해)' },
     ],
-    ult: { name: '천공의 섬광화살', isUlt: true, kind: 'meteor', fx: 'arrow_downpour', mp: 0, cd: 45, mult: 1.05, col: 0xa0e070, desc: '【궁극기】 2.0초 기 모으기(무적·MISS) → 에메랄드·황금 화살 폭우 + 파바박 5연타 연쇄 대폭발 (45초 쿨)' },
+    ult: { name: '질풍의 폭풍신', isUlt: true, kind: 'meteor', fx: 'arrow_downpour', mp: 0, cd: 45, mult: 0.95, col: 0x44e07a, desc: '【궁극기】 2.0초 기 모으기(무적·MISS) → 초거대 에메랄드 바람 칼날 5연속 파바박! 횡단 절단 피니셔 (45초 쿨)' },
   },
   {
     id: 'necromancer', name: '사령술사', en: 'NECROMANCER', color: '#39e0c8', tint: 0x90d4c8, cape: 0x0e3a36, glow: 0x50e0c8, aura: 0x39e0c8, auraName: '녹청 영혼',
@@ -27219,7 +27232,7 @@ const ULT_VIS = {
   hell_rift_3way:   { main: 0xff6a20, pal: [0xff3a10, 0xff6a20, 0xff9a40, 0xffd080], core: 0xfff2d0, ring: 0xff7a20, pillar: 0xff6a20, decal: 0xffb070, crack: 'crackOrange' },
   meteor_shower:    { main: 0xff8a3a, pal: [0xff4a10, 0xff8a20, 0xffc050, 0x9a9cff, 0xfff0c0], core: 0xfff6d8, ring: 0xffa040, pillar: 0xffa040, decal: 0xffb070, crack: 'crackOrange' },
   bloodmoon_xslash: { main: 0xc24cff, pal: [0xff1a2a, 0xb44cff, 0xff5a8a, 0xe8d0ff], core: 0xffe8ff, ring: 0xc24cff, pillar: 0xb44cff, decal: 0xff2a4a, crack: 'crackCyan' },
-  arrow_downpour:   { main: 0xa0e070, pal: [0x44d174, 0xa0ff80, 0xffd45a, 0xffffff], core: 0xffffff, ring: 0xa0ff80, pillar: 0xa0ff90, decal: 0xa0ff90, crack: 'crackOrange' },
+  arrow_downpour:   { main: 0x44e07a, pal: [0x44e07a, 0x8dffb8, 0xe6fff0, 0xffffff], core: 0xe6fff0, ring: 0x8dffb8, pillar: 0x8dffb8, decal: 0x8dffb8, crack: 'crackCyan' },
   abyss_of_dead:    { main: 0x50e0c0, pal: [0x0e6a5c, 0x3ae0c0, 0x9ff4e4, 0xffffff], core: 0xffffff, ring: 0x50e0c0, pillar: 0x50e0c0, decal: 0x8fe8d8, rune: 'runeCircleCyan', crack: 'crackCyan' },
   /* 2026-12-27 신직업 2종 궁극기 — 아케인 기갑병 궤도 위성 폭격 · 중화기 폭격병 전술 핵 미사일 */
   orbital_strike:   { main: 0x8fefff, pal: [0x1a4a8a, 0x2ab8ff, 0x9ff4ff, 0xffe6a0], core: 0xffffff, ring: 0x66ecff, pillar: 0xbfeaff, decal: 0x9fe8ff, crack: 'crackCyan' },
@@ -27247,7 +27260,15 @@ function startUltCharge(h, s, def, st) {
     if (fx === 'hell_rift_3way') spawn3dLavaPillars(gx, gz, { count: 4, radius: 3.7 * R, life: 1.75, hMin: 2.0, hMax: 3.4, delayStep: 0.3, riseT: 0.3, sinkT: 0.25, emitEvery: 0.18 });
     else if (fx === 'meteor_shower') spawn3dSpikes(gx, gz, { type: 'arcane', count: 7, radius: 3.7 * R, ring: true, hMin: 1.5, hMax: 2.9, wMin: 0.42, wMax: 0.72, tilt: 0.14, life: 1.75, delayStep: 0.16, riseT: 0.26, sinkT: 0.22 });
     else if (fx === 'bloodmoon_xslash') spawn3dCross(gx, gz, { arm: 4.6 * R, width: 0.62, color: 0xff2030, angle: 0.785, life: 2.05, grow: 0.95, y: gy + 0.16 });
-    else if (fx === 'arrow_downpour') spawn3dArrowsStuck(gx, gz, { count: 7, radius: 3.1 * R, life: 1.85, delayStep: 0.16, big: 1.25 });
+    else if (fx === 'arrow_downpour') {
+      /* 2026-12-29 레인저 궁극기 '질풍의 폭풍신' 기 모으기 — 황금 화살 대신 에메랄드 바람 화살 7발 + 얇은 질풍 호 3번이 감기며 차오른다 */
+      spawn3dArrowsStuck(gx, gz, { count: 7, radius: 3.1 * R, life: 1.85, delayStep: 0.16, big: 1.25, color: 0x8dffb8, emissive: 0x44e07a, ei: 1.15 });
+      for (let q = 0; q < 3; q++) scheduleVfx(0.14 + q * 0.55, () => {
+        const hp3 = G.hero; if (!hp3) return;
+        const cgy = groundY(hp3.pos.x, hp3.pos.z);
+        spawnSlashArc({ _geo: ARC_GEO.whirl, tex: TEX.arc2, color: q % 2 ? 0x8dffb8 : 0x44e07a, pos: [hp3.pos.x, cgy + 0.55 + q * 0.45, hp3.pos.z], rotX: -Math.PI / 2 + 0.05, rotY: 0, startAngle: rand(0, TAU), sweep: (q % 2 ? -1 : 1) * 5.4, scaleFrom: 0.25, scaleTo: 3.6 * Math.min(1.1, R) / 4.92, life: 0.42, bulge: 0.4, opacity: 0.9, parent: scene });
+      });
+    }
   }
   // 궁극기 기 모으기 3D 모티프 — 성기사는 황금 빛의 검, 사령술사는 뼈 감옥이 함께 솟는다
   if (fx === 'heavenly_judgment') spawn3dSwords(gx, gz, { count: 5, radius: 3.5 * R, life: 1.8, delayStep: 0.28, sMin: 0.75, sMax: 1.05 });
@@ -27386,6 +27407,16 @@ function ultReleaseBurst(h, s, def, st, aimH, R) {
     SFX.ultBurst(); hitstop(0.03);
     return;
   }
+  /* 2026-12-29 레인저 궁극기 '질풍의 폭풍신' — 화염/균열 폭발 없이 얇은 에메랄드 질풍 개방 연출만 (5연속 풍검 횡단 절단은 arrow_downpour 핸들러가 담당) */
+  if (fx === 'arrow_downpour') {
+    s.ultX = cx; s.ultZ = cz;
+    hitstop(0.06); shake(0.5); SFX.ultBurst();
+    spawnRing({ pos: new THREE.Vector3(hx, gy0, hz), r0: 0.8, r1: 10.2 * R, color: main, life: 0.46, thin: true, y: gy0 + 0.07, coreColor: 0xffffff });
+    spawnRing({ pos: new THREE.Vector3(hx, gy0, hz), r0: 0.5, r1: 6.6 * R, color: 0x8dffb8, life: 0.3, thin: true, y: gy0 + 0.07, coreColor: 0xffffff });
+    spawnLightPillar(cc, main, { radius: 1.0, height: 30, life: 0.4, ringR: 5.6 * R, noFlare: true });
+    for (let k = 0; k < 22; k++) { const a = rand(0, TAU), sp = rand(5, 13); spawnSprite({ pos: new THREE.Vector3(hx + rand(-0.6, 0.6), hy + rand(0.5, 2.4), hz + rand(-0.6, 0.6)), vel: new THREE.Vector3(Math.cos(a) * sp, rand(1.2, 6.0), Math.sin(a) * sp), color: pick(pal), scale: rand(0.22, 0.5), endScale: 0.03, life: rand(0.2, 0.44), gravity: 3, drag: 1.6, fog: false }); }
+    return;
+  }
   const crackTex = TEX[vis.crack] || TEX.crackOrange;
   // 0.00s 개방 정점 — 초대형 순백+직업색 이중 충격파 링 + 메인 빛기둥 + 짧은 순백 플레어(0.16s)
   hitstop(0.065); shake(0.45);
@@ -27507,6 +27538,121 @@ function skillCastJuice(h, s, def, st, i) {
       spawnSprite({ pos: new THREE.Vector3(p.x, p.y + 0.7, p.z), color: col, scale: 0.45, endScale: 1.9, life: 0.15, fadePow: 2.2, opacity: 0.75, fog: false });
     });
   }
+}
+
+/* ==========================================================================
+   🌪️ 2026-12-29 레인저 '바람의 사수(에메랄드 질풍)' 전용 연출 헬퍼
+   · spawnWindCrescent — 수직 빌보드 초승달 풍검 평면 (22m 시점에서 세로로 찌그러지지 않는 선명한 초승달 — TEX.vfx.holy 초승달을 에메랄드 3겹 레이어로)
+   · spawnWindVortex   — 얇은 바람 링·회전 호가 이어지는 에메랄드 돌풍 소용돌이 장판 (끌어당김 + 틱 피해 + 둔화) — 코드 도형(원뿔·기둥) 0
+   ========================================================================== */
+const WIND_C1 = 0x44e07a, WIND_C2 = 0x8dffb8, WIND_C3 = 0xe6fff0;
+function spawnWindCrescent(o) {
+  const tex = (TEX.vfx && TEX.vfx.holy) || TEX.arc1;
+  const size = o.size || 4.0, life = o.life || 0.32;
+  const grp = new THREE.Group(); grp.rotation.order = 'YXZ';
+  grp.rotation.y = o.ang || 0; grp.rotation.x = o.tilt !== undefined ? o.tilt : -0.16;
+  const geo = new THREE.PlaneGeometry(1, 1);
+  const layers = [];
+  const roll = o.roll || 0;
+  const add = (mul, rz, col, op, dz) => {
+    const mat = new THREE.MeshBasicMaterial({ map: tex, color: col, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, opacity: op, fog: false });
+    const m = new THREE.Mesh(geo, mat); m.rotation.z = roll + rz; m.position.z = dz || 0;
+    grp.add(m); layers.push({ m, mat, mul, op });
+  };
+  add(1.00, 0, o.color !== undefined ? o.color : 0x27c96a, o.opacity !== undefined ? o.opacity : 0.95, 0);
+  add(0.80, 0.05, o.color2 !== undefined ? o.color2 : 0x7dffb0, 0.55, 0.04);
+  add(0.42, -0.04, o.core !== undefined ? o.core : 0xd8ffe8, 0.34, 0.08);
+  // 선명한 초승달 칼날 엣지 (얇은 호 밴드 텍스처 TEX.arc2) — 둥근 빛무리가 아닌 날카로운 초승달 실루엣
+  const addArc = (geoA, texA, mul, rz, col, op) => {
+    const mat = new THREE.MeshBasicMaterial({ map: texA, color: col, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, opacity: op, fog: false });
+    const m = new THREE.Mesh(geoA, mat); m.rotation.z = roll + rz; m.position.z = 0.12;
+    grp.add(m); layers.push({ m, mat, mul, op });
+  };
+  if (o.crisp !== false) {
+    addArc(ARC_GEO.c2, TEX.arc2, 0.150, Math.PI * 0.5 + 0.02, o.color2 !== undefined ? o.color2 : 0x7dffb0, 0.95);
+    addArc(ARC_GEO.c1, TEX.arc2, 0.118, Math.PI * 0.5 - 0.02, o.core !== undefined ? o.core : 0xd8ffe8, 0.8);
+  }
+  const x0 = o.x, y0 = o.y, z0 = o.z;
+  grp.position.set(x0, y0, z0); scene.add(grp);
+  const fly = o.fly || null;
+  const s0 = o.scaleFrom !== undefined ? o.scaleFrom : 0.5, s1 = o.scaleTo !== undefined ? o.scaleTo : 1.0;
+  let emT = 0;
+  addVfx({ t: 0, life, update(dt) {
+    this.t += dt; const p = clamp(this.t / life, 0, 1), e = easeOut(p);
+    const sc = size * lerp(s0, s1, e);
+    const vis = Math.min(1, p * 10) * Math.pow(1 - p, o.fadePow || 1.05);
+    for (const L of layers) { L.m.scale.set(sc * L.mul, sc * L.mul, 1); L.mat.opacity = L.op * vis; }
+    if (fly) {
+      const fk = clamp(this.t / (fly.dur || life), 0, 1), ek = fly.ease === 'out' ? easeOut(fk) : fk;
+      grp.position.set(x0 + fly.fx * fly.dist * ek, y0 + (fly.dy !== undefined ? fly.dy * ek : (fly.arc ? Math.sin(fk * Math.PI) * fly.arc : 0)), z0 + fly.fz * fly.dist * ek);
+    }
+    if (o.spin) grp.rotation.z += o.spin * dt;
+    if (o.trail && fly) {
+      emT -= dt;
+      if (emT <= 0) { emT = 0.02; spawnSprite({ pos: new THREE.Vector3(grp.position.x + rand(-0.5, 0.5), grp.position.y + rand(-0.7, 0.7), grp.position.z + rand(-0.5, 0.5)), vel: new THREE.Vector3(-fly.fx * rand(3, 8) + rand(-1, 1), rand(-0.4, 1.2), -fly.fz * rand(3, 8) + rand(-1, 1)), color: pick([WIND_C1, WIND_C2, WIND_C3]), scale: rand(0.18, 0.42), endScale: 0.02, life: rand(0.16, 0.34), drag: 2.0, fog: false }); }
+    }
+    if (p >= 1) { scene.remove(grp); geo.dispose(); for (const L of layers) L.mat.dispose(); return false; }
+    return true;
+  } });
+  return grp;
+}
+function spawnWindVortex(cx, cz, opt) {
+  opt = opt || {};
+  const rad = opt.rad || 5.2, life = opt.life || 3.0;
+  const col = opt.color !== undefined ? opt.color : WIND_C1;
+  const gy0 = groundY(cx, cz);
+  const cpos = new THREE.Vector3(cx, gy0 + 0.07, cz);
+  spawnRing({ pos: cpos, r0: 0.5, r1: rad, color: col, life: 0.42, thin: true, y: gy0 + 0.07, core: false });
+  spawnRing({ pos: cpos, r0: 0.4, r1: rad * 0.6, color: WIND_C2, life: 0.3, thin: true, y: gy0 + 0.07, core: false });
+  let arcT = 0.02, ringT = 0.3, tickT = opt.firstTick !== undefined ? opt.firstTick : 0.2, emitT = 0, tickN = 0, arcN = 0, ringN = 0;
+  const tickStep = opt.tickStep || 0.5, maxTicks = opt.ticks || 6;
+  const wsW = rad / 4.92, wsC = rad / 4.04;   // ARC_GEO.whirl / c1 외곽 반지름 기준 스케일
+  addVfx({ t: 0, life, update(dt) {
+    this.t += dt;
+    if (this.t >= life) return false;
+    if (opt.pull) {
+      const f = opt.pull * dt;
+      for (const e of G.enemies) {
+        if (e.dead || (e.isLair && !e.active) || !enemyInActiveRegion(e)) continue;
+        const dx = cx - e.pos.x, dz = cz - e.pos.z, d = Math.hypot(dx, dz);
+        if (d > rad || d < 0.45) continue;
+        const k = e.isBoss ? 0.15 : (e.isChampion ? 0.55 : 1.0);
+        const step = Math.min(d - 0.3, f * k * (0.35 + 0.65 * (1 - d / rad)));
+        e.pos.x += (dx / d) * step; e.pos.z += (dz / d) * step;
+        e.pos.y = regionGroundY(e.region || 1, e.pos.x, e.pos.z);
+      }
+    }
+    tickT -= dt;
+    if (tickT <= 0 && tickN < maxTicks) { tickT = tickStep; tickN++; if (opt.onTick) { try { opt.onTick(tickN); } catch (er) {} } }
+    // 얇은 회전 바람 호 (수평 3단 + 세로로 감기는 돌풍) — 0.115초마다
+    arcT -= dt;
+    if (arcT <= 0) {
+      arcT = 0.115;
+      const n = arcN++;
+      if (n % 3 === 2) {
+        spawnSlashArc({ _geo: ARC_GEO.c1, tex: TEX.arc2, color: n % 2 ? WIND_C2 : WIND_C3, pos: [cx, gy0 + 1.15, cz], rotX: 0.08, rotY: rand(0, TAU), startAngle: rand(0, TAU), sweep: (n % 2 ? 1 : -1) * rand(3.4, 4.4), scaleFrom: wsC * 0.5, scaleTo: wsC * 0.92, life: 0.3, bulge: 0.5, opacity: 0.92, parent: scene });
+      } else {
+        const hIdx = n % 3;
+        const yy = gy0 + 0.45 + hIdx * 0.5;
+        spawnSlashArc({ _geo: ARC_GEO.whirl, tex: TEX.arc2, color: hIdx === 1 ? WIND_C2 : col, pos: [cx, yy, cz], rotX: -Math.PI / 2 + (hIdx === 1 ? 0.2 : 0.05), rotY: 0, startAngle: rand(0, TAU), sweep: (n % 2 ? 1 : -1) * rand(4.4, 5.4), scaleFrom: wsW * 0.55, scaleTo: wsW * (0.82 + 0.18 * rand(0, 1)), life: 0.34, bulge: 0.4, opacity: 0.95, parent: scene });
+      }
+    }
+    // 주기적 얇은 바람 링 (바깥으로 퍼지는 링 + 안으로 모이는 링 교대)
+    ringT -= dt;
+    if (ringT <= 0) {
+      ringT = 0.45;
+      const out = (ringN++ % 2) === 0;
+      spawnRing({ pos: cpos, r0: out ? rad * 0.3 : rad * 0.95, r1: out ? rad * (0.92 + 0.1 * Math.sin(this.t * 3)) : rad * 0.35, color: out ? col : WIND_C2, life: 0.42, thin: true, y: gy0 + 0.07, core: false });
+    }
+    emitT -= dt;
+    if (emitT <= 0 && opt.emit !== false) {
+      emitT = 0.045;
+      const a = rand(0, TAU), rr = rad * rand(0.35, 0.98);
+      const px = cx + Math.cos(a) * rr, pz = cz + Math.sin(a) * rr, py = groundY(px, pz);
+      spawnSprite({ pos: new THREE.Vector3(px, py + rand(0.15, 1.4), pz), vel: new THREE.Vector3(-Math.sin(a) * rand(2.6, 5.2) - Math.cos(a) * rand(0.8, 2.0), rand(0.5, 2.0), Math.cos(a) * rand(2.6, 5.2) - Math.sin(a) * rand(0.8, 2.0)), color: pick([col, WIND_C2, WIND_C3]), scale: rand(0.16, 0.4), endScale: 0.03, life: rand(0.35, 0.7), drag: 0.9, fog: false });
+    }
+    return true;
+  } });
 }
 
 /* ---------- 스킬 업데이트 : fx 별 완전 고유 구현 ---------- */
@@ -29019,279 +29165,251 @@ function updateSkill(dt) {
       }
     }
   } else if (fx === 'explosive_pierce') {
-    /* 레인저 1 — 폭염 확산화살 (2026-12-27 리마스터): 초고속 화염 화살 관통 → 적중 지점에서 '열풍 관통파' + 방사형 불꽃 파편 + 수류탄 분열탄 5발 팡팡팡! (불기둥·토네이도 콘 제거) */
-    const dur = 1.16;
-    if (!s.f1 && t >= 0.08) {
-      s.f1 = true; SFX.explosivePierce();
-      const from = heroLocalToWorld([-0.22, 1.42, 0.75]);
-      const reach = 20 * R, dxu = Math.sin(aimH), dzu = Math.cos(aimH), pxu = -dzu, pzu = dxu;
-      let hitD = reach, hitE = null;
-      for (const e of G.enemies) {
-        if (e.dead || (e.isLair && !e.active) || !enemyInActiveRegion(e)) continue;
-        const ddx = e.pos.x - hx, ddz = e.pos.z - hz, along = ddx * dxu + ddz * dzu, perp = Math.abs(ddx * pxu + ddz * pzu);
-        if (along < 0.5 || along > reach + e.radius || perp > 1.5 + e.radius * 0.65) continue;
-        if (along < hitD) { hitD = along; hitE = e; }
-      }
-      const ix = hx + dxu * hitD, iz = hz + dzu * hitD;
-      const to = hitE ? new THREE.Vector3(hitE.pos.x, hitE.pos.y + (hitE.bodyH || 1.4) * 0.5, hitE.pos.z) : new THREE.Vector3(ix, hy + 1.3, iz);
-      spawnSprite({ pos: from.clone(), color: 0xffffff, scale: 0.8, endScale: 2.0, life: 0.12, fadePow: 2.2, opacity: 0.9, fog: false });
-      spawnArrowProj(from, to, 0xffb030, { speed: 46, thick: 2.2, tipScale: 2.4, glowScale: 2.2, tail: true, tailColor: 0xff5a1a, shaft: 0xff8a2a, trailScale: 1.6, minDur: 0.07, maxDur: 0.42, onArrive: (tp) => {
-        const cx = tp.x, cz = tp.z, gy2 = gY(cx, cz);
-        const p = new THREE.Vector3(cx, gy2 + 0.05, cz);
-        shake(0.32); hitstop(0.045); SFX.meteorBoom(); SFX.hit(true);
-        // 1) 열풍 관통파: 화살이 뚫고 지나간 자리에 짧고 날카로운 화염 파동 아크 2줄
-        spawnSlashArc({ _geo: ARC_GEO.c2, tex: TEX.arc3, color: 0xffb040, pos: [cx, gy2 + 1.0, cz], rotX: 0.15, rotY: aimH, startAngle: 1.4, sweep: -0.9, scaleFrom: 0.3, scaleTo: 2.2 * R, life: 0.2, bulge: 0.5, opacity: 0.95, parent: scene });
-        spawnSlashArc({ _geo: ARC_GEO.c1, tex: TEX.arc2, color: 0xfff0c0, pos: [cx, gy2 + 1.05, cz], rotX: 0.15, rotY: aimH, startAngle: 1.3, sweep: -0.9, scaleFrom: 0.25, scaleTo: 1.5 * R, life: 0.15, bulge: 0.5, opacity: 0.9, parent: scene });
-        spawnDecal({ tex: TEX.crackOrange, pos: p, size: 9 * R, life: 1.3, opacity: 0.62, hold: 0.36, scaleFrom: 0.16, color: 0xff8a2a, rot: rand(0, TAU) });
-        vfxBillboard(new THREE.Vector3(cx, gy2 + 1.2, cz), 'fire', { size: 7.0 * R, life: 0.28, rot: rand(0, TAU) });
-        spawnRing({ pos: p, r0: 0.5, r1: 4.8 * R, color: 0xff7a1e, life: 0.3, y: gy2 + 0.07, thin: true, core: false });
-        spawnRing({ pos: p, r0: 0.4, r1: 3.0 * R, color: 0xffe27a, life: 0.22, y: gy2 + 0.07, thin: true, core: false });
-        // 2) 방사형 고속 불꽃 파편 (빠르게 팍!)
-        for (let q = 0; q < 18; q++) { const a = rand(0, TAU), sp = rand(7, 15); spawnSprite({ pos: new THREE.Vector3(cx + rand(-0.4, 0.4), gy2 + rand(0.3, 1.3), cz + rand(-0.4, 0.4)), vel: new THREE.Vector3(Math.cos(a) * sp, rand(1.5, 7), Math.sin(a) * sp), color: pick([0xff7a1e, 0xffb040, 0xffe27a, 0xff4a10]), scale: rand(0.16, 0.38), endScale: 0.02, life: rand(0.18, 0.4), gravity: 9, drag: 2.6, fog: false }); }
-        skillAreaHit(cx, cz, 5.0 * R, def, st, { mult: 1.0, kbPow: 6.0, kbTime: 0.26, type: 'fire' });
-        applyBurnAround(cx, cz, 5.0 * R, Math.max(4, Math.round(h.stats.atk * 0.22 * def.mult)), 5, 'fire');
-        // 3) 수류탄 분열탄 5발 — 사방으로 튀어 0.2~0.3초 뒤 팡팡팡!
-        const a0 = rand(0, TAU);
-        for (let g = 0; g < 5; g++) {
-          const a = a0 + (g / 5) * TAU + rand(-0.2, 0.2), rr = rand(2.2, 3.8) * R;
-          let tx2 = cx + Math.cos(a) * rr, tz2 = cz + Math.sin(a) * rr;
-          const cp2 = new THREE.Vector3(tx2, 0, tz2); clampWorldPos(cp2); tx2 = cp2.x; tz2 = cp2.z;
-          const gyG = gY(tx2, tz2);
-          scheduleVfx(0.05 + g * 0.03, () => {
-            spawnOrbProj(new THREE.Vector3(cx, gy2 + 1.1, cz), new THREE.Vector3(tx2, gyG + 0.3, tz2), 0xffa030, { size: 0.3, speed: 30, dur: 0.14, onHit: (pt) => {
-              const ex = pt.x, ez = pt.z, gE = gY(ex, ez), pe = new THREE.Vector3(ex, gE + 0.05, ez);
-              spawnDecal({ tex: TEX.crackOrange, pos: pe, size: 3.6 * R, life: 0.7, opacity: 0.5, hold: 0.35, scaleFrom: 0.2, color: 0xff8a2a, rot: rand(0, TAU) });
-              vfxBillboard(new THREE.Vector3(ex, gE + 0.8, ez), 'fire', { size: 3.0 * R, life: 0.22, rot: rand(0, TAU) });
-              spawnRing({ pos: pe, r0: 0.3, r1: 2.2 * R, color: 0xffa030, life: 0.24, y: gE + 0.07, thin: true, core: false });
-              for (let q = 0; q < 7; q++) { const aa = rand(0, TAU), sp = rand(5, 11); spawnSprite({ pos: new THREE.Vector3(ex, gE + 0.4, ez), vel: new THREE.Vector3(Math.cos(aa) * sp, rand(1.4, 5.5), Math.sin(aa) * sp), color: pick([0xff7a1e, 0xffb040, 0xffe27a]), scale: rand(0.14, 0.3), endScale: 0.02, life: rand(0.16, 0.34), gravity: 8, drag: 2.6, fog: false }); }
-              skillAreaHit(ex, ez, 2.5 * R, def, st, { mult: 0.36, kbPow: 3.0, kbTime: 0.16, type: 'fire' });
-              applyBurnAround(ex, ez, 2.5 * R, Math.max(3, Math.round(h.stats.atk * 0.12 * def.mult)), 4, 'fire');
-              shake(0.16); SFX.hit(false);
-            } });
-          });
-        }
-      } });
+    /* 레인저 1 — 🌪️ 관통 풍검 화살 (2026-12-29 바람의 사수 리워크):
+       전방 14m로 거대 초승달 에메랄드 바람 칼날 화살 3연사(0.06/0.17/0.28s) — 직선 관통 + 짧은 넉백 + 적중 시 에메랄드 스파크/파편
+       · 수직 빌보드 초승달 평면(TEX.vfx.holy) = 22m 시점에서 세로로 찌그러지지 않는 선명한 초승달 풍검 실루엣 · 불/번개/얼음 도형 0 */
+    const dur = 1.06;
+    if (!s.f1 && t >= 0.05) {
+      s.f1 = true; SFX.explosivePierce(); shake(0.2);
+      const gy0 = gY(hx, hz);
+      const REACH = 14 * R, HALF = 2.35 * R;
+      const shots = [0.0, 0.11, 0.22];
+      shots.forEach((dly, ki) => {
+        scheduleVfx(dly, () => {
+          const hh = G.hero; if (!hh || hh.state === 'dead') return;
+          const ang = aimH + (ki - 1) * 0.035;   // 3연사 미세한 부채꼴
+          const fx1 = Math.sin(ang), fz1 = Math.cos(ang);
+          // 1) 초승달 풍검 화살 — 출발 → 14m 직진 (수직 빌보드 초승달 평면 — 22m 시점에서 세로로 찌그러지지 않음)
+          spawnWindCrescent({ x: hx + fx1 * 1.4, y: gy0 + 2.0, z: hz + fz1 * 1.4, ang, size: 7.2 * Math.min(1.12, R), roll: ki === 1 ? 0.1 : -0.12 + ki * 0.12, life: 0.26, scaleFrom: 0.42, scaleTo: 1.0, fly: { fx: fx1, fz: fz1, dist: REACH - 1.4, dur: 0.22, ease: 'out' }, trail: true });
+          // 2) 관통 판정 — 직선 14m 경로의 모든 적 (짧은 넉백)
+          const rh = skillLineHit(hx, hz, ang, REACH, HALF, def, st, { mult: 1.0, kbPow: 5.2, kbTime: 0.2, type: 'skill' });
+          // 3) 적중한 적마다 에메랄드 스파크/파편 + 얇은 링
+          if (rh.hits) {
+            for (const e of G.enemies) {
+              if (e.dead || (e.isLair && !e.active) || !enemyInActiveRegion(e)) continue;
+              const edx = e.pos.x - hx, edz = e.pos.z - hz;
+              const along = edx * fx1 + edz * fz1, perp = Math.abs(edx * -fz1 + edz * fx1);
+              if (along < -0.5 || along > REACH + e.radius || perp > HALF + e.radius * 0.6) continue;
+              const ep = new THREE.Vector3(e.pos.x, e.pos.y + (e.bodyH || 1.4) * 0.55, e.pos.z);
+              const gE = gY(e.pos.x, e.pos.z);
+              spawnImpactFlash(ep, WIND_C2, { size: 0.62, big: ki === 1 });
+              spawnRing({ pos: new THREE.Vector3(e.pos.x, gE + 0.07, e.pos.z), r0: 0.2, r1: 1.25 * R, color: ki === 1 ? WIND_C2 : WIND_C1, life: 0.22, thin: true, y: gE + 0.07, core: false });
+              for (let q = 0; q < 5; q++) { const aa = rand(0, TAU), sp = rand(5, 12); spawnSprite({ pos: ep.clone(), vel: new THREE.Vector3(Math.cos(aa) * sp, rand(1, 5), Math.sin(aa) * sp), color: pick([WIND_C1, WIND_C2, WIND_C3]), scale: rand(0.14, 0.3), endScale: 0.02, life: rand(0.14, 0.3), gravity: 7, drag: 2.6, fog: false }); }
+            }
+            shake(0.24); hitstop(ki === 1 ? 0.03 : 0.018); SFX.hit(ki === 1);
+          }
+        });
+      });
+      // 발사 스파크
+      spawnSprite({ pos: heroLocalToWorld([-0.22, 1.42, 0.8]), color: WIND_C2, scale: 0.5, endScale: 1.5, life: 0.14, fadePow: 2.2, opacity: 0.85, fog: false });
     }
     if (finish(dur)) return;
   } else if (fx === 'triple_barrage') {
-    /* 레인저 2 — 뇌전 연쇄사격 (2026-12-27 번개 직결 리마스터): 얇은 청백 전류 실이 실제로 맞은 몹 A 몸통 → B 몸통 → C 로 팽팽하게 연결 (허공 랜덤 꺾임 0) · 착탄점마다 짧은 스파크 */
-    const dur = 0.96;
-    if (!s.f1 && t >= 0.06) {
-      s.f1 = true; SFX.tripleBarrage(0); shake(0.22);
-      const from = heroLocalToWorld([-0.2, 1.42, 0.7]);
-      const first = skillFindTarget(13 * R + 2, s.tgtEnemy);
-      const chain = [];
-      if (first) {
-        chain.push(first);
-        const used = new Set([first.id]);
-        for (let k = 1; k < 7; k++) {
-          const prev = chain[chain.length - 1];
-          let best = null, bd = 6.5 * R;
+    /* 레인저 2 — 🌪️ 360° 폭풍 화살 (2026-12-29 바람의 사수 리워크 · 기존 '뇌전 연쇄사격 1.8배수 약점' 대폭 상향):
+       내 주변 사방으로 에메랄드 바람 화살 16발을 2웨이브(0.04s / 0.20s)로 고속 폭풍 방사 —
+       경로 최대 4마리 관통(관통할수록 0.72 감쇠) + 착탄 바람 스파크 + 짧은 경직 */
+    const dur = 1.02;
+    if (!s.f1 && t >= 0.04) {
+      s.f1 = true; SFX.tripleBarrage(0); shake(0.24);
+      const gy0 = gY(hx, hz);
+      const N = 16, RANGE = 12.5 * R, HALF = 1.45 * R, MAXHIT = 4;
+      const a0 = rand(0, TAU);
+      // 발밑 에메랄드 폭풍 — 얇은 이중 링 + 회전하는 얇은 바람 호
+      spawnRing({ pos: new THREE.Vector3(hx, gy0 + 0.07, hz), r0: 0.5, r1: 4.8 * R, color: WIND_C1, life: 0.34, thin: true, y: gy0 + 0.07, core: false });
+      spawnRing({ pos: new THREE.Vector3(hx, gy0 + 0.07, hz), r0: 0.4, r1: 3.0 * R, color: WIND_C2, life: 0.26, thin: true, y: gy0 + 0.07, core: false });
+      spawnSlashArc({ _geo: ARC_GEO.whirl, tex: TEX.arc2, color: WIND_C2, pos: [hx, gy0 + 1.15, hz], rotX: -Math.PI / 2 + 0.04, rotY: 0, startAngle: rand(0, TAU), sweep: 5.2, scaleFrom: 0.2, scaleTo: 4.8 * R / 4.92, life: 0.32, bulge: 0.4, opacity: 0.95, parent: scene });
+      spawnSlashArc({ _geo: ARC_GEO.whirl, tex: TEX.arc2, color: WIND_C1, pos: [hx, gy0 + 0.75, hz], rotX: -Math.PI / 2 + 0.04, rotY: 0, startAngle: rand(0, TAU), sweep: -5.2, scaleFrom: 0.2, scaleTo: 4.8 * R / 4.92, life: 0.32, bulge: 0.4, opacity: 0.9, parent: scene });
+      spawnSprite({ pos: new THREE.Vector3(hx, hy + 1.3, hz), color: WIND_C3, scale: 0.9, endScale: 2.8, life: 0.15, fadePow: 2.2, opacity: 0.9, fog: false });
+
+      const fireWave = (wi) => {
+        for (let k = 0; k < 8; k++) {
+          const i2 = k * 2 + wi;
+          const ang = a0 + i2 * TAU / N + rand(-0.03, 0.03);
+          const dx = Math.sin(ang), dz = Math.cos(ang), pxh = -dz, pzh = dx;
+          const from = new THREE.Vector3(hx + dx * 0.7, hy + 1.25, hz + dz * 0.7);
+          const ex = hx + dx * RANGE, ez = hz + dz * RANGE;
+          const to = new THREE.Vector3(ex, gY(ex, ez) + 0.55, ez);
+          spawnArrowProj(from, to, WIND_C1, { speed: 46, thick: 1.5, tipScale: 1.9, glowScale: 1.6, tail: true, tailColor: WIND_C2, shaft: WIND_C2, trailScale: 1.35, minDur: 0.07, maxDur: 0.4, onArrive: (tp) => {
+            const gx2 = gY(tp.x, tp.z), p2 = new THREE.Vector3(tp.x, gx2 + 0.05, tp.z);
+            spawnRing({ pos: p2, r0: 0.25, r1: 1.5 * R, color: WIND_C2, life: 0.22, thin: true, y: gx2 + 0.07, core: false });
+            for (let q = 0; q < 6; q++) { const aa = rand(0, TAU), sp = rand(5, 11); spawnSprite({ pos: new THREE.Vector3(tp.x, gx2 + rand(0.3, 1.1), tp.z), vel: new THREE.Vector3(Math.cos(aa) * sp, rand(1.2, 4.5), Math.sin(aa) * sp), color: pick([WIND_C1, WIND_C2, WIND_C3]), scale: rand(0.14, 0.3), endScale: 0.02, life: rand(0.16, 0.36), gravity: 6, drag: 2.4, fog: false }); }
+          } });
+          // 경로 관통 판정 — 가까운 순 최대 4마리
+          const cand = [];
           for (const e of G.enemies) {
-            if (e.dead || used.has(e.id) || (e.isLair && !e.active) || !enemyInActiveRegion(e)) continue;
-            const d = Math.hypot(e.pos.x - prev.pos.x, e.pos.z - prev.pos.z);
-            if (d <= bd) { bd = d; best = e; }
+            if (e.dead || (e.isLair && !e.active) || !enemyInActiveRegion(e)) continue;
+            const edx = e.pos.x - hx, edz = e.pos.z - hz;
+            const along = edx * dx + edz * dz, perp = Math.abs(edx * pxh + edz * pzh);
+            if (along < 0.2 || along > RANGE + e.radius) continue;
+            if (perp > HALF + e.radius * 0.55) continue;
+            cand.push({ e, along });
           }
-          if (!best) break;
-          used.add(best.id); chain.push(best);
+          cand.sort((a2, b2) => a2.along - b2.along);
+          const hl = cand.slice(0, MAXHIT);
+          hl.forEach((c, hi) => {
+            const e = c.e, mlt = hi === 0 ? 1.0 : Math.pow(0.72, hi);
+            const kd = new THREE.Vector3(dx, 0, dz);
+            skillDamage(e, def, st, mlt, { kbDir: kd, kbPow: 2.2, kbTime: 0.12, type: 'skill' });
+            e.stagger = Math.max(e.stagger || 0, e.isBoss ? 0.1 : (e.isChampion ? 0.24 : 0.42));
+            const ep = new THREE.Vector3(e.pos.x, e.pos.y + (e.bodyH || 1.4) * 0.55, e.pos.z);
+            spawnImpactFlash(ep, WIND_C2, { size: 0.5, life: 0.07 });
+            for (let q = 0; q < 3; q++) { const aa = rand(0, TAU), sp = rand(5, 11); spawnSprite({ pos: ep.clone(), vel: new THREE.Vector3(Math.cos(aa) * sp, rand(0.8, 4), Math.sin(aa) * sp), color: pick([WIND_C1, WIND_C2, WIND_C3]), scale: rand(0.12, 0.26), endScale: 0.02, life: rand(0.12, 0.26), drag: 2.6, fog: false }); }
+          });
+          if (hl.length) shake(0.14);
         }
-      }
-      const C1 = 0x8fd0ff, C2 = 0xbfe8ff;
-      const nodeOf = (e) => new THREE.Vector3(e.pos.x, e.pos.y + (e.bodyH || 1.4) * 0.55, e.pos.z);
-      if (!chain.length) {
-        const pts = [new THREE.Vector3(from.x, from.y, from.z)];
-        for (let q = 1; q <= 3; q++) { const px = hx + fwd.x * q * 3.4 * R, pz = hz + fwd.z * q * 3.4 * R; pts.push(new THREE.Vector3(px, gY(px, pz) + 1.1, pz)); }
-        scheduleVfx(0.02, () => spawn3dLightningChain(pts, { color: C1, thick: 0.1, life: 0.3 }));
-      }
-      const waves = [chain.slice(0, 3), chain.slice(3, 5), chain.slice(5, 7)];
-      let prevNode = null;
-      waves.forEach((grpW, wi) => {
-        if (!grpW.length) return;
-        scheduleVfx(0.02 + wi * 0.11, () => {
-          const live = grpW.filter(e => e && !e.dead && enemyInActiveRegion(e));
-          if (!live.length) return;
-          const nodes = live.map(nodeOf);   // 각 몹의 '지금' 몸통 좌표 그대로 연결
-          if (wi === 0) {
-            spawnLightningBolt(new THREE.Vector3(from.x, from.y, from.z), nodes[0].clone(), C2, { life: 0.16, glow: 0.55, jitter: 0.1 });
-          } else if (prevNode) nodes.unshift(prevNode.clone());   // 이전 몹 몸통 → 다음 몹 몸통 직결
-          if (nodes.length >= 2) spawn3dLightningChain(nodes, { color: wi % 2 ? C2 : C1, thick: 0.105, life: 0.3 });
-          for (const e of live) {
-            const nd = nodeOf(e);
-            spawn3dLightningStrike(e.pos.x, nd.y, e.pos.z, { color: C1, thick: 0.07, height: 8.5, life: 0.22, ringR: 0.85 * R, segs: 6, ring: false });
-            const idx = chain.indexOf(e);
-            const mult = Math.pow(0.85, idx);
-            const dd = new THREE.Vector3(e.pos.x - h.pos.x, 0, e.pos.z - h.pos.z); if (dd.lengthSq() < 0.01) dd.set(fwd.x, 0, fwd.z); dd.normalize();
-            skillDamage(e, def, st, mult, { kbDir: dd, kbPow: 2.4, kbTime: 0.14, type: 'skill', slowT: 0.9 });
-            e.stagger = Math.max(e.stagger || 0, e.isBoss ? 0.14 : (e.isChampion ? 0.3 : 0.62));
-            for (let q = 0; q < 5; q++) { const a = rand(0, TAU), sp = rand(6, 13); spawnSprite({ pos: nd.clone(), vel: new THREE.Vector3(Math.cos(a) * sp, rand(1, 5), Math.sin(a) * sp), color: pick([C1, C2, 0xffffff, 0x6ab8ff]), scale: rand(0.13, 0.28), endScale: 0.02, life: rand(0.12, 0.26), drag: 2.6, fog: false }); }
-          }
-          SFX.zap(); SFX.hit(false); shake(0.2); hitstop(0.018);
-          prevNode = nodeOf(live[live.length - 1]);
-        });
-      });
-      spawnSprite({ pos: from.clone(), color: 0xcfe8ff, scale: 0.7, endScale: 2.0, life: 0.14, fadePow: 2.2, opacity: 0.9, fog: false });
-      for (let k = 0; k < 8; k++) spawnSprite({ pos: from.clone(), vel: new THREE.Vector3(fwd.x * rand(3, 8) + rand(-1.2, 1.2), rand(0, 2.2), fwd.z * rand(3, 8) + rand(-1.2, 1.2)), color: pick([C1, C2, 0xffffff]), scale: rand(0.12, 0.26), endScale: 0.02, life: rand(0.12, 0.26), drag: 2.4, fog: false });
+      };
+      fireWave(0);
+      scheduleVfx(0.16, () => { fireWave(1); SFX.tripleBarrage(1); });
     }
     if (finish(dur)) return;
   } else if (fx === 'frost_trap_leap') {
-    /* 레인저 3 — 서리 가시 폭풍 (2026-12-27 리마스터): 하늘 얼음 토네이도 콘 제거 → 땅을 찢고 사선으로 팍! 솟았다 와장창 깨지는 3D 수정/얼음 가시 파쇄 (8m 전원 냉동+기절) */
-    const dur = 1.14;
-    if (!s.f1 && t >= 0.06) {
-      s.f1 = true; SFX.frostTrap(); SFX.blizzard(); shake(0.26);
-      const rad = 8.0 * R, gy0 = gY(hx, hz);
-      const p0 = new THREE.Vector3(hx, gy0 + 0.05, hz);
+    /* 레인저 3 — 🌪️ 회오리 도약 (2026-12-29 바람의 사수 리워크):
+       뒤/측면 안전 방향으로 훅! 도약 회피(무적 0.45s · 이속 +25% · 회피 +30% 4.5초) + 출발 제자리에 3.0초 에메랄드 돌풍 소용돌이
+       (주변 적을 중심으로 살짝 끌어당김 + 0.5초마다 얇은 바람 링 지속 피해 + 둔화) */
+    const dur = 0.72;
+    const T_JUMP = 0.05, T_LAND = 0.28, JUMP_DIST = 5.2 * Math.min(1.15, R + 0.06);
+    if (!s.f1 && t >= T_JUMP) {
+      s.f1 = true; SFX.frostTrap(); shake(0.2);
+      s.ox = hx; s.oz = hz;
+      // ① 안전한 뒤/측면 방향 선택 — 16방향 후보 중 '착지점이 가장 비어 있고 뒤쪽에 가까운' 방향
+      let bestA = aimH + Math.PI, bestScore = -1e9;
+      const backA = aimH + Math.PI;
+      for (let q2 = 0; q2 < 16; q2++) {
+        const cand = q2 * TAU / 16;
+        const tx0 = hx + Math.sin(cand) * JUMP_DIST, tz0 = hz + Math.cos(cand) * JUMP_DIST;
+        let clear = 9, near = 0;
+        for (const e of G.enemies) {
+          if (e.dead || (e.isLair && !e.active) || !enemyInActiveRegion(e)) continue;
+          const d = Math.hypot(e.pos.x - tx0, e.pos.z - tz0) - (e.radius || 0.5);
+          if (d < clear) clear = d;
+          if (d < 2.2) near++;
+        }
+        const score = clamp(clear, -2, 9) - near * 1.6 + 0.9 * Math.cos(cand - backA);
+        if (score > bestScore) { bestScore = score; bestA = cand; }
+      }
+      const tp = new THREE.Vector3(hx + Math.sin(bestA) * JUMP_DIST, hy, hz + Math.cos(bestA) * JUMP_DIST);
+      clampWorldPos(tp); s.tx = tp.x; s.tz = tp.z; s.landed = false;
+      // ② 도약 회피 버프 — 이속 +25% · 회피 +30% (4.5초)
       if (def.buff) {
-        if (def.buff.spd) { h.buffSpd = def.buff.spd; h.buffSpdT = 8; }
-        if (def.buff.evade) { h.buffEvade = def.buff.evade; h.buffEvadeT = 8; }
+        if (def.buff.spd) { h.buffSpd = def.buff.spd; h.buffSpdT = 4.5; }
+        if (def.buff.evade) { h.buffEvade = def.buff.evade; h.buffEvadeT = 4.5; }
         h._statsDirty = true;
       }
-      spawnRing({ pos: p0, r0: 0.5, r1: rad, color: 0x9fe8ff, life: 0.32, thin: true, y: gy0 + 0.07, core: false });
-      spawnRing({ pos: p0, r0: 0.4, r1: rad * 0.62, color: 0xd8f8ff, life: 0.24, thin: true, y: gy0 + 0.07, core: false });
-      spawnDecal({ tex: TEX.crackCyan, pos: p0, size: rad * 1.45, life: 1.3, opacity: 0.5, hold: 0.42, scaleFrom: 0.2, color: 0xbfeaff });
-      vfxBillboard(new THREE.Vector3(hx, gy0 + 1.6, hz), 'frost', { size: rad * 1.25, life: 0.34, rot: rand(0, TAU) });
-      spawn3dSpikes(hx, hz, { type: 'ice', count: 16, radius: rad * 0.96, hMin: 1.8, hMax: 3.9, wMin: 0.5, wMax: 1.0, tilt: 0.34, life: 1.05, delayStep: 0.022, riseT: 0.11, sinkT: 0.28 });
-      spawn3dSpikes(hx, hz, { type: 'ice', count: 9, radius: rad * 0.44, ring: true, hMin: 1.4, hMax: 2.9, wMin: 0.42, wMax: 0.8, tilt: 0.28, life: 0.95, delayStep: 0.018, riseT: 0.1, sinkT: 0.26 });
-      for (let q = 0; q < 14; q++) { const a = rand(0, TAU), rr = rand(0.6, rad * 0.95); spawnSprite({ pos: new THREE.Vector3(hx + Math.cos(a) * rr, gy0 + rand(0.3, 2.2), hz + Math.sin(a) * rr), vel: new THREE.Vector3(Math.cos(a) * rand(5, 11), rand(2, 6.5), Math.sin(a) * rand(5, 11)), color: pick([0x9fe8ff, 0xd8f8ff, 0xffffff, 0x4ab8ff]), scale: rand(0.16, 0.36), endScale: 0.02, life: rand(0.18, 0.4), gravity: 8, drag: 2.4, fog: false }); }
-      const r1 = skillAreaHit(hx, hz, rad, def, st, { mult: 1.0, kbPow: 3.0, kbTime: 0.16, type: 'skill', slowT: 3.0 });
-      let froze = 0;
-      for (const e of G.enemies) {
-        if (e.dead || (e.isLair && !e.active) || !enemyInActiveRegion(e)) continue;
-        if (Math.hypot(e.pos.x - hx, e.pos.z - hz) > rad + e.radius) continue;
-        e.slowT = Math.max(e.slowT || 0, 3.0);
-        e.stagger = Math.max(e.stagger || 0, e.isBoss ? 0.35 : 1.2);
-        froze++;
-        for (let q = 0; q < 5; q++) spawnSprite({ pos: new THREE.Vector3(e.pos.x + rand(-0.35, 0.35), gY(e.pos.x, e.pos.z) + rand(0.4, 1.6), e.pos.z + rand(-0.35, 0.35)), vel: new THREE.Vector3(rand(-6, 6), rand(2, 6), rand(-6, 6)), color: pick([0x9fe8ff, 0xd8f8ff, 0xffffff]), scale: rand(0.16, 0.32), endScale: 0.02, life: rand(0.18, 0.34), gravity: 8, drag: 2.6, fog: false });
+      h.invuln = Math.max(h.invuln, 0.45);
+      // ③ 출발 제자리 에메랄드 돌풍 소용돌이 — 첫 돌풍 + 3.0초 지속 (0.5초 x 6틱)
+      const vx = hx, vz = hz, vrad = 5.4 * R;
+      const r0h = skillAreaHit(vx, vz, vrad, def, st, { mult: 0.5, kbPow: 3.4, kbTime: 0.14, type: 'skill', slowT: 1.2 });
+      if (r0h.hits) { shake(0.2); SFX.hit(false); }
+      spawnWindVortex(vx, vz, { rad: vrad, life: 3.0, ticks: 6, tickStep: 0.5, firstTick: 0.3, pull: 2.3,
+        onTick: () => {
+          const rr = skillAreaHit(vx, vz, vrad, def, st, { mult: 0.5, kbPow: 0.4, kbTime: 0.06, type: 'skill', slowT: 1.4 });
+          if (rr.hits) shake(0.12);
+        } });
+      popup(new THREE.Vector3(hx, hy + 2.2, hz + 0.5), '회오리 도약! 이속 +25% · 회피 +30%', 'skill');
+      spawnRing({ pos: new THREE.Vector3(hx, gY(hx, hz) + 0.07, hz), r0: 0.4, r1: 3.2 * R, color: WIND_C2, life: 0.28, thin: true, y: gY(hx, hz) + 0.07, core: false });
+    }
+    if (s.f1 && !s.landed) {
+      const k = clamp((t - T_JUMP) / (T_LAND - T_JUMP), 0, 1), e = easeOut(k);
+      h.pos.x = lerp(s.ox, s.tx, e); h.pos.z = lerp(s.oz, s.tz, e);
+      h.vis.position.y = Math.sin(k * Math.PI) * 0.95;   // 포물선 도약
+      h.invuln = Math.max(h.invuln, 0.06);
+      if (Math.random() < 0.85) { const p = heroLocalToWorld([rand(-0.4, 0.4), rand(0.3, 1.6), rand(-0.4, 0.2)]); spawnSprite({ pos: p, color: pick([WIND_C1, WIND_C2, WIND_C3]), scale: rand(0.3, 0.62), endScale: 0.04, life: rand(0.16, 0.3), opacity: 0.8, fog: false }); }
+      if (k >= 1) {
+        s.landed = true; h.pos.x = s.tx; h.pos.z = s.tz; clampWorldPos(h.pos); h.root.position.copy(h.pos); h.vis.position.y = 0;
+        const lgy = gY(h.pos.x, h.pos.z);
+        spawnRing({ pos: new THREE.Vector3(h.pos.x, lgy + 0.07, h.pos.z), r0: 0.4, r1: 2.4 * R, color: WIND_C2, life: 0.26, thin: true, y: lgy + 0.07, core: false });
+        for (let q = 0; q < 8; q++) { const a = rand(0, TAU), sp = rand(3, 8); spawnSprite({ pos: new THREE.Vector3(h.pos.x, lgy + rand(0.1, 0.5), h.pos.z), vel: new THREE.Vector3(Math.cos(a) * sp, rand(0.4, 1.6), Math.sin(a) * sp), color: pick([WIND_C1, WIND_C2, WIND_C3]), scale: rand(0.18, 0.4), endScale: 0.03, life: rand(0.2, 0.4), drag: 2.2, fog: false }); }
+        SFX.whirl();
       }
-      shake(froze ? 0.34 : 0.22); hitstop(r1.hits ? 0.045 : 0.02); if (r1.hits) SFX.hit(true);
-      popup(new THREE.Vector3(hx, hy + 2.2, hz + 0.5), '서리 가시 폭풍! 8m 빙결', 'gold');
-      // 와장창 깨짐 파쇄 (0.34초 뒤) — 거대 폭발 스프라이트 없이 얼음 파편+얇은 링
-      scheduleVfx(0.34, () => {
-        const hp = G.hero; if (!hp || hp.state === 'dead') return;
-        const cx2 = hp.pos.x, cz2 = hp.pos.z, gy2 = gY(cx2, cz2);
-        shake(0.3); SFX.blizzard(); hitstop(0.03);
-        vfxBillboard(new THREE.Vector3(cx2, gy2 + 1.6, cz2), 'frost', { size: rad * 1.35, life: 0.3, rot: rand(0, TAU) });
-        spawnRing({ pos: new THREE.Vector3(cx2, gy2 + 0.07, cz2), r0: 0.5, r1: rad, color: 0xd8f8ff, life: 0.3, thin: true, y: gy2 + 0.07, core: false });
-        spawnRing({ pos: new THREE.Vector3(cx2, gy2 + 0.07, cz2), r0: 0.4, r1: rad * 0.6, color: 0x9fe8ff, life: 0.22, thin: true, y: gy2 + 0.07, core: false });
-        for (let q = 0; q < 26; q++) { const a = rand(0, TAU), sp = rand(8, 17); spawnSprite({ pos: new THREE.Vector3(cx2 + Math.cos(a) * rand(0.5, 2.2), gy2 + rand(0.3, 1.8), cz2 + Math.sin(a) * rand(0.5, 2.2)), vel: new THREE.Vector3(Math.cos(a) * sp, rand(2, 7), Math.sin(a) * sp), color: pick([0x9fe8ff, 0xd8f8ff, 0xffffff, 0x4ab8ff]), scale: rand(0.14, 0.34), endScale: 0.02, life: rand(0.18, 0.42), gravity: 9, drag: 2.4, fog: false }); }
-        const r2 = skillAreaHit(cx2, cz2, rad, def, st, { mult: 0.5, kbPow: 5.0, kbTime: 0.22, type: 'skill', slowT: 2.6 });
-        for (const e of G.enemies) { if (e.dead || (e.isLair && !e.active) || !enemyInActiveRegion(e)) continue; if (Math.hypot(e.pos.x - cx2, e.pos.z - cz2) <= rad + e.radius) e.stagger = Math.max(e.stagger || 0, e.isBoss ? 0.2 : 0.7); }
-        if (r2.hits) SFX.hit(false);
-      });
     }
     if (finish(dur)) return;
   } else if (fx === 'arrow_downpour') {
-    /* 레인저 4 — 화살 폭우 (2026-12-26 리워크) vs 5번 궁극기 천공의 섬광화살 (기존 그대로 유지)
-       · 4번(일반): 3.6초 화살 폭우 — 0.16초마다 화살이 실제로 착탄하는 순간 소폭발·빛기둥·실시간 피해(이펙트=딜 동기화!)
-         + 마지막 한 발은 거대 황금 유성 화살 대폭발로 마무리
-       · 5번(궁극기, def.isUlt): 기존 4초 화살비 장판+연소 DoT 핸들러를 한 줄도 바꾸지 않고 그대로 실행 */
+    /* 레인저 4 — 🌪️ 대폭풍 칼날 비 / 5번 궁극기 — ⚡ 질풍의 폭풍신 (2026-12-29 바람의 사수 리워크 · 불바다/주황 화염 완전 제거) */
     const dur = 1.06;
     const isUltCast = !!def.isUlt || i === 4;
     if (isUltCast) {
-      if (!s.f1 && t >= 0.08) {
-        s.f1 = true; SFX.arrowField(); shake(0.26);
-        let target = P(6.2); target.y = gY(target.x, target.z);
+      /* 궁극기 '질풍의 폭풍신' — 2.0초 기 모으기(무적·MISS) 뒤 초거대 에메랄드 바람 칼날 5연속 파바박! 횡단 절단 피니셔 */
+      if (!s.f1 && t >= 0.05) {
+        s.f1 = true; shake(0.32); SFX.windUlt();
+        let target = P(6.5); target.y = gY(target.x, target.z);
         const cc = meteorClusterCenter(skillFindTarget(17 * R, s.tgtEnemy), 4, R);
         if (cc) { target = new THREE.Vector3(cc.x, 0, cc.z); target.y = gY(target.x, target.z); }
-        const cx = target.x, cz = target.z, gyT = target.y, rad = 5.2 * R, lifeT = 4.0;
+        const cx = target.x, cz = target.z, gyT = target.y, rad = 7.4 * R;
         s.target = target;
-        spawnDecal({ tex: TEX.crackCyan, pos: new THREE.Vector3(cx, gyT + 0.06, cz), size: rad * 2.15, life: lifeT, opacity: 0.8, hold: 0.75, scaleFrom: 0.22, color: 0xa0ff90 });
-        spawn3dArrowsStuck(cx, cz, { count: 11, radius: rad * 0.82, life: lifeT, delayStep: 0.05, big: 1.25, color: 0xd8ffb0, emissive: 0x6ad86a });
-        spawnDecal({ tex: TEX.crackOrange, pos: new THREE.Vector3(cx, gyT + 0.05, cz), size: rad * 1.7, life: lifeT, opacity: 0.6, hold: 0.75, scaleFrom: 0.25, color: 0xff8a3a });
-        spawnRing({ pos: new THREE.Vector3(cx, gyT + 0.07, cz), r0: 0.6, r1: rad * 1.2, color: 0xa0e070, life: 0.52, y: gyT + 0.07 });
-        let tickT = 0.15, burnT = 0.9, arrowT = 0;
-        addVfx({ t: 0, life: lifeT, update(dt2) {
-          this.t += dt2; const p = clamp(this.t / lifeT, 0, 1);
-          tickT -= dt2; burnT -= dt2; arrowT -= dt2;
-          if (tickT <= 0) {
-            tickT = 0.5;
-            const rr = skillAreaHit(cx, cz, rad, def, st, { mult: 0.6, kbPow: 0.5, kbTime: 0.06, type: 'skill' });
-            if (rr.hits) shake(0.1);
-          }
-          if (burnT <= 0) { burnT = 1.0; applyBurnAround(cx, cz, rad, Math.max(4, Math.round(h.stats.atk * 0.26 * def.mult)), 5, 'fire'); }
-          if (arrowT <= 0) {
-            arrowT = 0.042;
-            const a = rand(0, TAU), rr2 = Math.sqrt(Math.random()) * rad;
-            const px = cx + Math.cos(a) * rr2, pz = cz + Math.sin(a) * rr2, gyP = gY(px, pz);
-            spawnArrowProj(new THREE.Vector3(px + rand(-1.2, 1.2), gyP + 12.5, pz + rand(-1.2, 1.2)), new THREE.Vector3(px, gyP + 0.15, pz), 0xa0e070, { speed: 38, shaft: 0x6a8a4a, onArrive: (tp) => {
-              spawnRing({ pos: new THREE.Vector3(px, gyP + 0.07, pz), r0: 0.2, r1: 1.9 * R, color: 0xa0ff80, life: 0.24, y: gyP + 0.07 });
-              for (let q = 0; q < 5; q++) spawnSprite({ pos: new THREE.Vector3(px, gyP + 0.2, pz), vel: new THREE.Vector3(rand(-2, 2), rand(1, 3.5), rand(-2, 2)), color: pick([0xffb050, 0xa0ff80, 0xff7a2a]), scale: rand(0.22, 0.5), endScale: 0.02, life: rand(0.22, 0.44), gravity: 5 });
-            } });
-          }
-          return p < 1;
-        } });
+        const rolls = [0.16, -0.16, 0.34, -0.34, 0.0];
+        const mults = [0.8, 0.7, 0.7, 0.7, 0.85];
+        for (let k = 0; k < 5; k++) {
+          scheduleVfx(0.04 + k * 0.115, () => {
+            const hp2 = G.hero; if (!hp2 || hp2.state === 'dead') return;
+            const big = k === 4;
+            const ang2 = aimH + (k % 2 ? 0.22 : -0.22) * (big ? 0.3 : 1);
+            // 초거대 초승달 바람 칼날 (수직 빌보드 — 22m 시점에서도 선명)
+            spawnWindCrescent({ x: cx + (k % 2 ? 1 : -1) * (big ? 0 : 1.2), y: gyT + 3.0 + (k % 2 ? 0.3 : -0.3), z: cz, ang: ang2, size: (big ? 15.0 : 12.5) * Math.min(1.15, R), roll: rolls[k], life: big ? 0.42 : 0.32, scaleFrom: 0.4, scaleTo: 1.0, opacity: 0.98, spin: k % 2 ? 2.4 : -2.4 });
+            // 화면을 가로지르는 얇은 순백-에메랄드 칼날 궤적
+            for (let q2 = 0; q2 < (big ? 2 : 1); q2++) spawnSlashArc({ _geo: ARC_GEO.c3, tex: TEX.arc2, color: q2 ? WIND_C3 : WIND_C1, pos: [cx, gyT + 1.3 + q2 * 0.5, cz], rotX: 0.12, rotY: ang2 + (q2 ? 0.35 : -0.35), startAngle: k % 2 ? 1.55 : -1.55, sweep: k % 2 ? -3.1 : 3.1, scaleFrom: 0.35, scaleTo: 2.4 * Math.min(1.15, R), life: 0.3, bulge: 0.55, opacity: 0.95, parent: scene });
+            spawnRing({ pos: new THREE.Vector3(cx, gyT + 0.07, cz), r0: 0.6, r1: rad * (big ? 1.15 : 0.95), color: k % 2 ? WIND_C2 : WIND_C1, life: 0.3, thin: true, y: gyT + 0.07, core: false });
+            for (let q2 = 0; q2 < (big ? 20 : 12); q2++) { const aa = rand(0, TAU), sp = rand(7, 17); spawnSprite({ pos: new THREE.Vector3(cx + rand(-2.2, 2.2), gyT + rand(0.4, 2.4), cz + rand(-2.2, 2.2)), vel: new THREE.Vector3(Math.cos(aa) * sp, rand(1, 5.5), Math.sin(aa) * sp), color: pick([WIND_C1, WIND_C2, WIND_C3]), scale: rand(0.22, 0.52), endScale: 0.02, life: rand(0.2, 0.48), gravity: 5, drag: 2.4, fog: false }); }
+            shake(big ? 0.6 : 0.34); hitstop(big ? 0.05 : 0.022); SFX.hit(big);
+            skillAreaHit(cx, cz, rad, def, st, { mult: mults[k], kbPow: big ? 7.0 : 3.0, kbTime: big ? 0.3 : 0.16, type: 'skill' });
+            for (const e of G.enemies) { if (e.dead || (e.isLair && !e.active) || !enemyInActiveRegion(e)) continue; if (Math.hypot(e.pos.x - cx, e.pos.z - cz) <= rad + e.radius) e.stagger = Math.max(e.stagger || 0, e.isBoss ? 0.14 : 0.42); }
+          });
+        }
+        // 마지막 — 거대 풍폭발 흔적 (연출)
+        scheduleVfx(0.04 + 5 * 0.115, () => {
+          spawnDecal({ tex: TEX.crackCyan, pos: new THREE.Vector3(cx, gyT + 0.05, cz), size: rad * 2.0, life: 1.6, opacity: 0.5, hold: 0.4, scaleFrom: 0.2, color: WIND_C2 });
+          spawnRing({ pos: new THREE.Vector3(cx, gyT + 0.07, cz), r0: 0.5, r1: rad * 1.3, color: WIND_C3, life: 0.4, thin: true, y: gyT + 0.07, core: false });
+          SFX.ultBurst();
+        });
       }
+      if (finish(dur)) return;
     } else {
-      /* 레인저 4 — 융단 화살 폭격 (2026-12-27 ☄️ 대폭 강화):
-         중앙 특대 불화살 1발 + 주변 8발 = 총 9발이 0.1초 간격으로 파바박 꽂히며 거대 fire 폭발 → 3.2초 불바다 화염 균열 장판 */
-      const dur = 1.32;
-      if (!s.f1 && t >= 0.08) {
-        s.f1 = true; SFX.arrowField(); shake(0.22);
-        let target = P(6.2); target.y = gY(target.x, target.z);
+      /* 4번 — 🌪️ 대폭풍 칼날 비: 15~17m 밀집 무리 중심에 3초간 에메랄드 바람 칼날 11개가 사선으로 빗발 낙하
+         + 얇은 돌풍 소용돌이 장판(0.5초마다 지속 피해 · 살짝 끌어당김 · 둔화) · 기존 불바다/주황 화염 완전 제거 */
+      const dur = 1.3;
+      if (!s.f1 && t >= 0.07) {
+        s.f1 = true; SFX.arrowField(); shake(0.24);
+        let target = P(6.5); target.y = gY(target.x, target.z);
         const cc = meteorClusterCenter(skillFindTarget(17 * R, s.tgtEnemy), 4, R);
         if (cc) { target = new THREE.Vector3(cc.x, 0, cc.z); target.y = gY(target.x, target.z); }
         const cx = target.x, cz = target.z, gyT = target.y;
         s.target = target;
-        // 착탄 9발 — 중앙 특대 1발(scale 1.75) + 반경 1.8~4.6m 원형 산개 8발(scale 1.35~1.5)
-        const spots = [[0, 0, 1.75]];
+        const fieldR = 5.0 * R, fieldLife = 3.0;
+        // 3.0초 얇은 돌풍 소용돌이 장판 — 0.5초마다 지속 피해 + 둔화 + 살짝 끌어당김
+        spawnWindVortex(cx, cz, { rad: fieldR, life: fieldLife, ticks: 6, tickStep: 0.5, firstTick: 0.3, pull: 1.7,
+          onTick: () => {
+            const rr = skillAreaHit(cx, cz, fieldR, def, st, { mult: 0.38, kbPow: 0.4, kbTime: 0.06, type: 'skill', slowT: 1.2 });
+            if (rr.hits) shake(0.1);
+          } });
+        // 에메랄드 바람 칼날 11개 — 사선으로 빗발 낙하 (0.075초 간격)
         const a0 = rand(0, TAU);
-        for (let k = 0; k < 8; k++) {
-          const a = a0 + (k / 8) * TAU + rand(-0.14, 0.14);
-          const rr = (k % 2 === 0 ? rand(2.2, 3.1) : rand(3.7, 4.6)) * R;
-          spots.push([Math.cos(a) * rr, Math.sin(a) * rr, rand(1.35, 1.5)]);
-        }
-        // 3초 불바다 화염 균열 장판 (착탄 중심) — size 10~12m, opacity 0.85, life 3.2s, hold 1.8s
-        const fieldR = 5.2 * R, fieldLife = 3.2;
-        scheduleVfx(0.06, () => {
-          spawnDecal({ tex: TEX.crackOrange, pos: new THREE.Vector3(cx, gyT + 0.05, cz), size: rand(10.0, 12.0) * R, life: fieldLife, opacity: 0.85, hold: 1.8 / fieldLife, scaleFrom: 0.16, rot: rand(0, TAU), color: 0xff7a2a });
-          spawnDecal({ tex: TEX.glow, pos: new THREE.Vector3(cx, gyT + 0.045, cz), size: 8.0 * R, life: fieldLife, opacity: 0.34, hold: 1.8 / fieldLife, scaleFrom: 0.22, color: 0xff5a1a });
-        });
-        spots.forEach((sp, k) => {
-          const cp = new THREE.Vector3(cx + sp[0], 0, cz + sp[1]); clampWorldPos(cp);
-          const px = cp.x, pz = cp.z;
+        const BLADES = 11;
+        for (let k = 0; k < BLADES; k++) {
+          const a = a0 + (k / BLADES) * TAU + rand(-0.18, 0.18);
+          const rr2 = (k === 0 ? 0 : rand(1.4, 4.3)) * R;
+          let px = cx + Math.cos(a) * rr2, pz = cz + Math.sin(a) * rr2;
+          const cp = new THREE.Vector3(px, 0, pz); clampWorldPos(cp); px = cp.x; pz = cp.z;
           const big = k === 0;
-          spawn3dMeteorArrow(px, pz, { scale: sp[2], fallT: 0.34, delay: 0.02 + k * 0.10, shaft: 0xff8a2a, tip: 0xffe27a, glowCol: 0xffb040, flame: 0xff5a1a, onImpact: (tx2, tz2) => {
-            const g3 = gY(tx2, tz2), p3 = new THREE.Vector3(tx2, g3 + 0.05, tz2);
-            shake(big ? 0.4 : 0.26); hitstop(big ? 0.045 : 0.02); SFX.meteorBoom(); SFX.hit(false);
-            // 거대 fire_impact 폭발 (5.8~7.0m, 0.38~0.45s) — 선명한 주황·적홍
-            vfxBillboard(new THREE.Vector3(tx2, g3 + 1.3, tz2), 'fire', { size: rand(5.8, 7.0) * R, life: rand(0.38, 0.45), rot: rand(0, TAU), color: 0xff7a28, opacity: 0.95, grow: 1.16, fadePow: 1.15 });
-            vfxBillboard(new THREE.Vector3(tx2, g3 + 0.85, tz2), 'fire', { size: rand(4.2, 5.2) * R, life: 0.36, rot: rand(0, TAU), color: 0xc21c08, opacity: 0.72, fadePow: 1.25 });
-            spawnRing({ pos: p3, r0: 0.5, r1: (big ? 4.6 : 3.6) * R, color: 0xff7a20, life: 0.3, y: g3 + 0.07, thin: true, core: false });
-            spawnRing({ pos: p3, r0: 0.4, r1: (big ? 2.8 : 2.2) * R, color: 0xffe27a, life: 0.22, y: g3 + 0.07, thin: true, core: false });
-            for (let q = 0; q < (big ? 16 : 10); q++) { const a = rand(0, TAU), sp = rand(6, 14); spawnSprite({ pos: new THREE.Vector3(tx2 + rand(-0.5, 0.5), g3 + rand(0.25, 1.4), tz2 + rand(-0.5, 0.5)), vel: new THREE.Vector3(Math.cos(a) * sp, rand(1.6, 7), Math.sin(a) * sp), color: pick([0xff7a1e, 0xffb040, 0xffe27a, 0xff4a10]), scale: rand(0.18, 0.38), endScale: 0.02, life: rand(0.18, 0.44), gravity: 9, drag: 2.6, fog: false }); }
-            for (let q = 0; q < 6; q++) { const a = rand(0, TAU), sp = rand(3, 8); spawnSprite({ pos: new THREE.Vector3(tx2 + Math.cos(a) * rand(0.3, 1.2), g3 + 0.2, tz2 + Math.sin(a) * rand(0.3, 1.2)), vel: new THREE.Vector3(Math.cos(a) * sp, rand(1, 3), Math.sin(a) * sp), color: pick([0x3a2a20, 0x5c4c3c, 0x8a7a64]), scale: rand(0.3, 0.65), endScale: 1.8, life: rand(0.28, 0.5), normal: true, opacity: 0.4, drag: 2.6 }); }
-            const hitR = (big ? 3.8 : 3.2) * R;
-            skillAreaHit(tx2, tz2, hitR, def, st, { mult: big ? 0.70 : 0.50, kbPow: 5.0, kbTime: 0.2, type: 'fire' });
-          } });
-        });
-        // 3초 불바다: 0.5초마다 장판 위 적에게 화염 틱 피해 + 불티/재 파티클이 3초 내내 피어오름
-        scheduleVfx(0.5, () => {
-          let tickT = 0.1, emT = 0, ashT = 0.12;
-          addVfx({ t: 0, life: fieldLife, update(dt2) {
-            this.t += dt2; tickT -= dt2; emT -= dt2; ashT -= dt2;
-            if (tickT <= 0) {
-              tickT = 0.5;
-              const r = skillAreaHit(cx, cz, fieldR, def, st, { mult: 0.55, kbPow: 0.4, kbTime: 0.06, type: 'fire' });
-              if (r.hits) shake(0.1);
-            }
-            if (emT <= 0) {
-              emT = 0.07;
-              const a = rand(0, TAU), rr = Math.sqrt(Math.random()) * fieldR * 0.88;
-              const ex = cx + Math.cos(a) * rr, ez = cz + Math.sin(a) * rr, ey = gY(ex, ez);
-              spawnSprite({ pos: new THREE.Vector3(ex, ey + 0.22, ez), vel: new THREE.Vector3(rand(-0.5, 0.5), rand(1.8, 4.4), rand(-0.5, 0.5)), color: pick([0xff8a2a, 0xff5a1a, 0xffd05a]), scale: rand(0.3, 0.72), endScale: 0.05, life: rand(0.4, 0.85), drag: 0.8, fog: false });
-            }
-            if (ashT <= 0) {
-              ashT = 0.16;
-              const a = rand(0, TAU), rr = Math.sqrt(Math.random()) * fieldR * 0.8;
-              const ex = cx + Math.cos(a) * rr, ez = cz + Math.sin(a) * rr, ey = gY(ex, ez);
-              spawnSprite({ pos: new THREE.Vector3(ex, ey + 0.45, ez), vel: new THREE.Vector3(rand(-0.5, 0.5), rand(1.4, 3.0), rand(-0.5, 0.5)), color: pick([0x2a221c, 0x4a3a2c, 0x6a5a4a]), scale: rand(0.35, 0.75), endScale: 1.6, life: rand(0.6, 1.1), normal: true, opacity: 0.34, drag: 0.7 });
-            }
-            return this.t < fieldLife;
-          } });
-        });
+          scheduleVfx(0.06 + k * 0.075, () => {
+            const gyB = gY(px, pz);
+            // 사선 낙하하는 초승달 칼날 — 위쪽에서 목표점으로 빠르게 꽂힌다
+            const fa = rand(0, TAU), fd = rand(7.5, 9.5);
+            const sx = px + Math.cos(fa) * fd, sz = pz + Math.sin(fa) * fd, sy = gyB + rand(8.5, 10.5);
+            const ddx = px - sx, ddz = pz - sz, dd = Math.hypot(ddx, ddz) || 1;
+            spawnWindCrescent({ x: sx, y: sy, z: sz, ang: Math.atan2(ddx, ddz), size: (big ? 5.4 : 4.4) * Math.min(1.15, R), roll: rand(-0.5, 0.5), tilt: 0.6, life: 0.2, scaleFrom: 0.8, scaleTo: 1.0, fly: { fx: ddx / dd, fz: ddz / dd, dist: dd, dur: 0.2, dy: (gyB + 0.9) - sy } });
+            scheduleVfx(0.2, () => {
+              const gyB2 = gY(px, pz), p3 = new THREE.Vector3(px, gyB2 + 0.05, pz);
+              shake(big ? 0.36 : 0.2); hitstop(big ? 0.04 : 0.016); SFX.hit(big);
+              spawnWindCrescent({ x: px, y: gyB2 + 1.7, z: pz, ang: aimH + rand(-0.5, 0.5), size: (big ? 5.8 : 4.6) * Math.min(1.15, R), roll: rand(-0.4, 0.4), life: 0.24, scaleFrom: 0.6, scaleTo: 1.0, opacity: 0.95 });
+              spawnRing({ pos: p3, r0: 0.4, r1: (big ? 3.6 : 2.7) * R, color: WIND_C2, life: 0.28, thin: true, y: gyB2 + 0.07, core: false });
+              spawnRing({ pos: p3, r0: 0.3, r1: (big ? 2.2 : 1.6) * R, color: WIND_C1, life: 0.2, thin: true, y: gyB2 + 0.07, core: false });
+              for (let q2 = 0; q2 < (big ? 14 : 9); q2++) { const aa = rand(0, TAU), sp = rand(6, 14); spawnSprite({ pos: new THREE.Vector3(px + rand(-0.4, 0.4), gyB2 + rand(0.25, 1.3), pz + rand(-0.4, 0.4)), vel: new THREE.Vector3(Math.cos(aa) * sp, rand(1.4, 6.2), Math.sin(aa) * sp), color: pick([WIND_C1, WIND_C2, WIND_C3]), scale: rand(0.16, 0.36), endScale: 0.02, life: rand(0.18, 0.4), gravity: 8, drag: 2.4, fog: false }); }
+              skillAreaHit(px, pz, (big ? 3.4 : 2.7) * R, def, st, { mult: big ? 0.85 : 0.55, kbPow: 4.2, kbTime: 0.18, type: 'skill' });
+            });
+          });
+        }
       }
+      if (finish(dur)) return;
     }
-    if (finish(dur)) return;
-  
   } else if (fx === 'soul_siphon') {
     /* 사령술사 1 — 영혼 연쇄창: 18m 원격 고속 유도 청록 영혼창 → 명중 시 주변 최대 3연쇄 도탄 + 명중 피해 일부 HP 흡수 */
     const dur = 0.72;
@@ -35415,16 +35533,16 @@ const SKILL_ICONS = {
     // 혈월 X참격 — 진홍빛 붉은 달 룬 + 진홍·칠흑 거대 교차 X참격
     `<svg viewBox="0 0 48 48"><circle cx="24" cy="22" r="17" fill="#ff1a2a" opacity=".2"/><circle cx="24" cy="22" r="17" fill="none" stroke="#ff2a3a" stroke-width="2.4" stroke-dasharray="5 4"/><circle cx="24" cy="22" r="11" fill="#c01020" stroke="#ff8090" stroke-width="2"/><circle cx="20" cy="19" r="2.2" fill="#ffb0b8"/><circle cx="28" cy="25" r="1.6" fill="#8a0818"/><path d="M4 6 L44 40" stroke="#12040a" stroke-width="6.4" stroke-linecap="round"/><path d="M44 6 L4 40" stroke="#ff2436" stroke-width="6.4" stroke-linecap="round"/><path d="M4 6 L44 40" stroke="#ff8090" stroke-width="2" stroke-linecap="round"/><path d="M44 6 L4 40" stroke="#ffd0d8" stroke-width="2" stroke-linecap="round"/><circle cx="24" cy="23" r="3.6" fill="#fff0f2"/><path d="M8 44 L14 40 L20 44" stroke="#ff2a3a" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>`,
   ],
-  /* ---------------- 레인저 (ranger) ---------------- */
+  /* ---------------- 레인저 (ranger) — 2026-12-29 🌪️ 바람의 사수 에메랄드 질풍 아이콘 ---------------- */
   ranger: [
-    // 관통 폭발화살 — 직선 모든 적 관통 + 명중마다 폭발
-    `<svg viewBox="0 0 48 48"><path d="M5 43 L36 12" stroke="#e8ffe8" stroke-width="4" stroke-linecap="round"/><path d="M36 12 L26 14 L34 22 Z" fill="#9ff0a0" stroke="#fff" stroke-width="1.4"/><path d="M20 28 L24 20 L28 26 L36 24 L30 32 L34 38 L24 36 Z" fill="#ffb03a" stroke="#fff0c0" stroke-width="1.6"/><circle cx="25" cy="29" r="3" fill="#fff"/><path d="M10 36 L5 31 M16 42 L11 37" stroke="#44d174" stroke-width="3" stroke-linecap="round"/><path d="M15 14 L9 9 M22 8 L18 3" stroke="#ffd05a" stroke-width="2.8" stroke-linecap="round"/><circle cx="12" cy="12" r="2.2" fill="#ffe08a"/></svg>`,
-    // 다중 연사 — 부채꼴 3연속 화살 폭격
-    `<svg viewBox="0 0 48 48"><path d="M7 42 L10 26 M7 42 L19 14 M7 42 L30 8 M7 42 L40 15 M7 42 L44 30" stroke="#9ff0a0" stroke-width="3" stroke-linecap="round"/><path d="M10 26 L6 29 M19 14 L14 16 M30 8 L25 10 M40 15 L35 15 M44 30 L38 28" stroke="#e8ffe8" stroke-width="2.6" stroke-linecap="round"/><path d="M7 42 L13 34" stroke="#44d174" stroke-width="5" stroke-linecap="round"/><circle cx="8" cy="40" r="3.2" fill="#fff"/><path d="M36 36 l2 3 3 1 -3 1.4 -2 3 -1.6-3 -3-1.4 3-1z" fill="#ffd05a"/><path d="M42 22 l1.6 2.6 2.6 1.2 -2.6 1.2 -1.6 2.6 -1.4-2.6 -2.6-1.2 2.6-1.2z" fill="#ffd05a"/></svg>`,
-    // 빙결 덫·도약 — 백스텝 도약 궤적 + 얼음 덫 결정
-    `<svg viewBox="0 0 48 48"><path d="M36 12 Q20 4 10 22" stroke="#9fe8ff" stroke-width="2.8" fill="none" stroke-dasharray="4 3" stroke-linecap="round"/><path d="M36 8 L43 13 L36 18 Z" fill="#d8f8ff"/><circle cx="12" cy="34" r="11" fill="#9fe8ff" opacity=".22" stroke="#9fe8ff" stroke-width="2.4"/><path d="M12 24 L16 32 L12 42 L8 32 Z" fill="#e8fbff" stroke="#6fc8ff" stroke-width="1.5"/><path d="M12 27 L14 32 L12 37 L10 32 Z" fill="#66c8ff"/><path d="M24 30 L26 34 L30 36 L26 38 L24 42 L22 38 L18 36 L22 34 Z" fill="#d8f8ff"/><path d="M3 20 Q8 16 13 20" stroke="#9ff0a0" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>`,
-    // 화살 폭우 — 타겟 구역 4초 화살비 + 연소
-    `<svg viewBox="0 0 48 48"><ellipse cx="24" cy="38" rx="16" ry="5" fill="#ff7a2a" opacity=".32" stroke="#a0e070" stroke-width="2"/><path d="M10 4 L16 24 M20 2 L22 24 M30 3 L28 24 M40 6 L34 25 M44 14 L37 30" stroke="#a0e070" stroke-width="3" stroke-linecap="round"/><path d="M10 4 L14 9 L8 9 Z M20 2 L24 8 L18 7 Z M30 3 L34 9 L28 8 Z M40 6 L44 12 L38 11 Z" fill="#e8ffd0"/><path d="M12 34 Q18 30 24 34 Q30 38 36 34" stroke="#ff9a3a" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M16 40 Q24 44 32 40" stroke="#ff7a2a" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="24" cy="36" r="2.6" fill="#fff0b0"/></svg>`,
+    // 관통 풍검 화살 — 전방으로 날아가는 초승달 에메랄드 풍검 화살 3연사
+    `<svg viewBox="0 0 48 48"><defs><linearGradient id="rw1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0e3a22"/><stop offset="1" stop-color="#44e07a"/></linearGradient></defs><circle cx="24" cy="24" r="21" fill="#44e07a" opacity=".12"/><path d="M4 24 H26" stroke="#8dffb8" stroke-width="2" stroke-linecap="round" opacity=".7"/><path d="M30 8 Q46 24 30 40 Q36 24 30 8 Z" fill="url(#rw1)" stroke="#e6fff0" stroke-width="1.6"/><path d="M18 12 Q31 24 18 36 Q23 24 18 12 Z" fill="#44e07a" stroke="#e6fff0" stroke-width="1.4" opacity=".92"/><path d="M8 16 Q18 24 8 32 Q12 24 8 16 Z" fill="#8dffb8" stroke="#e6fff0" stroke-width="1.2" opacity=".88"/><path d="M6 39 l6 -2 M14 43 l5 -2 M24 45 l5 -1" stroke="#e6fff0" stroke-width="1.8" stroke-linecap="round" opacity=".8"/><circle cx="41" cy="24" r="2.2" fill="#e6fff0"/></svg>`,
+    // 360° 폭풍 화살 — 내 주변 사방으로 방사되는 에메랄드 바람 화살 16발
+    `<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="#44e07a" opacity=".14"/><circle cx="24" cy="24" r="19" fill="none" stroke="#8dffb8" stroke-width="2" stroke-dasharray="5 4"/><circle cx="24" cy="24" r="12" fill="none" stroke="#44e07a" stroke-width="2.2" stroke-dasharray="8 5" opacity=".85"/><path d="M24 24 L39 8 M24 24 L42 22 M24 24 L37 39 M24 24 L9 40 M24 24 L6 22 M24 24 L11 9 M24 24 L24 4 M24 24 L24 44" stroke="#8dffb8" stroke-width="2.1" stroke-linecap="round"/><path d="M39 6 L43 5 L42 9 Z M42 19 L46 22 L42 25 Z M36 39 L39 43 L34 42 Z M6 40 L5 44 L10 42 Z M3 21 L4 25 L8 22 Z M8 7 L9 11 L13 9 Z M22 3 L24 1 L26 3 Z M22 45 L24 47 L26 45 Z" fill="#e6fff0"/><circle cx="24" cy="24" r="3.6" fill="#e6fff0" stroke="#44e07a" stroke-width="1.6"/></svg>`,
+    // 회오리 도약 — 출발지 에메랄드 돌풍 소용돌이 + 뒤로 훅! 도약 궤적
+    `<svg viewBox="0 0 48 48"><circle cx="15" cy="32" r="12" fill="#44e07a" opacity=".16"/><path d="M15 21 A11 11 0 1 1 4 32" fill="none" stroke="#8dffb8" stroke-width="2.6" stroke-linecap="round"/><path d="M15 27 A6 6 0 1 0 21 33" fill="none" stroke="#e6fff0" stroke-width="2" stroke-linecap="round" opacity=".85"/><path d="M15 22 L19 28 L15 34 L11 28 Z" fill="#e6fff0" opacity=".9"/><path d="M22 28 Q30 8 42 10" fill="none" stroke="#8dffb8" stroke-width="2.6" stroke-dasharray="4 3" stroke-linecap="round"/><path d="M42 6 L47 9 L43 14 Z" fill="#e6fff0"/><path d="M32 20 l1.6 3 3 1.4 -3 1.4 -1.6 3 -1.6-3 -3-1.4 3-1.4z" fill="#8dffb8"/></svg>`,
+    // 대폭풍 칼날 비 — 사선으로 빗발 낙하하는 에메랄드 바람 칼날 + 얇은 돌풍 장판
+    `<svg viewBox="0 0 48 48"><ellipse cx="24" cy="38" rx="19" ry="6" fill="#44e07a" opacity=".24" stroke="#8dffb8" stroke-width="1.8"/><ellipse cx="24" cy="38" rx="11" ry="3.4" fill="none" stroke="#e6fff0" stroke-width="1.6" stroke-dasharray="4 3"/><path d="M6 4 Q14 14 10 24 Q9 14 6 4 Z M20 2 Q27 12 24 22 Q22 12 20 2 Z M36 3 Q43 13 38 24 Q37 13 36 3 Z M28 10 Q34 19 31 28 Q29 19 28 10 Z" fill="#44e07a" stroke="#e6fff0" stroke-width="1.3"/><path d="M14 12 Q21 20 18 29 Q16 20 14 12 Z" fill="#8dffb8" stroke="#e6fff0" stroke-width="1.2"/><path d="M8 30 Q16 27 24 30 Q32 33 40 30" stroke="#8dffb8" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M12 34 Q24 38 36 34" stroke="#e6fff0" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".85"/></svg>`,
   ],
   /* ---------------- 사령술사 (necromancer) ---------------- */
   necromancer: [
