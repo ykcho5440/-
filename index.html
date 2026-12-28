@@ -34165,19 +34165,21 @@ function dropLootFromEnemy(e) {
     else if (Math.random() < 0.4) add({ kind: 'gem', amount: 1, r: 1.5 });
     return;
   }
-  // 일반 몹: 장비 8% · 강화석 10% · HP 물약 10%/8% · MP 물약 6%/3% (드랍률 상승 옵션 반영)
+  // 일반 몹: 장비 8% · 강화석 10% · HP 물약 6% · MP 물약 6% (드랍률 상승 옵션 반영)
   // 2026-12-23 "물약 겁나모자라" — 1지역 초반 물약 드롭률만 6% → 12%(+6%p)로 소폭 보강(2~6지역은 6% 유지, HP/MP 확률 65/35 그대로)
   // 2026-12-27 "피물약 드롭 소폭상향" — HP 물약만 1지역 10.0% / 2~6지역 8.0% 별도 계산, MP 물약은 기존 그대로(1지역 6.0% / 2~6지역 3.0%)
+  // 2026-12-28 "피물약 너무많이나오는데?" → "1지역 ~6지역 전부 7퍼" → "아니지6퍼로해쥐" · "마나도" — 전 지역(1~6지역) HP·MP 물약 모두 6.0% 통일
   const dm = 1 + Math.min(0.5, dropBoostPct() / 100);
   const lk = e.dropLucky ? 2.4 : 1;   // '강철 결계' 변이: 장비 드롭 확률 상승 + 희귀 이상 보장
   if (Math.random() < 0.08 * dm * lk) add({ kind: 'gear', item: rollGearItem(e.dropLucky ? { tier: e.tier, ilvl, gradeMin: 2 } : { tier: e.tier, ilvl }), r: 1.5 });
   if (Math.random() < 0.10 * dm) add({ kind: 'stone', amount: rint(1, 2), r: 1.4 });
   // 2026-12-25 "마나물약이 너무 안나오는거같어" → "마나 대폭말고 적당히"
   //   포션 확률 65% HP / 35% MP → HP 65% 유지 + MP 를 별도 50% 확률로 굴린다(MP 실효 ×1.43, HP 불변, 전체 포션 약 +23%)
-  const potRate = ((e.region || 1) === 1) ? 0.12 : 0.06;
-  const hpPotRate = ((e.region || 1) === 1) ? 0.10 : 0.08;
+  // 2026-12-28 최신: HP·MP 모두 지역 구분 없이 각각 6.0% 고정
+  const hpPotRate = 0.06;
+  const mpPotRate = 0.06;
   if (Math.random() < hpPotRate * dm) add({ kind: 'potion', amount: 1, r: 1.3 });
-  if (Math.random() < potRate * 0.50 * dm) add({ kind: 'potionMp', amount: 1, r: 1.3 });
+  if (Math.random() < mpPotRate * dm) add({ kind: 'potionMp', amount: 1, r: 1.3 });
 }
 
 function killEnemy(e) {
